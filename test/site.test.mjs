@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
-import { applyBedroomLayout, bathProducts, livingObjects, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { applyBedroomLayout, bathProducts, livingObjects, makeCubeShelf, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
@@ -88,10 +88,11 @@ test('all 21 room scenes have zero 3D bounding-box collisions with furniture, ha
       const useOriginalTv = p.tvType === 'existing';
       const omitTv = useOriginalTv || ['floor', 'opposite-wall'].includes(p.tvType);
       const parts = model.parts.filter(
-        ([, name]) => name !== 'Laundry hamper' && (!omitTv || name !== 'TV & support') && (p.key !== 'remove-oak' || name !== 'Existing oak dresser')
+        ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (p.key !== 'remove-oak' || name !== 'Existing oak dresser')
       );
       parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
       root = makeModelGroup(parts);
+      root.add(makeCubeShelf());
       if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
       root.children.forEach(placePivot);
       if (p.turn) windowBedroom(root, p);

@@ -11,7 +11,7 @@ import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
-import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeCloset, makeCubeShelf, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { bath, living } from './common-measurements.js';
 
@@ -135,9 +135,10 @@ async function layoutModel(key) {
       const [model, baseline] = await Promise.all([payload(option.base || key), payload('current')]);
       const useOriginalTv = option.tvType === 'existing';
       const omitTv = useOriginalTv || ['floor','opposite-wall'].includes(option.tvType);
-      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && (!omitTv || name !== 'TV & support') && (key !== 'remove-oak' || name !== 'Existing oak dresser'));
+      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (key !== 'remove-oak' || name !== 'Existing oak dresser'));
       parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
       root = makeModel(parts);
+      root.add(makeCubeShelf());
       bed = model.bed;
       if (option.tvType === 'floor') root.add(...tvPedestal(option.tv));
     } else {

@@ -164,6 +164,64 @@ export function tvPedestal([u,v,h,yaw]) {
   return [stand, screen];
 }
 
+export function makeCubeShelf() {
+  const shelf = interactiveGroup('Existing 8-cube shelf');
+  const frameMat = material('#dad5cc', .64);
+  const darkBinMat = material('#222428', .90);
+  const taupeBinMat = material('#8f8778', .88);
+  const rimMat = material('#16171a', .40, .55);
+
+  const uMin = 112.3, vMin = 1.0;
+  const depthIn = 15.4, widthIn = 30.4, heightIn = 58.0;
+  const outerT = 1.45, innerT = 0.65;
+  const uMid = unit(uMin + depthIn / 2);
+  const vMid = unit(vMin + widthIn / 2);
+  const depthM = unit(depthIn);
+  const cellH = (heightIn - 2 * outerT - 3 * innerT) / 4;
+  const cellW = (widthIn - 2 * outerT - innerT) / 2;
+
+  // Outer perimeter boards (no back panel — completely open pass-through on both sides)
+  box(shelf, depthM, unit(outerT), unit(widthIn), uMid, unit(outerT / 2), vMid, frameMat);
+  box(shelf, depthM, unit(outerT), unit(widthIn), uMid, unit(heightIn - outerT / 2), vMid, frameMat);
+  box(shelf, depthM, unit(heightIn - 2 * outerT), unit(outerT), uMid, unit(heightIn / 2), unit(vMin + outerT / 2), frameMat);
+  box(shelf, depthM, unit(heightIn - 2 * outerT), unit(outerT), uMid, unit(heightIn / 2), unit(vMin + widthIn - outerT / 2), frameMat);
+
+  // Center vertical divider + 3 horizontal dividers forming 8 open pass-through cubbies
+  box(shelf, depthM, unit(heightIn - 2 * outerT), unit(innerT), uMid, unit(heightIn / 2), vMid, frameMat);
+  for (let r = 1; r <= 3; r++) {
+    const sy = outerT + r * cellH + (r - 0.5) * innerT;
+    box(shelf, depthM, unit(innerT), unit(widthIn - 2 * outerT), uMid, unit(sy), vMid, frameMat);
+  }
+
+  // 6 fabric cube bins (centered in depth with top gap so shelf depth & open holes show from both sides)
+  const slots = new Map([
+    ['0-0', darkBinMat],
+    ['0-1', darkBinMat],
+    ['1-0', taupeBinMat],
+    ['2-0', darkBinMat],
+    ['2-1', darkBinMat],
+    ['3-1', taupeBinMat],
+  ]);
+  const binD = unit(12.2), binW = unit(12.4), binH = unit(12.1);
+  for (let r = 0; r < 4; r++) {
+    const cellBottom = outerT + r * (cellH + innerT);
+    for (let c = 0; c < 2; c++) {
+      const mat = slots.get(`${r}-${c}`);
+      if (!mat) continue;
+      const cellCenterV = vMin + outerT + c * (cellW + innerT) + cellW / 2;
+      const by = unit(cellBottom) + binH / 2 + 0.002;
+      const bv = unit(cellCenterV);
+      box(shelf, binD, binH, binW, uMid, by, bv, mat);
+      // Recessed grommet handle ring on front face + dark interior shadow lip
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.003, 8, 16), rimMat);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(uMid - binD / 2 - 0.001, by + 0.01, bv);
+      shelf.add(ring);
+    }
+  }
+  return enableShadows(shelf, true, true);
+}
+
 export function windowBedroom(root, option) {
   const [u, v] = option.turn.path.at(-1);
   const center = ([x,z,w,d]) => [x+w/2, z+d/2];
@@ -801,7 +859,6 @@ export function swingCloset(model, amount) {
 }
 
 const bedTurns = new Map([['storage-bed', -90], ['desk-in-back', -90], ['window-bed', 90]]);
-const cubeTurns = new Map([['storage-bed', 90], ['swap-walls', 90], ['wide', 90]]);
 const fabricTurns = new Map([['storage-bed', 90], ['swap-walls', 90], ['desk-in-back', 90]]);
 
 function angle(layout, name) {
@@ -809,7 +866,6 @@ function angle(layout, name) {
     case 'Bed': return bedTurns.get(layout.key) ?? 0;
     case 'Desk & monitors': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
     case 'Desk chair': return ['swap-walls','desk-in-back'].includes(layout.key) ? 180 : 0;
-    case 'Existing 8-cube shelf': return cubeTurns.get(layout.key) ?? 0;
     case 'Existing fabric drawer tower': return fabricTurns.get(layout.key) ?? 0;
     case 'Existing oak dresser': return ['split','window-bed'].includes(layout.key) ? 90 : 0;
     case 'TV & support': return layout.tv?.[3] ?? 0;
