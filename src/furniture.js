@@ -235,7 +235,7 @@ export function modeledLiving() {
   const plaster = material('#e4ded0', .86);
   const trim = material('#f2ede2', .58);
   const darkWood = material('#5d473a', .68);
-  const { floor, floorZ, sofa, round, coffee, tv, northDoor, closet: hallCloset } = living;
+  const { floor, floorZ, sofa, round, coffee, tv, northDoors, closet: hallCloset } = living;
   const { west, north, east, south, jogY, hallEast } = floor;
 
   const floorTex = oakFloorTexture();
@@ -272,14 +272,17 @@ export function modeledLiving() {
     part(eastWall, cSpan / 2 - .10, .74, .010, [hallEast - .033, py, floorZ + .54], trim, .003);
   }
 
-  // North wall behind the round table with bedroom doorway opening and framed print
-  const leftSpan = northDoor.x1 - west;
-  part(northWall, .075, wallHeight, leftSpan, [(west + northDoor.x1) / 2, north + .038, wallZ], plaster);
-  part(northWall, .045, .10, leftSpan, [(west + northDoor.x1) / 2, north - .012, floorZ + .05], trim);
-  part(northWall, .075, wallHeight - 2.04, northDoor.x2 - northDoor.x1, [(northDoor.x1 + northDoor.x2) / 2, north + .038, floorZ + 2.04 + (wallHeight - 2.04) / 2], plaster);
-  part(northWall, .075, wallHeight, hallEast - northDoor.x2, [(northDoor.x2 + hallEast) / 2, north + .038, wallZ], plaster);
-  for (const dx of [northDoor.x1, northDoor.x2]) part(northWall, .052, 2.05, .052, [dx, north - .006, floorZ + 1.025], trim);
-  part(northWall, .052, .055, northDoor.x2 - northDoor.x1 + .09, [(northDoor.x1 + northDoor.x2) / 2, north - .006, floorZ + 2.04], trim);
+  // North wall behind the round table with both bedroom doorways and framed print
+  const [[d1a, d1b], [d2a, d2b]] = northDoors;
+  for (const [xa, xb] of [[west, d1a], [d1b, d2a], [d2b, hallEast]]) {
+    part(northWall, .075, wallHeight, xb - xa, [(xa + xb) / 2, north + .038, wallZ], plaster);
+    part(northWall, .045, .10, xb - xa, [(xa + xb) / 2, north - .012, floorZ + .05], trim);
+  }
+  for (const [da, db] of northDoors) {
+    part(northWall, .075, wallHeight - 2.04, db - da, [(da + db) / 2, north + .038, floorZ + 2.04 + (wallHeight - 2.04) / 2], plaster);
+    for (const dx of [da, db]) part(northWall, .052, 2.05, .052, [dx, north - .006, floorZ + 1.025], trim);
+    part(northWall, .052, .055, db - da + .09, [(da + db) / 2, north - .006, floorZ + 2.04], trim);
+  }
   part(northWall, .022, .42, .42, [-.35, north - .012, floorZ + 1.48], trim, .004);
   part(northWall, .008, .34, .34, [-.35, north - .022, floorZ + 1.48], material('#f2eee6', .8));
   part(northWall, .006, .19, .17, [-.35, north - .026, floorZ + 1.50], material('#2a231c', .7));
@@ -323,22 +326,25 @@ export function modeledLiving() {
   const mainWidth = sofa.east - sofa.west;
   const sofaFront = sofa.seatFront;
   const sofaZ = floorZ + .183;
+  // Main sofa body + seamless single long chaise base extending to sofa.south (open foot, no extra armchair)
   part(root, sofa.north - sofaFront, .30, mainWidth, [(sofa.east + sofa.west) / 2, (sofa.north + sofaFront) / 2, sofaZ], green, .052);
   part(root, sofaFront - sofa.south, .30, sofa.east - sofa.inside, [(sofa.east + sofa.inside) / 2, (sofaFront + sofa.south) / 2, sofaZ], green, .052);
   part(root, .23, .55, mainWidth, [(sofa.east + sofa.west) / 2, sofa.north - .108, floorZ + .60], green, .055);
-  part(root, sofaFront - sofa.south, .55, .23, [sofa.east - .112, (sofaFront + sofa.south) / 2, floorZ + .60], green, .055);
-  for (const [x, w] of [[.09, .82], [.936, .832], [1.842, .96]]) {
-    part(root, .743, .142, w, [x, -1.19, floorZ + .40], upholstery, .04);
+  for (const [x, w] of [[.10, .82], [.96, .84]]) {
+    part(root, .76, .142, w, [x, -1.19, floorZ + .40], upholstery, .04);
     part(root, .165, .391, w, [x, -.745, floorZ + .69], upholstery, .047);
   }
-  part(root, .71, .142, .70, [1.937, -1.977, floorZ + .40], upholstery, .04);
-  part(root, .73, .39, .185, [2.358, -1.94, floorZ + .69], upholstery, .045);
-  part(root, .87, .31, .169, [sofa.west + .083, -1.11, floorZ + .417], green, .043);
-  part(root, .171, .31, .91, [2.04, sofa.south + .083, floorZ + .417], green, .043);
-  for (const [x, y] of [[.09, -.85], [2.295, -1.962]]) {
+  part(root, .165, .391, .96, [1.95, -.745, floorZ + .69], upholstery, .047);
+  // Single continuous long chaise cushion running from the back cushion all the way to the front foot
+  const chaiseLen = sofa.north - .24 - sofa.south;
+  part(root, chaiseLen, .148, .94, [2.01, (sofa.north - .24 + sofa.south) / 2, floorZ + .402], upholstery, .045);
+  // West armrest + upper-east armrest (only beside main seat depth, leaving chaise lounge open)
+  part(root, .95, .31, .169, [sofa.west + .083, -1.07, floorZ + .417], green, .043);
+  part(root, .95, .31, .169, [sofa.east - .083, -1.07, floorZ + .417], green, .043);
+  for (const [x, y] of [[.04, -.85], [2.22, -.85]]) {
     const cushion = part(root, .185, .387, .388, [x, y, floorZ + .62], pillow, .050);
-    cushion.rotation.y = x < 1 ? .06 : 1.30;
-    cushion.rotation.z = -.25;
+    cushion.rotation.y = x < 1 ? .14 : -.18;
+    cushion.rotation.z = -.24;
   }
 
   part(table, coffee.depth, .04, coffee.width, [coffee.x, coffee.y, -.862], material('#b68452', .62), .014);
@@ -550,6 +556,7 @@ export function modeledBathroom() {
   curtain.computeVertexNormals();
   const linen = new THREE.Mesh(curtain, material('#eceae4', .92));
   linen.position.set(...scanPlace(shower.xStart + .19, shower.yStart + .025, floorZ + 1.03));
+  linen.rotation.y = Math.PI / 2;
   enclosure.add(linen);
 
   // Vanity, sculpted oval sink, faucet, frameless mirror, soap shelf, outlet, thermostat, wastebasket
@@ -633,27 +640,74 @@ export function bathProducts(key) {
   const { floorZ, toilet, envelope, shower } = bath;
   if (key === 'bath-shelves' || key === 'bath-cabinet') {
     const closed = key === 'bath-cabinet';
-    const item = interactiveGroup(closed ? 'Slim oak wall cabinet' : 'Over-toilet shelves');
+    const item = interactiveGroup(closed ? 'Floor-standing cabinet' : 'Over-toilet shelves');
+    const depthIn = closed ? 9.75 : 11.75;
+    const widthIn = closed ? 24.5 : 25.625;
+    const heightIn = closed ? 62.5 : 61.375;
+    const width = unit(widthIn), depth = unit(depthIn), height = unit(heightIn);
     const frame = new THREE.Group();
-    frame.position.set(...scanPlace(toilet.x, envelope.vanityWall + .088, floorZ + 1.24));
+    frame.position.set(...scanPlace(toilet.x, envelope.vanityWall + depth / 2 + .012, floorZ));
     frame.rotation.y = -Math.PI / 2;
     item.add(frame);
-    const width = unit(18), depth = unit(6), height = unit(closed ? 37 : 30);
-    const finish = material(closed ? '#7e6043' : '#2c302c', .58);
+
     if (closed) {
-      rounded(frame, width, height, depth, 0, height / 2, 0, finish, .004);
-      box(frame, width - .009, height - .01, .017, 0, height / 2, -depth / 2 - .003, material('#8b6d4e', .56));
-      box(frame, .039, .008, .021, width * .37, .034, -depth / 2 - .006, material('#5a4331'));
-    } else {
-      for (const x of [-1, 1]) for (const z of [-1, 1]) box(frame, .016, height, .016, x * (width - .016) / 2, height / 2, z * (depth - .016) / 2, finish);
-      for (const h of [.031, .375, height - .012]) {
-        box(frame, width, .017, .019, 0, h, -depth / 2 + .010, finish);
-        box(frame, width, .017, .019, 0, h, depth / 2 - .010, finish);
+      // Freestanding wood space-saver etagere standing on the floor straddling the toilet tank
+      const wood = material('#efeae0', .52);
+      const trim = material('#dfd8cb', .58);
+      const knob = material('#9ba2a0', .24, .68);
+      for (const sx of [-1, 1]) {
+        const px = sx * (width - .026) / 2;
+        for (const sz of [-1, 1]) {
+          box(frame, .026, height - .02, .028, px, (height - .02) / 2, sz * (depth - .028) / 2, wood);
+        }
+        // Lower side ladder rails and cabinet side panel
+        box(frame, .022, .035, depth - .02, px, unit(12), 0, wood);
+        box(frame, .022, unit(28.5), depth - .015, px, unit(47.8), 0, wood);
       }
-      for (const h of [.033, .375]) box(frame, width - .024, .015, depth - .012, 0, h, 0, finish);
-      const linen = material('#cfc8b7', .91);
-      for (let i = 0; i < 2; i++) rounded(frame, .204, .034, .123, -.075, .060 + i * .032, 0, linen, .009);
-      rounded(frame, .105, .111, .097, .122, .097, -.012, material('#8d8366'), .012);
+      // Rear floor-clearance stretcher bar behind toilet base
+      box(frame, width - .03, .055, .022, 0, unit(8.5), depth / 2 - .016, wood);
+      // Open lower shelf starting above the 29-in toilet tank (34 in clearance)
+      box(frame, width - .03, .022, depth - .016, 0, unit(34.5), 0, wood);
+      // Enclosed 2-door cabinet box above the open shelf (42.5 to 62.5 in)
+      const cabH = unit(19.5);
+      const cabY = unit(52.2);
+      box(frame, width - .03, .022, depth - .014, 0, unit(42.5), 0, wood);
+      box(frame, width + .028, .026, depth + .022, 0, height - .013, -.005, wood);
+      box(frame, width - .03, cabH, .016, 0, cabY, depth / 2 - .014, trim);
+      for (const sx of [-1, 1]) {
+        const dw = (width - .052) / 2;
+        const dx = sx * (dw / 2 + .004);
+        rounded(frame, dw, cabH - .03, .018, dx, cabY, -depth / 2 + .006, wood, .004);
+        box(frame, dw - .038, cabH - .078, .010, dx, cabY, -depth / 2 - .003, trim);
+        const pull = new THREE.Mesh(new THREE.SphereGeometry(.010, 12, 8), knob);
+        pull.position.set(sx * .026, cabY - .04, -depth / 2 - .014);
+        frame.add(pull);
+      }
+    } else {
+      // Freestanding matte-black steel over-the-toilet rack (FRÖSJÖN): floor legs + 3 shelves above tank
+      const finish = material('#222526', .46, .28);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        box(frame, .018, height, .018, sx * (width - .018) / 2, height / 2, sz * (depth - .018) / 2, finish);
+      }
+      // Rear stabilizer bar + side braces below tank height
+      box(frame, width - .02, .018, .016, 0, unit(8), depth / 2 - .012, finish);
+      for (const sx of [-1, 1]) {
+        box(frame, .016, .016, depth - .02, sx * (width - .018) / 2, unit(18), 0, finish);
+      }
+      // 3 open shelves starting cleanly above the toilet tank (36, 47.5, 58.5 in)
+      for (const hIn of [36, 47.5, 58.5]) {
+        const h = unit(hIn);
+        box(frame, width - .02, .015, depth - .018, 0, h, 0, finish);
+        box(frame, width, .016, .016, 0, h + .022, -depth / 2 + .010, finish);
+        box(frame, width, .016, .016, 0, h + .022, depth / 2 - .010, finish);
+        for (const sx of [-1, 1]) {
+          box(frame, .014, .016, depth - .02, sx * (width - .018) / 2, h + .022, 0, finish);
+        }
+      }
+      const linen = material('#d6cfc0', .91);
+      for (let i = 0; i < 2; i++) rounded(frame, .22, .034, .14, -.12, unit(36) + .025 + i * .034, 0, linen, .009);
+      rounded(frame, .11, .11, .10, .14, unit(36) + .062, -.01, material('#8b8268'), .012);
+      rounded(frame, .18, .036, .13, .10, unit(47.5) + .026, 0, material('#c3b9a4', .9), .008);
     }
     return [enableShadows(item, true, true)];
   }

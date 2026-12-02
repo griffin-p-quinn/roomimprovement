@@ -1,3 +1,13 @@
+import '@material/web/button/filled-button.js';
+import '@material/web/button/filled-tonal-button.js';
+import '@material/web/button/outlined-button.js';
+import '@material/web/iconbutton/outlined-icon-button.js';
+import '@material/web/tabs/tabs.js';
+import '@material/web/tabs/primary-tab.js';
+import '@material/web/chips/chip-set.js';
+import '@material/web/chips/filter-chip.js';
+import '@material/web/labs/card/outlined-card.js';
+import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
@@ -578,11 +588,40 @@ function drawPlan() {
   canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
-  ctx.fillStyle = '#111317';
+  const isDark = document.documentElement.dataset.polarity === 'dark';
+  const pal = isDark ? {
+    bg: '#151210',
+    grid: 'rgba(246, 186, 145, 0.045)',
+    room: '#1e1a18',
+    wall: 'rgba(245, 240, 232, 0.52)',
+    accent: '#7eb896',
+    ink: '#f5f0e8',
+    muted: '#a6a197',
+    bronze: '#e9c697',
+    frameFill: 'rgba(126, 184, 150, 0.24)',
+    bedFill: 'rgba(126, 184, 150, 0.24)',
+    deskFill: 'rgba(212, 169, 115, 0.24)',
+    storageFill: 'rgba(245, 240, 232, 0.14)',
+  } : {
+    bg: '#f4efec',
+    grid: 'rgba(131, 77, 38, 0.06)',
+    room: '#faf6f3',
+    wall: 'rgba(80, 69, 62, 0.62)',
+    accent: '#2d6a4f',
+    ink: '#1e1b18',
+    muted: '#50453e',
+    bronze: '#834d26',
+    frameFill: 'rgba(45, 106, 79, 0.20)',
+    bedFill: 'rgba(45, 106, 79, 0.20)',
+    deskFill: 'rgba(131, 77, 38, 0.20)',
+    storageFill: 'rgba(80, 69, 62, 0.12)',
+  };
+
+  ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, width, height);
 
   // Subtle architectural drafting grid
-  ctx.strokeStyle = 'rgba(255, 248, 236, 0.035)';
+  ctx.strokeStyle = pal.grid;
   ctx.lineWidth = 1;
   for (let gx = 24; gx < width; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, height); ctx.stroke(); }
   for (let gy = 24; gy < height; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke(); }
@@ -594,8 +633,8 @@ function drawPlan() {
   const y = (v) => top + s * v;
   const line = (u1, v1, u2, v2) => { ctx.beginPath(); ctx.moveTo(x(u1), y(v1)); ctx.lineTo(x(u2), y(v2)); ctx.stroke(); };
 
-  ctx.fillStyle = '#181b21';
-  ctx.strokeStyle = 'rgba(245, 240, 232, 0.52)';
+  ctx.fillStyle = pal.room;
+  ctx.strokeStyle = pal.wall;
   ctx.lineWidth = 2.1;
   ctx.beginPath();
   data.room.forEach(([u, v], i) => i ? ctx.lineTo(x(u), y(v)) : ctx.moveTo(x(u), y(v)));
@@ -603,12 +642,12 @@ function drawPlan() {
   ctx.fill();
   ctx.stroke();
 
-  ctx.strokeStyle = '#7eb896';
+  ctx.strokeStyle = pal.accent;
   ctx.lineWidth = 4;
   line(14.5, 0, 46, 0);
   line(79.5, 0, 110, 0);
   line(136.4, 64, 136.4, 96);
-  ctx.strokeStyle = '#111317';
+  ctx.strokeStyle = pal.bg;
   line(0, 42, 0, 75);
   line(16, 77, 16, 105);
 
@@ -620,7 +659,7 @@ function drawPlan() {
     const fraction = offset - step;
     const [u, v, angle] = path[step].map((start, i) => THREE.MathUtils.lerp(start, path[step + 1][i], fraction));
     const [endU, endV] = path.at(-1);
-    ctx.strokeStyle = 'rgba(212, 169, 115, 0.55)';
+    ctx.strokeStyle = pal.bronze;
     ctx.lineWidth = 1.25;
     ctx.setLineDash([5, 4]);
     ctx.strokeRect(x(endU - frameWidth / 2), y(endV - frameLength / 2), frameWidth * s, frameLength * s);
@@ -631,21 +670,21 @@ function drawPlan() {
     ctx.rotate(THREE.MathUtils.degToRad(angle));
     const dimensions = [-(frameLength * s) / 2, -(frameWidth * s) / 2, frameLength * s, frameWidth * s];
     rounded(ctx, ...dimensions, 4);
-    ctx.fillStyle = 'rgba(126, 184, 150, 0.24)';
+    ctx.fillStyle = pal.frameFill;
     ctx.fill();
-    ctx.strokeStyle = '#7eb896';
+    ctx.strokeStyle = pal.accent;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#d4a973';
+    ctx.fillStyle = pal.bronze;
     ctx.fillRect((frameLength / 2 - 1.75) * s, -frameWidth * s / 2, 1.75 * s, frameWidth * s);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '700 13px Manrope, system-ui, sans-serif';
-    ctx.fillStyle = '#f5f0e8';
+    ctx.fillStyle = pal.ink;
     ctx.fillText('82.4 × 59 in frame', 0, 0);
     ctx.restore();
     ctx.font = '700 11px Manrope, system-ui, sans-serif';
-    ctx.fillStyle = '#a6a197';
+    ctx.fillStyle = pal.muted;
     ctx.textAlign = 'center';
     ctx.fillText('Two windows', x(64), top - 13);
     ctx.textAlign = 'right';
@@ -667,39 +706,39 @@ function drawPlan() {
   for (const b of l.sweeps) {
     const [u, v, w, h] = b;
     ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = 'rgba(126, 184, 150, 0.55)';
+    ctx.strokeStyle = pal.accent;
     ctx.lineWidth = 1;
     ctx.strokeRect(x(u), y(v), w * s, h * s);
     ctx.setLineDash([]);
   }
-  if (state.closetOpen) fillRect(closet.reserve, 'rgba(224, 145, 83, 0.18)', '#e09153');
+  if (state.closetOpen) fillRect(closet.reserve, 'rgba(224, 145, 83, 0.20)', '#d97b34');
   for (const p of l.parts) {
     const colors = {
-      bed: 'rgba(126, 184, 150, 0.24)',
-      desk: 'rgba(212, 169, 115, 0.24)',
-      chair: 'rgba(166, 161, 151, 0.20)',
-      storage: 'rgba(245, 240, 232, 0.14)',
-      'dark-storage': 'rgba(140, 156, 166, 0.22)',
-      bin: 'rgba(126, 184, 150, 0.18)',
-      hamper: 'rgba(212, 169, 115, 0.18)',
-      stand: 'rgba(126, 184, 150, 0.26)',
+      bed: pal.bedFill,
+      desk: pal.deskFill,
+      chair: pal.storageFill,
+      storage: pal.storageFill,
+      'dark-storage': 'rgba(140, 156, 166, 0.24)',
+      bin: pal.bedFill,
+      hamper: pal.deskFill,
+      stand: pal.bedFill,
     };
     const borders = {
-      bed: 'rgba(126, 184, 150, 0.72)',
-      desk: 'rgba(212, 169, 115, 0.75)',
-      stand: '#7eb896',
+      bed: pal.accent,
+      desk: pal.bronze,
+      stand: pal.accent,
     };
-    fillRect(p.bounds, colors[p.type] || 'rgba(245, 240, 232, 0.12)', borders[p.type] || 'rgba(245, 240, 232, 0.34)');
+    fillRect(p.bounds, colors[p.type] || pal.storageFill, borders[p.type] || pal.wall);
     const [u, v, w, h] = p.bounds;
     ctx.font = `600 ${Math.max(9, Math.min(12.5, s * 3.2))}px Manrope, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f5f0e8';
+    ctx.fillStyle = pal.ink;
     if (ctx.measureText(p.name).width < w * s + 5) ctx.fillText(p.name, x(u + w / 2), y(v + h / 2));
   }
   const leaf = closet.width / 2;
   const hingeV = closet.v + closet.width;
-  ctx.strokeStyle = '#e09153';
+  ctx.strokeStyle = '#d97b34';
   ctx.lineWidth = 3;
   if (state.closetOpen) {
     const dx = leaf * Math.sin(Math.PI * .46);
@@ -709,18 +748,18 @@ function drawPlan() {
   } else {
     line(closet.u, closet.v, closet.u, hingeV);
   }
-  fillRect([data.ac[0], 0, data.ac[2], 5], 'rgba(126, 184, 150, 0.28)', '#7eb896');
+  fillRect([data.ac[0], 0, data.ac[2], 5], pal.bedFill, pal.accent);
   ctx.font = '700 10px Manrope, system-ui, sans-serif';
-  ctx.fillStyle = '#e9c697';
+  ctx.fillStyle = pal.bronze;
   ctx.textAlign = 'center';
   ctx.fillText('AC', x(97), y(2.7));
   const [u, v, , angle] = l.tv;
   const a = angle * Math.PI / 180;
-  ctx.strokeStyle = '#f5f0e8';
+  ctx.strokeStyle = pal.ink;
   ctx.lineWidth = 2.8;
   line(u - 17.25 * Math.cos(a), v + 17.25 * Math.sin(a), u + 17.25 * Math.cos(a), v - 17.25 * Math.sin(a));
   ctx.fillText('TV', x(u), y(v) - 7);
-  ctx.fillStyle = '#a6a197';
+  ctx.fillStyle = pal.muted;
   ctx.save();
   ctx.translate(left - 11, y(58));
   ctx.rotate(-Math.PI / 2);
@@ -728,8 +767,8 @@ function drawPlan() {
   ctx.restore();
   ctx.fillText('Window wall', x(67), top - 13);
   if (l.turn) {
-    ctx.strokeStyle = '#d4a973';
-    ctx.fillStyle = '#e9c697';
+    ctx.strokeStyle = pal.bronze;
+    ctx.fillStyle = pal.bronze;
     ctx.lineWidth = 1.25;
     line(92.25, 61, 111.6, 61);
     line(92.25, 59.8, 92.25, 62.2);
@@ -740,8 +779,8 @@ function drawPlan() {
     line(60.55, 109.6, 62.95, 109.6);
     ctx.fillText('23.2 in', x(71), y(98));
   }
-  ctx.strokeStyle = '#d4a973';
-  ctx.fillStyle = '#e9c697';
+  ctx.strokeStyle = pal.bronze;
+  ctx.fillStyle = pal.bronze;
   ctx.lineWidth = 1.3;
   line(0, 115, 24, 115);
   line(0, 113.5, 0, 116.5);
@@ -749,7 +788,7 @@ function drawPlan() {
   ctx.fillText('24 in', x(12), y(119));
   ctx.textAlign = 'right';
   ctx.font = '600 10.5px Manrope, system-ui, sans-serif';
-  ctx.fillStyle = '#a6a197';
+  ctx.fillStyle = pal.muted;
   ctx.fillText('Dashed: drawer pull  ·  Amber: estimated closet reserve', width - 16, height - 13);
 }
 
@@ -825,7 +864,6 @@ function layoutList() {
     if (!published || item.room === 'bedroom') {
       thumb = new Image();
       thumb.alt = '';
-      thumb.loading = 'lazy';
       thumb.src = asset(`${item.room === 'bedroom' ? item.key : item.room}-thumb.webp`);
     } else {
       thumb = roomGlyph(item);
@@ -1005,7 +1043,11 @@ function showStep() {
   $('step-title').textContent = labels[state.step];
   $('previous').disabled = state.step === 0;
   $('next').textContent = state.step === labels.length - 1 ? 'Back to start' : 'Next view';
-  for (const b of all('[data-step]')) b.setAttribute('aria-current', String(Number(b.dataset.step) === state.step));
+  for (const chip of all('[data-step]')) {
+    const active = Number(chip.dataset.step) === state.step;
+    chip.selected = active;
+    chip.setAttribute('aria-current', String(active));
+  }
 }
 
 function changeStep(next) {
@@ -1077,8 +1119,14 @@ function startTurn() {
 
 function showRoomNav() {
   const current = room();
-  press('[data-room]', 'room', current);
-  press('[data-filter]', 'filter', state.filter);
+  for (const tab of all('[data-room]')) {
+    const isCurrent = tab.dataset.room === current;
+    tab.active = isCurrent;
+    tab.setAttribute('aria-pressed', String(isCurrent));
+  }
+  for (const chip of all('#filters md-filter-chip')) {
+    chip.selected = chip.dataset.filter === state.filter;
+  }
   $('options-title').textContent = current === 'bedroom' ? 'Bedroom layouts' : `${regions[current].label} options`;
   $('filters').hidden = current !== 'bedroom';
   all('[data-tab="plan"]')[0].hidden = current !== 'bedroom';
@@ -1086,32 +1134,42 @@ function showRoomNav() {
   document.querySelector('.scene-modes').hidden = published;
   $('animate-label').hidden = false;
   $('viewpoints').replaceChildren(...steps().map((name, i) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'viewpoint';
-    button.dataset.step = i;
-    const number = document.createElement('span');
-    number.textContent = i + 1;
-    number.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.textContent = name;
-    button.append(number, label);
-    button.addEventListener('click', () => changeStep(i));
-    return button;
+    const chip = document.createElement('md-filter-chip');
+    chip.label = name;
+    chip.dataset.step = String(i);
+    chip.selected = i === state.step;
+    chip.addEventListener('click', () => {
+      changeStep(i);
+    });
+    return chip;
   }));
-  requestAnimationFrame(positionNavPills);
 }
 
-for (const button of all('[data-room]')) button.addEventListener('click', () => {
-  const name = button.dataset.room;
-  if (name === room()) return;
+$('room-tabs').addEventListener('change', (e) => {
+  const name = e.target.activeTab?.dataset?.room;
+  if (!name || name === room()) return;
   select(options.find(({ key }) => key === (remembered.get(name) || regions[name].initial)));
 });
-for (const button of all('[data-filter]')) button.addEventListener('click', () => {
-  state.filter = button.dataset.filter;
-  press('[data-filter]', 'filter', state.filter);
-  positionNavPills();
+for (const chip of all('#filters md-filter-chip')) chip.addEventListener('click', () => {
+  state.filter = chip.dataset.filter;
+  queueMicrotask(() => {
+    for (const c of all('#filters md-filter-chip')) c.selected = c.dataset.filter === state.filter;
+  });
   layoutList();
+});
+$('specs-toggle')?.addEventListener('click', () => {
+  const collapsed = $('workspace').classList.toggle('specs-collapsed');
+  $('specs-toggle').setAttribute('aria-expanded', String(!collapsed));
+  $('specs-toggle-label').textContent = collapsed ? 'Show specs' : 'Hide specs';
+  requestAnimationFrame(resize);
+});
+$('theme-toggle')?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.polarity === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.polarity = next;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = next === 'dark' ? '#151210' : '#faf6f3';
+  $('theme-toggle').setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  if (state.tab === 'plan') drawPlan();
 });
 for (const button of all('[data-tab]')) button.addEventListener('click', () => { closeProduct(); setTab(button.dataset.tab); });
 for (const button of all('[data-mode]')) button.addEventListener('click', () => {
@@ -1145,7 +1203,7 @@ $('closet-toggle').addEventListener('click', () => {
   if (state.tab === '3d' && state.step === 0) changeStep(6);
   if (state.tab === 'plan') drawPlan();
 });
-$('animate-layouts').addEventListener('change', (e) => { state.animate = e.target.checked; });
+$('animate-layouts').addEventListener('change', (e) => { state.animate = Boolean(e.target.selected); });
 $('close-product').addEventListener('click', () => closeProduct(true));
 $('preview-turn').addEventListener('click', () => {
   startTurn();
@@ -1238,7 +1296,7 @@ function initCursor() {
     if (target.matches('input[type="range"]')) { setCursorMode('cursor-hidden'); return; }
     if (dragging) { setCursorMode('cursor-dragging', 'DRAG'); return; }
     if (target.closest('.shop-pin')) { setCursorMode('cursor-shop', 'SHOP'); return; }
-    if (target.closest('button, a, .animate-label, .overlay-label, .plan-canvas[data-clickable="true"]')) {
+    if (target.closest('button, a, md-filled-button, md-filled-tonal-button, md-outlined-button, md-outlined-icon-button, md-primary-tab, md-filter-chip, md-switch, .animate-label, .overlay-label, .plan-canvas[data-clickable="true"]')) {
       setCursorMode('cursor-hover');
       return;
     }
@@ -1288,6 +1346,5 @@ showDetails();
 showStep();
 init3D();
 initCursor();
-new ResizeObserver(() => { resize(); positionNavPills(); }).observe($('stage'));
-window.addEventListener('resize', positionNavPills, { passive: true });
+new ResizeObserver(() => resize()).observe($('stage'));
 setTab('3d');

@@ -7,7 +7,7 @@ export const living = {
   round: { x: -.30, y: 1.82, diameter: .82, height: .75 },
   coffee: { x: .67, y: -2.155, width: 1.25, depth: .75 },
   tv: { x: .81, y: -3.23, z: -.126, width: 1.25, height: .75 },
-  northDoor: { x1: .12, x2: .92 },
+  northDoors: [[-1.72, -1.00], [.16, .92]],
   closet: { y1: .96, y2: 2.02 },
 };
 
