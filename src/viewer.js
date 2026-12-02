@@ -30,8 +30,8 @@ const decoded = new Map();
 const roomScans = new Map();
 const shellWalls = new Map();
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
-let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom;
-let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight;
+let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom, keyLight;
+let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let doorAngle = 1;
 
@@ -106,6 +106,8 @@ function makeModel(parts, isShell = false) {
     const mesh = new THREE.Mesh(geometry(pos, indices, normal), materials.get(material));
     mesh.name = name;
     mesh.userData.item = name;
+    mesh.castShadow = !isShell;
+    mesh.receiveShadow = true;
     groups.get(groupKey).add(mesh);
   }
   return root;
@@ -203,6 +205,26 @@ function buildGhost(key, model) {
 
 function pointRadius() { return 0.008 + 0.006 * state.pointSize; }
 
+function updateLightingForRoom(currentRoom) {
+  if (!keyLight) return;
+  const presets = {
+    bedroom: { target: [1.75, 0.4, 1.38], pos: [-0.2, 5.4, 4.4], span: 3.4 },
+    living: { target: [-2.6, 0.2, 3.3], pos: [-6.4, 5.8, 6.2], span: 5.2 },
+    bath: { target: [-2.2, 0.2, 4.6], pos: [-3.9, 4.6, 2.4], span: 2.5 },
+  };
+  const cfg = presets[currentRoom] || presets.bedroom;
+  keyLight.target.position.set(...cfg.target);
+  keyLight.target.updateMatrixWorld();
+  keyLight.position.set(...cfg.pos);
+  keyLight.shadow.camera.left = -cfg.span;
+  keyLight.shadow.camera.right = cfg.span;
+  keyLight.shadow.camera.top = cfg.span;
+  keyLight.shadow.camera.bottom = -cfg.span;
+  keyLight.shadow.camera.near = 0.5;
+  keyLight.shadow.camera.far = 16;
+  keyLight.shadow.camera.updateProjectionMatrix();
+}
+
 function init3D() {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -215,16 +237,22 @@ function init3D() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   $('viewport').append(renderer.domElement);
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(45, 1, 0.028, 40);
   camera.position.set(4.6, 3.8, 4.8);
-  const hemisphere = new THREE.HemisphereLight('#f6fcfb', '#706353', 1.8);
-  const key = new THREE.DirectionalLight('#fff2d9', 1.8);
-  key.position.set(0.3, 6.1, 4.8);
-  const fill = new THREE.DirectionalLight('#d5e7f0', 0.82);
+  const hemisphere = new THREE.HemisphereLight('#f4f9fc', '#5b5145', 1.45);
+  keyLight = new THREE.DirectionalLight('#fff2da', 1.85);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.bias = -0.0006;
+  keyLight.shadow.normalBias = 0.018;
+  const fill = new THREE.DirectionalLight('#c9dff0', 0.72);
   fill.position.set(4.6, 2.7, -3.2);
-  scene.add(hemisphere, key, fill);
+  scene.add(hemisphere, keyLight, keyLight.target, fill);
+  updateLightingForRoom(room());
   controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(1.71, 0.42, 1.35);
   controls.minDistance = 0.33;
@@ -315,6 +343,7 @@ function applyCutaway() {
     livingRoom.westWall.visible = !state.cutaway || p.z > scanPlace(living.floor.west,0,0)[2];
     livingRoom.eastWall.visible = !state.cutaway || p.z < scanPlace(living.floor.east,0,0)[2];
     livingRoom.tvWall.visible = !state.cutaway || p.x > scanPlace(0,living.floor.south,0)[0];
+    livingRoom.northWall.visible = !state.cutaway || p.x < scanPlace(0,living.floor.north,0)[0];
   }
   if (bathroom?.root.visible) {
     const { entry, back, vanityWall, showerWall } = bath.envelope;
@@ -499,6 +528,7 @@ async function syncScene() {
       livingRoom.table.visible = key !== 'living-ottoman';
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
+    updateLightingForRoom(room());
     if (closetModel) {
       closetModel.root.visible = isBedroom && mode === 'layout';
       closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
@@ -548,122 +578,149 @@ function drawPlan() {
   canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
-  ctx.fillStyle = '#ecf1e7';
+  ctx.fillStyle = '#111317';
   ctx.fillRect(0, 0, width, height);
+
+  // Subtle architectural drafting grid
+  ctx.strokeStyle = 'rgba(255, 248, 236, 0.035)';
+  ctx.lineWidth = 1;
+  for (let gx = 24; gx < width; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, height); ctx.stroke(); }
+  for (let gy = 24; gy < height; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke(); }
+
   const s = Math.min((width - 66) / 136.4, (height - 108) / 109.6);
   const left = (width - 136.4 * s) / 2;
   const top = (height - 109.6 * s) / 2 - 5;
   const x = (u) => left + s * u;
   const y = (v) => top + s * v;
   const line = (u1, v1, u2, v2) => { ctx.beginPath(); ctx.moveTo(x(u1), y(v1)); ctx.lineTo(x(u2), y(v2)); ctx.stroke(); };
-  ctx.fillStyle = '#fffdf5';
-  ctx.strokeStyle = '#536d5c';
+
+  ctx.fillStyle = '#181b21';
+  ctx.strokeStyle = 'rgba(245, 240, 232, 0.52)';
   ctx.lineWidth = 2.1;
   ctx.beginPath();
   data.room.forEach(([u, v], i) => i ? ctx.lineTo(x(u), y(v)) : ctx.moveTo(x(u), y(v)));
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = '#87aca3';
+
+  ctx.strokeStyle = '#7eb896';
   ctx.lineWidth = 4;
   line(14.5, 0, 46, 0);
   line(79.5, 0, 110, 0);
   line(136.4, 64, 136.4, 96);
-  ctx.strokeStyle = '#ecf1e7';
+  ctx.strokeStyle = '#111317';
   line(0, 42, 0, 75);
   line(16, 77, 16, 105);
+
   const l = state.selected;
   if (state.turn && l.turn) {
-    const { path, length, width, steps: descriptions } = l.turn;
-    const offset = state.turn.progress * (path.length-1);
-    const step = Math.min(path.length-2, Math.floor(offset));
-    const fraction = offset-step;
-    const [u,v,angle] = path[step].map((start,i) => THREE.MathUtils.lerp(start,path[step+1][i],fraction));
-    const [endU,endV] = path.at(-1);
-    ctx.strokeStyle = '#65816b';
-    ctx.lineWidth = 1.1;
-    ctx.setLineDash([5,4]);
-    ctx.strokeRect(x(endU-width/2),y(endV-length/2),width*s,length*s);
-    for (let i = 1; i < path.length; i++) line(...path[i-1].slice(0,2), ...path[i].slice(0,2));
+    const { path, length: frameLength, width: frameWidth, steps: descriptions } = l.turn;
+    const offset = THREE.MathUtils.clamp(state.turn.progress, 0, 1) * (path.length - 1);
+    const step = THREE.MathUtils.clamp(Math.floor(offset), 0, path.length - 2);
+    const fraction = offset - step;
+    const [u, v, angle] = path[step].map((start, i) => THREE.MathUtils.lerp(start, path[step + 1][i], fraction));
+    const [endU, endV] = path.at(-1);
+    ctx.strokeStyle = 'rgba(212, 169, 115, 0.55)';
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(x(endU - frameWidth / 2), y(endV - frameLength / 2), frameWidth * s, frameLength * s);
+    for (let i = 1; i < path.length; i++) line(...path[i - 1].slice(0, 2), ...path[i].slice(0, 2));
     ctx.setLineDash([]);
     ctx.save();
-    ctx.translate(x(u),y(v));
+    ctx.translate(x(u), y(v));
     ctx.rotate(THREE.MathUtils.degToRad(angle));
-    const dimensions = [-(length*s)/2,-(width*s)/2,length*s,width*s];
-    rounded(ctx,...dimensions,3);
-    ctx.fillStyle = '#789080d9';
+    const dimensions = [-(frameLength * s) / 2, -(frameWidth * s) / 2, frameLength * s, frameWidth * s];
+    rounded(ctx, ...dimensions, 4);
+    ctx.fillStyle = 'rgba(126, 184, 150, 0.24)';
     ctx.fill();
-    ctx.strokeStyle = '#365545';
-    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = '#7eb896';
+    ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#33483c';
-    ctx.fillRect((length/2-1.75)*s,-width*s/2,1.75*s,width*s);
+    ctx.fillStyle = '#d4a973';
+    ctx.fillRect((frameLength / 2 - 1.75) * s, -frameWidth * s / 2, 1.75 * s, frameWidth * s);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 13px Segoe UI, sans-serif';
-    ctx.fillStyle = '#132c22';
-    ctx.fillText('82.4 × 59 in frame',0,0);
+    ctx.font = '700 13px Manrope, system-ui, sans-serif';
+    ctx.fillStyle = '#f5f0e8';
+    ctx.fillText('82.4 × 59 in frame', 0, 0);
     ctx.restore();
-    ctx.font = '700 10px Segoe UI, sans-serif';
-    ctx.fillStyle = '#435b4b';
+    ctx.font = '700 11px Manrope, system-ui, sans-serif';
+    ctx.fillStyle = '#a6a197';
     ctx.textAlign = 'center';
-    ctx.fillText('Two windows',x(64),top-13);
+    ctx.fillText('Two windows', x(64), top - 13);
     ctx.textAlign = 'right';
-    ctx.fillText('Dashed outline marks the finished position',width-14,height-14);
-    $('turn-index').textContent = `Step ${step+1} of ${descriptions.length}`;
+    ctx.fillText('Dashed outline marks the finished position', width - 16, height - 14);
+    $('turn-index').textContent = `Step ${step + 1} of ${descriptions.length}`;
     $('turn-step').textContent = descriptions[step];
     return;
   }
+
   planHit = { left, top, scale: s };
   canvas.dataset.clickable = String(l.parts.some((p) => p.product));
   function fillRect(bounds, color, border) {
     const [u, v, w, h] = bounds;
-    rounded(ctx, x(u), y(v), w * s, h * s, Math.min(4, s * 2));
+    rounded(ctx, x(u), y(v), w * s, h * s, Math.min(5, s * 2));
     ctx.fillStyle = color;
     ctx.fill();
-    if (border) { ctx.strokeStyle = border; ctx.lineWidth = 0.9; ctx.stroke(); }
+    if (border) { ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke(); }
   }
   for (const b of l.sweeps) {
     const [u, v, w, h] = b;
     ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = '#6c9679';
+    ctx.strokeStyle = 'rgba(126, 184, 150, 0.55)';
     ctx.lineWidth = 1;
     ctx.strokeRect(x(u), y(v), w * s, h * s);
     ctx.setLineDash([]);
   }
-  if (state.closetOpen) fillRect(closet.reserve, '#f5d7b1', '#b98140');
+  if (state.closetOpen) fillRect(closet.reserve, 'rgba(224, 145, 83, 0.18)', '#e09153');
   for (const p of l.parts) {
-    const colors = { bed: '#a7baaa', desk: '#d6b28d', chair: '#879488', storage: '#dbe6d8', 'dark-storage': '#91a498', bin: '#b9d0ba', hamper: '#dcc4a5', stand: '#8ea79b' };
-    fillRect(p.bounds, colors[p.type] || '#c8d4c6', '#687f6f');
+    const colors = {
+      bed: 'rgba(126, 184, 150, 0.24)',
+      desk: 'rgba(212, 169, 115, 0.24)',
+      chair: 'rgba(166, 161, 151, 0.20)',
+      storage: 'rgba(245, 240, 232, 0.14)',
+      'dark-storage': 'rgba(140, 156, 166, 0.22)',
+      bin: 'rgba(126, 184, 150, 0.18)',
+      hamper: 'rgba(212, 169, 115, 0.18)',
+      stand: 'rgba(126, 184, 150, 0.26)',
+    };
+    const borders = {
+      bed: 'rgba(126, 184, 150, 0.72)',
+      desk: 'rgba(212, 169, 115, 0.75)',
+      stand: '#7eb896',
+    };
+    fillRect(p.bounds, colors[p.type] || 'rgba(245, 240, 232, 0.12)', borders[p.type] || 'rgba(245, 240, 232, 0.34)');
     const [u, v, w, h] = p.bounds;
-    ctx.font = `600 ${Math.max(9, Math.min(13, s * 3.3))}px Segoe UI, sans-serif`;
+    ctx.font = `600 ${Math.max(9, Math.min(12.5, s * 3.2))}px Manrope, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#213c31';
+    ctx.fillStyle = '#f5f0e8';
     if (ctx.measureText(p.name).width < w * s + 5) ctx.fillText(p.name, x(u + w / 2), y(v + h / 2));
   }
   const leaf = closet.width / 2;
   const hingeV = closet.v + closet.width;
-  ctx.strokeStyle = '#ac6629';
+  ctx.strokeStyle = '#e09153';
   ctx.lineWidth = 3;
   if (state.closetOpen) {
-    const dx = leaf * Math.sin(Math.PI*.46);
-    const dy = leaf * Math.cos(Math.PI*.46);
+    const dx = leaf * Math.sin(Math.PI * .46);
+    const dy = leaf * Math.cos(Math.PI * .46);
     line(closet.u, hingeV, closet.u + dx, hingeV - dy);
-    line(closet.u + dx, hingeV - dy, closet.u, hingeV - 2*dy);
+    line(closet.u + dx, hingeV - dy, closet.u, hingeV - 2 * dy);
   } else {
     line(closet.u, closet.v, closet.u, hingeV);
   }
-  fillRect([data.ac[0], 0, data.ac[2], 5], '#bdd3cc', '#62887c');
-  ctx.font = '700 10px Segoe UI, sans-serif';
-  ctx.fillStyle = '#23473f';
+  fillRect([data.ac[0], 0, data.ac[2], 5], 'rgba(126, 184, 150, 0.28)', '#7eb896');
+  ctx.font = '700 10px Manrope, system-ui, sans-serif';
+  ctx.fillStyle = '#e9c697';
+  ctx.textAlign = 'center';
   ctx.fillText('AC', x(97), y(2.7));
   const [u, v, , angle] = l.tv;
   const a = angle * Math.PI / 180;
-  ctx.strokeStyle = '#283e34';
-  ctx.lineWidth = 2.7;
+  ctx.strokeStyle = '#f5f0e8';
+  ctx.lineWidth = 2.8;
   line(u - 17.25 * Math.cos(a), v + 17.25 * Math.sin(a), u + 17.25 * Math.cos(a), v - 17.25 * Math.sin(a));
-  ctx.fillText('TV', x(u), y(v) - 6.5);
+  ctx.fillText('TV', x(u), y(v) - 7);
+  ctx.fillStyle = '#a6a197';
   ctx.save();
   ctx.translate(left - 11, y(58));
   ctx.rotate(-Math.PI / 2);
@@ -671,55 +728,115 @@ function drawPlan() {
   ctx.restore();
   ctx.fillText('Window wall', x(67), top - 13);
   if (l.turn) {
-    ctx.strokeStyle = '#294d3d';
+    ctx.strokeStyle = '#d4a973';
+    ctx.fillStyle = '#e9c697';
     ctx.lineWidth = 1.25;
-    line(92.25,61,111.6,61);
-    line(92.25,59.8,92.25,62.2);
-    line(111.6,59.8,111.6,62.2);
-    ctx.fillText('19.4 in',x(101.925),y(58.5));
-    line(61.75,86.4,61.75,109.6);
-    line(60.55,86.4,62.95,86.4);
-    line(60.55,109.6,62.95,109.6);
-    ctx.fillText('23.2 in',x(71),y(98));
+    line(92.25, 61, 111.6, 61);
+    line(92.25, 59.8, 92.25, 62.2);
+    line(111.6, 59.8, 111.6, 62.2);
+    ctx.fillText('19.4 in', x(101.925), y(58.5));
+    line(61.75, 86.4, 61.75, 109.6);
+    line(60.55, 86.4, 62.95, 86.4);
+    line(60.55, 109.6, 62.95, 109.6);
+    ctx.fillText('23.2 in', x(71), y(98));
   }
-  ctx.strokeStyle = '#284b3a';
+  ctx.strokeStyle = '#d4a973';
+  ctx.fillStyle = '#e9c697';
   ctx.lineWidth = 1.3;
   line(0, 115, 24, 115);
   line(0, 113.5, 0, 116.5);
   line(24, 113.5, 24, 116.5);
   ctx.fillText('24 in', x(12), y(119));
   ctx.textAlign = 'right';
-  ctx.font = '600 10px Segoe UI, sans-serif';
-  ctx.fillStyle = '#425c50';
-  ctx.fillText('Dashed: drawer pull  ·  Amber: estimated closet reserve', width - 15, height - 13);
+  ctx.font = '600 10.5px Manrope, system-ui, sans-serif';
+  ctx.fillStyle = '#a6a197';
+  ctx.fillText('Dashed: drawer pull  ·  Amber: estimated closet reserve', width - 16, height - 13);
 }
 
 function press(group, property, value) {
   for (const button of all(group)) button.setAttribute('aria-pressed', String(button.dataset[property] === value));
 }
 
+function roomGlyph(item) {
+  const wrap = document.createElement('span');
+  wrap.className = 'layout-glyph';
+  wrap.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '20');
+  svg.setAttribute('height', '20');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.6');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  const paths = {
+    'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
+    'living-reset': 'M4 13h16v3H4zM6 16v3M18 16v3M8 10h8v3H8z',
+    'living-ottoman': 'M5 10h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2zM6 16v3M18 16v3',
+    'living-current': 'M4 11h16v6H4zM4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3',
+    'bath-shelves': 'M6 4h12v10H6zM6 9h12M8 17h8v3H8z',
+    'bath-cabinet': 'M7 4h10v11H7zM12 4v11M8 18h8v2H8z',
+    'bath-wall': 'M6 7h12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7zM9 4v3M15 4v3',
+    'bath-cart': 'M6 6h12M6 11h12M6 16h12M8 4v15M16 4v15',
+    'bath-current': 'M5 12h14v5H5zM7 7a2 2 0 1 1 4 0v5',
+  };
+  const d = paths[item.key] || 'M4 6h16v12H4z';
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  svg.append(p);
+  wrap.append(svg);
+  return wrap;
+}
+
+function positionNavPills() {
+  for (const [selector, attr] of [['.room-switch', 'aria-pressed'], ['#filters', 'aria-pressed']]) {
+    const group = document.querySelector(selector);
+    if (!group || group.hidden) continue;
+    const pill = group.querySelector('.nav-pill');
+    const active = group.querySelector(`button[${attr}="true"]`);
+    if (!pill || !active) continue;
+    pill.style.width = `${active.offsetWidth}px`;
+    pill.style.transform = `translateX(${active.offsetLeft - pill.offsetLeft}px)`;
+    pill.style.opacity = '1';
+  }
+}
+
+function replayAnim(el) {
+  if (!el || reducedMotion.matches) return;
+  el.classList.remove('is-updating');
+  void el.offsetWidth;
+  el.classList.add('is-updating');
+}
+
 function layoutList() {
   const list = $('layout-list');
   list.replaceChildren();
-  for (const item of options.filter((p) => p.room === room() && (state.filter === 'All' || p.group === state.filter))) {
+  const visible = options.filter((p) => p.room === room() && (state.filter === 'All' || p.group === state.filter));
+  if ($('options-count')) $('options-count').textContent = `${visible.length}`;
+  for (const item of visible) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'layout-button';
     button.dataset.layout = item.key;
     button.dataset.warning = String(Boolean(item.closetConflicts?.length));
     button.setAttribute('aria-current', String(state.selected.key === item.key));
-    const image = new Image();
-    image.alt = '';
-    image.loading = 'lazy';
-    if (!published || item.room === 'bedroom') image.src = asset(`${item.room === 'bedroom' ? item.key : item.room}-thumb.webp`);
-    else image.hidden = true;
+    let thumb;
+    if (!published || item.room === 'bedroom') {
+      thumb = new Image();
+      thumb.alt = '';
+      thumb.loading = 'lazy';
+      thumb.src = asset(`${item.room === 'bedroom' ? item.key : item.room}-thumb.webp`);
+    } else {
+      thumb = roomGlyph(item);
+    }
     const words = document.createElement('span');
     const title = document.createElement('strong');
     title.textContent = item.name;
     const family = document.createElement('small');
     family.textContent = item.badge || item.group;
     words.append(title, family);
-    button.append(image, words);
+    button.append(thumb, words);
     button.addEventListener('click', () => select(item));
     list.append(button);
   }
@@ -763,7 +880,7 @@ function showProduct(id, event) {
   popup.style.left = `${Math.max(margin, Math.min(maxX, x))}px`;
   popup.style.top = `${Math.max(margin, Math.min(maxY, y))}px`;
   for (const button of all('[data-product][aria-expanded]')) button.setAttribute('aria-expanded', String(button.dataset.product === id));
-  if (rect.bottom < 270 || rect.top > innerHeight - 220) stage.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  if (rect.bottom < 240 || rect.top > innerHeight - 200) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   $('close-product').focus({ preventScroll: true });
 }
 
@@ -870,6 +987,8 @@ function showDetails() {
   $('turn-shortcut').hidden = !p.turn;
   $('move-clear').textContent = p.turn?.clearFirst || '';
   all('[data-tab="renders"]')[0].hidden = !p.renderKey;
+  replayAnim($('layout-title'));
+  replayAnim($('stats'));
   showShopping();
 }
 
@@ -948,8 +1067,8 @@ function startTurn() {
   if (reducedMotion.matches) return;
   const tick = (now) => {
     if (state.turn !== preview || !preview.started) return;
-    preview.progress = Math.min(1,(now-preview.started)/4120);
-    $('turn-progress').value = String(Math.round(preview.progress*1000));
+    preview.progress = THREE.MathUtils.clamp((now - preview.started) / 4120, 0, 1);
+    $('turn-progress').value = String(Math.round(preview.progress * 1000));
     drawPlan();
     if (preview.progress < 1) requestAnimationFrame(tick);
   };
@@ -980,6 +1099,7 @@ function showRoomNav() {
     button.addEventListener('click', () => changeStep(i));
     return button;
   }));
+  requestAnimationFrame(positionNavPills);
 }
 
 for (const button of all('[data-room]')) button.addEventListener('click', () => {
@@ -990,6 +1110,7 @@ for (const button of all('[data-room]')) button.addEventListener('click', () => 
 for (const button of all('[data-filter]')) button.addEventListener('click', () => {
   state.filter = button.dataset.filter;
   press('[data-filter]', 'filter', state.filter);
+  positionNavPills();
   layoutList();
 });
 for (const button of all('[data-tab]')) button.addEventListener('click', () => { closeProduct(); setTab(button.dataset.tab); });
@@ -1066,6 +1187,98 @@ document.addEventListener('keydown', (e) => {
   changeStep(state.step + (e.key === 'ArrowRight' ? 1 : -1));
 });
 
+function initCursor() {
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const dot = $('cursor-dot');
+  const ring = $('cursor-ring');
+  const label = $('cursor-label');
+  if (!fine.matches || reducedMotion.matches || !dot || !ring) return;
+  document.body.classList.add('has-cursor');
+  let tx = -100, ty = -100, rx = -100, ry = -100, lastCast = 0;
+  let dragging = false;
+  const hoverRay = new THREE.Raycaster();
+  const hoverMouse = new THREE.Vector2();
+
+  const clearModes = () => {
+    document.body.classList.remove('cursor-hover', 'cursor-orbit', 'cursor-inspect', 'cursor-shop', 'cursor-dragging', 'cursor-hidden');
+  };
+
+  const setCursorMode = (mode, text = '') => {
+    clearModes();
+    if (mode) document.body.classList.add(mode);
+    if (label) label.textContent = text;
+  };
+
+  const probe3D = (clientX, clientY) => {
+    const now = performance.now();
+    if (now - lastCast < 42 || !renderer || !camera || state.tab !== '3d' || (state.mode !== 'layout' && !state.overlay) || movement) return null;
+    lastCast = now;
+    const model = models.get(state.selected.key);
+    if (!model || presented?.key !== state.selected.key) return null;
+    const bounds = renderer.domElement.getBoundingClientRect();
+    hoverMouse.set((clientX - bounds.left) / bounds.width * 2 - 1, 1 - (clientY - bounds.top) / bounds.height * 2);
+    hoverRay.setFromCamera(hoverMouse, camera);
+    const hits = hoverRay.intersectObject(model.root, true);
+    if (!hits.length) { hoveredMesh = null; return 'orbit'; }
+    const meshName = hits[0].object.userData.item;
+    hoveredMesh = meshName;
+    const isShop = state.selected.shopping.some(({ mesh }) => mesh === meshName);
+    return isShop ? 'shop' : 'inspect';
+  };
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    tx = e.clientX;
+    ty = e.clientY;
+    document.body.classList.add('cursor-visible');
+    dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (target.matches('input[type="range"]')) { setCursorMode('cursor-hidden'); return; }
+    if (dragging) { setCursorMode('cursor-dragging', 'DRAG'); return; }
+    if (target.closest('.shop-pin')) { setCursorMode('cursor-shop', 'SHOP'); return; }
+    if (target.closest('button, a, .animate-label, .overlay-label, .plan-canvas[data-clickable="true"]')) {
+      setCursorMode('cursor-hover');
+      return;
+    }
+    if (target.closest('#viewport')) {
+      const hitMode = probe3D(tx, ty);
+      if (hitMode === 'shop') setCursorMode('cursor-shop', 'SHOP');
+      else if (hitMode === 'inspect') setCursorMode('cursor-inspect', 'INSPECT');
+      else if (hitMode === 'orbit' || !hoveredMesh) setCursorMode('cursor-orbit', 'ORBIT');
+      return;
+    }
+    setCursorMode('');
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (e.target instanceof Element && e.target.closest('#viewport')) {
+      dragging = true;
+      setCursorMode('cursor-dragging', 'DRAG');
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    setCursorMode('cursor-orbit', 'ORBIT');
+  });
+
+  document.addEventListener('mouseleave', () => {
+    document.body.classList.remove('cursor-visible');
+  });
+
+  const tickCursor = () => {
+    rx += (tx - rx) * 0.22;
+    ry += (ty - ry) * 0.22;
+    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    requestAnimationFrame(tickCursor);
+  };
+  requestAnimationFrame(tickCursor);
+}
+
 const startLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
 state.selected = options.find((item) => item.key === startLayout) || state.selected;
 if (published) $('source-status').textContent = 'Reconstructed views';
@@ -1074,5 +1287,7 @@ layoutList();
 showDetails();
 showStep();
 init3D();
-new ResizeObserver(resize).observe($('stage'));
+initCursor();
+new ResizeObserver(() => { resize(); positionNavPills(); }).observe($('stage'));
+window.addEventListener('resize', positionNavPills, { passive: true });
 setTab('3d');

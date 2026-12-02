@@ -7,14 +7,16 @@ export const living = {
   round: { x: -.30, y: 1.82, diameter: .82, height: .75 },
   coffee: { x: .67, y: -2.155, width: 1.25, depth: .75 },
   tv: { x: .81, y: -3.23, z: -.126, width: 1.25, height: .75 },
+  northDoor: { x1: .12, x2: .92 },
+  closet: { y1: .96, y2: 2.02 },
 };
 
 export const bath = {
   floorZ: -1.28,
   threshold: [[1.04,.095],[1.77,.045],[1.85,.135],[1.73,.31],[1.04,.65]],
-  envelope: { entry: 1.025, back: 2.46, vanityWall: .055, showerWall: 1.60, height: 2.23 },
-  door: { x: 1.02, y: .708, width: .615, height: 2.03, inwardYaw: 1.56 },
-  vanity: { x: 1.37, y: .30, width: .62, depth: .485, height: .845 },
-  toilet: { x: 2.11, y: .473 },
-  shower: { y: 1.27, depth: .69 },
+  envelope: { entry: 1.025, back: 2.48, vanityWall: .055, showerWall: 1.64, height: 2.26 },
+  door: { x: 1.025, y: .71, width: .615, height: 2.03, inwardYaw: 1.56 },
+  vanity: { x: 1.37, y: .295, width: .61, depth: .48, height: .84 },
+  toilet: { x: 2.14, y: .46 },
+  shower: { xStart: 1.62, xEnd: 2.48, yStart: .84, yEnd: 1.64 },
 };

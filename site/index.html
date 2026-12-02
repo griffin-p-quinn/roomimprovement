@@ -4,51 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore three reconstructed rooms and compare furniture and shopping options locally.">
+  <meta name="theme-color" content="#0b0c0e">
   <title>Apartment Study · Boston</title>
   <link rel="stylesheet" href="assets/viewer.css">
   <script defer src="assets/layouts.js"></script>
   <script defer src="assets/viewer.js"></script>
 </head>
-<body class="radix-themes dark" data-is-root-theme="true" data-accent-color="bronze" data-gray-color="olive" data-radius="medium" data-scaling="100%">
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
   <header class="site-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Apartment Study</strong></div>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20V7l8-3 8 3v13" />
+          <path d="M9 20v-7h6v7" />
+          <path d="M4 11h16" opacity=".45" />
+        </svg>
+      </span>
+      <div class="brand-copy">
+        <strong>Apartment Study</strong>
+        <span class="brand-sub">Boston · 02113</span>
+      </div>
+    </div>
     <nav class="room-switch" aria-label="Select a room">
+      <span class="nav-pill" aria-hidden="true"></span>
       <button type="button" data-room="bedroom" aria-pressed="true">Bedroom</button>
       <button type="button" data-room="living" aria-pressed="false">Living room</button>
       <button type="button" data-room="bath" aria-pressed="false">Bathroom</button>
     </nav>
     <div class="header-note" id="source-status">Reconstructed views</div>
   </header>
+
   <main class="workspace">
     <section class="presentation" aria-labelledby="layout-title">
       <div class="presentation-copy">
-        <p id="layout-group" class="group-label"></p>
+        <div class="eyebrow-row">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <p id="layout-group" class="group-label">Bed rotated 90°</p>
+        </div>
         <h1 id="layout-title">Between the windows</h1>
         <p id="description"></p>
       </div>
-      <button type="button" id="turn-shortcut" class="rt-BaseButton rt-Button rt-r-size-3 rt-variant-solid rt-high-contrast turn-shortcut" hidden><span aria-hidden="true">▸</span> See the bed move</button>
+      <button type="button" id="turn-shortcut" class="btn-primary turn-shortcut" hidden>
+        <span class="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M4.5 3.2v9.6l8-4.8-8-4.8z"/></svg>
+        </span>
+        <span>See the bed move</span>
+      </button>
     </section>
+
     <aside class="scenarios panel" aria-label="Room layouts">
-      <div class="scenarios-head"><h2 id="options-title">Bedroom layouts</h2></div>
+      <div class="scenarios-head">
+        <h2 id="options-title">Bedroom layouts</h2>
+        <span class="panel-meta" id="options-count"></span>
+      </div>
       <div id="filters" class="filters" role="group" aria-label="Filter layouts">
+        <span class="nav-pill" aria-hidden="true"></span>
         <button type="button" data-filter="All" aria-pressed="true">All</button>
         <button type="button" data-filter="Rearrangements" aria-pressed="false">Rearrange</button>
         <button type="button" data-filter="Storage" aria-pressed="false">Storage</button>
       </div>
       <div id="layout-list" class="layout-list"></div>
     </aside>
+
     <section id="viewer" class="viewer panel" aria-labelledby="layout-title">
       <div class="viewer-heading">
-        <strong id="viewer-label">Room view</strong>
+        <div class="viewer-title-wrap">
+          <span class="live-beacon" aria-hidden="true"></span>
+          <strong id="viewer-label">Room view</strong>
+        </div>
         <div class="seg main-tabs" role="group" aria-label="View type">
           <button type="button" data-tab="3d" aria-pressed="true">3D</button>
           <button type="button" data-tab="plan" aria-pressed="false">Floor plan</button>
           <button type="button" data-tab="renders" aria-pressed="false">Renders</button>
         </div>
       </div>
+
       <div id="stage" class="stage">
         <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive room model. Use the viewpoint buttons to move through the room."></div>
         <div id="stage-state" class="stage-state" role="status">Loading room…</div>
+
         <div id="scene-tools" class="scene-tools">
           <div class="seg scene-modes" role="group" aria-label="3D data source">
             <button type="button" data-mode="layout" aria-pressed="true">Layout</button>
@@ -60,62 +95,110 @@
             <button type="button" id="fullscreen" class="glass">Full screen</button>
           </div>
         </div>
+
         <button type="button" id="closet-toggle" class="glass closet-toggle" aria-pressed="true">Close closet</button>
+
         <div id="scan-tools" class="scan-tools" hidden>
           <label class="overlay-label"><input type="checkbox" id="overlay"> Overlay selected layout</label>
           <label class="size-label" id="size-control" hidden>Point size <input id="point-size" type="range" min="1" max="8" value="3" aria-label="Point size"></label>
         </div>
+
         <div id="orbit-tip" class="orbit-tip">
-          <span id="source-label">Editable room model</span><span class="tip-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+          <span id="source-label">Editable room model</span>
+          <span class="tip-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
           <button type="button" id="reset" class="glass">Reset view</button>
         </div>
+
         <canvas id="plan-canvas" class="plan-canvas" aria-label="Measured floor plan with furniture footprints" hidden></canvas>
+
         <div id="render-panel" class="render-panel" hidden>
-          <div class="seg render-views" role="group" aria-label="Render angle"><button type="button" data-render="elevated" aria-pressed="true">Elevated</button><button type="button" data-render="bed" aria-pressed="false">From bed</button></div>
+          <div class="seg render-views" role="group" aria-label="Render angle">
+            <button type="button" data-render="elevated" aria-pressed="true">Elevated</button>
+            <button type="button" data-render="bed" aria-pressed="false">From bed</button>
+          </div>
           <img id="render-image" alt="">
         </div>
+
         <div id="shop-markers" class="shop-markers"></div>
+
         <section id="product-popover" class="product-popover" aria-labelledby="product-title" role="dialog" hidden>
-          <div class="product-top"><span id="product-store"></span><button type="button" id="close-product" class="close-product" aria-label="Close product details">×</button></div>
+          <div class="product-top">
+            <span id="product-store"></span>
+            <button type="button" id="close-product" class="close-product" aria-label="Close product details">×</button>
+          </div>
           <h2 id="product-title"></h2>
-          <div class="product-row"><strong id="product-price"></strong><span id="product-size"></span></div>
+          <div class="product-row">
+            <strong id="product-price"></strong>
+            <span id="product-size"></span>
+          </div>
           <p id="product-note"></p>
-          <a id="product-buy" class="rt-BaseButton rt-Button rt-r-size-2 rt-variant-solid rt-high-contrast" target="_blank" rel="noopener noreferrer">View listing ↗</a>
+          <a id="product-buy" class="btn-primary" target="_blank" rel="noopener noreferrer">View listing ↗</a>
           <small>Price snapshot · Dec 2, 2026. Confirm stock and delivery.</small>
         </section>
       </div>
+
       <div id="viewer-footer" class="viewer-footer">
-        <div><span id="step-count" class="step-count"></span><strong id="step-title"></strong></div>
-        <div class="step-buttons"><button type="button" class="control" id="previous">Previous</button><button type="button" class="control primary" id="next">Next view</button></div>
+        <div class="step-readout">
+          <span id="step-count" class="step-count"></span>
+          <strong id="step-title"></strong>
+        </div>
+        <div class="step-buttons">
+          <button type="button" class="control" id="previous">Previous</button>
+          <button type="button" class="control primary" id="next">Next view</button>
+        </div>
       </div>
+
       <div id="view-caption" class="view-caption" hidden></div>
+
       <div id="turn-controls" class="turn-controls" hidden>
-        <div class="turn-readout"><div><span id="turn-index" class="group-label"></span><strong id="turn-step"></strong></div><button id="exit-turn" type="button" class="control">Show finished plan</button></div>
-        <div class="turn-timeline"><button id="replay-turn" type="button" class="control primary">Replay</button><input id="turn-progress" type="range" min="0" max="1000" value="0" aria-label="Bed rotation progress"></div>
+        <div class="turn-readout">
+          <div>
+            <span id="turn-index" class="group-label"></span>
+            <strong id="turn-step"></strong>
+          </div>
+          <button id="exit-turn" type="button" class="control">Show finished plan</button>
+        </div>
+        <div class="turn-timeline">
+          <button id="replay-turn" type="button" class="control primary">Replay</button>
+          <input id="turn-progress" type="range" min="0" max="1000" value="0" aria-label="Bed rotation progress">
+        </div>
       </div>
     </section>
+
     <aside class="side" aria-label="Layout details and viewpoints">
       <section class="panel details" aria-labelledby="details-title">
         <h2 id="details-title">Clearances</h2>
         <dl id="stats"></dl>
         <p id="fit-note" class="fit-note"></p>
       </section>
+
       <section class="panel move-guide" id="move-guide" aria-labelledby="move-title" hidden>
         <h2 id="move-title">Can the bed make the turn?</h2>
         <p id="move-clear"></p>
-        <button type="button" id="preview-turn" class="rt-BaseButton rt-Button rt-r-size-2 rt-variant-soft">Watch the frame turn</button>
+        <button type="button" id="preview-turn" class="btn-secondary">Watch the frame turn</button>
       </section>
+
       <section id="shopping" class="panel shopping" aria-labelledby="shopping-title" hidden>
         <h2 id="shopping-title">Shop this option</h2>
         <div id="shop-list" class="shop-list"></div>
       </section>
+
       <section class="panel walkthrough" aria-labelledby="walkthrough-title">
         <h2 id="walkthrough-title">Walkthrough</h2>
         <div id="viewpoints" class="viewpoints"></div>
-        <label class="animate-label" id="animate-label"><input id="animate-layouts" type="checkbox" checked> Animate furniture moves</label>
+        <label class="animate-label" id="animate-label">
+          <input id="animate-layouts" type="checkbox" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Animate furniture moves</span>
+        </label>
       </section>
     </aside>
   </main>
+
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" class="cursor-ring" aria-hidden="true">
+    <span id="cursor-label" class="cursor-label"></span>
+  </div>
   <noscript><p class="noscript">Enable JavaScript to switch layouts and use the viewer.</p></noscript>
 </body>
 </html>

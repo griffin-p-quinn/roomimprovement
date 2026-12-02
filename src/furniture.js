@@ -5,7 +5,73 @@ import { bath, living } from './common-measurements.js';
 
 const inch = 0.0254;
 const unit = (n) => n * inch;
-const material = (color, roughness = .75) => new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide });
+const material = (color, roughness = .75, metalness = 0.02) => new THREE.MeshStandardMaterial({ color, roughness, metalness, side: THREE.DoubleSide });
+
+export function enableShadows(root, cast = true, receive = true) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = cast;
+    o.receiveShadow = receive;
+  });
+  return root;
+}
+
+function oakFloorTexture() {
+  const art = document.createElement('canvas');
+  art.width = 512;
+  art.height = 512;
+  const ctx = art.getContext('2d');
+  ctx.fillStyle = '#966b46';
+  ctx.fillRect(0, 0, 512, 512);
+  const tones = ['#9c7049', '#a67b54', '#8f6340', '#966c47', '#ab815b'];
+  const cols = 8;
+  const pw = 512 / cols;
+  for (let i = 0; i < cols; i++) {
+    const x = i * pw;
+    const split = ((i * 173 + 91) % 280) + 110;
+    for (const [y0, h, t] of [[0, split, tones[i % tones.length]], [split, 512 - split, tones[(i + 2) % tones.length]]]) {
+      ctx.fillStyle = t;
+      ctx.fillRect(x + 1, y0 + 1, pw - 2, h - 2);
+      ctx.strokeStyle = 'rgba(55, 34, 18, 0.14)';
+      ctx.lineWidth = 1;
+      for (let g = 6; g < pw - 4; g += 8) {
+        ctx.beginPath();
+        ctx.moveTo(x + g, y0 + 2);
+        ctx.bezierCurveTo(x + g + 2, y0 + h * 0.35, x + g - 2, y0 + h * 0.7, x + g, y0 + h - 2);
+        ctx.stroke();
+      }
+    }
+  }
+  const map = new THREE.CanvasTexture(art);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(3.2, 4.4);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
+function wovenRugTexture() {
+  const art = document.createElement('canvas');
+  art.width = 256;
+  art.height = 256;
+  const ctx = art.getContext('2d');
+  ctx.fillStyle = '#c5b89c';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 4) {
+    ctx.fillStyle = y % 8 === 0 ? 'rgba(130, 94, 72, 0.14)' : 'rgba(255, 248, 235, 0.16)';
+    ctx.fillRect(0, y, 256, 2);
+  }
+  ctx.strokeStyle = 'rgba(148, 96, 70, 0.32)';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(14, 14, 228, 228);
+  ctx.strokeStyle = 'rgba(104, 88, 72, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, 208, 208);
+  const map = new THREE.CanvasTexture(art);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
 
 function box(parent, width, height, depth, x, y, z, finish) {
   const shape = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), finish);
@@ -162,159 +228,222 @@ export function modeledLiving() {
   const westWall = new THREE.Group();
   const eastWall = new THREE.Group();
   const tvWall = new THREE.Group();
-  root.add(table, westWall, eastWall, tvWall);
+  const northWall = new THREE.Group();
+  root.add(table, westWall, eastWall, tvWall, northWall);
   const part = commonPart;
-  const pine = material('#976b45');
-  const plaster = material('#ded7c7');
-  const trim = material('#efeadc');
-  const darkWood = material('#685245');
-  const { floor, floorZ, sofa, round, coffee, tv } = living;
+  const pine = material('#976b45', .68);
+  const plaster = material('#e4ded0', .86);
+  const trim = material('#f2ede2', .58);
+  const darkWood = material('#5d473a', .68);
+  const { floor, floorZ, sofa, round, coffee, tv, northDoor, closet: hallCloset } = living;
   const { west, north, east, south, jogY, hallEast } = floor;
-  const wood = ['#986f4a','#9d7450','#a57c57','#8f6545','#906846'].map((color) => material(color));
-  for (const [left, right, near, far] of [[west,east,south,jogY],[west,hallEast,jogY,north]]) {
-    part(root,far-near,.05,right-left,[(left+right)/2,(near+far)/2,floorZ-.025],darkWood);
-    const rows = Math.ceil((right-left)/.122);
-    const plank = (right-left)/rows;
-    for (let i=0;i<rows;i++) {
-      const x = left+(i+.5)*plank;
-      const split = near+(far-near)*(.28+.09*(i%5));
-      part(root,split-near-.004,.008,plank-.002,[x,(near+split)/2,floorZ-.003],wood[(i*3+1)%5]);
-      part(root,far-split-.004,.008,plank-.002,[x,(far+split)/2,floorZ-.003],wood[(i+2)%5]);
-    }
-  }
-  const wallHeight = 2.38;
-  const wallZ = floorZ+wallHeight/2;
-  part(westWall,north-south,wallHeight,.08,[west-.04,(south+north)/2,wallZ],plaster);
-  part(westWall,north-south,.10,.058,[west+.029,(south+north)/2,floorZ+.05],trim);
-  part(eastWall,jogY-south,wallHeight,.075,[east+.037,(jogY+south)/2,wallZ],plaster);
-  part(eastWall,.075,wallHeight,east-hallEast,[(east+hallEast)/2,jogY+.036,wallZ],plaster);
-  for (const [a,b] of [[jogY,.09],[.72,north]]) part(eastWall,b-a,wallHeight,.073,[hallEast+.04,(a+b)/2,wallZ],plaster);
-  part(eastWall,.087,.265,.086,[hallEast,.405,floorZ+2.24],trim);
 
-  const windowGlass = material('#778e8f', .24);
-  const shade = material('#d8d5c8');
-  const blind = material('#bebcaf');
-  for (const [lo,hi] of living.windows) {
-    const mid = (lo+hi)/2;
-    const span = hi-lo;
-    part(westWall,span+.055,1.67,.045,[west+.019,mid,.235],trim);
-    part(westWall,span-.048,1.54,.029,[west+.045,mid,.23],windowGlass);
+  const floorTex = oakFloorTexture();
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .52, metalness: .04, side: THREE.DoubleSide });
+  for (const [left, right, near, far] of [[west, east, south, jogY], [west, hallEast, jogY, north]]) {
+    part(root, far - near, .05, right - left, [(left + right) / 2, (near + far) / 2, floorZ - .025], darkWood);
+    part(root, far - near - .002, .006, right - left - .002, [(left + right) / 2, (near + far) / 2, floorZ - .001], floorMat);
+  }
+
+  const wallHeight = 2.38;
+  const wallZ = floorZ + wallHeight / 2;
+  part(westWall, north - south, wallHeight, .08, [west - .04, (south + north) / 2, wallZ], plaster);
+  part(westWall, north - south, .10, .058, [west + .029, (south + north) / 2, floorZ + .05], trim);
+  part(eastWall, jogY - south, wallHeight, .075, [east + .037, (jogY + south) / 2, wallZ], plaster);
+  part(eastWall, .075, wallHeight, east - hallEast, [(east + hallEast) / 2, jogY + .036, wallZ], plaster);
+  for (const [a, b] of [[jogY, .09], [.72, north]]) {
+    part(eastWall, b - a, wallHeight, .073, [hallEast + .04, (a + b) / 2, wallZ], plaster);
+    part(eastWall, b - a, .10, .036, [hallEast - .004, (a + b) / 2, floorZ + .05], trim);
+  }
+  part(eastWall, .087, .265, .086, [hallEast, .405, floorZ + 2.24], trim);
+  part(eastWall, .69, .34, .06, [hallEast + .018, .405, floorZ + 2.21], plaster);
+  for (const y of [.09, .72]) part(eastWall, .048, 2.04, .055, [hallEast - .002, y, floorZ + 1.02], trim);
+  part(eastWall, .68, .055, .055, [hallEast - .002, .405, floorZ + 2.04], trim);
+  part(root, .58, .008, .12, [hallEast + .06, .405, floorZ + .004], material('#6b859a', .45));
+
+  // Hallway bifold coat closet along eastWall (between bathroom doorway and north wall)
+  const cMid = (hallCloset.y1 + hallCloset.y2) / 2;
+  const cSpan = hallCloset.y2 - hallCloset.y1;
+  part(eastWall, cSpan + .08, 2.06, .045, [hallEast - .006, cMid, floorZ + 1.03], trim);
+  for (let p = 0; p < 2; p++) {
+    const py = hallCloset.y1 + (p + .5) * (cSpan / 2);
+    part(eastWall, cSpan / 2 - .015, 1.98, .032, [hallEast - .018, py, floorZ + .995], material('#ebe6dc', .55), .004);
+    part(eastWall, cSpan / 2 - .10, .82, .010, [hallEast - .033, py, floorZ + 1.44], trim, .003);
+    part(eastWall, cSpan / 2 - .10, .74, .010, [hallEast - .033, py, floorZ + .54], trim, .003);
+  }
+
+  // North wall behind the round table with bedroom doorway opening and framed print
+  const leftSpan = northDoor.x1 - west;
+  part(northWall, .075, wallHeight, leftSpan, [(west + northDoor.x1) / 2, north + .038, wallZ], plaster);
+  part(northWall, .045, .10, leftSpan, [(west + northDoor.x1) / 2, north - .012, floorZ + .05], trim);
+  part(northWall, .075, wallHeight - 2.04, northDoor.x2 - northDoor.x1, [(northDoor.x1 + northDoor.x2) / 2, north + .038, floorZ + 2.04 + (wallHeight - 2.04) / 2], plaster);
+  part(northWall, .075, wallHeight, hallEast - northDoor.x2, [(northDoor.x2 + hallEast) / 2, north + .038, wallZ], plaster);
+  for (const dx of [northDoor.x1, northDoor.x2]) part(northWall, .052, 2.05, .052, [dx, north - .006, floorZ + 1.025], trim);
+  part(northWall, .052, .055, northDoor.x2 - northDoor.x1 + .09, [(northDoor.x1 + northDoor.x2) / 2, north - .006, floorZ + 2.04], trim);
+  part(northWall, .022, .42, .42, [-.35, north - .012, floorZ + 1.48], trim, .004);
+  part(northWall, .008, .34, .34, [-.35, north - .022, floorZ + 1.48], material('#f2eee6', .8));
+  part(northWall, .006, .19, .17, [-.35, north - .026, floorZ + 1.50], material('#2a231c', .7));
+
+  const windowGlass = material('#778e8f', .24, .08);
+  const shade = material('#d8d5c8', .85);
+  const blind = material('#bebcaf', .82);
+  for (const [lo, hi] of living.windows) {
+    const mid = (lo + hi) / 2;
+    const span = hi - lo;
+    part(westWall, span + .055, 1.67, .045, [west + .019, mid, .235], trim);
+    part(westWall, span - .048, 1.54, .029, [west + .045, mid, .23], windowGlass);
     const shut = lo === -.49;
     const shadeHeight = shut ? 1.51 : .84;
-    part(westWall,span-.058,shadeHeight,.018,[west+.064,mid,.995-shadeHeight/2],shade);
-    for (let i=0;i<Math.floor(shadeHeight/.046);i++) part(westWall,span-.058,.008,.009,[west+.076,mid,.98-i*.046],blind);
-    part(westWall,span+.09,.039,.12,[west+.042,mid,-.59],trim);
-    if (!shut) part(westWall,span-.045,.042,.037,[west+.061,mid,.132],trim);
+    part(westWall, span - .058, shadeHeight, .018, [west + .064, mid, .995 - shadeHeight / 2], shade);
+    for (let i = 0; i < Math.floor(shadeHeight / .046); i++) part(westWall, span - .058, .008, .009, [west + .076, mid, .98 - i * .046], blind);
+    part(westWall, span + .09, .039, .12, [west + .042, mid, -.59], trim);
+    if (!shut) part(westWall, span - .045, .042, .037, [west + .061, mid, .132], trim);
   }
 
-  // The scan puts the exterior door and TV along the same solid wall, with the kitchen opening at the far end.
-  part(tvWall,.075,wallHeight,3.44,[-.20,south-.038,wallZ],plaster);
-  part(tvWall,.045,2.06,.96,[-1.42,south+.023,floorZ+1.03],trim);
-  part(tvWall,.056,1.99,.87,[-1.42,south+.039,floorZ+.995],material('#795b40'),.006);
-  const brass = material('#a58659',.32);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),brass);
-  knob.position.set(...scanPlace(-1.065,south+.09,floorZ+.92));
+  // Solid south TV wall with exterior door and kitchen opening trim on the east side
+  part(tvWall, .075, wallHeight, 3.44, [-.20, south - .038, wallZ], plaster);
+  part(tvWall, .045, .10, 3.44, [-.20, south + .012, floorZ + .05], trim);
+  part(tvWall, .092, wallHeight, .055, [1.52, south - .032, wallZ], trim);
+  part(tvWall, .045, 2.06, .96, [-1.42, south + .023, floorZ + 1.03], trim);
+  part(tvWall, .056, 1.99, .87, [-1.42, south + .039, floorZ + .995], material('#795b40', .58), .006);
+  const brass = material('#b49260', .28, .65);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 12, 8), brass);
+  knob.position.set(...scanPlace(-1.065, south + .09, floorZ + .92));
   tvWall.add(knob);
-  part(root,.39,.59,1.37,[tv.x,-3.22,floorZ+.295],trim,.015);
-  part(root,.055,tv.height,tv.width,[tv.x,tv.y,tv.z],material('#242725',.34),.013);
-  part(root,.008,tv.height-.038,tv.width-.038,[tv.x,tv.y+.03,tv.z],material('#253035',.29));
-  for (const x of [tv.x-.37,tv.x+.37]) part(root,.21,.036,.066,[x,tv.y-.012,floorZ+.611],material('#323533'),.005);
+  part(root, .39, .59, 1.37, [tv.x, -3.22, floorZ + .295], trim, .015);
+  part(root, .055, tv.height, tv.width, [tv.x, tv.y, tv.z], material('#1f2220', .32, .12), .013);
+  part(root, .008, tv.height - .038, tv.width - .038, [tv.x, tv.y + .03, tv.z], material('#192226', .22, .25));
+  for (const x of [tv.x - .37, tv.x + .37]) part(root, .21, .036, .066, [x, tv.y - .012, floorZ + .611], material('#2c2f2d', .45), .005);
 
-  part(root,1.77,.012,3.05,[.96,-2.42,floorZ+.012],material('#a49177'));
-  part(root,1.66,.013,2.92,[.96,-2.42,floorZ+.016],material('#bfb397'));
-  const green = material('#273d30');
-  const upholstery = material('#3a4c39', .96);
-  const pillow = material('#bfb394',.89);
-  const mainWidth = sofa.east-sofa.west;
+  const rugMat = new THREE.MeshStandardMaterial({ map: wovenRugTexture(), roughness: .94, side: THREE.DoubleSide });
+  part(root, 1.77, .012, 3.05, [.96, -2.42, floorZ + .009], rugMat);
+  const green = material('#273d30', .88);
+  const upholstery = material('#3a4c39', .94);
+  const pillow = material('#bfb394', .89);
+  const mainWidth = sofa.east - sofa.west;
   const sofaFront = sofa.seatFront;
-  const sofaZ = floorZ+.183;
-  part(root,sofa.north-sofaFront,.30,mainWidth,[(sofa.east+sofa.west)/2,(sofa.north+sofaFront)/2,sofaZ],green,.052);
-  part(root,sofaFront-sofa.south,.30,sofa.east-sofa.inside,[(sofa.east+sofa.inside)/2,(sofaFront+sofa.south)/2,sofaZ],green,.052);
-  part(root,.23,.55,mainWidth,[(sofa.east+sofa.west)/2,sofa.north-.108,floorZ+.60],green,.055);
-  part(root,sofaFront-sofa.south,.55,.23,[sofa.east-.112,(sofaFront+sofa.south)/2,floorZ+.60],green,.055);
-  for (const [x,w] of [[.09,.82],[.936,.832],[1.842,.96]]) {
-    part(root,.743,.142,w,[x,-1.19,floorZ+.40],upholstery,.04);
-    part(root,.165,.391,w,[x,-.745,floorZ+.69],upholstery,.047);
+  const sofaZ = floorZ + .183;
+  part(root, sofa.north - sofaFront, .30, mainWidth, [(sofa.east + sofa.west) / 2, (sofa.north + sofaFront) / 2, sofaZ], green, .052);
+  part(root, sofaFront - sofa.south, .30, sofa.east - sofa.inside, [(sofa.east + sofa.inside) / 2, (sofaFront + sofa.south) / 2, sofaZ], green, .052);
+  part(root, .23, .55, mainWidth, [(sofa.east + sofa.west) / 2, sofa.north - .108, floorZ + .60], green, .055);
+  part(root, sofaFront - sofa.south, .55, .23, [sofa.east - .112, (sofaFront + sofa.south) / 2, floorZ + .60], green, .055);
+  for (const [x, w] of [[.09, .82], [.936, .832], [1.842, .96]]) {
+    part(root, .743, .142, w, [x, -1.19, floorZ + .40], upholstery, .04);
+    part(root, .165, .391, w, [x, -.745, floorZ + .69], upholstery, .047);
   }
-  part(root,.71,.142,.70,[1.937,-1.977,floorZ+.40],upholstery,.04);
-  part(root,.73,.39,.185,[2.358,-1.94,floorZ+.69],upholstery,.045);
-  part(root,.87,.31,.169,[sofa.west+.083,-1.11,floorZ+.417],green,.043);
-  part(root,.171,.31,.91,[2.04,sofa.south+.083,floorZ+.417],green,.043);
-  for (const [x,y] of [[.09,-.85],[2.295,-1.962]]) {
-    const cushion = part(root,.185,.387,.388,[x,y,floorZ+.62],pillow,.050);
+  part(root, .71, .142, .70, [1.937, -1.977, floorZ + .40], upholstery, .04);
+  part(root, .73, .39, .185, [2.358, -1.94, floorZ + .69], upholstery, .045);
+  part(root, .87, .31, .169, [sofa.west + .083, -1.11, floorZ + .417], green, .043);
+  part(root, .171, .31, .91, [2.04, sofa.south + .083, floorZ + .417], green, .043);
+  for (const [x, y] of [[.09, -.85], [2.295, -1.962]]) {
+    const cushion = part(root, .185, .387, .388, [x, y, floorZ + .62], pillow, .050);
     cushion.rotation.y = x < 1 ? .06 : 1.30;
     cushion.rotation.z = -.25;
   }
 
-  part(table,coffee.depth,.04,coffee.width,[coffee.x,coffee.y,-.862],material('#b68452'),.014);
-  for (const x of [coffee.x-.53,coffee.x+.53]) for (const y of [coffee.y-.27,coffee.y+.27]) part(table,.044,.34,.044,[x,y,floorZ+.172],pine);
-  const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(round.diameter*.49,round.diameter*.49,.033,72),material('#4e5149'));
-  roundTop.position.set(...scanPlace(round.x,round.y,floorZ+round.height));
-  root.add(roundTop);
-  const leg = material('#353831',.6);
-  const center = scanPlace(round.x,round.y,floorZ+.36);
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(.036,.043,.70,16),leg);
-  pedestal.position.set(...center);
-  root.add(pedestal);
-  for (const a of [0,Math.PI/2]) {
-    const foot = box(root,.49,.022,.046,center[0],scanPlace(0,0,floorZ+.025)[1],center[2],leg);
-    foot.rotation.y = a;
-  }
+  part(table, coffee.depth, .04, coffee.width, [coffee.x, coffee.y, -.862], material('#b68452', .62), .014);
+  for (const x of [coffee.x - .53, coffee.x + .53]) for (const y of [coffee.y - .27, coffee.y + .27]) part(table, .044, .34, .044, [x, y, floorZ + .172], pine);
 
-  // The oblong top sits under the adjacent windows, separate from the round hall-side table.
-  part(root,.96,.036,.45,[west+.275,.32,floorZ+.74],darkWood,.012);
-  for (const y of [-.10,.74]) for (const x of [west+.08,west+.46]) part(root,.037,.705,.037,[x,y,floorZ+.36],darkWood);
-  return { root, westWall, eastWall, tvWall, table };
+  // White round Eames DSW dining table with splayed beech legs, black Eiffel struts, and small lamp
+  const whiteTop = material('#f2efe8', .42);
+  const beech = material('#c89a68', .62);
+  const steel = material('#222528', .48, .35);
+  const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(round.diameter * .49, round.diameter * .48, .026, 72), whiteTop);
+  roundTop.position.set(...scanPlace(round.x, round.y, floorZ + round.height));
+  root.add(roundTop);
+  const roundUnder = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .016, 36), steel);
+  roundUnder.position.set(...scanPlace(round.x, round.y, floorZ + round.height - .018));
+  root.add(roundUnder);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const topPt = scanPlace(round.x + sx * .11, round.y + sy * .11, floorZ + round.height - .02);
+    const botPt = scanPlace(round.x + sx * .24, round.y + sy * .24, floorZ + .012);
+    between(root, topPt, botPt, .016, beech);
+    const midPt = scanPlace(round.x + sx * .185, round.y + sy * .185, floorZ + .34);
+    const oppPt = scanPlace(round.x - sx * .185, round.y + sy * .185, floorZ + .34);
+    between(root, midPt, oppPt, .0045, steel);
+    const sidePt = scanPlace(round.x + sx * .185, round.y - sy * .185, floorZ + .34);
+    between(root, midPt, sidePt, .0045, steel);
+  }
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(.065, .072, .014, 24), material('#b8bec2', .22, .72));
+  lampBase.position.set(...scanPlace(round.x - .22, round.y + .18, floorZ + round.height + .02));
+  root.add(lampBase);
+  between(root, scanPlace(round.x - .22, round.y + .18, floorZ + round.height + .02), scanPlace(round.x - .22, round.y + .18, floorZ + round.height + .26), .008, material('#b8bec2', .22, .72));
+  const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(.088, .096, .165, 28), material('#f7f4ec', .88));
+  lampShade.position.set(...scanPlace(round.x - .22, round.y + .18, floorZ + round.height + .30));
+  root.add(lampShade);
+
+  // Window-wall black metal counter-height bar table with 2 tucked stools (Image 5 & common-west-wall)
+  const barMat = material('#222529', .48, .28);
+  const barSeat = material('#35383e', .72);
+  part(root, 1.04, .034, .48, [west + .26, .32, floorZ + .89], barMat, .008);
+  for (const y of [-.14, .78]) {
+    for (const x of [west + .06, west + .45]) part(root, .032, .87, .032, [x, y, floorZ + .44], steel);
+    part(root, .026, .026, .39, [west + .255, y, floorZ + .16], steel);
+  }
+  part(root, .92, .026, .026, [west + .255, .32, floorZ + .16], steel);
+  for (const sy of [.06, .58]) {
+    part(root, .32, .042, .32, [west + .26, sy, floorZ + .61], barSeat, .012);
+    for (const dx of [-.12, .12]) for (const dy of [-.12, .12]) {
+      part(root, .020, .59, .020, [west + .26 + dx, sy + dy, floorZ + .30], steel);
+    }
+    part(root, .24, .016, .016, [west + .26 + .12, sy, floorZ + .20], steel);
+  }
+  enableShadows(root, true, true);
+  return { root, westWall, eastWall, tvWall, northWall, table };
 }
 
 export function roundTableSeating() {
   const pair = interactiveGroup('Round-table chairs');
-  const frame = material('#292c25');
-  const slats = material('#424238');
+  const frame = material('#292c25', .68);
+  const slats = material('#424238', .74);
   const { x, y } = living.round;
-  for (const direction of [-1,1]) {
+  for (const direction of [-1, 1]) {
     const chair = new THREE.Group();
-    chair.position.set(...scanPlace(x,y+direction*.558,living.floorZ));
-    chair.rotation.y = direction > 0 ? Math.PI/2 : -Math.PI/2;
+    chair.position.set(...scanPlace(x, y + direction * .558, living.floorZ));
+    chair.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
     const w = unit(17.375), d = unit(20.125), h = unit(30.375);
     const seat = unit(18.125);
-    for (const side of [-1,1]) {
-      const a = side*(w-.055)/2;
-      between(chair,[a,.023,-d*.48],[a,h-.042,d*.307],.015,frame);
-      between(chair,[a,.023,d*.49],[a,seat+.032,-d*.285],.017,frame);
+    for (const side of [-1, 1]) {
+      const a = side * (w - .055) / 2;
+      between(chair, [a, .023, -d * .48], [a, h - .042, d * .307], .015, frame);
+      between(chair, [a, .023, d * .49], [a, seat + .032, -d * .285], .017, frame);
     }
-    box(chair,w-.027,.029,.337,0,seat,-.037,frame);
-    for (let i=0;i<6;i++) box(chair,w-.045,.018,.044,0,seat+.016,-.165+i*.051,slats);
-    rounded(chair,w,.104,.027,0,h-.062,d*.271,slats,.01);
-    box(chair,w-.018,.029,.030,0,h-.143,d*.29,frame);
+    box(chair, w - .027, .029, .337, 0, seat, -.037, frame);
+    for (let i = 0; i < 6; i++) box(chair, w - .045, .018, .044, 0, seat + .016, -.165 + i * .051, slats);
+    rounded(chair, w, .104, .027, 0, h - .062, d * .271, slats, .01);
+    box(chair, w - .018, .029, .030, 0, h - .143, d * .29, frame);
     pair.add(chair);
   }
-  return pair;
+  return enableShadows(pair, true, true);
 }
 
-function tilePlane(root, w, h, step, raw, angles, mosaic = false) {
+function tilePlane(root, w, h, step, raw, angles, mosaic = false, whiteTile = false) {
   const art = document.createElement('canvas');
   art.width = art.height = 256;
   const ctx = art.getContext('2d');
-  ctx.fillStyle = mosaic ? '#475461' : '#aab6b0';
-  ctx.fillRect(0,0,256,256);
-  for (let v=0;v<4;v++) for (let u=0;u<4;u++) {
-    const shift = (u*3+v*5)%7;
-    ctx.fillStyle = mosaic ? `hsl(${210+shift} 23% ${48+shift}%)` : `hsl(${197+shift} 23% ${47+shift}%)`;
-    ctx.fillRect(u*64+1.6,v*64+1.6,61,61);
-    ctx.fillStyle = '#ffffff18';
-    ctx.fillRect(u*64+2,v*64+3,60,1.4);
+  ctx.fillStyle = whiteTile ? '#d8dad5' : (mosaic ? '#475461' : '#aab6b0');
+  ctx.fillRect(0, 0, 256, 256);
+  for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) {
+    const shift = (u * 3 + v * 5) % 7;
+    if (whiteTile) ctx.fillStyle = `hsl(40 12% ${92 + (shift % 4)}%)`;
+    else ctx.fillStyle = mosaic ? `hsl(${210 + shift} 24% ${48 + shift}%)` : `hsl(${197 + shift} 26% ${48 + shift}%)`;
+    ctx.fillRect(u * 64 + 1.6, v * 64 + 1.6, 61, 61);
+    ctx.fillStyle = '#ffffff26';
+    ctx.fillRect(u * 64 + 2, v * 64 + 3, 60, 1.6);
     if (mosaic) {
       ctx.strokeStyle = '#b8c1c7a0';
-      ctx.strokeRect(u*64+11,v*64+11,43,43);
+      ctx.strokeRect(u * 64 + 11, v * 64 + 11, 43, 43);
     }
   }
   const map = new THREE.CanvasTexture(art);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(w/(step*4),h/(step*4));
+  map.repeat.set(w / (step * 4), h / (step * 4));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w*.98,h*.98),new THREE.MeshStandardMaterial({ map, roughness:.54, side:THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * .98, h * .98),
+    new THREE.MeshStandardMaterial({ map, roughness: whiteTile ? .28 : (mosaic ? .42 : .26), metalness: .04, side: THREE.DoubleSide })
+  );
   mesh.position.set(...scanPlace(...raw));
   mesh.rotation.set(...angles);
   root.add(mesh);
@@ -331,186 +460,220 @@ export function modeledBathroom() {
   const { floorZ, door, envelope, shower, vanity, toilet } = bath;
   const { entry, back, vanityWall, height } = envelope;
   const farSide = envelope.showerWall;
-  const span = farSide-vanityWall;
-  const length = back-entry;
-  const xc = (entry+back)/2;
-  const yc = (vanityWall+farSide)/2;
-  const white = material('#edeae0', .32);
-  const doorPaint = material('#e4e0d5',.56);
-  const hardware = material('#939d9b',.23);
+  const span = farSide - vanityWall;
+  const length = back - entry;
+  const xc = (entry + back) / 2;
+  const yc = (vanityWall + farSide) / 2;
+  const white = material('#f1eee6', .28);
+  const surroundMat = material('#ebe8df', .34);
+  const doorPaint = material('#e7e3d8', .54);
+  const hardware = material('#a7b0af', .20, .75);
   const plinth = material('#3f4e54');
-  const zMid = floorZ+height/2;
+  const zMid = floorZ + height / 2;
 
-  commonPart(root,span,.052,length,[xc,yc,floorZ-.026],plinth);
-  tilePlane(root,span,length,.025,[xc,yc,floorZ+.001],[-Math.PI/2,0,0],true);
-  const scanBoundary = [...bath.threshold,bath.threshold[0]].map(([x,y])=>new THREE.Vector3(...scanPlace(x,y,floorZ+.012)));
-  const captured = new THREE.Line(new THREE.BufferGeometry().setFromPoints(scanBoundary),new THREE.LineDashedMaterial({ color:'#f0b86d',dashSize:.045,gapSize:.027 }));
+  commonPart(root, span, .052, length, [xc, yc, floorZ - .026], plinth);
+  tilePlane(root, span, length, .025, [xc, yc, floorZ + .001], [-Math.PI / 2, 0, 0], true);
+  const scanBoundary = [...bath.threshold, bath.threshold[0]].map(([x, y]) => new THREE.Vector3(...scanPlace(x, y, floorZ + .012)));
+  const captured = new THREE.Line(new THREE.BufferGeometry().setFromPoints(scanBoundary), new THREE.LineDashedMaterial({ color: '#d4a973', dashSize: .045, gapSize: .027 }));
   captured.computeLineDistances();
   captured.visible = false;
   root.add(captured);
-  tilePlane(backWall,span,height,.108,[back,yc,zMid],[0,Math.PI,0]);
-  tilePlane(sinkWall,length,height,.108,[xc,vanityWall,zMid],[0,Math.PI/2,0]);
-  tilePlane(showerWall,length,height,.108,[xc,farSide,zMid],[0,-Math.PI/2,0]);
-  const left = door.y-door.width;
-  for (const [a,b] of [[vanityWall,left],[door.y,farSide]]) {
-    tilePlane(entryWall,b-a,height,.108,[entry,(a+b)/2,zMid],[0,0,0]);
+
+  // Back wall: blue tile everywhere except the upper shower surround area (which has white square tile above the alcove)
+  tilePlane(backWall, shower.yStart - vanityWall, height, .108, [back, (vanityWall + shower.yStart) / 2, zMid], [0, Math.PI, 0]);
+  tilePlane(backWall, farSide - shower.yStart, height - 1.88, .108, [back, (shower.yStart + farSide) / 2, floorZ + 1.88 + (height - 1.88) / 2], [0, Math.PI, 0], false, true);
+  tilePlane(sinkWall, length, height, .108, [xc, vanityWall, zMid], [0, Math.PI / 2, 0]);
+  // Shower wall: blue tile outside the shower stall + white square tile above the stall
+  tilePlane(showerWall, shower.xStart - entry, height, .108, [(entry + shower.xStart) / 2, farSide, zMid], [0, -Math.PI / 2, 0]);
+  tilePlane(showerWall, shower.xEnd - shower.xStart, height - 1.88, .108, [(shower.xStart + shower.xEnd) / 2, farSide, floorZ + 1.88 + (height - 1.88) / 2], [0, -Math.PI / 2, 0], false, true);
+
+  const left = door.y - door.width;
+  for (const [a, b] of [[vanityWall, left], [door.y, farSide]]) {
+    tilePlane(entryWall, b - a, height, .108, [entry, (a + b) / 2, zMid], [0, 0, 0]);
   }
-  commonPart(entryWall,door.width+.062,height-door.height,.047,[entry,(left+door.y)/2,floorZ+(height+door.height)/2],doorPaint);
-  for (const y of [left,door.y]) commonPart(entryWall,.047,door.height,.060,[entry,y,floorZ+door.height/2],doorPaint);
-  commonPart(root,door.width+.035,.031,.091,[entry,(left+door.y)/2,floorZ+.012],material('#c9b592'));
+  commonPart(entryWall, door.width + .062, height - door.height, .047, [entry, (left + door.y) / 2, floorZ + (height + door.height) / 2], doorPaint);
+  for (const y of [left, door.y]) commonPart(entryWall, .047, door.height, .060, [entry, y, floorZ + door.height / 2], doorPaint);
+  commonPart(root, door.width + .035, .031, .091, [entry, (left + door.y) / 2, floorZ + .012], material('#c9b592'));
+
   const hinge = new THREE.Group();
-  hinge.position.set(...scanPlace(door.x,door.y,floorZ));
+  hinge.position.set(...scanPlace(door.x, door.y, floorZ));
   hinge.rotation.y = door.inwardYaw;
   entryWall.add(hinge);
-  box(hinge,door.width*.98,door.height*.98,.033,-door.width*.49,door.height*.49,0,doorPaint);
-  for (const y of [.54,1.43]) rounded(hinge,door.width*.77,.55,.012,-door.width*.49,y,.020,white,.008);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(.022,16,10),material('#a1804d',.38));
-  knob.position.set(-door.width*.88,.94,.039);
+  box(hinge, door.width * .98, door.height * .98, .033, -door.width * .49, door.height * .49, 0, doorPaint);
+  for (const y of [.54, 1.43]) rounded(hinge, door.width * .77, .55, .012, -door.width * .49, y, .020, white, .008);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 10), material('#a1804d', .32, .65));
+  knob.position.set(-door.width * .88, .94, .039);
   hinge.add(knob);
 
+  // Compact ~32x32 walk-in fiberglass shower stall in the back-left corner [shower.xStart..shower.xEnd, shower.yStart..shower.yEnd]
+  const sxSpan = shower.xEnd - shower.xStart;
+  const sySpan = shower.yEnd - shower.yStart;
+  const sxMid = (shower.xStart + shower.xEnd) / 2;
+  const syMid = (shower.yStart + shower.yEnd) / 2;
   const enclosure = new THREE.Group();
   root.add(enclosure);
-  commonPart(enclosure,shower.depth,.067,length-.04,[xc,shower.y,floorZ+.049],white,.015);
-  commonPart(entryWall,shower.depth,1.94,.038,[entry+.021,shower.y,floorZ+1.01],white,.01);
-  commonPart(backWall,shower.depth,1.94,.038,[back-.021,shower.y,floorZ+1.01],white,.01);
-  commonPart(showerWall,.041,1.94,length-.04,[xc,farSide-.025,floorZ+1.01],white,.01);
-  const curtainY = shower.y-shower.depth/2;
-  commonPart(enclosure,.061,.075,length-.035,[xc,curtainY+.021,floorZ+.078],white,.013);
-  between(enclosure,scanPlace(entry+.05,curtainY,floorZ+1.89),scanPlace(back-.05,curtainY,floorZ+1.89),.012,white);
-  commonPart(enclosure,.18,.037,.36,[back-.218,farSide-.112,floorZ+1.22],white,.014);
-  between(enclosure,scanPlace(back-.016,shower.y,floorZ+1.64),scanPlace(back-.151,shower.y,floorZ+1.73),.009,hardware);
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(.043,.038,.031,22),hardware);
-  head.position.set(...scanPlace(back-.16,shower.y,floorZ+1.73));
-  head.rotation.z = .64;
-  enclosure.add(head);
-  const curtain = new THREE.PlaneGeometry(.49,1.69,56,24);
+  commonPart(enclosure, sySpan, .072, sxSpan, [sxMid, syMid, floorZ + .036], surroundMat, .014);
+  commonPart(enclosure, .062, .092, sxSpan, [sxMid, shower.yStart + .026, floorZ + .055], surroundMat, .014);
+  // 3 surround walls mapped to cutaway groups so orbiting never blocks the view
+  commonPart(entryWall, sySpan, 1.88, .042, [shower.xStart - .014, syMid, floorZ + .94], doorPaint, .008);
+  commonPart(entryWall, sySpan, height - 1.88, .042, [shower.xStart - .014, syMid, floorZ + 1.88 + (height - 1.88) / 2], doorPaint);
+  commonPart(backWall, sySpan, 1.88, .034, [shower.xEnd - .017, syMid, floorZ + .94], surroundMat, .008);
+  // Molded recessed shampoo niche on backWall surround (flush interior relief, no floating shelf!)
+  commonPart(backWall, .36, .52, .016, [shower.xEnd - .030, syMid + .04, floorZ + 1.24], material('#dcd8ce', .42), .008);
+  commonPart(backWall, .36, .022, .052, [shower.xEnd - .046, syMid + .04, floorZ + .99], surroundMat, .006);
+  for (const [by, bh, col] of [[syMid - .06, .16, '#1f3f6b'], [syMid + .03, .14, '#d98c2b'], [syMid + .12, .17, '#efede8']]) {
+    commonPart(backWall, .046, bh, .046, [shower.xEnd - .052, by, floorZ + 1.00 + bh / 2], material(col, .36), .010);
+  }
+  commonPart(showerWall, .034, 1.88, sxSpan, [sxMid, farSide - .017, floorZ + .94], surroundMat, .008);
+  // Chrome showerhead + arm inside shower stall
+  between(showerWall, scanPlace(sxMid, farSide - .028, floorZ + 1.68), scanPlace(sxMid, farSide - .145, floorZ + 1.75), .009, hardware);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(.040, .035, .028, 22), hardware);
+  head.position.set(...scanPlace(sxMid, farSide - .155, floorZ + 1.74));
+  head.rotation.x = -.62;
+  showerWall.add(head);
+  // Tension curtain rod + rings + white pleated curtain gathered on the doorway side (xStart)
+  between(enclosure, scanPlace(shower.xStart + .018, shower.yStart + .02, floorZ + 1.92), scanPlace(shower.xEnd - .018, shower.yStart + .02, floorZ + 1.92), .012, white);
+  const ringMat = material('#222423', .42);
+  for (let r = 0; r < 6; r++) {
+    const rx = shower.xStart + .055 + r * .058;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.021, .0035, 8, 16), ringMat);
+    ring.position.set(...scanPlace(rx, shower.yStart + .02, floorZ + 1.915));
+    ring.rotation.y = Math.PI / 2;
+    enclosure.add(ring);
+  }
+  const curtain = new THREE.PlaneGeometry(.34, 1.74, 42, 20);
   const vertices = curtain.attributes.position;
-  for (let i=0;i<vertices.count;i++) {
+  for (let i = 0; i < vertices.count; i++) {
     const u = vertices.getX(i);
-    vertices.setZ(i,.023*Math.sin(u*98)+.009*Math.sin(u*41+vertices.getY(i)*4));
+    vertices.setZ(i, .021 * Math.sin(u * 105) + .008 * Math.sin(u * 44 + vertices.getY(i) * 4));
   }
   curtain.computeVertexNormals();
-  const linen = new THREE.Mesh(curtain,material('#e7e5df',.93));
-  linen.position.set(...scanPlace(entry+.281,curtainY,floorZ+.98));
-  linen.rotation.y = Math.PI/2;
+  const linen = new THREE.Mesh(curtain, material('#eceae4', .92));
+  linen.position.set(...scanPlace(shower.xStart + .19, shower.yStart + .025, floorZ + 1.03));
   enclosure.add(linen);
 
+  // Vanity, sculpted oval sink, faucet, frameless mirror, soap shelf, outlet, thermostat, wastebasket
   const sink = new THREE.Group();
-  sink.position.set(...scanPlace(vanity.x,vanity.y,floorZ));
-  sink.rotation.y = -Math.PI/2;
+  sink.position.set(...scanPlace(vanity.x, vanity.y, floorZ));
+  sink.rotation.y = -Math.PI / 2;
   root.add(sink);
-  const vW = vanity.width*.98, vD = vanity.depth*.98, top = vanity.height*.98;
-  rounded(sink,vW-.026,top-.119,vD-.016,0,(top-.119)/2,0,doorPaint,.011);
-  for (const x of [-1,1]) box(sink,.057,.110,vD-.016,x*(vW-.078)/2,top-.065,0,doorPaint);
-  for (const z of [-1,1]) box(sink,vW-.06,.110,.051,0,top-.065,z*(vD-.066)/2,doorPaint);
-  box(sink,vW,top*.085,vD,0,top*.037,.004,doorPaint);
-  for (const x of [-vW/4,vW/4]) {
-    rounded(sink,vW/2-.018,top-.158,.026,x,(top+.04)/2,-vD/2-.002,white,.009);
-    box(sink,vW/2-.077,top-.225,.012,x,top/2,-vD/2-.018,doorPaint);
-    const pull = new THREE.Mesh(new THREE.SphereGeometry(.011,12,8),hardware);
-    pull.position.set(x*.32,top-.151,-vD/2-.032);
+  const vW = vanity.width * .98, vD = vanity.depth * .98, top = vanity.height * .98;
+  rounded(sink, vW - .026, top - .119, vD - .016, 0, (top - .119) / 2, 0, doorPaint, .011);
+  for (const x of [-1, 1]) box(sink, .057, .110, vD - .016, x * (vW - .078) / 2, top - .065, 0, doorPaint);
+  for (const z of [-1, 1]) box(sink, vW - .06, .110, .051, 0, top - .065, z * (vD - .066) / 2, doorPaint);
+  box(sink, vW, top * .085, vD, 0, top * .037, .004, doorPaint);
+  for (const x of [-vW / 4, vW / 4]) {
+    rounded(sink, vW / 2 - .018, top - .158, .026, x, (top + .04) / 2, -vD / 2 - .002, white, .009);
+    box(sink, vW / 2 - .077, top - .225, .012, x, top / 2, -vD / 2 - .018, doorPaint);
+    const pull = new THREE.Mesh(new THREE.SphereGeometry(.011, 12, 8), hardware);
+    pull.position.set(x * .32, top - .151, -vD / 2 - .032);
     sink.add(pull);
   }
   const counter = new THREE.Shape();
-  counter.moveTo(-vW/2,-vD/2);counter.lineTo(vW/2,-vD/2);counter.lineTo(vW/2,vD/2);counter.lineTo(-vW/2,vD/2);counter.closePath();
+  counter.moveTo(-vW / 2, -vD / 2); counter.lineTo(vW / 2, -vD / 2); counter.lineTo(vW / 2, vD / 2); counter.lineTo(-vW / 2, vD / 2); counter.closePath();
   const hole = new THREE.Path();
-  hole.absellipse(0,.022,.198,.147,0,Math.PI*2,true);
+  hole.absellipse(0, .022, .198, .147, 0, Math.PI * 2, true);
   counter.holes.push(hole);
-  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(counter,{ depth:.027, bevelEnabled:false, curveSegments:28 }),white);
-  slab.rotation.x = -Math.PI/2;
-  slab.position.y = top-.022;
+  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(counter, { depth: .027, bevelEnabled: false, curveSegments: 28 }), white);
+  slab.rotation.x = -Math.PI / 2;
+  slab.position.y = top - .022;
   sink.add(slab);
-  const basin = new THREE.Mesh(new THREE.LatheGeometry([[.020,-.098],[.063,-.092],[.115,-.068],[.155,-.035],[.198,0]].map(([r,h])=>new THREE.Vector2(r,h)),44),white);
+  const basin = new THREE.Mesh(new THREE.LatheGeometry([[.020, -.098], [.063, -.092], [.115, -.068], [.155, -.035], [.198, 0]].map(([r, h]) => new THREE.Vector2(r, h)), 44), white);
   basin.scale.z = .74;
-  basin.position.set(0,top+.004,-.022);
+  basin.position.set(0, top + .004, -.022);
   sink.add(basin);
-  const drain = new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.004,18),hardware);
-  drain.position.set(0,top-.09,-.022);
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .004, 18), hardware);
+  drain.position.set(0, top - .09, -.022);
   sink.add(drain);
-  between(sink,[0,top,.171],[0,top+.100,.157],.014,hardware);
-  between(sink,[0,top+.100,.157],[0,top+.083,.069],.013,hardware);
-  for (const x of [-.086,.086]) between(sink,[x,top,.169],[x,top+.035,.169],.017,hardware);
-  commonPart(sinkWall,.028,.72,.595,[vanity.x,vanityWall+.016,floorZ+1.46],white);
-  commonPart(sinkWall,.014,.681,.556,[vanity.x,vanityWall+.037,floorZ+1.46],material('#899b9c',.16));
-  commonPart(sinkWall,.118,.028,.324,[vanity.x,vanityWall+.062,floorZ+1.04],white,.008);
-  commonPart(sinkWall,.027,.082,.047,[1.77,vanityWall+.018,floorZ+1.04],white);
-  for (const h of [1.021,1.053]) commonPart(sinkWall,.014,.014,.023,[1.77,vanityWall+.033,floorZ+h],material('#7b8481'));
+  between(sink, [0, top, .171], [0, top + .100, .157], .014, hardware);
+  between(sink, [0, top + .100, .157], [0, top + .083, .069], .013, hardware);
+  for (const x of [-.086, .086]) between(sink, [x, top, .169], [x, top + .035, .169], .017, hardware);
 
+  // Mirror + toothbrush shelf + GFCI outlet between vanity and toilet + thermostat
+  commonPart(sinkWall, .014, .74, .58, [vanity.x, vanityWall + .018, floorZ + 1.48], material('#9cb1b5', .12, .35));
+  commonPart(sinkWall, .11, .024, .31, [vanity.x, vanityWall + .055, floorZ + 1.04], white, .008);
+  commonPart(sinkWall, .022, .082, .048, [1.78, vanityWall + .016, floorZ + 1.06], white);
+  commonPart(sinkWall, .022, .11, .072, [1.13, vanityWall + .018, floorZ + 1.24], white);
+  commonPart(root, .18, .25, .21, [1.78, vanityWall + .14, floorZ + .125], material('#5a5d5b', .75), .01);
+
+  // Toilet on sinkWall (vanityWall)
   const wc = new THREE.Group();
-  wc.position.set(...scanPlace(toilet.x,toilet.y,floorZ));
-  wc.rotation.y = -Math.PI/2;
+  wc.position.set(...scanPlace(toilet.x, toilet.y, floorZ));
+  wc.rotation.y = -Math.PI / 2;
   root.add(wc);
-  rounded(wc,.286,.244,.364,0,.122,-.062,white,.031);
-  const profile = [[.08,.155],[.125,.188],[.184,.283],[.197,.344],[.194,.364],[.155,.366],[.143,.322],[.105,.249],[.053,.217],[.025,.217]];
-  const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),52),white);
+  rounded(wc, .286, .244, .364, 0, .122, -.062, white, .031);
+  const profile = [[.08, .155], [.125, .188], [.184, .283], [.197, .344], [.194, .364], [.155, .366], [.143, .322], [.105, .249], [.053, .217], [.025, .217]];
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 52), white);
   bowl.scale.z = 1.21;
   bowl.position.z = -.139;
   wc.add(bowl);
-  const seat = new THREE.Mesh(new THREE.TorusGeometry(.172,.018,14,56),white);
-  seat.rotation.x = -Math.PI/2;
+  const seat = new THREE.Mesh(new THREE.TorusGeometry(.172, .018, 14, 56), white);
+  seat.rotation.x = -Math.PI / 2;
   seat.scale.y = 1.19;
-  seat.position.set(0,.371,-.14);
+  seat.position.set(0, .371, -.14);
   wc.add(seat);
-  rounded(wc,.441,.315,.181,0,.573,.246,white,.031);
-  rounded(wc,.454,.039,.191,0,.731,.243,white,.012);
-  rounded(wc,.327,.348,.026,0,.544,.133,white,.013).rotation.x = -.11;
-  box(wc,.040,.016,.015,-.15,.646,.151,hardware);
+  rounded(wc, .441, .315, .181, 0, .573, .246, white, .031);
+  rounded(wc, .454, .039, .191, 0, .731, .243, white, .012);
+  rounded(wc, .327, .348, .026, 0, .544, .133, white, .013).rotation.x = -.11;
+  box(wc, .040, .016, .015, -.15, .646, .151, hardware);
 
-  const towelY = .60;
-  for (const y of [towelY-.265,towelY+.265]) commonPart(backWall,.055,.07,.074,[back-.035,y,floorZ+1.085],white,.009);
-  between(backWall,scanPlace(back-.071,towelY-.26,floorZ+1.085),scanPlace(back-.071,towelY+.26,floorZ+1.085),.010,material('#929d9a',.25));
-  commonPart(backWall,.63,.104,.12,[back-.063,.44,floorZ+.052],white,.009);
-  for (let i=0;i<10;i++) commonPart(backWall,.041,.015,.010,[back-.126,.163+i*.056,floorZ+.082],material('#68706a'));
-  commonPart(backWall,.13,.104,.09,[back-.047,.442,floorZ+.52],white,.013);
-  commonPart(root,.375,.012,.445,[back-.275,.707,floorZ+.010],material('#4d514a',.94),.004);
+  // Towel bar, baseboard heater, TP holder on backWall, and bath mat in front of shower curb
+  const towelY = .52;
+  for (const y of [towelY - .24, towelY + .24]) commonPart(backWall, .055, .07, .074, [back - .035, y, floorZ + 1.14], white, .009);
+  between(backWall, scanPlace(back - .071, towelY - .235, floorZ + 1.14), scanPlace(back - .071, towelY + .235, floorZ + 1.14), .010, material('#cbd5d6', .15));
+  commonPart(backWall, .58, .104, .12, [back - .063, .46, floorZ + .052], white, .009);
+  for (let i = 0; i < 9; i++) commonPart(backWall, .041, .015, .010, [back - .126, .20 + i * .058, floorZ + .082], material('#68706a'));
+  commonPart(backWall, .13, .104, .09, [back - .047, .46, floorZ + .52], white, .013);
+  commonPart(root, .42, .012, .56, [1.96, .84 - .28, floorZ + .008], material('#5a5d56', .95), .004);
+  enableShadows(root, true, true);
   return { root, entryWall, backWall, sinkWall, showerWall, captured };
 }
 
 export function bathProducts(key) {
-  const { floorZ, toilet, envelope } = bath;
+  const { floorZ, toilet, envelope, shower } = bath;
   if (key === 'bath-shelves' || key === 'bath-cabinet') {
     const closed = key === 'bath-cabinet';
     const item = interactiveGroup(closed ? 'Slim oak wall cabinet' : 'Over-toilet shelves');
     const frame = new THREE.Group();
-    frame.position.set(...scanPlace(toilet.x,envelope.vanityWall+.083,floorZ+1.235));
-    frame.rotation.y = -Math.PI/2;
+    frame.position.set(...scanPlace(toilet.x, envelope.vanityWall + .088, floorZ + 1.24));
+    frame.rotation.y = -Math.PI / 2;
     item.add(frame);
     const width = unit(18), depth = unit(6), height = unit(closed ? 37 : 30);
-    const finish = material(closed ? '#785b40' : '#363a35',.65);
+    const finish = material(closed ? '#7e6043' : '#2c302c', .58);
     if (closed) {
-      rounded(frame,width,height,depth,0,height/2,0,finish,.004);
-      box(frame,width-.009,height-.01,.017,0,height/2,-depth/2-.003,material('#816447'));
-      box(frame,.039,.008,.021,width*.37,.034,-depth/2-.006,material('#5a4331'));
+      rounded(frame, width, height, depth, 0, height / 2, 0, finish, .004);
+      box(frame, width - .009, height - .01, .017, 0, height / 2, -depth / 2 - .003, material('#8b6d4e', .56));
+      box(frame, .039, .008, .021, width * .37, .034, -depth / 2 - .006, material('#5a4331'));
     } else {
-      for (const x of [-1,1]) for (const z of [-1,1]) box(frame,.016,height,.016,x*(width-.016)/2,height/2,z*(depth-.016)/2,finish);
-      for (const h of [.031,.375,height-.012]) {
-        box(frame,width,.017,.019,0,h,-depth/2+.010,finish);
-        box(frame,width,.017,.019,0,h,depth/2-.010,finish);
+      for (const x of [-1, 1]) for (const z of [-1, 1]) box(frame, .016, height, .016, x * (width - .016) / 2, height / 2, z * (depth - .016) / 2, finish);
+      for (const h of [.031, .375, height - .012]) {
+        box(frame, width, .017, .019, 0, h, -depth / 2 + .010, finish);
+        box(frame, width, .017, .019, 0, h, depth / 2 - .010, finish);
       }
-      for (const h of [.033,.375]) box(frame,width-.024,.015,depth-.012,0,h,0,finish);
-      const linen = material('#c4bdac',.91);
-      for (let i=0;i<2;i++) rounded(frame,.204,.034,.123,-.075,.060+i*.032,0,linen,.009);
-      rounded(frame,.105,.111,.097,.122,.097,-.012,material('#82795d'),.012);
+      for (const h of [.033, .375]) box(frame, width - .024, .015, depth - .012, 0, h, 0, finish);
+      const linen = material('#cfc8b7', .91);
+      for (let i = 0; i < 2; i++) rounded(frame, .204, .034, .123, -.075, .060 + i * .032, 0, linen, .009);
+      rounded(frame, .105, .111, .097, .122, .097, -.012, material('#8d8366'), .012);
     }
-    return [item];
+    return [enableShadows(item, true, true)];
   }
   if (key === 'bath-wall') {
     const caddy = interactiveGroup('Shower basket');
     const hooks = interactiveGroup('Suction hooks');
-    const polymer = material('#e7e7df',.46);
-    const inside = envelope.back-.11;
-    const showerY = bath.shower.y;
-    commonPart(caddy,.286,.018,.124,[inside,showerY,floorZ+1.09],polymer);
-    for (const x of [inside-.055,inside+.057]) commonPart(caddy,.286,.058,.012,[x,showerY,floorZ+1.12],polymer);
-    for (const y of [showerY-.137,showerY+.137]) commonPart(caddy,.012,.058,.115,[inside,y,floorZ+1.12],polymer);
-    for (const y of [.64,.76]) {
-      const disk = new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.014,18),polymer);
-      disk.rotation.x = Math.PI/2;
-      disk.position.set(...scanPlace(envelope.back-.019,y,floorZ+1.45));
+    const polymer = material('#eae9e1', .42);
+    const inside = shower.xEnd - .10;
+    const showerY = (shower.yStart + shower.yEnd) / 2;
+    commonPart(caddy, .286, .018, .124, [inside, showerY, floorZ + 1.09], polymer);
+    for (const x of [inside - .055, inside + .057]) commonPart(caddy, .286, .058, .012, [x, showerY, floorZ + 1.12], polymer);
+    for (const y of [showerY - .137, showerY + .137]) commonPart(caddy, .012, .058, .115, [inside, y, floorZ + 1.12], polymer);
+    for (const y of [.44, .56]) {
+      const disk = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .014, 18), polymer);
+      disk.rotation.x = Math.PI / 2;
+      disk.position.set(...scanPlace(envelope.back - .019, y, floorZ + 1.45));
       hooks.add(disk);
-      commonPart(hooks,.014,.028,.021,[envelope.back-.034,y,floorZ+1.435],polymer);
+      commonPart(hooks, .014, .028, .021, [envelope.back - .034, y, floorZ + 1.435], polymer);
     }
-    return [caddy,hooks];
+    return [enableShadows(caddy), enableShadows(hooks)];
   }
   return [];
 }
