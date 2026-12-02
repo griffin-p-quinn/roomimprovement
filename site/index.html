@@ -9,17 +9,25 @@
   <script defer src="assets/layouts.js"></script>
   <script defer src="assets/viewer.js"></script>
 </head>
-<body>
+<body class="radix-themes dark" data-is-root-theme="true" data-accent-color="bronze" data-gray-color="olive" data-radius="medium" data-scaling="100%">
   <header class="site-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Apartment Study</strong><span>Boston room planner</span></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Apartment Study</strong></div>
     <nav class="room-switch" aria-label="Select a room">
       <button type="button" data-room="bedroom" aria-pressed="true">Bedroom</button>
       <button type="button" data-room="living" aria-pressed="false">Living room</button>
       <button type="button" data-room="bath" aria-pressed="false">Bathroom</button>
     </nav>
-    <div class="header-note" id="source-status">Interactive room study</div>
+    <div class="header-note" id="source-status">Reconstructed views</div>
   </header>
   <main class="workspace">
+    <section class="presentation" aria-labelledby="layout-title">
+      <div class="presentation-copy">
+        <p id="layout-group" class="group-label"></p>
+        <h1 id="layout-title">Between the windows</h1>
+        <p id="description"></p>
+      </div>
+      <button type="button" id="turn-shortcut" class="rt-BaseButton rt-Button rt-r-size-3 rt-variant-solid rt-high-contrast turn-shortcut" hidden><span aria-hidden="true">▸</span> See the bed move</button>
+    </section>
     <aside class="scenarios panel" aria-label="Room layouts">
       <div class="scenarios-head"><h2 id="options-title">Bedroom layouts</h2></div>
       <div id="filters" class="filters" role="group" aria-label="Filter layouts">
@@ -31,7 +39,7 @@
     </aside>
     <section id="viewer" class="viewer panel" aria-labelledby="layout-title">
       <div class="viewer-heading">
-        <div><div id="layout-group" class="group-label"></div><h1 id="layout-title">Between the windows</h1><button type="button" id="turn-shortcut" class="turn-shortcut" hidden>▶ See the bed move</button></div>
+        <strong id="viewer-label">Room view</strong>
         <div class="seg main-tabs" role="group" aria-label="View type">
           <button type="button" data-tab="3d" aria-pressed="true">3D</button>
           <button type="button" data-tab="plan" aria-pressed="false">Floor plan</button>
@@ -72,7 +80,7 @@
           <h2 id="product-title"></h2>
           <div class="product-row"><strong id="product-price"></strong><span id="product-size"></span></div>
           <p id="product-note"></p>
-          <a id="product-buy" target="_blank" rel="noopener noreferrer">View listing ↗</a>
+          <a id="product-buy" class="rt-BaseButton rt-Button rt-r-size-2 rt-variant-solid rt-high-contrast" target="_blank" rel="noopener noreferrer">View listing ↗</a>
           <small>Price snapshot · Dec 2, 2026. Confirm stock and delivery.</small>
         </section>
       </div>
@@ -88,15 +96,14 @@
     </section>
     <aside class="side" aria-label="Layout details and viewpoints">
       <section class="panel details" aria-labelledby="details-title">
-        <h2 id="details-title">Layout at a glance</h2>
-        <p id="description"></p>
+        <h2 id="details-title">Clearances</h2>
         <dl id="stats"></dl>
         <p id="fit-note" class="fit-note"></p>
       </section>
       <section class="panel move-guide" id="move-guide" aria-labelledby="move-title" hidden>
         <h2 id="move-title">Can the bed make the turn?</h2>
         <p id="move-clear"></p>
-        <button type="button" id="preview-turn" class="control primary">Watch the frame turn</button>
+        <button type="button" id="preview-turn" class="rt-BaseButton rt-Button rt-r-size-2 rt-variant-soft">Watch the frame turn</button>
       </section>
       <section id="shopping" class="panel shopping" aria-labelledby="shopping-title" hidden>
         <h2 id="shopping-title">Shop this option</h2>

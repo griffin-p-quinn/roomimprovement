@@ -373,7 +373,7 @@ function viewpoints(layout, model) {
     else storage = [world(u + width * 0.84, Math.min(64, v + depth + 29), 49), world(u + width / 2, v + depth / 2, 22), 50];
   }
   return [
-    [overview, [1.75, 0.40, 1.38], 44],
+    [overview, [1.75, layout.turn ? 0.62 : 0.40, 1.38], layout.turn ? 47 : 44],
     [world(8, 61, 59), world(75, 59, 27), 60],
     [model.bed[0], model.bed[1], 57],
     [deskEye, deskTarget, 54],
@@ -835,6 +835,7 @@ function showDetails() {
   $('layout-group').textContent = p.badge || p.group;
   $('layout-group').classList.toggle('caption-strong', Boolean(p.closetConflicts?.length));
   $('description').textContent = p.description;
+  $('details-title').textContent = room() === 'bedroom' ? 'Layout measurements' : 'At a glance';
   $('fit-note').textContent = [p.note,
     !p.turn && p.closetConflicts?.length ? `Closet reserve overlaps: ${p.closetConflicts.join(', ')}.` : '',
     p.hamperConflicts?.length ? `Current hamper spot overlaps: ${p.hamperConflicts.join(', ')}.` : '',
@@ -897,6 +898,7 @@ function setTab(name) {
   if (name !== 'plan') stopTurn();
   if (state.tab === '3d' && name !== '3d') flight = null;
   state.tab = name;
+  $('viewer-label').textContent = { '3d': 'Room view', plan: 'Measured plan', renders: 'Blender images' }[name];
   const spatial = name === '3d';
   $('viewport').hidden = !spatial;
   $('shop-markers').hidden = !spatial;
@@ -1054,7 +1056,7 @@ document.addEventListener('keydown', (e) => {
 
 const startLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
 state.selected = options.find((item) => item.key === startLayout) || state.selected;
-if (published) $('source-status').textContent = 'Interactive room study';
+if (published) $('source-status').textContent = 'Reconstructed views';
 showRoomNav();
 layoutList();
 showDetails();
