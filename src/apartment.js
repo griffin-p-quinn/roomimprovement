@@ -50,8 +50,8 @@ const previous = 'The Blender images show the earlier study. The interactive lay
 const windowLayout = {
   key: 'window-bed', room: 'bedroom', base: 'current', name: 'Between the windows', group: 'Rearrangements', badge: 'Bed rotated 90°',
   description: 'Center the existing bed’s headboard between the two windows and turn the full desk into the far window nook. Move the oak dresser to the entry-side wall.',
-  stats: [['3.9 in', 'Tightest wall margin during the turn'], ['19.4 in', 'Between bed and desk, chair tucked'], ['23.2 in', 'At the foot of the bed']],
-  note: 'The frame can turn in the cleared model. The chair can reach the bed when pulled back, and the bed enters the closet’s 20 in planning reserve. Test both in place. Also check AC airflow at the headboard and entry-door clearance at the moved dresser.',
+  stats: [['3.9 in', 'Tightest wall margin during the turn'], ['19.4 in', 'Bed frame to desk edge'], ['1.8 in', 'Bed frame to tucked chair'], ['23.2 in', 'At the foot of the bed']],
+  note: 'The frame can turn in the cleared model. The chair blocks through-passage on the desk side and can hit the bed when pulled back. The bed enters the closet’s 20 in planning reserve. Test both in place, plus AC airflow and the entry door near the moved dresser.',
   renderKey: 'window-bed', renderNote: 'Blender views of the scan-aligned reconstruction. TV mounting and the remodeled closet-door swing are estimates.',
   shopping: [mount], turn: windowStudy, tvType: 'opposite-wall', tv: windowStudy.tv,
 };
