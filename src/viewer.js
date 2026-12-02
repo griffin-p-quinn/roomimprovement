@@ -1,0 +1,1064 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { closet, commonViewpoints, products, regions, reviseOptions } from './apartment.js';
+import { animateSwitch, bathProducts, livingObjects, makeCloset, modeledLiving, placePivot, playSwitch, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+
+const $ = (id) => document.getElementById(id);
+const all = (query) => [...document.querySelectorAll(query)];
+const data = window.roomData;
+const published = document.documentElement.dataset.published === 'true';
+const options = reviseOptions(data.options);
+const original = options.find(({ key }) => key === 'current');
+const assets = new URL('assets/', document.baseURI);
+const asset = (name) => {
+  const embedded = $(`image-${name}`);
+  return embedded ? `data:image/webp;base64,${embedded.textContent}` : new URL(name, assets).href;
+};
+const inches = 0.0254;
+const world = (u, v, z) => [u * inches, z * inches, v * inches];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
+const room = () => state.selected.room;
+const steps = () => published && room() === 'bath' ? ['Overview', 'Front', 'Detail'] : regions[room()].steps;
+
+window.roomPayloads = Object.create(null);
+const models = new Map();
+const building = new Map();
+const pending = new Map();
+const decoded = new Map();
+const roomScans = new Map();
+const shellWalls = new Map();
+const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
+let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom;
+let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight;
+let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
+let doorAngle = 1;
+
+function scriptPayload(key) {
+  if (pending.has(key)) return pending.get(key);
+  const embedded = $(`asset-${key}`);
+  if (embedded) return Promise.resolve(embedded.textContent);
+  const promise = new Promise((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.src = asset(`${key}.data.js`);
+    tag.onload = () => {
+      tag.remove();
+      const encoded = window.roomPayloads[key];
+      if (!encoded) return reject(new Error(`Missing ${key} data`));
+      delete window.roomPayloads[key];
+      resolve(encoded);
+    };
+    tag.onerror = () => { tag.remove(); reject(new Error(`Could not open ${key} data`)); };
+    document.head.append(tag);
+  });
+  pending.set(key, promise);
+  promise.catch(() => pending.delete(key));
+  return promise;
+}
+
+const array = (encoded, Type) => new Type(Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)).buffer);
+const meters = (encoded) => Float32Array.from(array(encoded, Int16Array), (mm) => mm * 0.001);
+
+function payload(key) {
+  if (!decoded.has(key)) {
+    const promise = scriptPayload(key).then(async (encoded) => {
+      const stream = new Blob([array(encoded, Uint8Array)]).stream();
+      return new Response(stream.pipeThrough(new DecompressionStream('gzip'))).json();
+    });
+    decoded.set(key, promise);
+    promise.catch(() => decoded.delete(key));
+  }
+  return decoded.get(key);
+}
+
+function geometry(pos, indices, normal) {
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(meters(pos), 3));
+  if (indices) geom.setIndex(new THREE.BufferAttribute(array(indices, Uint32Array), 1));
+  if (normal) geom.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(array(normal, Int8Array), (x) => x / 127), 3));
+  geom.computeBoundingSphere();
+  return geom;
+}
+
+function makeModel(parts, isShell = false) {
+  const root = new THREE.Group();
+  const groups = new Map();
+  const materials = new Map();
+  for (const [layer, name, material, rgb, roughness, pos, normal, indices] of parts) {
+    const groupKey = isShell ? layer : name;
+    if (!groups.has(groupKey)) {
+      const group = new THREE.Group();
+      group.name = groupKey;
+      root.add(group);
+      groups.set(groupKey, group);
+      if (isShell) shellWalls.set(layer, group);
+    }
+    if (!materials.has(material)) {
+      const color = new THREE.Color().setRGB(...rgb);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.02, side: THREE.DoubleSide });
+      if (material === 'Daylit window') {
+        mat.emissive.setRGB(0.19, 0.25, 0.29);
+        mat.emissiveIntensity = 0.45;
+      }
+      materials.set(material, mat);
+    }
+    const mesh = new THREE.Mesh(geometry(pos, indices, normal), materials.get(material));
+    mesh.name = name;
+    mesh.userData.item = name;
+    groups.get(groupKey).add(mesh);
+  }
+  return root;
+}
+
+async function layoutModel(key) {
+  if (models.has(key)) return models.get(key);
+  if (building.has(key)) return building.get(key);
+  const option = options.find((p) => p.key === key);
+  const build = (async () => {
+    const bedroom = option.room === 'bedroom';
+    let root, bed;
+    if (bedroom) {
+      const [model, baseline] = await Promise.all([payload(option.base || key), payload('current')]);
+      const useOriginalTv = option.tvType === 'existing';
+      const omitTv = useOriginalTv || ['floor','opposite-wall'].includes(option.tvType);
+      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && (!omitTv || name !== 'TV & support') && (key !== 'remove-oak' || name !== 'Existing oak dresser'));
+      parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
+      root = makeModel(parts);
+      bed = model.bed;
+      if (option.tvType === 'floor') root.add(...tvPedestal(option.tv));
+    } else {
+      root = new THREE.Group();
+      if (key === 'living-reset' || key === 'living-ottoman') root.add(...livingObjects(key));
+      if (published && option.room === 'bath') root.add(...bathProducts(key));
+    }
+    root.children.forEach(placePivot);
+    if (option.turn) {
+      windowBedroom(root, option);
+      bed = [world(62.75,15,42),world(66,104,46)];
+    }
+    root.visible = false;
+    scene.add(root);
+    const result = { root, bed };
+    models.set(key, result);
+    return result;
+  })();
+  building.set(key, build);
+  try { return await build; } finally { building.delete(key); }
+}
+
+function buildScan(d) {
+  const mesh = new THREE.Group();
+  const points = new THREE.Group();
+  const meshGroups = new Map();
+  const pointGroups = new Map();
+  for (let i = 0; i < scanWalls.length; i++) {
+    meshGroups.set(i, new THREE.Group());
+    pointGroups.set(i, new THREE.Group());
+    mesh.add(meshGroups.get(i));
+    points.add(pointGroups.get(i));
+  }
+  const loader = new THREE.TextureLoader();
+  for (const part of d.parts) {
+    const map = loader.load(`data:image/jpeg;base64,${part.texture}`, () => draw());
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.flipY = false;
+    map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 6);
+    const material = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, toneMapped: false });
+    for (const [key, indices] of Object.entries(part.layers)) {
+      const geo = geometry(part.positions, indices);
+      geo.setAttribute('uv', new THREE.BufferAttribute(array(part.uv, Float32Array), 2));
+      meshGroups.get(Number(key)).add(new THREE.Mesh(geo, material));
+    }
+  }
+  const pointMaterial = new THREE.PointsMaterial({ size: pointRadius(), vertexColors: true, toneMapped: false });
+  const lut = Float32Array.from({ length: 256 }, (_, i) => new THREE.Color().setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r);
+  for (const [key, [pos, color]] of Object.entries(d.cloud)) {
+    const geo = geometry(pos);
+    geo.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(array(color, Uint8Array), (i) => lut[i]), 3));
+    pointGroups.get(Number(key)).add(new THREE.Points(geo, pointMaterial));
+  }
+  mesh.visible = points.visible = false;
+  scene.add(mesh, points);
+  return { mesh, points, meshGroups, pointGroups, pointMaterial, count: d.count };
+}
+
+function buildGhost(key, model) {
+  if (ghostKey === key) return;
+  if (ghost) {
+    ghost.traverse((o) => { if (o.isMesh) o.material.dispose(); });
+    ghost.removeFromParent();
+  }
+  ghost = model.root.clone(true);
+  ghostKey = key;
+  ghost.traverse((o) => {
+    if (!o.isMesh) return;
+    const color = o.material.color.clone().lerp(new THREE.Color('#9de2bd'), 0.45);
+    o.material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false, toneMapped: false });
+    o.renderOrder = 3;
+  });
+  scene.add(ghost);
+}
+
+function pointRadius() { return 0.008 + 0.006 * state.pointSize; }
+
+function init3D() {
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (error) {
+    gpuError = true;
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  $('viewport').append(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(45, 1, 0.028, 40);
+  camera.position.set(4.6, 3.8, 4.8);
+  const hemisphere = new THREE.HemisphereLight('#f6fcfb', '#706353', 1.8);
+  const key = new THREE.DirectionalLight('#fff2d9', 1.8);
+  key.position.set(0.3, 6.1, 4.8);
+  const fill = new THREE.DirectionalLight('#d5e7f0', 0.82);
+  fill.position.set(4.6, 2.7, -3.2);
+  scene.add(hemisphere, key, fill);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(1.71, 0.42, 1.35);
+  controls.minDistance = 0.33;
+  controls.maxDistance = 10;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.14;
+  controls.enablePan = true;
+  controls.update();
+  controls.addEventListener('start', () => { flight = null; });
+  renderer.domElement.addEventListener('pointerdown', (e) => { pointerStart = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', inspect);
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    showStatus('3D context lost. Floor plan and Renders are available.');
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', syncScene);
+  requestAnimationFrame(loop);
+}
+
+function inspect(event) {
+  if ((state.mode !== 'layout' && !state.overlay) || movement || event.button !== 0 || !pointerStart || Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]) > 5) return;
+  const model = models.get(state.selected.key);
+  if (!model || presented?.key !== state.selected.key) return;
+  const bounds = renderer.domElement.getBoundingClientRect();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2), camera);
+  const candidates = ray.intersectObject(model.root, true);
+  clearHighlight();
+  closeProduct();
+  if (!candidates.length) return;
+  const first = candidates[0];
+  const walls = shell?.visible ? ray.intersectObject(shell, true).filter(({ object }) => object.parent.visible) : [];
+  if (walls.length && walls[0].distance + 0.006 < first.distance) return;
+  selectedMesh = first.object.userData.item;
+  const group = model.root.children.find((o) => o.name === selectedMesh);
+  if (!group) return;
+  highlight = new THREE.BoxHelper(group, '#88d5aa');
+  highlight.material.depthTest = false;
+  highlight.material.transparent = true;
+  highlight.material.opacity = 0.68;
+  highlight.renderOrder = 10;
+  scene.add(highlight);
+  sourceLabel();
+  const shop = state.selected.shopping.find(({ mesh }) => mesh === selectedMesh);
+  if (shop) showProduct(shop.id, event);
+}
+
+function clearHighlight() {
+  if (highlight) {
+    highlight.removeFromParent();
+    highlight.geometry.dispose();
+    highlight.material.dispose();
+    highlight = null;
+  }
+  selectedMesh = null;
+  sourceLabel();
+}
+
+function sourceLabel() {
+  const layout = {
+    bedroom: 'Reconstructed layout · Click a new item',
+    living: published ? 'Reconstructed living room · Click an upgrade' : 'Polycam scan · Click an upgrade',
+    bath: 'Product previews · Placement to be measured',
+  }[room()];
+  $('source-label').textContent = selectedMesh || ({ layout, scan: 'Textured Polycam scan', points: scans ? `${scans.count.toLocaleString()} scan-derived points` : 'Scan-derived points' })[state.mode];
+}
+
+function applyCutaway() {
+  const p = camera.position;
+  const hide = {
+    'bed-wall': p.z > 2.80,
+    'head-wall': p.x > 3.32,
+    'entry-wall': p.x < 0.045,
+    'window-wall': p.z < -0.08,
+    ceiling: p.y > 2.32,
+  };
+  for (const [key, object] of shellWalls) object.visible = !(state.cutaway && hide[key]);
+  if (closetModel) closetModel.hinge.visible = !(state.cutaway && hide['entry-wall']);
+  if (room() !== 'bedroom') {
+    hide['bed-wall'] = p.z > 5.56;
+    hide['head-wall'] = p.x < -5.82;
+    hide['entry-wall'] = p.x > -2.36;
+    hide['window-wall'] = p.z < 1.06;
+    hide.ceiling = p.y > 2.10;
+  }
+  if (livingRoom?.root.visible) {
+    livingRoom.side.visible = !state.cutaway || p.z < 5.55;
+    livingRoom.end.visible = !state.cutaway || p.x > -5.76;
+  }
+  if (scans) for (let i = 1; i < scanWalls.length; i++) {
+    const tableRemoved = i === 6 && presented?.key === 'living-ottoman' && state.mode === 'layout';
+    const visible = !tableRemoved && !(state.cutaway && hide[scanWalls[i]]);
+    scans.meshGroups.get(i).visible = visible;
+    scans.pointGroups.get(i).visible = visible;
+  }
+}
+
+function draw() {
+  if (renderer && state.tab === '3d') {
+    applyCutaway();
+    renderer.render(scene, camera);
+    projectMarkers();
+  }
+}
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (!renderer || state.tab !== '3d' || document.hidden) return;
+  if (movement && playSwitch(movement, now)) {
+    movement = null;
+    $('stage').dataset.motion = 'false';
+  }
+  if (closetModel?.root.visible) {
+    const end = Number(state.closetOpen);
+    doorAngle = reducedMotion.matches || Math.abs(end-doorAngle) < .002 ? end : THREE.MathUtils.lerp(doorAngle, end, .17);
+    swingCloset(closetModel, doorAngle);
+  }
+  if (flight) {
+    const t = Math.min(1, (now - flight.start) / flight.duration);
+    const smooth = t * t * (3 - 2 * t);
+    camera.position.lerpVectors(flight.eye, flight.endEye, smooth);
+    controls.target.lerpVectors(flight.target, flight.endTarget, smooth);
+    camera.fov = THREE.MathUtils.lerp(flight.fov, flight.endFov, smooth);
+    camera.updateProjectionMatrix();
+    if (t >= 1) flight = null;
+  }
+  controls.update();
+  draw();
+}
+
+function viewpoints(layout, model) {
+  const fit = Math.max(1, 1.12 / camera.aspect);
+  const overview = layout.turn ? [1.65 - 2.12*fit, .4 + 3.52*fit, 1.35 + 3.64*fit] : [1.75 + 2.60 * fit, 0.44 + 3.11 * fit, 1.38 + 3.72 * fit];
+  const desk = layout.parts.find((p) => p.type === 'desk').bounds;
+  const [du, dv, dw, dd] = desk;
+  const deskV = dv > 70 ? dv : dv + dd;
+  const deskEye = layout.turn ? world(86,91,54) : world(du + dw * 0.56, deskV + (dv > 70 ? -14 : 33), 52);
+  const deskTarget = world(du + dw * 0.55, dv + dd * 0.45, 35);
+  let storage;
+  if (layout.key === 'storage-bed') {
+    storage = [world(51, 65, 54), world(74, 76, 12), 50];
+  } else {
+    const key = layout.parts.find((p) => /tall|wide|costway|slim|drawer chest|oak dresser/i.test(p.name));
+    const [u, v, width, depth] = key?.bounds || [112, 1, 15, 30];
+    if (v > 64) storage = [world(Math.min(104, u + width * 0.65), Math.max(27, v - 31), 49), world(u + width / 2, v + depth / 2, 23), 53];
+    else if (u < 8 && depth > 25) storage = [world(49, 42, 50), world(u + width / 2, v + depth / 2, 26), 48];
+    else storage = [world(u + width * 0.84, Math.min(64, v + depth + 29), 49), world(u + width / 2, v + depth / 2, 22), 50];
+  }
+  return [
+    [overview, [1.75, 0.40, 1.38], 44],
+    [world(8, 61, 59), world(75, 59, 27), 60],
+    [model.bed[0], model.bed[1], 57],
+    [deskEye, deskTarget, 54],
+    storage,
+    [world(109, 44, 51), world(96, 2, 40), 49],
+    [world(69, 70, 57), world(23, 92, 20), 61],
+    [[1.73, 5.36 * fit, 1.34 + 0.004], [1.73, 0, 1.34], 42],
+  ];
+}
+
+function scanViewpoints(fallback) {
+  // The interior poses reproduce inspected camera positions in the source scan.
+  const place = (x, y, z) => [0.98 * (y - 2.7), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
+  return [
+    fallback[0],
+    [place(-1.03, 4.23, 0.41), place(-1.7, 2.69, -0.24), 65],
+    [place(-0.62, 5.9, 0.05), place(-2.9, 4.3, -0.35), 63],
+    [place(-1.67, 4.45, 0.33), place(-2.69, 3.54, -0.17), 55],
+    [place(-1.93, 4.53, 0.06), place(-2.45, 5.84, -0.68), 57],
+    [place(-1.46, 5.11, 0.25), place(-2.91, 5.19, -0.22), 51],
+    [place(-1.28, 4.60, .27), place(-.6, 3.20, -.36), 63],
+    fallback[7],
+  ];
+}
+
+function goToStep(immediate = false) {
+  if (!renderer || state.tab !== '3d') return;
+  const isBedroom = room() === 'bedroom';
+  const rawScan = isBedroom && state.mode !== 'layout' && !state.overlay;
+  const shown = rawScan ? original : state.selected;
+  const model = models.get(shown.key);
+  if (!model) return;
+  clearHighlight();
+  const poses = isBedroom ? viewpoints(shown, model) : published && room() === 'bath' ? [
+    [[.72,.68,1.28],[0,.31,0],39], [[0,.43,1.25],[0,.31,0],40], [[.55,.76,.76],[0,.33,0],47],
+  ] : commonViewpoints(room(), camera.aspect);
+  const [eye, target, fov] = (rawScan ? scanViewpoints(poses) : poses)[state.step];
+  const endEye = new THREE.Vector3(...eye);
+  const endTarget = new THREE.Vector3(...target);
+  if (immediate || reducedMotion.matches) {
+    flight = null;
+    camera.position.copy(endEye);
+    controls.target.copy(endTarget);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    controls.update();
+    draw();
+    return;
+  }
+  flight = { start: performance.now(), duration: 620, eye: camera.position.clone(), target: controls.target.clone(), fov: camera.fov, endEye, endTarget, endFov: fov };
+}
+
+function showStatus(message = '') {
+  $('stage-state').textContent = message;
+  $('stage-state').hidden = !message;
+}
+
+async function syncScene() {
+  const id = ++requested;
+  if (state.tab !== '3d') { showStatus(); return; }
+  if (gpuError) { showStatus(room() === 'bedroom' ? '3D is unavailable in this browser session. Use Floor plan.' : '3D is unavailable in this browser session. Shopping details are available below.'); return; }
+  const key = state.selected.key;
+  const mode = state.mode;
+  const isBedroom = room() === 'bedroom';
+  const scanKey = regions[room()].scan;
+  const useScan = !published && (!isBedroom || mode !== 'layout');
+  if (!models.has(key) || (isBedroom && !shell) || (useScan && !roomScans.has(scanKey))) {
+    showStatus(useScan ? 'Loading the Polycam scan…' : 'Loading layout…');
+  }
+  try {
+    const tasks = [layoutModel(key)];
+    if (isBedroom && !shell) tasks.push(payload('shell').then((d) => {
+      if (!shell) {
+        shell = makeModel(d.parts, true);
+        closetModel = makeCloset();
+        shell.add(closetModel.root);
+        scene.add(shell);
+      }
+    }));
+    if (published && room() === 'living' && !livingRoom) {
+      livingRoom = modeledLiving();
+      livingRoom.root.visible = false;
+      scene.add(livingRoom.root);
+    }
+    if (useScan && !roomScans.has(scanKey)) tasks.push(payload(scanKey).then((d) => {
+      if (!roomScans.has(scanKey)) roomScans.set(scanKey, buildScan(d));
+    }));
+    if (isBedroom && mode !== 'layout' && key !== 'current' && !models.has('current')) tasks.push(layoutModel('current'));
+    const [model] = await Promise.all(tasks);
+    if (id !== requested) return;
+    if (movement) {
+      playSwitch(movement, performance.now(), true);
+      movement = null;
+      $('stage').dataset.motion = 'false';
+    }
+    const previous = presented;
+    presented = { key, mode, room: room() };
+    if (state.animate && !reducedMotion.matches && previous?.room === room() && previous.key !== key && previous.mode === 'layout' && mode === 'layout') {
+      const old = options.find((p) => p.key === previous.key);
+      movement = animateSwitch(models.get(old.key), model, old, state.selected, performance.now());
+      scene.add(movement.outgoing);
+      playSwitch(movement, movement.now);
+      $('stage').dataset.motion = 'true';
+    }
+    for (const [k, m] of models) m.root.visible = mode === 'layout' && k === key;
+    if (shell) shell.visible = isBedroom && mode === 'layout';
+    if (livingRoom) {
+      livingRoom.root.visible = room() === 'living';
+      livingRoom.table.visible = key !== 'living-ottoman';
+    }
+    if (closetModel) {
+      closetModel.root.visible = isBedroom && mode === 'layout';
+      closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
+      swingCloset(closetModel, doorAngle);
+    }
+    scans = roomScans.get(scanKey);
+    for (const [name, part] of roomScans) {
+      part.mesh.visible = name === scanKey && useScan && mode !== 'points';
+      part.points.visible = name === scanKey && mode === 'points';
+      part.pointMaterial.size = pointRadius();
+    }
+    if (mode !== 'layout' && state.overlay) buildGhost(key, model);
+    if (ghost) ghost.visible = mode !== 'layout' && state.overlay;
+    showStatus();
+    resize();
+    goToStep(firstView || previous?.room !== room());
+    firstView = false;
+    sourceLabel();
+  } catch (error) {
+    if (id === requested) showStatus('Could not load the 3D data. Open index.html from the complete viewer folder.');
+    console.error(error);
+  }
+}
+
+function resize() {
+  if (renderer && state.tab === '3d') {
+    const bounds = $('viewport').getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    renderer.setSize(bounds.width, bounds.height, false);
+    camera.aspect = bounds.width / bounds.height;
+    camera.updateProjectionMatrix();
+  }
+  if (state.tab === 'plan') drawPlan();
+}
+
+function rounded(ctx, x, y, w, h, r = 4) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawPlan() {
+  const canvas = $('plan-canvas');
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const dpr = Math.min(devicePixelRatio, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.fillStyle = '#ecf1e7';
+  ctx.fillRect(0, 0, width, height);
+  const s = Math.min((width - 66) / 136.4, (height - 108) / 109.6);
+  const left = (width - 136.4 * s) / 2;
+  const top = (height - 109.6 * s) / 2 - 5;
+  const x = (u) => left + s * u;
+  const y = (v) => top + s * v;
+  const line = (u1, v1, u2, v2) => { ctx.beginPath(); ctx.moveTo(x(u1), y(v1)); ctx.lineTo(x(u2), y(v2)); ctx.stroke(); };
+  ctx.fillStyle = '#fffdf5';
+  ctx.strokeStyle = '#536d5c';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  data.room.forEach(([u, v], i) => i ? ctx.lineTo(x(u), y(v)) : ctx.moveTo(x(u), y(v)));
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#87aca3';
+  ctx.lineWidth = 4;
+  line(14.5, 0, 46, 0);
+  line(79.5, 0, 110, 0);
+  line(136.4, 64, 136.4, 96);
+  ctx.strokeStyle = '#ecf1e7';
+  line(0, 42, 0, 75);
+  line(16, 77, 16, 105);
+  const l = state.selected;
+  if (state.turn && l.turn) {
+    const { path, length, width, steps: descriptions } = l.turn;
+    const offset = state.turn.progress * (path.length-1);
+    const step = Math.min(path.length-2, Math.floor(offset));
+    const fraction = offset-step;
+    const [u,v,angle] = path[step].map((start,i) => THREE.MathUtils.lerp(start,path[step+1][i],fraction));
+    const [endU,endV] = path.at(-1);
+    ctx.strokeStyle = '#65816b';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([5,4]);
+    ctx.strokeRect(x(endU-width/2),y(endV-length/2),width*s,length*s);
+    for (let i = 1; i < path.length; i++) line(...path[i-1].slice(0,2), ...path[i].slice(0,2));
+    ctx.setLineDash([]);
+    ctx.save();
+    ctx.translate(x(u),y(v));
+    ctx.rotate(THREE.MathUtils.degToRad(angle));
+    const dimensions = [-(length*s)/2,-(width*s)/2,length*s,width*s];
+    rounded(ctx,...dimensions,3);
+    ctx.fillStyle = '#789080d9';
+    ctx.fill();
+    ctx.strokeStyle = '#365545';
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+    ctx.fillStyle = '#33483c';
+    ctx.fillRect((length/2-1.75)*s,-width*s/2,1.75*s,width*s);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 13px Segoe UI, sans-serif';
+    ctx.fillStyle = '#132c22';
+    ctx.fillText('82.4 × 59 in frame',0,0);
+    ctx.restore();
+    ctx.font = '700 10px Segoe UI, sans-serif';
+    ctx.fillStyle = '#435b4b';
+    ctx.textAlign = 'center';
+    ctx.fillText('Two windows',x(64),top-13);
+    ctx.textAlign = 'right';
+    ctx.fillText('Dashed outline marks the finished position',width-14,height-14);
+    $('turn-index').textContent = `Step ${step+1} of ${descriptions.length}`;
+    $('turn-step').textContent = descriptions[step];
+    return;
+  }
+  planHit = { left, top, scale: s };
+  canvas.dataset.clickable = String(l.parts.some((p) => p.product));
+  function fillRect(bounds, color, border) {
+    const [u, v, w, h] = bounds;
+    rounded(ctx, x(u), y(v), w * s, h * s, Math.min(4, s * 2));
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (border) { ctx.strokeStyle = border; ctx.lineWidth = 0.9; ctx.stroke(); }
+  }
+  for (const b of l.sweeps) {
+    const [u, v, w, h] = b;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#6c9679';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x(u), y(v), w * s, h * s);
+    ctx.setLineDash([]);
+  }
+  if (state.closetOpen) fillRect(closet.reserve, '#f5d7b1', '#b98140');
+  for (const p of l.parts) {
+    const colors = { bed: '#a7baaa', desk: '#d6b28d', chair: '#879488', storage: '#dbe6d8', 'dark-storage': '#91a498', bin: '#b9d0ba', hamper: '#dcc4a5', stand: '#8ea79b' };
+    fillRect(p.bounds, colors[p.type] || '#c8d4c6', '#687f6f');
+    const [u, v, w, h] = p.bounds;
+    ctx.font = `600 ${Math.max(9, Math.min(13, s * 3.3))}px Segoe UI, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#213c31';
+    if (ctx.measureText(p.name).width < w * s + 5) ctx.fillText(p.name, x(u + w / 2), y(v + h / 2));
+  }
+  const leaf = closet.width / 2;
+  const hingeV = closet.v + closet.width;
+  ctx.strokeStyle = '#ac6629';
+  ctx.lineWidth = 3;
+  if (state.closetOpen) {
+    const dx = leaf * Math.sin(Math.PI*.46);
+    const dy = leaf * Math.cos(Math.PI*.46);
+    line(closet.u, hingeV, closet.u + dx, hingeV - dy);
+    line(closet.u + dx, hingeV - dy, closet.u, hingeV - 2*dy);
+  } else {
+    line(closet.u, closet.v, closet.u, hingeV);
+  }
+  fillRect([data.ac[0], 0, data.ac[2], 5], '#bdd3cc', '#62887c');
+  ctx.font = '700 10px Segoe UI, sans-serif';
+  ctx.fillStyle = '#23473f';
+  ctx.fillText('AC', x(97), y(2.7));
+  const [u, v, , angle] = l.tv;
+  const a = angle * Math.PI / 180;
+  ctx.strokeStyle = '#283e34';
+  ctx.lineWidth = 2.7;
+  line(u - 17.25 * Math.cos(a), v + 17.25 * Math.sin(a), u + 17.25 * Math.cos(a), v - 17.25 * Math.sin(a));
+  ctx.fillText('TV', x(u), y(v) - 6.5);
+  ctx.save();
+  ctx.translate(left - 11, y(58));
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Entry', 0, 0);
+  ctx.restore();
+  ctx.fillText('Window wall', x(67), top - 13);
+  if (l.turn) {
+    ctx.strokeStyle = '#294d3d';
+    ctx.lineWidth = 1.25;
+    line(92.25,61,111.6,61);
+    line(92.25,59.8,92.25,62.2);
+    line(111.6,59.8,111.6,62.2);
+    ctx.fillText('19.4 in',x(101.925),y(58.5));
+    line(61.75,86.4,61.75,109.6);
+    line(60.55,86.4,62.95,86.4);
+    line(60.55,109.6,62.95,109.6);
+    ctx.fillText('23.2 in',x(71),y(98));
+  }
+  ctx.strokeStyle = '#284b3a';
+  ctx.lineWidth = 1.3;
+  line(0, 115, 24, 115);
+  line(0, 113.5, 0, 116.5);
+  line(24, 113.5, 24, 116.5);
+  ctx.fillText('24 in', x(12), y(119));
+  ctx.textAlign = 'right';
+  ctx.font = '600 10px Segoe UI, sans-serif';
+  ctx.fillStyle = '#425c50';
+  ctx.fillText('Dashed: drawer pull  ·  Amber: estimated closet reserve', width - 15, height - 13);
+}
+
+function press(group, property, value) {
+  for (const button of all(group)) button.setAttribute('aria-pressed', String(button.dataset[property] === value));
+}
+
+function layoutList() {
+  const list = $('layout-list');
+  list.replaceChildren();
+  for (const item of options.filter((p) => p.room === room() && (state.filter === 'All' || p.group === state.filter))) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'layout-button';
+    button.dataset.layout = item.key;
+    button.dataset.warning = String(Boolean(item.closetConflicts?.length));
+    button.setAttribute('aria-current', String(state.selected.key === item.key));
+    const image = new Image();
+    image.alt = '';
+    image.loading = 'lazy';
+    if (!published || item.room === 'bedroom') image.src = asset(`${item.room === 'bedroom' ? item.key : item.room}-thumb.webp`);
+    else image.hidden = true;
+    const words = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = item.name;
+    const family = document.createElement('small');
+    family.textContent = item.badge || item.group;
+    words.append(title, family);
+    button.append(image, words);
+    button.addEventListener('click', () => select(item));
+    list.append(button);
+  }
+}
+
+const remembered = new Map();
+
+function closeProduct(restoreFocus = false) {
+  if (!activeProduct) return;
+  activeProduct = null;
+  $('product-popover').hidden = true;
+  for (const button of all('[data-product][aria-expanded]')) button.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) (productTrigger?.isConnected ? productTrigger : $('viewport')).focus({ preventScroll: true });
+  productTrigger = null;
+}
+
+function showProduct(id, event) {
+  const p = products[id];
+  if (!p) return;
+  const wasOpen = activeProduct === id;
+  closeProduct(wasOpen);
+  if (wasOpen) return;
+  activeProduct = id;
+  productTrigger = event?.currentTarget?.closest('button');
+  $('product-store').textContent = p.store;
+  $('product-title').textContent = p.name;
+  $('product-price').textContent = p.price;
+  $('product-size').textContent = p.size;
+  $('product-note').textContent = p.detail;
+  $('product-buy').href = p.url;
+  const popup = $('product-popover');
+  popup.hidden = false;
+  const stage = $('stage');
+  const rect = stage.getBoundingClientRect();
+  const pointer = event && event.detail !== 0 && rect.left <= event.clientX && event.clientX <= rect.right && rect.top <= event.clientY && event.clientY <= rect.bottom;
+  const margin = 11;
+  const maxX = stage.clientWidth - popup.offsetWidth - margin;
+  const maxY = stage.clientHeight - popup.offsetHeight - margin;
+  const x = pointer ? event.clientX - rect.left : maxX;
+  const y = pointer ? event.clientY - rect.top + 14 : 53;
+  popup.style.left = `${Math.max(margin, Math.min(maxX, x))}px`;
+  popup.style.top = `${Math.max(margin, Math.min(maxY, y))}px`;
+  for (const button of all('[data-product][aria-expanded]')) button.setAttribute('aria-expanded', String(button.dataset.product === id));
+  if (rect.bottom < 270 || rect.top > innerHeight - 220) stage.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  $('close-product').focus({ preventScroll: true });
+}
+
+function showShopping() {
+  const list = $('shop-list');
+  const pins = $('shop-markers');
+  pins.replaceChildren();
+  list.replaceChildren();
+  const offers = state.selected.shopping;
+  $('shopping').hidden = !offers.length;
+  for (const { id, label, mesh } of offers) {
+    const button = document.createElement('button');
+    button.className = 'shop-button';
+    button.type = 'button';
+    button.dataset.product = id;
+    button.setAttribute('aria-expanded', 'false');
+    const title = document.createElement('span');
+    title.textContent = label;
+    const price = document.createElement('span');
+    price.textContent = products[id].price;
+    button.append(title, price);
+    button.addEventListener('click', (e) => showProduct(id, e));
+    list.append(button);
+    if (!mesh || (room() !== 'living' && !(published && room() === 'bath'))) continue;
+    const pin = button.cloneNode(false);
+    pin.className = 'shop-pin';
+    pin.dataset.mesh = mesh;
+    pin.textContent = label;
+    pin.hidden = true;
+    pin.addEventListener('click', (e) => showProduct(id, e));
+    pins.append(pin);
+  }
+}
+
+function projectMarkers() {
+  const pins = $('shop-markers').children;
+  if (!pins.length) return;
+  const model = presented?.key === state.selected.key ? models.get(presented.key) : null;
+  const stage = $('stage');
+  for (const pin of pins) {
+    const item = model?.root.children.find(({ name }) => name === pin.dataset.mesh);
+    pin.hidden = !item || (state.mode !== 'layout' && !state.overlay);
+    if (pin.hidden) continue;
+    const spot = item.position.clone();
+    spot.y += .10;
+    spot.project(camera);
+    const x = (spot.x + 1)*stage.clientWidth/2;
+    const y = (1 - spot.y)*stage.clientHeight/2;
+    pin.hidden = Math.abs(spot.z) > 1 || x < 50 || x > stage.clientWidth - 50 || y < 72 || y > stage.clientHeight - 53;
+    pin.style.left = `${x}px`;
+    pin.style.top = `${y}px`;
+  }
+}
+
+function select(item) {
+  if (item.key === state.selected.key) return;
+  const changingRooms = item.room !== room();
+  remembered.set(room(), state.selected.key);
+  state.selected = item;
+  stopTurn();
+  closeProduct();
+  clearHighlight();
+  if (changingRooms) {
+    state.filter = 'All';
+    state.mode = 'layout';
+    state.step = 0;
+    state.overlay = $('overlay').checked = false;
+    showRoomNav();
+    layoutList();
+  } else {
+    for (const button of all('[data-layout]')) button.setAttribute('aria-current', String(button.dataset.layout === item.key));
+  }
+  const params = new URLSearchParams(location.hash.slice(1));
+  params.set('layout', item.key);
+  history.replaceState(null, '', `#${params}`);
+  showDetails();
+  showStep();
+  setTab(changingRooms || (state.tab === 'renders' && !item.renderKey) ? '3d' : state.tab);
+}
+
+function showDetails() {
+  const p = state.selected;
+  $('layout-title').textContent = p.name;
+  $('layout-group').textContent = p.badge || p.group;
+  $('layout-group').classList.toggle('caption-strong', Boolean(p.closetConflicts?.length));
+  $('description').textContent = p.description;
+  $('fit-note').textContent = [p.note,
+    !p.turn && p.closetConflicts?.length ? `Closet reserve overlaps: ${p.closetConflicts.join(', ')}.` : '',
+    p.hamperConflicts?.length ? `Current hamper spot overlaps: ${p.hamperConflicts.join(', ')}.` : '',
+  ].filter(Boolean).join(' ');
+  $('stats').hidden = !p.stats.length;
+  $('stats').replaceChildren(...p.stats.map(([value, name]) => {
+    const row = document.createElement('div');
+    row.className = 'stat';
+    const term = document.createElement('dt');
+    term.textContent = value;
+    const details = document.createElement('dd');
+    details.textContent = name;
+    row.append(term, details);
+    return row;
+  }));
+  $('move-guide').hidden = !p.turn;
+  $('turn-shortcut').hidden = !p.turn;
+  $('move-clear').textContent = p.turn?.clearFirst || '';
+  all('[data-tab="renders"]')[0].hidden = !p.renderKey;
+  showShopping();
+}
+
+function renderImage() {
+  if (!state.selected.renderKey) return;
+  const image = $('render-image');
+  image.src = asset(`${state.selected.renderKey}-${state.render}.webp`);
+  image.alt = `${state.selected.name}, ${state.render === 'bed' ? 'from the bed' : 'elevated view'}. Blender room reconstruction.`;
+}
+
+function showStep() {
+  const labels = steps();
+  $('step-count').textContent = `${state.step + 1} / ${labels.length}`;
+  $('step-title').textContent = labels[state.step];
+  $('previous').disabled = state.step === 0;
+  $('next').textContent = state.step === labels.length - 1 ? 'Back to start' : 'Next view';
+  for (const b of all('[data-step]')) b.setAttribute('aria-current', String(Number(b.dataset.step) === state.step));
+}
+
+function changeStep(next) {
+  closeProduct();
+  state.step = Math.min(steps().length - 1, Math.max(0, next));
+  showStep();
+  if (state.tab !== '3d') setTab('3d');
+  else goToStep();
+}
+
+function modeControls() {
+  const spatial = state.tab === '3d';
+  $('scan-tools').hidden = !spatial || state.mode === 'layout';
+  $('size-control').hidden = state.mode !== 'points';
+  $('overlay').closest('label').hidden = room() === 'bath';
+  if (room() === 'bath' && state.mode !== 'points') $('scan-tools').hidden = true;
+  $('closet-toggle').hidden = room() !== 'bedroom' || (state.tab !== 'plan' && !(spatial && state.mode === 'layout'));
+  $('closet-toggle').setAttribute('aria-pressed', String(state.closetOpen));
+  $('closet-toggle').textContent = state.closetOpen ? 'Close closet' : 'Open closet';
+  press('[data-mode]', 'mode', state.mode);
+}
+
+function setTab(name) {
+  if (name !== 'plan') stopTurn();
+  if (state.tab === '3d' && name !== '3d') flight = null;
+  state.tab = name;
+  const spatial = name === '3d';
+  $('viewport').hidden = !spatial;
+  $('shop-markers').hidden = !spatial;
+  $('scene-tools').hidden = $('orbit-tip').hidden = $('viewer-footer').hidden = !spatial;
+  $('plan-canvas').hidden = name !== 'plan';
+  $('render-panel').hidden = name !== 'renders';
+  $('view-caption').hidden = spatial;
+  $('view-caption').textContent = name === 'plan' ? (state.turn ? 'The animation models the rigid bed frame in the cleared room. It includes the room outline and jogs. Confirm your frame and trim dimensions before trying it.' : 'Amber marks a 20 in planning reserve for the closet. Measure the actual swing and leave room to stand while opening it.') : state.selected.renderNote;
+  press('[data-tab]', 'tab', name);
+  modeControls();
+  if (spatial) syncScene();
+  else { ++requested; showStatus(); }
+  if (name === 'plan') drawPlan();
+  if (name === 'renders') renderImage();
+}
+
+function stopTurn() {
+  state.turn = null;
+  $('stage').dataset.preview = 'false';
+  $('turn-controls').hidden = true;
+}
+
+function startTurn() {
+  if (!state.selected.turn) return;
+  closeProduct();
+  const preview = { progress: 0, started: performance.now() };
+  state.turn = preview;
+  $('stage').dataset.preview = 'true';
+  $('turn-controls').hidden = false;
+  $('turn-progress').value = '0';
+  setTab('plan');
+  if (reducedMotion.matches) return;
+  const tick = (now) => {
+    if (state.turn !== preview || !preview.started) return;
+    preview.progress = Math.min(1,(now-preview.started)/4120);
+    $('turn-progress').value = String(Math.round(preview.progress*1000));
+    drawPlan();
+    if (preview.progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function showRoomNav() {
+  const current = room();
+  press('[data-room]', 'room', current);
+  press('[data-filter]', 'filter', state.filter);
+  $('options-title').textContent = current === 'bedroom' ? 'Bedroom layouts' : `${regions[current].label} options`;
+  $('filters').hidden = current !== 'bedroom';
+  all('[data-tab="plan"]')[0].hidden = current !== 'bedroom';
+  all('[data-mode="layout"]')[0].textContent = current === 'living' ? 'Upgrades' : 'Layout';
+  all('[data-mode="layout"]')[0].hidden = current === 'bath' && !published;
+  document.querySelector('.scene-modes').hidden = published;
+  if (current === 'bath' && !published) state.mode = 'scan';
+  $('cutaway').hidden = published && current === 'bath';
+  $('animate-label').hidden = current === 'bath';
+  $('viewpoints').replaceChildren(...steps().map((name, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'viewpoint';
+    button.dataset.step = i;
+    const number = document.createElement('span');
+    number.textContent = i + 1;
+    number.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = name;
+    button.append(number, label);
+    button.addEventListener('click', () => changeStep(i));
+    return button;
+  }));
+}
+
+for (const button of all('[data-room]')) button.addEventListener('click', () => {
+  const name = button.dataset.room;
+  if (name === room()) return;
+  select(options.find(({ key }) => key === (remembered.get(name) || regions[name].initial)));
+});
+for (const button of all('[data-filter]')) button.addEventListener('click', () => {
+  state.filter = button.dataset.filter;
+  press('[data-filter]', 'filter', state.filter);
+  layoutList();
+});
+for (const button of all('[data-tab]')) button.addEventListener('click', () => { closeProduct(); setTab(button.dataset.tab); });
+for (const button of all('[data-mode]')) button.addEventListener('click', () => {
+  closeProduct();
+  state.mode = button.dataset.mode;
+  clearHighlight();
+  modeControls();
+  syncScene();
+});
+for (const button of all('[data-render]')) button.addEventListener('click', () => {
+  state.render = button.dataset.render;
+  press('[data-render]', 'render', state.render);
+  renderImage();
+});
+$('previous').addEventListener('click', () => changeStep(state.step - 1));
+$('next').addEventListener('click', () => changeStep((state.step + 1) % steps().length));
+$('reset').addEventListener('click', () => changeStep(0));
+$('overlay').addEventListener('change', (e) => { state.overlay = e.target.checked; syncScene(); });
+$('point-size').addEventListener('input', (e) => {
+  state.pointSize = Number(e.target.value);
+  if (scans) scans.pointMaterial.size = pointRadius();
+});
+$('cutaway').addEventListener('click', () => {
+  state.cutaway = !state.cutaway;
+  $('cutaway').setAttribute('aria-pressed', String(state.cutaway));
+});
+$('closet-toggle').addEventListener('click', () => {
+  state.closetOpen = !state.closetOpen;
+  if (closetModel) closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
+  modeControls();
+  if (state.tab === '3d' && state.step === 0) changeStep(6);
+  if (state.tab === 'plan') drawPlan();
+});
+$('animate-layouts').addEventListener('change', (e) => { state.animate = e.target.checked; });
+$('close-product').addEventListener('click', () => closeProduct(true));
+$('preview-turn').addEventListener('click', () => {
+  startTurn();
+  if ($('stage').getBoundingClientRect().top < 10) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+});
+$('replay-turn').addEventListener('click', startTurn);
+$('turn-shortcut').addEventListener('click', startTurn);
+$('exit-turn').addEventListener('click', () => { stopTurn(); setTab('plan'); });
+$('turn-progress').addEventListener('input', (e) => {
+  if (!state.turn) return;
+  state.turn.started = 0;
+  state.turn.progress = Number(e.target.value)/1000;
+  drawPlan();
+});
+$('plan-canvas').addEventListener('click', (event) => {
+  if (!planHit || state.turn || room() !== 'bedroom') return;
+  const rect = $('plan-canvas').getBoundingClientRect();
+  const u = (event.clientX - rect.left - planHit.left) / planHit.scale;
+  const v = (event.clientY - rect.top - planHit.top) / planHit.scale;
+  const parts = state.selected.parts.filter((p) => p.product).reverse();
+  const selected = parts.find(({ bounds: [x,z,w,d] }) => u >= x && u <= x+w && v >= z && v <= z+d);
+  if (selected) showProduct(selected.product, event);
+  else closeProduct();
+});
+$('fullscreen').hidden = !document.fullscreenEnabled;
+$('fullscreen').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('stage').requestFullscreen();
+  } catch (error) { console.warn('Full screen is unavailable.', error); }
+});
+document.addEventListener('fullscreenchange', () => { $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; resize(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && activeProduct) { closeProduct(true); return; }
+  if (state.tab !== '3d' || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target instanceof HTMLInputElement || e.ctrlKey || e.altKey || e.metaKey) return;
+  const target = e.target;
+  if (!(target instanceof Element) || (target !== document.body && !target.closest('#viewer, .walkthrough'))) return;
+  e.preventDefault();
+  changeStep(state.step + (e.key === 'ArrowRight' ? 1 : -1));
+});
+
+const startLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
+state.selected = options.find((item) => item.key === startLayout) || state.selected;
+if (published) $('source-status').textContent = 'Interactive room study';
+showRoomNav();
+layoutList();
+showDetails();
+showStep();
+init3D();
+new ResizeObserver(resize).observe($('stage'));
+setTab('3d');

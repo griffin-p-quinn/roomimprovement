@@ -1,0 +1,13 @@
+{
+  "length": 82.4,
+  "width": 59,
+  "turnMargin": 3.9,
+  "path": [[95.2, 79, 0], [72, 79, 0], [72, 55, 0], [72, 55, -90], [62.75, 45.2, -90]],
+  "desk": [111.6, 46.5, 24, 60.5],
+  "chair": [94, 65.6, 19.2, 22.13],
+  "oak": [1.3, 3.0, 16.5, 36],
+  "hamper": [92.6, 96.65, 17, 11.7],
+  "tv": [66, 105.4, 48, 180],
+  "steps": ["Slide left from the head wall", "Pull into the cleared center", "Turn the frame 90°", "Slide toward the windows"],
+  "clearFirst": "Remove the bedding and mattress. Move the TV and dresser, desk and chair, hamper, cube shelf and fabric tower out of the turning area. Close the closet doors."
+}

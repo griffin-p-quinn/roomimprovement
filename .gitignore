@@ -1,0 +1,8 @@
+/dist/
+/node_modules/
+*.glb
+*.blend
+*.blend1
+*.zip
+*-scan.data.js
+/site/assets/scan.data.js
