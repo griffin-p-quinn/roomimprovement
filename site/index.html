@@ -2,7 +2,7 @@
 <html lang="en" data-published="true" data-polarity="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Explore three reconstructed rooms and compare furniture and shopping options locally.">
   <meta name="theme-color" content="#faf6f3">
   <title>Apartment Study · Boston</title>
@@ -96,13 +96,12 @@
                 <button type="button" data-mode="points" aria-pressed="false">Points</button>
               </div>
               <div class="stage-actions">
+                <button type="button" id="closet-toggle" class="glass closet-toggle" aria-pressed="true">Close closet</button>
                 <button type="button" id="cutaway" class="glass" aria-pressed="true">Cutaway</button>
                 <button type="button" id="bounds-toggle" class="glass" aria-pressed="false">Bounds</button>
                 <button type="button" id="fullscreen" class="glass">Full screen</button>
               </div>
             </div>
-
-            <button type="button" id="closet-toggle" class="glass closet-toggle" aria-pressed="true">Close closet</button>
 
             <div id="scan-tools" class="scan-tools" hidden>
               <label class="overlay-label"><input type="checkbox" id="overlay"> Overlay selected layout</label>
@@ -126,21 +125,6 @@
             </div>
 
             <div id="shop-markers" class="shop-markers"></div>
-
-            <section id="product-popover" class="product-popover" aria-labelledby="product-title" role="dialog" hidden>
-              <div class="product-top">
-                <span id="product-store"></span>
-                <button type="button" id="close-product" class="close-product" aria-label="Close product details">×</button>
-              </div>
-              <h2 id="product-title"></h2>
-              <div class="product-row">
-                <strong id="product-price"></strong>
-                <span id="product-size"></span>
-              </div>
-              <p id="product-note"></p>
-              <a id="product-buy" class="m3-buy-btn" target="_blank" rel="noopener noreferrer">View listing ↗</a>
-              <small>Price snapshot · Dec 2, 2026. Confirm stock and delivery.</small>
-            </section>
           </div>
 
           <div id="viewer-footer" class="viewer-footer">
@@ -183,6 +167,7 @@
             <md-chip-set id="filters" class="filters" aria-label="Filter layouts">
               <md-filter-chip label="All" data-filter="All" selected></md-filter-chip>
               <md-filter-chip label="Rearrange" data-filter="Rearrangements"></md-filter-chip>
+              <md-filter-chip label="Dressers" data-filter="Dressers"></md-filter-chip>
               <md-filter-chip label="Storage" data-filter="Storage"></md-filter-chip>
             </md-chip-set>
           </div>
@@ -193,7 +178,13 @@
 
     <!-- Collapsible Right Spec Column -->
     <aside class="side" id="spec-side" aria-label="Layout details and viewpoints">
-      <md-outlined-card class="panel details" aria-labelledby="details-title">
+      <nav id="spec-nav" class="spec-nav" aria-label="Jump to section">
+        <button type="button" data-spec-target="details-card" aria-pressed="true">Clearances</button>
+        <button type="button" data-spec-target="shopping" id="spec-nav-shop">Shop</button>
+        <button type="button" data-spec-target="walkthrough-card">Walkthrough</button>
+      </nav>
+
+      <md-outlined-card id="details-card" class="panel details" aria-labelledby="details-title">
         <div class="panel-pad">
           <div class="details-top">
             <h2 id="details-title">Clearances</h2>
@@ -219,7 +210,7 @@
         </div>
       </md-outlined-card>
 
-      <md-outlined-card class="panel walkthrough" aria-labelledby="walkthrough-title">
+      <md-outlined-card id="walkthrough-card" class="panel walkthrough" aria-labelledby="walkthrough-title">
         <div class="panel-pad">
           <h2 id="walkthrough-title">Walkthrough</h2>
           <md-chip-set id="viewpoints" class="viewpoints"></md-chip-set>
@@ -231,6 +222,23 @@
       </md-outlined-card>
     </aside>
   </main>
+
+  <div id="product-scrim" class="product-scrim" hidden></div>
+  <section id="product-popover" class="product-popover" aria-labelledby="product-title" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-handle" id="sheet-handle" aria-hidden="true"><span></span></div>
+    <div class="product-top">
+      <span id="product-store"></span>
+      <button type="button" id="close-product" class="close-product" aria-label="Close product details">×</button>
+    </div>
+    <h2 id="product-title"></h2>
+    <div class="product-row">
+      <strong id="product-price"></strong>
+      <span id="product-size"></span>
+    </div>
+    <p id="product-note"></p>
+    <a id="product-buy" class="m3-buy-btn" target="_blank" rel="noopener noreferrer">View listing ↗</a>
+    <small>Price snapshot · Dec 2, 2026. Confirm stock and delivery.</small>
+  </section>
 
   <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
   <div id="cursor-ring" class="cursor-ring" aria-hidden="true">

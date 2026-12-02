@@ -99,9 +99,9 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
   ];
   for (const [name, kind, box] of fixtures) boxes.push({ name, kind, box });
 
-  // Coffee table is removed when ottoman swaps into its spot
-  const hasOttoman = root.children.some((c) => c.name === 'Storage ottoman');
-  if (!hasOttoman) {
+  // Coffee table is removed when ottoman or lift-top table swaps into its spot
+  const hasCoffeeSwap = root.children.some((c) => c.name === 'Storage ottoman' || c.name === 'Lift-top coffee table');
+  if (!hasCoffeeSwap) {
     boxes.push({
       name: 'Coffee table',
       kind: 'fixture',
@@ -110,8 +110,9 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
   }
 
   for (const child of root.children) {
-    if (child.name === 'Round-table chairs') {
-      const subBoxes = child.children.map((ch) => new THREE.Box3().setFromObject(ch));
+    if (child.name === 'Round-table chairs' || child.name === 'Brass arc floor lamp') {
+      const subBoxes = [];
+      child.traverse((o) => { if (o.isMesh) subBoxes.push(new THREE.Box3().setFromObject(o)); });
       boxes.push({
         name: child.name,
         kind: 'furniture',
@@ -137,6 +138,7 @@ const BEDROOM_ALLOWED_PAIRS = new Set([
 
 const LIVING_ALLOWED_PAIRS = new Set([
   'Coffee table|Wood tray',
+  'Lift-top coffee table|Wood tray',
   'Storage ottoman|Wood tray',
   'Knit throw|Sofa chaise',
 ]);

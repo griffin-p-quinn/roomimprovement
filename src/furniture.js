@@ -222,6 +222,103 @@ export function makeCubeShelf() {
   return enableShadows(shelf, true, true);
 }
 
+export function makeBedroomDresser(option) {
+  const specs = {
+    'dresser-walnut': { name: 'Powell Pensy 6-Drawer', w: 48.6, d: 17.9, h: 31.38, u: 63.1, v: 1.3, color: '#6e4429', trim: '#53321d', legH: 5.5, cols: 2, rows: 3, pull: 'cutout' },
+    'dresser-fluted': { name: 'Stanton Fluted 6-Drawer', w: 47.2, d: 15.5, h: 32.5, u: 63.1, v: 1.3, color: '#8a5b38', trim: '#704729', legH: 2.0, cols: 2, rows: 3, pull: 'fluted' },
+    'dresser-tonstad': { name: 'IKEA TONSTAD 6-Drawer', w: 47.25, d: 18.5, h: 35.38, u: 63.1, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 2, rows: 5, pull: 'tonstad' },
+    'dresser-black': { name: 'Wade Logan Darin 5-Drawer', w: 31.3, d: 15.6, h: 47.2, u: 64.0, v: 1.3, color: '#242628', trim: '#191b1d', legH: 1.8, cols: 1, rows: 5, pull: 'knob' },
+    'dresser-slim': { name: 'Astrid Slim 6-Drawer', w: 19.75, d: 16.5, h: 50.0, u: 102.5, v: 1.3, color: '#35231a', trim: '#261811', legH: 2.2, cols: 1, rows: 6, pull: 'knob' },
+  };
+  const cfg = specs[option.key];
+  if (!cfg) return [];
+
+  const group = interactiveGroup(cfg.name);
+  const bodyMat = material(cfg.color, .62);
+  const trimMat = material(cfg.trim, .68);
+  const metalMat = material('#b49260', .3, .65);
+  const w = unit(cfg.w), d = unit(cfg.d), h = unit(cfg.h), legH = unit(cfg.legH);
+  const uC = unit(cfg.u + cfg.w / 2), vC = unit(cfg.v + cfg.d / 2);
+  const bodyH = h - legH;
+
+  // Base or splayed legs
+  if (cfg.pull === 'cutout') {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      between(group, [uC + sx * (w / 2 - .07), 0, vC + sz * (d / 2 - .06)], [uC + sx * (w / 2 - .04), legH, vC + sz * (d / 2 - .04)], .015, trimMat);
+    }
+  } else {
+    box(group, w - .02, legH, d - .02, uC, legH / 2, vC, trimMat);
+  }
+  // Top plate & cabinet box
+  box(group, w - .004, bodyH - .02, d - .01, uC, legH + (bodyH - .02) / 2, vC, bodyMat);
+  box(group, w, .022, d, uC, h - .011, vC, bodyMat);
+
+  // Drawer grid on +v (bedroom-facing) face
+  const faceZ = vC + d / 2 - .004;
+  if (cfg.pull === 'tonstad') {
+    // 2 small top drawers over 4 full-width drawers
+    const rowH = (bodyH - .045) / 5;
+    for (let c = 0; c < 2; c++) {
+      const dw = (w - .045) / 2;
+      const dx = uC + (c === 0 ? -dw / 2 - .006 : dw / 2 + .006);
+      const dy = legH + 4 * rowH + rowH / 2 + .012;
+      rounded(group, dw, rowH - .012, .016, dx, dy, faceZ + .008, bodyMat, .003);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
+      knob.position.set(dx, dy, faceZ + .022);
+      group.add(knob);
+    }
+    for (let r = 0; r < 4; r++) {
+      const dy = legH + (r + 0.5) * rowH + .012;
+      rounded(group, w - .032, rowH - .012, .016, uC, dy, faceZ + .008, bodyMat, .003);
+      for (const sx of [-1, 1]) {
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
+        knob.position.set(uC + sx * w * .22, dy, faceZ + .022);
+        group.add(knob);
+      }
+    }
+  } else {
+    const rowH = (bodyH - .045) / cfg.rows;
+    const colW = (w - .032 - (cfg.cols - 1) * .012) / cfg.cols;
+    for (let r = 0; r < cfg.rows; r++) {
+      const topSlim = cfg.rows === 6 && r === cfg.rows - 1;
+      const dy = legH + (r + 0.5) * rowH + .012;
+      for (let c = 0; c < cfg.cols; c++) {
+        const dx = cfg.cols === 1 ? uC : uC + (c === 0 ? -colW / 2 - .006 : colW / 2 + .006);
+        const rh = topSlim ? rowH * .82 : rowH - .012;
+        rounded(group, colW, rh, .016, dx, dy, faceZ + .008, bodyMat, .003);
+        if (cfg.pull === 'fluted') {
+          const ribCount = 12;
+          for (let k = 0; k < ribCount; k++) {
+            const rx = dx - colW * .44 + (k / (ribCount - 1)) * colW * .88;
+            box(group, .008, rh - .016, .008, rx, dy, faceZ + .017, trimMat);
+          }
+        } else if (cfg.pull === 'cutout') {
+          box(group, .085, .014, .006, dx, dy + rh * .26, faceZ + .016, trimMat);
+        } else {
+          const kMat = cfg.color === '#242628' ? metalMat : trimMat;
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), kMat);
+          knob.position.set(dx, dy, faceZ + .022);
+          group.add(knob);
+        }
+      }
+    }
+  }
+  const items = [enableShadows(group, true, true)];
+
+  if (option.tvType === 'wall-window') {
+    const tv = interactiveGroup('TV & support');
+    const dark = material('#242b29', .52);
+    const tvY = unit(cfg.h + 4.5 + 10.05);
+    const tvZ = unit(4.0);
+    box(tv, unit(34.5), unit(20.1), unit(1.45), uC, tvY, tvZ, dark);
+    box(tv, unit(33.4), unit(19), unit(.18), uC, tvY, tvZ + .020, material('#202728', .24));
+    box(tv, unit(7.5), unit(5.5), unit(.5), uC, tvY, unit(1.3), dark);
+    box(tv, unit(2.1), unit(1.8), unit(2.8), uC, tvY, unit(2.5), dark);
+    items.push(enableShadows(tv, true, true));
+  }
+  return items;
+}
+
 export function windowBedroom(root, option) {
   const [u, v] = option.turn.path.at(-1);
   const center = ([x,z,w,d]) => [x+w/2, z+d/2];
@@ -268,6 +365,127 @@ export function livingObjects(key) {
   for (const side of [-1, 1]) {
     box(trayBody, w, h, lip, 0, h/2, side*(d-lip)/2, edge);
     box(trayBody, lip, h, d-2*lip, side*(w-lip)/2, h/2, 0, edge);
+  }
+
+  if (key === 'living-console') {
+    const consoleGrp = interactiveGroup('Walnut TV console');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(living.tv.x, -3.22, living.floorZ));
+    consoleGrp.add(body);
+    const walnut = material('#8d5d38', .60);
+    const darkBay = material('#5d3b22', .68);
+    const fluted = material('#73492a', .65);
+    const cw = unit(55.0), cd = unit(15.8), ch = unit(23.2), legH = unit(6.3);
+    const cabH = ch - legH;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      between(body, [sx * (cd / 2 - .03), 0, sz * (cw / 2 - .06)], [sx * (cd / 2 - .02), legH, sz * (cw / 2 - .05)], .015, walnut);
+    }
+    box(body, cd, .022, cw, 0, legH + .011, 0, walnut);
+    box(body, cd, .022, cw, 0, ch - .011, 0, walnut);
+    box(body, .018, cabH - .04, cw - .02, -cd / 2 + .009, legH + cabH / 2, 0, darkBay);
+    box(body, cd - .02, .018, cw * .36, 0, legH + cabH / 2, 0, walnut);
+    for (const side of [-1, 1]) {
+      const secW = cw * .30;
+      const sz = side * (cw / 2 - secW / 2 - .01);
+      box(body, cd, cabH - .02, .018, 0, legH + cabH / 2, side * (cw / 2 - .009), walnut);
+      box(body, cd - .02, cabH - .02, .016, 0, legH + cabH / 2, side * (cw * .18), darkBay);
+      box(body, .018, cabH - .036, secW, cd / 2 - .012, legH + cabH / 2, sz, walnut);
+      for (let r = 0; r < 10; r++) {
+        box(body, .008, cabH - .05, .010, cd / 2 - .001, legH + cabH / 2, sz - secW * .42 + r * (secW * .093), fluted);
+      }
+    }
+    return [enableShadows(consoleGrp, true, true)];
+  }
+
+  if (key === 'living-lift-table') {
+    const tableGrp = interactiveGroup('Lift-top coffee table');
+    const frame = new THREE.Group();
+    frame.position.set(...scanPlace(living.coffee.x, living.coffee.y, living.floorZ));
+    tableGrp.add(frame);
+    const walnut = material('#7d4e2d', .58);
+    const inside = material('#54331d', .68);
+    const iron = material('#222427', .42, .45);
+    const tw = unit(39.37), td = unit(18.9), th = unit(14.96), legH = unit(5.0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      box(frame, .036, legH, .036, sx * (td / 2 - .04), legH / 2, sz * (tw / 2 - .05), walnut);
+    }
+    box(frame, td - .02, .022, tw - .02, 0, legH + .011, 0, walnut);
+    box(frame, td - .01, th - legH - .05, tw - .01, 0, legH + (th - legH) / 2, 0, inside);
+    box(frame, td, .026, tw, 0, th - .013, 0, walnut);
+    box(frame, .02, .018, tw * .65, td / 2 - .02, th - .035, 0, iron);
+    return [enableShadows(tableGrp, true, true)];
+  }
+
+  if (key === 'living-arc-lamp') {
+    const lampGrp = interactiveGroup('Brass arc floor lamp');
+    const marble = material('#1f2124', .32, .12);
+    const brass = material('#c89d54', .24, .78);
+    const shadeMat = material('#efe9dc', .92);
+    const { floorZ } = living;
+    const bx = -0.68, by = -0.85;
+    // Marble slab base beside sectional arm (clear of sofa & bar table)
+    commonPart(lampGrp, .28, .038, .356, [bx, by, floorZ + .019], marble, .005);
+    const pts = [
+      scanPlace(bx, by, floorZ + .038),
+      scanPlace(bx, by - .02, floorZ + .88),
+      scanPlace(bx + .14, by - .08, floorZ + 1.56),
+      scanPlace(bx + .44, by - .15, floorZ + 1.88),
+      scanPlace(bx + .76, by - .20, floorZ + 1.86),
+      scanPlace(bx + .82, by - .22, floorZ + 1.72),
+    ];
+    for (let i = 0; i < pts.length - 1; i++) between(lampGrp, pts[i], pts[i + 1], .012, brass);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.215, .225, .254, 32), shadeMat);
+    shade.position.set(...scanPlace(bx + .82, by - .22, floorZ + 1.59));
+    lampGrp.add(shade);
+    return [enableShadows(lampGrp, true, true)];
+  }
+
+  if (key === 'living-shoe-cab') {
+    const cabGrp = interactiveGroup('STÄLL oak shoe cabinet');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(living.floor.west + .088, -1.75, living.floorZ));
+    body.rotation.y = Math.PI / 2;
+    cabGrp.add(body);
+    const oak = material('#b88958', .60);
+    const trim = material('#936a40', .66);
+    const steel = material('#26282a', .40, .55);
+    const cw = unit(37.75), cd = unit(6.75), ch = unit(35.38), legH = unit(5.0);
+    for (const sx of [-1, 1]) box(body, .028, legH, .028, sx * (cw / 2 - .04), legH / 2, -cd / 2 + .03, oak);
+    box(body, cw, ch - legH, cd - .015, 0, legH + (ch - legH) / 2, 0, oak);
+    box(body, cw + .01, .020, cd + .006, 0, ch - .01, 0, oak);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+      const dx = (c === 0 ? -1 : 1) * (cw * .245);
+      const dy = legH + (r === 0 ? (ch - legH) * .26 : (ch - legH) * .74);
+      rounded(body, cw * .46, (ch - legH) * .45, .016, dx, dy, -cd / 2 - .004, trim, .003);
+      box(body, .10, .012, .006, dx, dy + (ch - legH) * .17, -cd / 2 - .012, steel);
+    }
+    return [enableShadows(cabGrp, true, true)];
+  }
+
+  if (key === 'living-swivel') {
+    const chairGrp = interactiveGroup('Cream swivel chair');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(-0.88, -2.18, living.floorZ));
+    body.rotation.y = -0.58;
+    chairGrp.add(body);
+    const cream = material('#ebe5d8', .92);
+    const cushionMat = material('#e0d8c8', .94);
+    const brass = material('#b38c4e', .28, .72);
+    // Brass circular swivel base
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(.29, .30, .048, 36), brass);
+    plinth.position.y = .024;
+    body.add(plinth);
+    // Lower upholstered tub + seat cushion + curved barrel backrest
+    const lower = new THREE.Mesh(new THREE.CylinderGeometry(.35, .34, .32, 36), cream);
+    lower.position.y = .208;
+    body.add(lower);
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(.31, .31, .11, 32), cushionMat);
+    seat.position.set(0, .41, -.02);
+    body.add(seat);
+    const backArc = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .36, 36, 1, false, Math.PI * .35, Math.PI * 1.3), cream);
+    backArc.position.y = .56;
+    body.add(backArc);
+    return [enableShadows(chairGrp, true, true)];
   }
 
   if (key === 'living-ottoman') {
@@ -397,14 +615,16 @@ export function modeledLiving() {
   // Solid south TV wall with exterior door and kitchen opening trim on the east side
   part(tvWall, .075, wallHeight, 3.44, [-.20, south - .038, wallZ], plaster);
   part(tvWall, .045, .10, 3.44, [-.20, south + .012, floorZ + .05], trim);
-  part(tvWall, .092, wallHeight, .055, [1.52, south - .032, wallZ], trim);
+  part(root, .092, wallHeight, .055, [1.52, south - .032, wallZ], trim);
   part(tvWall, .045, 2.06, .96, [-1.42, south + .023, floorZ + 1.03], trim);
   part(tvWall, .056, 1.99, .87, [-1.42, south + .039, floorZ + .995], material('#795b40', .58), .006);
   const brass = material('#b49260', .28, .65);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 12, 8), brass);
   knob.position.set(...scanPlace(-1.065, south + .09, floorZ + .92));
   tvWall.add(knob);
-  part(root, .39, .59, 1.37, [tv.x, -3.22, floorZ + .295], trim, .015);
+  const tvStand = new THREE.Group();
+  root.add(tvStand);
+  part(tvStand, .39, .59, 1.37, [tv.x, -3.22, floorZ + .295], trim, .015);
   part(root, .055, tv.height, tv.width, [tv.x, tv.y, tv.z], material('#1f2220', .32, .12), .013);
   part(root, .008, tv.height - .038, tv.width - .038, [tv.x, tv.y + .03, tv.z], material('#192226', .22, .25));
   for (const x of [tv.x - .37, tv.x + .37]) part(root, .21, .036, .066, [x, tv.y - .012, floorZ + .611], material('#2c2f2d', .45), .005);
@@ -486,7 +706,7 @@ export function modeledLiving() {
     part(root, .24, .016, .016, [west + .26 + .12, sy, floorZ + .20], steel);
   }
   enableShadows(root, true, true);
-  return { root, westWall, eastWall, tvWall, northWall, table };
+  return { root, westWall, eastWall, tvWall, northWall, table, tvStand };
 }
 
 export function roundTableSeating() {
@@ -801,6 +1021,74 @@ export function bathProducts(key) {
       rounded(frame, .18, .036, .13, .10, unit(47.5) + .026, 0, material('#c3b9a4', .9), .008);
     }
     return [enableShadows(item, true, true)];
+  }
+  if (['bath-bamboo', 'bath-slatted', 'bath-industrial', 'bath-espresso'].includes(key)) {
+    const specs = {
+      'bath-bamboo': { name: 'Bamboo over-toilet cabinet', w: 24.5, d: 9.0, h: 67.0, clear: 32.5, main: '#c49a5b', trim: '#a37b40', metal: '#5a4324', style: 'louver' },
+      'bath-slatted': { name: 'White slatted cabinet', w: 21.6, d: 7.4, h: 67.0, clear: 36.2, main: '#f2efe8', trim: '#dfdad0', metal: '#8d9496', style: 'slat' },
+      'bath-industrial': { name: 'Industrial wood & metal rack', w: 23.75, d: 9.4, h: 68.0, clear: 35.0, main: '#232628', trim: '#8c5a37', metal: '#3c4044', style: 'open' },
+      'bath-espresso': { name: 'Espresso over-toilet cabinet', w: 25.0, d: 9.0, h: 65.7, clear: 33.0, main: '#38261d', trim: '#291a13', metal: '#b4bac0', style: 'shaker' },
+    }[key];
+    const item = interactiveGroup(specs.name);
+    const width = unit(specs.w), depth = unit(specs.d), height = unit(specs.h);
+    const frame = new THREE.Group();
+    frame.position.set(...scanPlace(toilet.x, envelope.vanityWall + depth / 2 + .012, floorZ));
+    frame.rotation.y = -Math.PI / 2;
+    item.add(frame);
+    const mainM = material(specs.main, specs.style === 'open' ? .46 : .56, specs.style === 'open' ? .28 : .04);
+    const trimM = material(specs.trim, .62);
+    const metalM = material(specs.metal, .25, .68);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      box(frame, .022, height - .02, .024, sx * (width - .022) / 2, (height - .02) / 2, sz * (depth - .024) / 2, mainM);
+    }
+    box(frame, width - .024, .035, .018, 0, unit(8.0), depth / 2 - .014, mainM);
+    if (specs.style === 'open') {
+      for (const hIn of [35.0, 48.0, 60.5]) box(frame, width - .022, .018, depth - .016, 0, unit(hIn), 0, trimM);
+      box(frame, width * .85, unit(4.5), depth * .82, 0, unit(40.5), 0, metalM);
+    } else {
+      const shelfY = unit(specs.clear);
+      const cabBottom = unit(specs.clear + 9.0);
+      const cabH = height - cabBottom - .02;
+      const cabY = cabBottom + cabH / 2;
+      box(frame, width - .024, .022, depth - .014, 0, shelfY, 0, mainM);
+      box(frame, width - .024, .022, depth - .014, 0, cabBottom, 0, mainM);
+      box(frame, width + .024, .024, depth + .020, 0, height - .012, -.004, mainM);
+      for (const sx of [-1, 1]) box(frame, .020, cabH, depth - .014, sx * (width - .022) / 2, cabY, 0, mainM);
+      box(frame, width - .024, cabH, .014, 0, cabY, depth / 2 - .012, trimM);
+      for (const sx of [-1, 1]) {
+        const dw = (width - .050) / 2;
+        const dx = sx * (dw / 2 + .004);
+        rounded(frame, dw, cabH - .028, .018, dx, cabY, -depth / 2 + .006, mainM, .003);
+        if (specs.style === 'louver') {
+          for (let i = 0; i < 6; i++) box(frame, dw - .04, .010, .008, dx, cabY - cabH * .32 + i * (cabH * .125), -depth / 2 - .004, trimM);
+        } else if (specs.style === 'slat') {
+          for (let i = 0; i < 4; i++) box(frame, .008, cabH - .07, .008, dx - dw * .3 + i * (dw * .2), cabY, -depth / 2 - .004, trimM);
+        } else {
+          box(frame, dw - .038, cabH - .078, .010, dx, cabY, -depth / 2 - .003, trimM);
+        }
+        const pull = new THREE.Mesh(new THREE.SphereGeometry(.009, 10, 8), metalM);
+        pull.position.set(sx * .026, cabY - .04, -depth / 2 - .014);
+        frame.add(pull);
+      }
+    }
+    return [enableShadows(item, true, true)];
+  }
+  if (key === 'bath-tower') {
+    const tower = interactiveGroup('Dark gray skinny tower');
+    const frame = new THREE.Group();
+    frame.position.set(...scanPlace(1.24, 1.43, floorZ));
+    tower.add(frame);
+    const bodyM = material('#44484d', .62);
+    const trimM = material('#2e3135', .68);
+    const tw = unit(8.38), td = unit(14.25), th = unit(31.75);
+    box(frame, td, th, tw, 0, th / 2, 0, bodyM);
+    const rowH = (th - .04) / 4;
+    for (let r = 0; r < 4; r++) {
+      const dy = .02 + (r + 0.5) * rowH;
+      rounded(frame, td - .02, rowH - .012, .014, 0, dy, -tw / 2 - .005, bodyM, .003);
+      box(frame, .065, .014, .006, 0, dy + rowH * .24, -tw / 2 - .012, trimM);
+    }
+    return [enableShadows(tower, true, true)];
   }
   if (key === 'bath-wall') {
     const caddy = interactiveGroup('Shower basket');

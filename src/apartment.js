@@ -29,6 +29,21 @@ export const products = {
   caddy: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11¼ in long', 'Choose a smooth, nonporous tile or glass spot without grout under the suction cups. IKEA marks this item Last chance. Verify availability before ordering.', ikea('tisken-basket-with-suction-cup-white-40381253')),
   hooks: product('TISKEN suction hooks', 'IKEA', '$4.99 / 2', '1¾ in high', 'Use for lightweight bath items on a smooth compatible surface. Check the listing load limit and actual wall finish before applying.', ikea('tisken-hook-with-suction-cup-white-70381275')),
   cart: product('VESKEN slim bathroom cart', 'IKEA', '$17.99', '21¼ × 7⅛ × 28 in', 'Conditional. Tape out at least 22 × 8 in and check the door, fixture access, and walking space with the door fully open.', ikea('vesken-cart-white-00471222')),
+  bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$79.99', '24½ × 9 × 67 in · 32½ in tank clearance', 'Freestanding natural bamboo frame with louvered double doors, open lower shelf, and adjustable rear crossbar—zero drilling into blue tile.', target(87512284)),
+  slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$73.99', '21⅝ × 7⅜ × 67 in · 36¼ in tank clearance', 'Ultra-slim 7⅜ in white slatted double-door freestanding space saver with crown molding and generous 36¼ in tank clearance.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-freestanding-over-the-toilet-storage-w003072642.html'),
+  industrialOtt: product('17 Stories Agassiz Metal & Wood Over-the-Toilet Rack', 'Wayfair', '$69.99', '23¾ × 9⅜ × 68 in · 35 in tank clearance', 'Airy matte-black steel frame with warm rustic brown shelves and wire basket lets blue wall tile show through cleanly.', 'https://www.wayfair.com/storage-organization/pdp/17-stories-agassiz-metal-adjustable-freestanding-over-the-toilet-storage-w100040512.html'),
+  espressoOtt: product('Yaheetech Espresso Over-the-Toilet Cabinet', 'Target', '$71.99', '25 × 9 × 65¾ in · 33 in tank clearance', 'Rich espresso shaker double doors with adjustable inner shelf and full-width lower open cubby, standing cleanly on the floor.', 'https://www.target.com/p/yaheetech-over-the-toilet-bathroom-cabinet-with-adjustable-shelf/-/A-88274234'),
+  skinnyTower: product('Brightroom 4-Drawer Dark Gray Skinny Tower', 'Target', '$22.00', '8⅜ × 14¼ × 31¾ in', 'Waterproof matte dark-gray 4-drawer freestanding floor tower that slips beside the door clear of the shower and vanity.', 'https://www.target.com/p/4-drawer-skinny-tower-dark-gray-brightroom/-/A-83640808'),
+  powellWalnut: product('Powell Pensy Solid Wood 6-Drawer Dresser', 'Target', '$341.99', '48⅝ × 17⅞ × 31⅜ in', 'Solid pine mid-century double dresser in rich walnut with cutout drawer pulls and splayed legs.', target(90574274)),
+  stantonFluted: product('Ebern Designs Stanton Fluted 6-Drawer Dresser', 'Wayfair', '$245.99', '47¼ × 15½ × 32½ in', 'Waveform fluted natural walnut double dresser at only 15½ in deep—maximizes walkway space along the window wall.', 'https://www.wayfair.com/furniture/pdp/ebern-designs-stanton-472-w-6-drawer-double-dresser-with-waveform-fluted-panels-w112127595.html'),
+  tonstadOak: product('IKEA TONSTAD 6-Drawer Dresser', 'IKEA', '$499.99', '47¼ × 18½ × 35⅜ in', 'Brushed brown-stained oak veneer with 2-over-4 soft-close drawers and matching plinth base.', ikea('tonstad-6-drawer-dresser-brown-stained-oak-veneer-10614621')),
+  darinBlack: product('Wade Logan Darin 5-Drawer Black Oak Chest', 'Wayfair', '$219.99', '31⅜ × 15⅝ × 47¼ in', 'Slim architectural black oak 5-drawer chest with minimalist pulls—leaves wide floor breathing room on the window wall.', 'https://www.wayfair.com/furniture/pdp/wade-logan-darin-313-w-5-drawer-wood-dresser-w008606990.html'),
+  astridSlim: product('Ebern Designs Astrid Slim 6-Drawer Chest', 'Wayfair', '$209.99', '19¾ × 16½ × 50 in', 'Under-20-inch-wide dark espresso 6-drawer tower that slips neatly beside your existing oak dresser.', 'https://www.wayfair.com/furniture/pdp/ebern-designs-astrid-simplistic-6-drawer-1975w-x-50h-x-165d-lingerie-chest-w005417183.html'),
+  flutedConsole: product('Ebern Designs Stanton 55" Fluted Walnut TV Console', 'Wayfair', '$197.99', '55 × 15¾ × 23¼ in', 'Light walnut TV media stand with vertical fluted cabinet doors, open center shelves, and 6¼ in mid-century legs.', 'https://www.wayfair.com/furniture/pdp/ebern-designs-stanton-55-light-walnut-fluted-tv-stand-w114561777.html'),
+  liftTable: product('39" Walnut Lift-Top Coffee Table', 'Target', '$179.99', '39⅜ × 18⅞ × 15 in', 'Mid-century walnut coffee table with hidden interior compartment and lower shelf that keeps walkways open.', 'https://www.target.com/p/39-walnut-lift-top-coffee-table-with-hidden-storage-compartment-and-shelf-mid-century-modern-wood-desk-for-living-room-apartment-office-dorm/-/A-1012413266'),
+  arcLamp: product('Brightech Logan Brass & Marble Arc Lamp', 'Target', '$149.99', '44 × 17 × 76 in', 'Heavy black marble base tucks beside the sectional while its antiqued brass arc suspends a 17 in drum shade overhead.', 'https://www.target.com/p/brightech-logan-mid-century-includes-led-light-bulb-marble-base-arc-floor-lamp-antiqued-brass/-/A-92357045'),
+  stallShoe: product('IKEA STÄLL 4-Compartment Oak Shoe Cabinet', 'IKEA', '$179.99', '37¾ × 6¾ × 35⅜ in', 'Ultra-shallow 6¾ in oak veneer cabinet hugs the entry wall and conceals shoes behind grain-matched tilt drawers.', ikea('stall-shoe-cabinet-with-4-compartments-oak-veneer-40530229')),
+  swivelChair: product('Studio McGee Cream & Brass Swivel Chair', 'Target', '$380.00', '29¼ × 27¼ × 29½ in', 'Compact 360° barrel swivel chair in textured cream upholstery with an antique brass plinth base.', 'https://www.target.com/p/upholstered-swivel-accent-chair-with-antique-brass-base-cream-threshold-designed-with-studio-mcgee/-/A-94921713'),
 };
 
 export const regions = {
@@ -118,6 +133,33 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Existing 8-cube shelf': [103.5, 42.0, 30.4, 15.4],
     'Desk chair': [108.8, 67.0, 22.1, 19.1],
   },
+  'dresser-walnut': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Powell Pensy 6-Drawer': [63.1, 1.3, 48.6, 17.9],
+    'TV & support': [67.0, 1.5, 34.2, 11.0],
+  },
+  'dresser-fluted': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Stanton Fluted 6-Drawer': [63.1, 1.3, 47.2, 15.5],
+    'TV & support': [66.5, 1.5, 34.2, 11.0],
+  },
+  'dresser-tonstad': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'IKEA TONSTAD 6-Drawer': [63.1, 1.3, 47.25, 18.5],
+    'TV & support': [66.5, 1.5, 34.2, 11.0],
+  },
+  'dresser-black': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Wade Logan Darin 5-Drawer': [64.0, 1.3, 31.3, 15.6],
+    'TV & support': [64.0, 1.5, 34.2, 11.0],
+  },
+  'dresser-slim': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Astrid Slim 6-Drawer': [102.5, 1.3, 19.75, 16.5],
+    'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
+    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+    'TV & support': [63.4, 6.8, 34.2, 11.0],
+  },
 };
 
 const link = (mesh, id, label) => ({ mesh, id, label });
@@ -151,13 +193,67 @@ const bedroomUpdates = {
   'desk-in-back': { badge: 'Tight access', note: 'Pulling the bed slightly west keeps the compact rear desk, rotated cube shelf, and closet door clear of collisions.', shopping: [link('Grain Wood Furniture Greenport', 'greenport', 'Pine chest'), link('Desk & monitors', 'desk', 'Compact desk'), mount] },
 };
 
+const proposedDressers = [
+  {
+    key: 'dresser-walnut', base: 'current', name: 'Powell Pensy Walnut (48⅝ in)', group: 'Dressers', badge: 'Mid-century pine',
+    description: 'Replace the oak dresser with a solid wood mid-century 6-drawer walnut dresser and mount the TV above it.',
+    stats: [['$341.99', 'Dresser price'], ['48⅝ × 17⅞ in', 'Footprint'], ['31⅜ in', 'Height']],
+    note: 'Wall-mount the TV at least 5½ in above the walnut top and verify window AC side clearance.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 31.38, dresserId: 'powellWalnut',
+    shopping: [link('Powell Pensy 6-Drawer', 'powellWalnut', 'Powell Pensy walnut dresser'), mount],
+  },
+  {
+    key: 'dresser-fluted', base: 'current', name: 'Stanton Fluted Walnut (47¼ in)', group: 'Dressers', badge: '2026 Fluted',
+    description: 'Swap in a slim 15½-in-deep fluted walnut 6-drawer double dresser with flush handleless fronts and wall-mounted TV.',
+    stats: [['$245.99', 'Dresser price'], ['15½ in', 'Slim depth'], ['2.0 in', 'Gap to cube shelf']],
+    note: 'Shallow 15½ in depth opens the main walkway while keeping full 6-drawer storage.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 32.5, dresserId: 'stantonFluted',
+    shopping: [link('Stanton Fluted 6-Drawer', 'stantonFluted', 'Stanton fluted walnut dresser'), mount],
+  },
+  {
+    key: 'dresser-tonstad', base: 'current', name: 'IKEA TONSTAD Brown Oak (47¼ in)', group: 'Dressers', badge: 'Soft-close oak',
+    description: 'Upgrade to brushed brown-stained oak veneer with 2-over-4 soft-closing drawers and a flush plinth base.',
+    stats: [['$499.99', 'Dresser price'], ['47¼ × 18½ in', 'Footprint'], ['35⅜ in', 'Height']],
+    note: 'Includes 2 in clearance beside the 8-cube shelf; mount the TV neatly above the 35⅜ in top.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 35.38, dresserId: 'tonstadOak',
+    shopping: [link('IKEA TONSTAD 6-Drawer', 'tonstadOak', 'TONSTAD brown oak dresser'), mount],
+  },
+  {
+    key: 'dresser-black', base: 'current', name: 'Darin Black Oak 5-Drawer (31⅜ in)', group: 'Dressers', badge: 'Architectural dark',
+    description: 'Trade the wide oak unit for a taller 31⅜ in black oak 5-drawer chest to gain open wall width beside the desk.',
+    stats: [['$219.99', 'Chest price'], ['31⅜ × 15⅝ in', 'Compact base'], ['47¼ in', 'Chest height']],
+    note: 'Mount the TV higher above the 47¼ in chest (centered ~59 in) or angle slightly toward the bed.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 47.2, dresserId: 'darinBlack',
+    shopping: [link('Wade Logan Darin 5-Drawer', 'darinBlack', 'Darin black oak 5-drawer chest'), mount],
+  },
+  {
+    key: 'dresser-slim', base: 'current', name: 'Astrid Slim Espresso Tower (19¾ in)', group: 'Dressers', badge: 'Keep oak + add tower',
+    description: 'Keep your existing oak dresser and TV in place and slip a 19¾-in-wide espresso 6-drawer tower beside it.',
+    stats: [['$209.99', 'Tower price'], ['19¾ × 16½ in', 'Tower footprint'], ['50 in', 'Vertical storage']],
+    note: 'Relocates the 8-cube shelf & hamper near the closet while adding 6 extra drawers with zero wall mounting.',
+    tvType: 'existing', dresserId: 'astridSlim',
+    shopping: [link('Astrid Slim 6-Drawer', 'astridSlim', 'Astrid slim 6-drawer chest')],
+  },
+];
+
 const livingCurrent = { key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', description: 'The sectional faces the solid TV wall, with the windows on the adjacent long wall. The common area also includes the round table by the hall.', stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']], note: 'Footprints are approximate from the scan. Use the TV wall and Round table views to check the corrected orientation.', shopping: [] };
 const livingSeating = { key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', description: 'Keep the sectional and TV where they are. Add two folding chairs at opposite ends of the existing round table, along the long axis of the hall.', stats: [['~32 in','Existing round table diameter'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']], note: 'Start with one chair. Keep the doorway-side chair folded when it isn’t needed, and tape out the pullback space before setting up both.', shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')] };
 const livingReset = { key: 'living-reset', room: 'living', name: 'Reset the coffee table', group: 'Small upgrades', badge: 'Start here', description: 'Keep the sectional, table and rug. Give remotes and small items one place to land. Add a throw if you want a change in texture.', stats: [['$30', 'First purchase'], ['$50.09', 'Tray and optional throw'], ['0 in', 'Added floor footprint']], note: 'The tray and folded throw are approximate placements on the captured furniture. Clear the table and the route beside the sectional before adding anything.', shopping: [link('Wood tray', 'tray', 'Coffee-table tray'), link('Knit throw', 'throw', 'Optional knit throw')] };
 const livingOttoman = { key: 'living-ottoman', room: 'living', name: 'Trade table for storage', group: 'Furniture swap', description: 'Put a compact, hinged ottoman on the rug in the coffee table’s spot. It stores blankets and doubles as a footrest.', stats: [['$62', 'Ottoman list price'], ['30 × 14.7 in', 'Ottoman footprint']], note: 'Test lid access from the sofa. The padded top is best for feet and a removable tray.', shopping: [link('Storage ottoman','ottoman','Hinged ottoman'), link('Wood tray','tray','Optional removable tray')] };
+const livingConsole = { key: 'living-console', room: 'living', name: 'Fluted walnut TV console', group: 'Furniture swap', badge: 'South TV wall', description: 'Replace the plain white stand beneath the TV with a 55-in light walnut fluted console on mid-century legs.', stats: [['$197.99', 'Console price'], ['55 × 15¾ in', 'Console footprint'], ['23¼ in', 'Height']], note: 'Includes dual fluted side cabinets, open center media shelves, and rear cable cutouts for clean cord management.', shopping: [link('Walnut TV console', 'flutedConsole', '55" fluted walnut TV stand')] };
+const livingLiftTable = { key: 'living-lift-table', room: 'living', name: 'Walnut lift-top coffee table', group: 'Furniture swap', badge: 'Hidden storage', description: 'Swap in a slimmer 39⅜-in walnut lift-top coffee table with an enclosed storage compartment and lower display shelf.', stats: [['$179.99', 'Table price'], ['39⅜ × 18⅞ in', 'Slimmer footprint'], ['15 in', 'Closed height']], note: 'Slim 18⅞ in depth widens the path around the chaise while doubling as a lift-top laptop desk.', shopping: [link('Lift-top coffee table', 'liftTable', 'Walnut lift-top coffee table'), link('Wood tray', 'tray', 'Optional wood tray')] };
+const livingArcLamp = { key: 'living-arc-lamp', room: 'living', name: 'Brass & marble arc lamp', group: 'Lighting & accents', badge: 'No hardwiring', description: 'Tuck a black marble base beside the sectional’s window corner and sweep an antiqued brass arc shade over the lounge.', stats: [['$149.99', 'Lamp price'], ['76 in', 'Overhead height'], ['44 in', 'Horizontal reach']], note: 'Weighted marble base clears the bar table and sectional arm while illuminating both sofa and coffee table.', shopping: [link('Brass arc floor lamp', 'arcLamp', 'Brightech Logan arc lamp')] };
+const livingShoeCab = { key: 'living-shoe-cab', room: 'living', name: 'STÄLL oak entryway shoe cabinet', group: 'Entry storage', badge: 'Ultra-slim 6¾ in', description: 'Line the west wall beside the entry with an IKEA STÄLL 4-compartment oak veneer shoe cabinet at only 6¾ in deep.', stats: [['$179.99', 'Cabinet price'], ['37¾ × 6¾ in', 'Slim depth'], ['16+ pairs', 'Flip compartments']], note: 'Front legs sit clear of baseboards so the back rests flush against the west wall without crowding the entry path.', shopping: [link('STÄLL oak shoe cabinet', 'stallShoe', 'IKEA STÄLL oak shoe cabinet')] };
+const livingSwivel = { key: 'living-swivel', room: 'living', name: 'Cream & brass swivel chair', group: 'Seating', badge: 'Conversation corner', description: 'Add a compact 29¼-in cream barrel swivel chair with an antique brass plinth in the open lounge corner.', stats: [['$380.00', 'Chair price'], ['29¼ × 27¼ in', 'Compact footprint'], ['360°', 'Swivel base']], note: 'Pivots cleanly between sectional conversation and the TV wall with generous clearance around the coffee table.', shopping: [link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair')] };
+
 const bathCurrent = { key: 'bath-current', room: 'bath', name: 'Current bathroom', group: 'Reference', description: 'Blue tile, vanity beside the door, toilet on the same wall, and a curtained shower opposite.', stats: [], note: 'The scan supplies the threshold. The photos establish fixture order and finishes. Interior dimensions are estimates.', shopping: [] };
 const bathShelves = { key: 'bath-shelves', room: 'bath', name: 'Open shelves over the toilet', group: 'Floor-standing', badge: 'Recommended', description: 'A freestanding matte-black steel shelf stands on the floor and starts its shelves above the tank—zero drilling into the blue tile.', stats: [['$59.99', 'FRÖSJÖN floor rack'], ['25⅝ in', 'Frame width'], ['61⅜ in', 'Total height']], note: 'Fixture locations follow the photos. Verify floor leg width between the vanity and baseboard heater, water shutoff access, and tank-lid lift before buying.', shopping: [link('Over-toilet shelves','shelves','FRÖSJÖN floor shelf')] };
 const bathCabinet = { key: 'bath-cabinet', room: 'bath', name: 'Closed storage above the toilet', group: 'Floor-standing', description: 'A freestanding floor-standing etagere hides toiletries behind two doors above the toilet tank, with an open lower shelf and no tile drilling.', stats: [['$120','Threshold etagere'],['34 in','Floor-to-shelf height'],['24½ in','Frame width']], note: 'Verify leg clearance around the toilet base, baseboard heater, and water line. Doors open above the tank without touching the vanity mirror.', shopping: [link('Floor-standing cabinet','bathCabinet','Threshold space saver')] };
+const bathBamboo = { key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Floor-standing', badge: 'Warm wood + slats', description: 'Warm varnished bamboo over-the-toilet cabinet with louvered double doors and open lower shelf, zero tile drilling.', stats: [['$79.99', 'Costway bamboo'], ['32½ in', 'Tank clearance'], ['24½ × 9 in', 'Footprint']], note: 'Adjustable rear crossbar (2.4 / 6.7 / 10.6 in) clears baseboard heat and plumbing shutoffs.', shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')] };
+const bathSlatted = { key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Floor-standing', badge: 'Ultra-slim 7⅜ in', description: 'Beachcrest Doniphan painted white slatted cabinet hugs the back wall at just 7⅜ in deep with 36¼ in tank clearance.', stats: [['$73.99', 'Doniphan slatted'], ['36¼ in', 'Tank clearance'], ['21⅝ × 7⅜ in', 'Slim footprint']], note: 'Compact 21⅝ in width leaves generous elbow room beside both the vanity and baseboard heater.', shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')] };
+const bathIndustrial = { key: 'bath-industrial', room: 'bath', name: 'Black steel + rustic wood rack', group: 'Floor-standing', badge: 'Airy open frame', description: '17 Stories black tubular steel over-the-toilet rack with warm rustic wood shelves and wire drying basket.', stats: [['$69.99', 'Agassiz rack'], ['35 in', 'Tank clearance'], ['23¾ × 9⅜ in', 'Footprint']], note: 'Open steel uprights keep the blue wall tile visible so the small bath feels larger.', shopping: [link('Industrial wood & metal rack', 'industrialOtt', '17 Stories Agassiz rack')] };
+const bathEspresso = { key: 'bath-espresso', room: 'bath', name: 'Espresso shaker cabinet + cubby', group: 'Floor-standing', badge: 'Rich contrast', description: 'Yaheetech dark espresso shaker cabinet with double doors above a full-width open lower cubby.', stats: [['$71.99', 'Yaheetech espresso'], ['33 in', 'Tank clearance'], ['25 × 9 in', 'Footprint']], note: 'Freestanding floor frame contrasts with blue tile while keeping extra towels hidden behind shaker doors.', shopping: [link('Espresso over-toilet cabinet', 'espressoOtt', 'Yaheetech espresso cabinet')] };
+const bathTower = { key: 'bath-tower', room: 'bath', name: 'Skinny 4-drawer floor tower', group: 'Floor storage', badge: 'Fits 8⅜ in gap', description: 'Waterproof dark-gray 4-drawer Brightroom skinny tower tucked along the shower wall clear of the inward door swing.', stats: [['$22.00', 'Brightroom tower'], ['8⅜ × 14¼ in', 'Narrow footprint'], ['31¾ in', 'Counter height']], note: 'Stands cleanly on the floor in front of the shower wall outside the door swing—can pair with any over-the-toilet shelf.', shopping: [link('Dark gray skinny tower', 'skinnyTower', 'Brightroom 4-drawer tower')] };
 const bathWall = { key: 'bath-wall', room: 'bath', name: 'Shower and towel accessories', group: 'Small upgrades', badge: 'Check the surface', description: 'The shower already has a shelf. Use a suction basket only if you need another place for bottles.', stats: [['$13.98', 'Basket + hook pack'], ['0 in', 'Added floor footprint']], note: 'Choose mounting spots on a compatible smooth surface and check the load limits. The tile joints can interfere with suction.', shopping: [link('Shower basket', 'caddy', 'Shower basket'), link('Suction hooks', 'hooks', 'Suction hooks')] };
 const bathCart = { key: 'bath-cart', room: 'bath', name: 'Try a slim cart', group: 'Floor storage', badge: 'Measure first', description: 'A narrow rolling cart could hold towels and refills in an unused slot.', stats: [['$17.99', 'Cart list price'], ['21¼ × 7⅛ in', 'Cart footprint']], note: 'A cart could take useful floor space in this bath. Buy only if the taped footprint clears the door and fixtures.', shopping: [link(null, 'cart', 'Slim cart')] };
 
@@ -177,8 +273,24 @@ export function reviseOptions(source) {
     ...windowLayout, parts: movedParts,
     sweeps: [[17.8, 3, 12, 36], [99.3, 1, 13, 30.4], [101, 32.6, 11, 13.5]],
   };
+  const dresserSeeds = proposedDressers.map((d) => ({
+    ...baseline,
+    renderKey: null,
+    customGlyph: true,
+    renderNote: 'Live 3D furniture proposal in the reconstructed bedroom shell.',
+    ...d,
+    parts: baseline.parts
+      .filter((pt) => !d.replacesOak || pt.name !== 'Oak dresser')
+      .concat([{
+        name: d.shopping[0].mesh.split(' ').slice(0, 2).join(' '),
+        mesh: d.shopping[0].mesh,
+        bounds: BEDROOM_LAYOUT_OVERRIDES[d.key][d.shopping[0].mesh],
+        type: d.key === 'dresser-black' ? 'dark-storage' : 'storage',
+        product: d.dresserId,
+      }]),
+  }));
   const intro = ['current', 'underbed', 'remove-oak'];
-  const ordered = [study, ...intro.map((key) => source.find((p) => p.key === key)), ...source.filter((p) => !intro.includes(p.key))];
+  const ordered = [study, ...intro.map((key) => source.find((p) => p.key === key)), ...source.filter((p) => !intro.includes(p.key)), ...dresserSeeds];
   return [...ordered.map((raw) => {
     const update = bedroomUpdates[raw.key];
     const p = { room: 'bedroom', renderKey: raw.key, renderNote: previous, shopping: [], ...raw, ...update };
@@ -208,7 +320,8 @@ export function reviseOptions(source) {
     p.closetConflicts = p.parts.filter(({ bounds, type }) => !['hamper', 'bin'].includes(type) && intersects(bounds, closet.reserve)).map(({ name }) => name);
     p.hamperConflicts = p.parts.filter(({ bounds, type }) => !['hamper', 'bin'].includes(type) && intersects(bounds, hamper.bounds)).map(({ name }) => name);
     return p;
-  }), livingSeating, livingReset, livingOttoman, livingCurrent, bathShelves, bathCabinet, bathCurrent, bathWall, bathCart];
+  }), livingSeating, livingReset, livingOttoman, livingConsole, livingLiftTable, livingArcLamp, livingShoeCab, livingSwivel, livingCurrent,
+  bathShelves, bathCabinet, bathBamboo, bathSlatted, bathIndustrial, bathEspresso, bathTower, bathCurrent, bathWall, bathCart];
 }
 
 export const scanPlace = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];

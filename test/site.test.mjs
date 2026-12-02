@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
-import { applyBedroomLayout, bathProducts, livingObjects, makeCubeShelf, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
@@ -59,7 +59,7 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 12);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 17);
   for (const p of layouts) {
     if (p.room === 'bedroom') {
       const payload = await loadPayload(p.base || p.key);
@@ -74,11 +74,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 21 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 36 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 21);
+  assert.equal(layouts.length, 36);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -86,20 +86,26 @@ test('all 21 room scenes have zero 3D bounding-box collisions with furniture, ha
     if (p.room === 'bedroom') {
       const model = await loadPayload(p.base || p.key);
       const useOriginalTv = p.tvType === 'existing';
-      const omitTv = useOriginalTv || ['floor', 'opposite-wall'].includes(p.tvType);
+      const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
+      const omitOak = p.key === 'remove-oak' || p.replacesOak;
       const parts = model.parts.filter(
-        ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (p.key !== 'remove-oak' || name !== 'Existing oak dresser')
+        ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
       );
       parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
       root = makeModelGroup(parts);
       root.add(makeCubeShelf());
+      const dressers = makeBedroomDresser(p);
+      if (dressers.length) root.add(...dressers);
       if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
       root.children.forEach(placePivot);
       if (p.turn) windowBedroom(root, p);
       else applyBedroomLayout(root, p);
     } else {
       root = new Group();
-      if (p.key === 'living-reset' || p.key === 'living-ottoman') root.add(...livingObjects(p.key));
+      if (p.key.startsWith('living-') && p.key !== 'living-current' && p.key !== 'living-seating') {
+        const items = livingObjects(p.key);
+        if (items.length) root.add(...items);
+      }
       if (p.key === 'living-seating') root.add(roundTableSeating());
       if (p.room === 'bath') {
         const bathItems = bathProducts(p.key);

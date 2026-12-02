@@ -11,7 +11,7 @@ import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
-import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeCloset, makeCubeShelf, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCloset, makeCubeShelf, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { bath, living } from './common-measurements.js';
 
@@ -29,6 +29,7 @@ const asset = (name) => {
 const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const mobileMedia = window.matchMedia('(max-width: 720px)');
 const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
 const room = () => state.selected.room;
 const steps = () => regions[room()].steps;
@@ -134,16 +135,22 @@ async function layoutModel(key) {
     if (bedroom) {
       const [model, baseline] = await Promise.all([payload(option.base || key), payload('current')]);
       const useOriginalTv = option.tvType === 'existing';
-      const omitTv = useOriginalTv || ['floor','opposite-wall'].includes(option.tvType);
-      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (key !== 'remove-oak' || name !== 'Existing oak dresser'));
+      const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(option.tvType);
+      const omitOak = key === 'remove-oak' || option.replacesOak;
+      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser'));
       parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
       root = makeModel(parts);
       root.add(makeCubeShelf());
+      const dressers = makeBedroomDresser(option);
+      if (dressers.length) root.add(...dressers);
       bed = model.bed;
       if (option.tvType === 'floor') root.add(...tvPedestal(option.tv));
     } else {
       root = new THREE.Group();
-      if (key === 'living-reset' || key === 'living-ottoman') root.add(...livingObjects(key));
+      if (key.startsWith('living-') && key !== 'living-current' && key !== 'living-seating') {
+        const items = livingObjects(key);
+        if (items.length) root.add(...items);
+      }
       if (key === 'living-seating') root.add(roundTableSeating());
       if (option.room === 'bath') {
         const bathItems = bathProducts(key);
@@ -561,7 +568,8 @@ async function syncScene() {
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
-      livingRoom.table.visible = key !== 'living-ottoman';
+      livingRoom.table.visible = key !== 'living-ottoman' && key !== 'living-lift-table';
+      if (livingRoom.tvStand) livingRoom.tvStand.visible = key !== 'living-console';
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     updateLightingForRoom(room());
@@ -846,12 +854,27 @@ function roomGlyph(item) {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   const paths = {
+    'dresser-walnut': 'M4 7h16v10H4zM12 7v10M4 12h16M7 17v3M17 17v3',
+    'dresser-fluted': 'M4 7h16v11H4zM7 9v7M10 9v7M14 9v7M17 9v7',
+    'dresser-tonstad': 'M4 6h16v12H4zM4 10h16M12 6v4M4 14h16',
+    'dresser-black': 'M7 4h10v16H7zM7 8h10M7 12h10M7 16h10',
+    'dresser-slim': 'M8 3h8v18H8zM8 7h8M8 11h8M8 15h8',
     'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
     'living-reset': 'M4 13h16v3H4zM6 16v3M18 16v3M8 10h8v3H8z',
     'living-ottoman': 'M5 10h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2zM6 16v3M18 16v3',
+    'living-console': 'M3 10h18v7H3zM9 10v7M15 10v7M5 17v3M19 17v3',
+    'living-lift-table': 'M4 12h16v4H4zM7 9h10M7 16v4M17 16v4',
+    'living-arc-lamp': 'M7 20h6M10 20V11a6 6 0 0 1 6-6h2M15 8h5v4h-5z',
+    'living-shoe-cab': 'M5 5h14v14H5zM12 5v14M5 12h14',
+    'living-swivel': 'M7 10a5 5 0 0 1 10 0v4H7zM9 18h6M12 14v4',
     'living-current': 'M4 11h16v6H4zM4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3',
     'bath-shelves': 'M6 4h12v10H6zM6 9h12M8 17h8v3H8z',
     'bath-cabinet': 'M7 4h10v11H7zM12 4v11M8 18h8v2H8z',
+    'bath-bamboo': 'M6 4h12v11H6zM12 4v11M6 12h12M8 15v5M16 15v5',
+    'bath-slatted': 'M7 3h10v12H7zM10 5v8M14 5v8M8 15v5M16 15v5',
+    'bath-industrial': 'M6 4v16M18 4v16M6 6h12M6 11h12M6 15h12',
+    'bath-espresso': 'M6 4h12v10H6zM12 4v7M6 11h12M8 14v6M16 14v6',
+    'bath-tower': 'M8 4h8v16H8zM8 8h8M8 12h8M8 16h8',
     'bath-wall': 'M6 7h12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7zM9 4v3M15 4v3',
     'bath-cart': 'M6 6h12M6 11h12M6 16h12M8 4v15M16 4v15',
     'bath-current': 'M5 12h14v5H5zM7 7a2 2 0 1 1 4 0v5',
@@ -897,7 +920,7 @@ function layoutList() {
     button.dataset.warning = String(Boolean(item.closetConflicts?.length));
     button.setAttribute('aria-current', String(state.selected.key === item.key));
     let thumb;
-    if (!published || item.room === 'bedroom') {
+    if (!item.customGlyph && (!published || item.room === 'bedroom')) {
       thumb = new Image();
       thumb.alt = '';
       thumb.src = asset(`${item.room === 'bedroom' ? item.key : item.room}-thumb.webp`);
@@ -921,7 +944,10 @@ const remembered = new Map();
 function closeProduct(restoreFocus = false) {
   if (!activeProduct) return;
   activeProduct = null;
-  $('product-popover').hidden = true;
+  const popup = $('product-popover');
+  popup.hidden = true;
+  popup.style.transform = '';
+  if ($('product-scrim')) $('product-scrim').hidden = true;
   for (const button of all('[data-product][aria-expanded]')) button.setAttribute('aria-expanded', 'false');
   if (restoreFocus) (productTrigger?.isConnected ? productTrigger : $('viewport')).focus({ preventScroll: true });
   productTrigger = null;
@@ -943,18 +969,24 @@ function showProduct(id, event) {
   $('product-buy').href = p.url;
   const popup = $('product-popover');
   popup.hidden = false;
-  const stage = $('stage');
-  const rect = stage.getBoundingClientRect();
-  const pointer = event && event.detail !== 0 && rect.left <= event.clientX && event.clientX <= rect.right && rect.top <= event.clientY && event.clientY <= rect.bottom;
-  const margin = 11;
-  const maxX = stage.clientWidth - popup.offsetWidth - margin;
-  const maxY = stage.clientHeight - popup.offsetHeight - margin;
-  const x = pointer ? event.clientX - rect.left : maxX;
-  const y = pointer ? event.clientY - rect.top + 14 : 53;
-  popup.style.left = `${Math.max(margin, Math.min(maxX, x))}px`;
-  popup.style.top = `${Math.max(margin, Math.min(maxY, y))}px`;
+  if (mobileMedia.matches) {
+    popup.style.left = '';
+    popup.style.top = '';
+    if ($('product-scrim')) $('product-scrim').hidden = false;
+  } else {
+    if ($('product-scrim')) $('product-scrim').hidden = true;
+    const rect = $('stage').getBoundingClientRect();
+    const pointer = event && event.detail !== 0 && rect.left <= event.clientX && event.clientX <= rect.right && rect.top <= event.clientY && event.clientY <= rect.bottom;
+    const margin = 12;
+    const maxW = Math.max(margin, innerWidth - popup.offsetWidth - margin);
+    const maxH = Math.max(margin, innerHeight - popup.offsetHeight - margin);
+    const x = pointer ? event.clientX : rect.right - popup.offsetWidth - margin;
+    const y = pointer ? event.clientY + 14 : Math.max(margin, rect.top + 54);
+    popup.style.left = `${Math.max(margin, Math.min(maxW, x))}px`;
+    popup.style.top = `${Math.max(margin, Math.min(maxH, y))}px`;
+    if (rect.bottom < 240 || rect.top > innerHeight - 200) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
   for (const button of all('[data-product][aria-expanded]')) button.setAttribute('aria-expanded', String(button.dataset.product === id));
-  if (rect.bottom < 240 || rect.top > innerHeight - 200) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   $('close-product').focus({ preventScroll: true });
 }
 
@@ -965,6 +997,7 @@ function showShopping() {
   list.replaceChildren();
   const offers = state.selected.shopping;
   $('shopping').hidden = !offers.length;
+  if ($('spec-nav-shop')) $('spec-nav-shop').hidden = !offers.length;
   for (const { id, label, mesh } of offers) {
     const button = document.createElement('button');
     button.className = 'shop-button';
@@ -1026,6 +1059,13 @@ function select(item) {
     layoutList();
   } else {
     for (const button of all('[data-layout]')) button.setAttribute('aria-current', String(button.dataset.layout === item.key));
+    if (mobileMedia.matches) {
+      $('layout-list')?.querySelector('[aria-current="true"]')?.scrollIntoView({
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        inline: 'center',
+        block: 'nearest',
+      });
+    }
   }
   const params = new URLSearchParams(location.hash.slice(1));
   params.set('layout', item.key);
@@ -1100,9 +1140,16 @@ function modeControls() {
   $('size-control').hidden = state.mode !== 'points';
   $('overlay').closest('label').hidden = room() === 'bath';
   if (room() === 'bath' && state.mode !== 'points') $('scan-tools').hidden = true;
-  $('closet-toggle').hidden = room() !== 'bedroom' || (state.tab !== 'plan' && !(spatial && state.mode === 'layout'));
+  const closetVisible = room() === 'bedroom' && (state.tab === 'plan' || (spatial && state.mode === 'layout'));
+  $('closet-toggle').hidden = !closetVisible;
   $('closet-toggle').setAttribute('aria-pressed', String(state.closetOpen));
   $('closet-toggle').textContent = state.closetOpen ? 'Close closet' : 'Open closet';
+  $('scene-tools').hidden = !spatial && !closetVisible;
+  const modesGroup = document.querySelector('.scene-modes');
+  if (modesGroup) modesGroup.hidden = published || !spatial;
+  $('cutaway').hidden = !spatial;
+  $('bounds-toggle').hidden = !spatial;
+  $('fullscreen').hidden = !spatial;
   press('[data-mode]', 'mode', state.mode);
 }
 
@@ -1114,7 +1161,7 @@ function setTab(name) {
   const spatial = name === '3d';
   $('viewport').hidden = !spatial;
   $('shop-markers').hidden = !spatial;
-  $('scene-tools').hidden = $('orbit-tip').hidden = $('viewer-footer').hidden = !spatial;
+  $('orbit-tip').hidden = $('viewer-footer').hidden = !spatial;
   $('plan-canvas').hidden = name !== 'plan';
   $('render-panel').hidden = name !== 'renders';
   $('view-caption').hidden = spatial;
@@ -1247,6 +1294,44 @@ $('closet-toggle').addEventListener('click', () => {
 });
 $('animate-layouts').addEventListener('change', (e) => { state.animate = Boolean(e.target.selected); });
 $('close-product').addEventListener('click', () => closeProduct(true));
+$('product-scrim')?.addEventListener('click', () => closeProduct(true));
+(() => {
+  const handle = $('sheet-handle');
+  const sheet = $('product-popover');
+  if (!handle || !sheet) return;
+  let startY = 0;
+  let delta = 0;
+  handle.addEventListener('pointerdown', (e) => {
+    if (!mobileMedia.matches) return;
+    startY = e.clientY;
+    delta = 0;
+    handle.setPointerCapture?.(e.pointerId);
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!startY || !mobileMedia.matches) return;
+    delta = Math.max(0, e.clientY - startY);
+    sheet.style.transform = `translateY(${delta}px)`;
+  });
+  const finishDrag = () => {
+    if (!startY) return;
+    startY = 0;
+    if (delta > 72) closeProduct(true);
+    else sheet.style.transform = '';
+    delta = 0;
+  };
+  handle.addEventListener('pointerup', finishDrag);
+  handle.addEventListener('pointercancel', finishDrag);
+})();
+for (const btn of all('[data-spec-target]')) {
+  btn.addEventListener('click', () => {
+    for (const b of all('[data-spec-target]')) b.setAttribute('aria-pressed', String(b === btn));
+    $(btn.dataset.specTarget)?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+  });
+}
+mobileMedia.addEventListener?.('change', () => {
+  if (activeProduct) closeProduct(false);
+  resize();
+});
 $('preview-turn').addEventListener('click', () => {
   startTurn();
   if ($('stage').getBoundingClientRect().top < 10) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
