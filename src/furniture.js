@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { closet, scanPlace } from './apartment.js';
+import { bath, living } from './common-measurements.js';
 
 const inch = 0.0254;
 const unit = (n) => n * inch;
@@ -17,6 +18,27 @@ export function interactiveGroup(name) {
   const group = new THREE.Group();
   group.name = name;
   return group;
+}
+
+function rounded(parent, width, height, depth, x, y, z, finish, radius) {
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, 3, radius), finish);
+  mesh.position.set(x,y,z);
+  parent.add(mesh);
+  return mesh;
+}
+
+function commonPart(parent, w, h, d, raw, mat, radius = 0) {
+  const args = [parent, .98*w, .98*h, .98*d, ...scanPlace(...raw), mat];
+  return radius ? rounded(...args, radius) : box(...args);
+}
+
+function between(parent, start, end, radius, mat) {
+  const direction = new THREE.Vector3(...end).sub(new THREE.Vector3(...start));
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,direction.length(),10),mat);
+  mesh.position.set(...start).addScaledVector(direction,.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  parent.add(mesh);
+  return mesh;
 }
 
 export function placePivot(group) {
@@ -136,98 +158,361 @@ export function livingObjects(key) {
 
 export function modeledLiving() {
   const root = new THREE.Group();
-  const pine = material('#8f6442');
-  const plaster = material('#e1dbcc');
-  const trim = material('#f2ede1');
-  const green = material('#31493e');
-  const upholstery = material('#3e5345', .94);
-  const isTable = new THREE.Group();
-  const part = (parent, w, h, d, raw, mat, radius = 0) => {
-    if (!radius) return box(parent, w,h,d,...scanPlace(...raw),mat);
-    const mesh = new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,radius),mat);
-    mesh.position.set(...scanPlace(...raw));
-    parent.add(mesh);
-    return mesh;
-  };
-  part(root, 3.64,.055,4.54,[.40,-1.60,-1.252],pine);
-  for (let i=0;i<22;i++) {
-    const wood = material(i%3===0 ? '#946b49' : (i%3===1 ? '#845c3c' : '#a07553'));
-    part(root, 3.60,.014,.201,[-1.74+i*.205,-1.60,-1.218],wood);
+  const table = new THREE.Group();
+  const westWall = new THREE.Group();
+  const eastWall = new THREE.Group();
+  const tvWall = new THREE.Group();
+  root.add(table, westWall, eastWall, tvWall);
+  const part = commonPart;
+  const pine = material('#976b45');
+  const plaster = material('#ded7c7');
+  const trim = material('#efeadc');
+  const darkWood = material('#685245');
+  const { floor, floorZ, sofa, round, coffee, tv } = living;
+  const { west, north, east, south, jogY, hallEast } = floor;
+  const wood = ['#986f4a','#9d7450','#a57c57','#8f6545','#906846'].map((color) => material(color));
+  for (const [left, right, near, far] of [[west,east,south,jogY],[west,hallEast,jogY,north]]) {
+    part(root,far-near,.05,right-left,[(left+right)/2,(near+far)/2,floorZ-.025],darkWood);
+    const rows = Math.ceil((right-left)/.122);
+    const plank = (right-left)/rows;
+    for (let i=0;i<rows;i++) {
+      const x = left+(i+.5)*plank;
+      const split = near+(far-near)*(.28+.09*(i%5));
+      part(root,split-near-.004,.008,plank-.002,[x,(near+split)/2,floorZ-.003],wood[(i*3+1)%5]);
+      part(root,far-split-.004,.008,plank-.002,[x,(far+split)/2,floorZ-.003],wood[(i+2)%5]);
+    }
   }
-  part(root, 2.11,.013,3.02,[.78,-2.05,-1.205],material('#b9ad93'));
-  part(root, 1.98,.015,2.89,[.78,-2.05,-1.202],material('#c6bda5'));
-  const side = part(root, 2.9,2.16,.075,[2.75,-1.75,-.14],plaster);
-  const end = part(root,.075,2.16,3.30,[-.17,-3.42,-.14],plaster);
-  part(root,2.9,.08,.085,[2.70,-1.75,-1.16],trim);
-  part(root,.085,.08,3.30,[-.17,-3.38,-1.16],trim);
-  for (const x of [-1.10,.08]) {
-    part(root,.038,1.12,.76,[x,-3.37,.16],trim,.012);
-    part(root,.040,1.01,.65,[x,-3.33,.16],material('#bdcbc4',.35));
-    part(root,.045,.043,.72,[x,-3.30,.18],trim);
+  const wallHeight = 2.38;
+  const wallZ = floorZ+wallHeight/2;
+  part(westWall,north-south,wallHeight,.08,[west-.04,(south+north)/2,wallZ],plaster);
+  part(westWall,north-south,.10,.058,[west+.029,(south+north)/2,floorZ+.05],trim);
+  part(eastWall,jogY-south,wallHeight,.075,[east+.037,(jogY+south)/2,wallZ],plaster);
+  part(eastWall,.075,wallHeight,east-hallEast,[(east+hallEast)/2,jogY+.036,wallZ],plaster);
+  for (const [a,b] of [[jogY,.09],[.72,north]]) part(eastWall,b-a,wallHeight,.073,[hallEast+.04,(a+b)/2,wallZ],plaster);
+  part(eastWall,.087,.265,.086,[hallEast,.405,floorZ+2.24],trim);
+
+  const windowGlass = material('#778e8f', .24);
+  const shade = material('#d8d5c8');
+  const blind = material('#bebcaf');
+  for (const [lo,hi] of living.windows) {
+    const mid = (lo+hi)/2;
+    const span = hi-lo;
+    part(westWall,span+.055,1.67,.045,[west+.019,mid,.235],trim);
+    part(westWall,span-.048,1.54,.029,[west+.045,mid,.23],windowGlass);
+    const shut = lo === -.49;
+    const shadeHeight = shut ? 1.51 : .84;
+    part(westWall,span-.058,shadeHeight,.018,[west+.064,mid,.995-shadeHeight/2],shade);
+    for (let i=0;i<Math.floor(shadeHeight/.046);i++) part(westWall,span-.058,.008,.009,[west+.076,mid,.98-i*.046],blind);
+    part(westWall,span+.09,.039,.12,[west+.042,mid,-.59],trim);
+    if (!shut) part(westWall,span-.045,.042,.037,[west+.061,mid,.132],trim);
   }
-  part(root,2.12,.29,.89,[2.10,-1.52,-1.06],green,.052);
-  part(root,2.12,.52,.22,[2.46,-1.52,-.88],green,.045);
-  for (const y of [-.86,-1.52,-2.19]) {
-    part(root,.646,.14,.66,[1.98,y,-.846],upholstery,.041);
-    part(root,.623,.36,.16,[2.31,y,-.65],upholstery,.053);
+
+  // The scan puts the exterior door and TV along the same solid wall, with the kitchen opening at the far end.
+  part(tvWall,.075,wallHeight,3.44,[-.20,south-.038,wallZ],plaster);
+  part(tvWall,.045,2.06,.96,[-1.42,south+.023,floorZ+1.03],trim);
+  part(tvWall,.056,1.99,.87,[-1.42,south+.039,floorZ+.995],material('#795b40'),.006);
+  const brass = material('#a58659',.32);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),brass);
+  knob.position.set(...scanPlace(-1.065,south+.09,floorZ+.92));
+  tvWall.add(knob);
+  part(root,.39,.59,1.37,[tv.x,-3.22,floorZ+.295],trim,.015);
+  part(root,.055,tv.height,tv.width,[tv.x,tv.y,tv.z],material('#242725',.34),.013);
+  part(root,.008,tv.height-.038,tv.width-.038,[tv.x,tv.y+.03,tv.z],material('#253035',.29));
+  for (const x of [tv.x-.37,tv.x+.37]) part(root,.21,.036,.066,[x,tv.y-.012,floorZ+.611],material('#323533'),.005);
+
+  part(root,1.77,.012,3.05,[.96,-2.42,floorZ+.012],material('#a49177'));
+  part(root,1.66,.013,2.92,[.96,-2.42,floorZ+.016],material('#bfb397'));
+  const green = material('#273d30');
+  const upholstery = material('#3a4c39', .96);
+  const pillow = material('#bfb394',.89);
+  const mainWidth = sofa.east-sofa.west;
+  const sofaFront = sofa.seatFront;
+  const sofaZ = floorZ+.183;
+  part(root,sofa.north-sofaFront,.30,mainWidth,[(sofa.east+sofa.west)/2,(sofa.north+sofaFront)/2,sofaZ],green,.052);
+  part(root,sofaFront-sofa.south,.30,sofa.east-sofa.inside,[(sofa.east+sofa.inside)/2,(sofaFront+sofa.south)/2,sofaZ],green,.052);
+  part(root,.23,.55,mainWidth,[(sofa.east+sofa.west)/2,sofa.north-.108,floorZ+.60],green,.055);
+  part(root,sofaFront-sofa.south,.55,.23,[sofa.east-.112,(sofaFront+sofa.south)/2,floorZ+.60],green,.055);
+  for (const [x,w] of [[.09,.82],[.936,.832],[1.842,.96]]) {
+    part(root,.743,.142,w,[x,-1.19,floorZ+.40],upholstery,.04);
+    part(root,.165,.391,w,[x,-.745,floorZ+.69],upholstery,.047);
   }
-  part(root,.85,.29,1.27,[1.32,-.83,-1.065],green,.045);
-  part(root,.82,.14,1.16,[1.34,-.83,-.844],upholstery,.051);
-  part(root,.19,.42,.84,[2.09,-2.53,-.93],green,.051);
-  part(root,.22,.53,1.85,[1.66,-.39,-.91],green,.059);
-  for (const x of [1.45,2.27]) {
-    const pillow = part(root,.105,.34,.34,[x,-.55,-.63],material('#b7af95'),.045);
-    pillow.rotation.z = -.23;
+  part(root,.71,.142,.70,[1.937,-1.977,floorZ+.40],upholstery,.04);
+  part(root,.73,.39,.185,[2.358,-1.94,floorZ+.69],upholstery,.045);
+  part(root,.87,.31,.169,[sofa.west+.083,-1.11,floorZ+.417],green,.043);
+  part(root,.171,.31,.91,[2.04,sofa.south+.083,floorZ+.417],green,.043);
+  for (const [x,y] of [[.09,-.85],[2.295,-1.962]]) {
+    const cushion = part(root,.185,.387,.388,[x,y,floorZ+.62],pillow,.050);
+    cushion.rotation.y = x < 1 ? .06 : 1.30;
+    cushion.rotation.z = -.25;
   }
-  part(root,.31,.45,1.14,[.85,-3.13,-.99],pine,.026);
-  part(root,.059,.58,1.04,[.85,-3.10,-.46],material('#242b28',.30),.016);
-  part(isTable,.735,.04,1.24,[.67,-2.18,-.863],material('#b38456'),.014);
-  for (const x of [.12,1.22]) for (const y of [-1.87,-2.49]) part(isTable,.046,.322,.046,[x,y,-1.036],pine);
-  root.add(isTable);
-  return { root, side, end, table: isTable };
+
+  part(table,coffee.depth,.04,coffee.width,[coffee.x,coffee.y,-.862],material('#b68452'),.014);
+  for (const x of [coffee.x-.53,coffee.x+.53]) for (const y of [coffee.y-.27,coffee.y+.27]) part(table,.044,.34,.044,[x,y,floorZ+.172],pine);
+  const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(round.diameter*.49,round.diameter*.49,.033,72),material('#4e5149'));
+  roundTop.position.set(...scanPlace(round.x,round.y,floorZ+round.height));
+  root.add(roundTop);
+  const leg = material('#353831',.6);
+  const center = scanPlace(round.x,round.y,floorZ+.36);
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(.036,.043,.70,16),leg);
+  pedestal.position.set(...center);
+  root.add(pedestal);
+  for (const a of [0,Math.PI/2]) {
+    const foot = box(root,.49,.022,.046,center[0],scanPlace(0,0,floorZ+.025)[1],center[2],leg);
+    foot.rotation.y = a;
+  }
+
+  // The oblong top sits under the adjacent windows, separate from the round hall-side table.
+  part(root,.96,.036,.45,[west+.275,.32,floorZ+.74],darkWood,.012);
+  for (const y of [-.10,.74]) for (const x of [west+.08,west+.46]) part(root,.037,.705,.037,[x,y,floorZ+.36],darkWood);
+  return { root, westWall, eastWall, tvWall, table };
+}
+
+export function roundTableSeating() {
+  const pair = interactiveGroup('Round-table chairs');
+  const frame = material('#292c25');
+  const slats = material('#424238');
+  const { x, y } = living.round;
+  for (const direction of [-1,1]) {
+    const chair = new THREE.Group();
+    chair.position.set(...scanPlace(x,y+direction*.558,living.floorZ));
+    chair.rotation.y = direction > 0 ? Math.PI/2 : -Math.PI/2;
+    const w = unit(17.375), d = unit(20.125), h = unit(30.375);
+    const seat = unit(18.125);
+    for (const side of [-1,1]) {
+      const a = side*(w-.055)/2;
+      between(chair,[a,.023,-d*.48],[a,h-.042,d*.307],.015,frame);
+      between(chair,[a,.023,d*.49],[a,seat+.032,-d*.285],.017,frame);
+    }
+    box(chair,w-.027,.029,.337,0,seat,-.037,frame);
+    for (let i=0;i<6;i++) box(chair,w-.045,.018,.044,0,seat+.016,-.165+i*.051,slats);
+    rounded(chair,w,.104,.027,0,h-.062,d*.271,slats,.01);
+    box(chair,w-.018,.029,.030,0,h-.143,d*.29,frame);
+    pair.add(chair);
+  }
+  return pair;
+}
+
+function tilePlane(root, w, h, step, raw, angles, mosaic = false) {
+  const art = document.createElement('canvas');
+  art.width = art.height = 256;
+  const ctx = art.getContext('2d');
+  ctx.fillStyle = mosaic ? '#475461' : '#aab6b0';
+  ctx.fillRect(0,0,256,256);
+  for (let v=0;v<4;v++) for (let u=0;u<4;u++) {
+    const shift = (u*3+v*5)%7;
+    ctx.fillStyle = mosaic ? `hsl(${210+shift} 23% ${48+shift}%)` : `hsl(${197+shift} 23% ${47+shift}%)`;
+    ctx.fillRect(u*64+1.6,v*64+1.6,61,61);
+    ctx.fillStyle = '#ffffff18';
+    ctx.fillRect(u*64+2,v*64+3,60,1.4);
+    if (mosaic) {
+      ctx.strokeStyle = '#b8c1c7a0';
+      ctx.strokeRect(u*64+11,v*64+11,43,43);
+    }
+  }
+  const map = new THREE.CanvasTexture(art);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(w/(step*4),h/(step*4));
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w*.98,h*.98),new THREE.MeshStandardMaterial({ map, roughness:.54, side:THREE.DoubleSide }));
+  mesh.position.set(...scanPlace(...raw));
+  mesh.rotation.set(...angles);
+  root.add(mesh);
+  return mesh;
+}
+
+export function modeledBathroom() {
+  const root = new THREE.Group();
+  const entryWall = new THREE.Group();
+  const backWall = new THREE.Group();
+  const sinkWall = new THREE.Group();
+  const showerWall = new THREE.Group();
+  root.add(entryWall, backWall, sinkWall, showerWall);
+  const { floorZ, door, envelope, shower, vanity, toilet } = bath;
+  const { entry, back, vanityWall, height } = envelope;
+  const farSide = envelope.showerWall;
+  const span = farSide-vanityWall;
+  const length = back-entry;
+  const xc = (entry+back)/2;
+  const yc = (vanityWall+farSide)/2;
+  const white = material('#edeae0', .32);
+  const doorPaint = material('#e4e0d5',.56);
+  const hardware = material('#939d9b',.23);
+  const plinth = material('#3f4e54');
+  const zMid = floorZ+height/2;
+
+  commonPart(root,span,.052,length,[xc,yc,floorZ-.026],plinth);
+  tilePlane(root,span,length,.025,[xc,yc,floorZ+.001],[-Math.PI/2,0,0],true);
+  const scanBoundary = [...bath.threshold,bath.threshold[0]].map(([x,y])=>new THREE.Vector3(...scanPlace(x,y,floorZ+.012)));
+  const captured = new THREE.Line(new THREE.BufferGeometry().setFromPoints(scanBoundary),new THREE.LineDashedMaterial({ color:'#f0b86d',dashSize:.045,gapSize:.027 }));
+  captured.computeLineDistances();
+  captured.visible = false;
+  root.add(captured);
+  tilePlane(backWall,span,height,.108,[back,yc,zMid],[0,Math.PI,0]);
+  tilePlane(sinkWall,length,height,.108,[xc,vanityWall,zMid],[0,Math.PI/2,0]);
+  tilePlane(showerWall,length,height,.108,[xc,farSide,zMid],[0,-Math.PI/2,0]);
+  const left = door.y-door.width;
+  for (const [a,b] of [[vanityWall,left],[door.y,farSide]]) {
+    tilePlane(entryWall,b-a,height,.108,[entry,(a+b)/2,zMid],[0,0,0]);
+  }
+  commonPart(entryWall,door.width+.062,height-door.height,.047,[entry,(left+door.y)/2,floorZ+(height+door.height)/2],doorPaint);
+  for (const y of [left,door.y]) commonPart(entryWall,.047,door.height,.060,[entry,y,floorZ+door.height/2],doorPaint);
+  commonPart(root,door.width+.035,.031,.091,[entry,(left+door.y)/2,floorZ+.012],material('#c9b592'));
+  const hinge = new THREE.Group();
+  hinge.position.set(...scanPlace(door.x,door.y,floorZ));
+  hinge.rotation.y = door.inwardYaw;
+  entryWall.add(hinge);
+  box(hinge,door.width*.98,door.height*.98,.033,-door.width*.49,door.height*.49,0,doorPaint);
+  for (const y of [.54,1.43]) rounded(hinge,door.width*.77,.55,.012,-door.width*.49,y,.020,white,.008);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.022,16,10),material('#a1804d',.38));
+  knob.position.set(-door.width*.88,.94,.039);
+  hinge.add(knob);
+
+  const enclosure = new THREE.Group();
+  root.add(enclosure);
+  commonPart(enclosure,shower.depth,.067,length-.04,[xc,shower.y,floorZ+.049],white,.015);
+  commonPart(entryWall,shower.depth,1.94,.038,[entry+.021,shower.y,floorZ+1.01],white,.01);
+  commonPart(backWall,shower.depth,1.94,.038,[back-.021,shower.y,floorZ+1.01],white,.01);
+  commonPart(showerWall,.041,1.94,length-.04,[xc,farSide-.025,floorZ+1.01],white,.01);
+  const curtainY = shower.y-shower.depth/2;
+  commonPart(enclosure,.061,.075,length-.035,[xc,curtainY+.021,floorZ+.078],white,.013);
+  between(enclosure,scanPlace(entry+.05,curtainY,floorZ+1.89),scanPlace(back-.05,curtainY,floorZ+1.89),.012,white);
+  commonPart(enclosure,.18,.037,.36,[back-.218,farSide-.112,floorZ+1.22],white,.014);
+  between(enclosure,scanPlace(back-.016,shower.y,floorZ+1.64),scanPlace(back-.151,shower.y,floorZ+1.73),.009,hardware);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(.043,.038,.031,22),hardware);
+  head.position.set(...scanPlace(back-.16,shower.y,floorZ+1.73));
+  head.rotation.z = .64;
+  enclosure.add(head);
+  const curtain = new THREE.PlaneGeometry(.49,1.69,56,24);
+  const vertices = curtain.attributes.position;
+  for (let i=0;i<vertices.count;i++) {
+    const u = vertices.getX(i);
+    vertices.setZ(i,.023*Math.sin(u*98)+.009*Math.sin(u*41+vertices.getY(i)*4));
+  }
+  curtain.computeVertexNormals();
+  const linen = new THREE.Mesh(curtain,material('#e7e5df',.93));
+  linen.position.set(...scanPlace(entry+.281,curtainY,floorZ+.98));
+  linen.rotation.y = Math.PI/2;
+  enclosure.add(linen);
+
+  const sink = new THREE.Group();
+  sink.position.set(...scanPlace(vanity.x,vanity.y,floorZ));
+  sink.rotation.y = -Math.PI/2;
+  root.add(sink);
+  const vW = vanity.width*.98, vD = vanity.depth*.98, top = vanity.height*.98;
+  rounded(sink,vW-.026,top-.119,vD-.016,0,(top-.119)/2,0,doorPaint,.011);
+  for (const x of [-1,1]) box(sink,.057,.110,vD-.016,x*(vW-.078)/2,top-.065,0,doorPaint);
+  for (const z of [-1,1]) box(sink,vW-.06,.110,.051,0,top-.065,z*(vD-.066)/2,doorPaint);
+  box(sink,vW,top*.085,vD,0,top*.037,.004,doorPaint);
+  for (const x of [-vW/4,vW/4]) {
+    rounded(sink,vW/2-.018,top-.158,.026,x,(top+.04)/2,-vD/2-.002,white,.009);
+    box(sink,vW/2-.077,top-.225,.012,x,top/2,-vD/2-.018,doorPaint);
+    const pull = new THREE.Mesh(new THREE.SphereGeometry(.011,12,8),hardware);
+    pull.position.set(x*.32,top-.151,-vD/2-.032);
+    sink.add(pull);
+  }
+  const counter = new THREE.Shape();
+  counter.moveTo(-vW/2,-vD/2);counter.lineTo(vW/2,-vD/2);counter.lineTo(vW/2,vD/2);counter.lineTo(-vW/2,vD/2);counter.closePath();
+  const hole = new THREE.Path();
+  hole.absellipse(0,.022,.198,.147,0,Math.PI*2,true);
+  counter.holes.push(hole);
+  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(counter,{ depth:.027, bevelEnabled:false, curveSegments:28 }),white);
+  slab.rotation.x = -Math.PI/2;
+  slab.position.y = top-.022;
+  sink.add(slab);
+  const basin = new THREE.Mesh(new THREE.LatheGeometry([[.020,-.098],[.063,-.092],[.115,-.068],[.155,-.035],[.198,0]].map(([r,h])=>new THREE.Vector2(r,h)),44),white);
+  basin.scale.z = .74;
+  basin.position.set(0,top+.004,-.022);
+  sink.add(basin);
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.004,18),hardware);
+  drain.position.set(0,top-.09,-.022);
+  sink.add(drain);
+  between(sink,[0,top,.171],[0,top+.100,.157],.014,hardware);
+  between(sink,[0,top+.100,.157],[0,top+.083,.069],.013,hardware);
+  for (const x of [-.086,.086]) between(sink,[x,top,.169],[x,top+.035,.169],.017,hardware);
+  commonPart(sinkWall,.028,.72,.595,[vanity.x,vanityWall+.016,floorZ+1.46],white);
+  commonPart(sinkWall,.014,.681,.556,[vanity.x,vanityWall+.037,floorZ+1.46],material('#899b9c',.16));
+  commonPart(sinkWall,.118,.028,.324,[vanity.x,vanityWall+.062,floorZ+1.04],white,.008);
+  commonPart(sinkWall,.027,.082,.047,[1.77,vanityWall+.018,floorZ+1.04],white);
+  for (const h of [1.021,1.053]) commonPart(sinkWall,.014,.014,.023,[1.77,vanityWall+.033,floorZ+h],material('#7b8481'));
+
+  const wc = new THREE.Group();
+  wc.position.set(...scanPlace(toilet.x,toilet.y,floorZ));
+  wc.rotation.y = -Math.PI/2;
+  root.add(wc);
+  rounded(wc,.286,.244,.364,0,.122,-.062,white,.031);
+  const profile = [[.08,.155],[.125,.188],[.184,.283],[.197,.344],[.194,.364],[.155,.366],[.143,.322],[.105,.249],[.053,.217],[.025,.217]];
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),52),white);
+  bowl.scale.z = 1.21;
+  bowl.position.z = -.139;
+  wc.add(bowl);
+  const seat = new THREE.Mesh(new THREE.TorusGeometry(.172,.018,14,56),white);
+  seat.rotation.x = -Math.PI/2;
+  seat.scale.y = 1.19;
+  seat.position.set(0,.371,-.14);
+  wc.add(seat);
+  rounded(wc,.441,.315,.181,0,.573,.246,white,.031);
+  rounded(wc,.454,.039,.191,0,.731,.243,white,.012);
+  rounded(wc,.327,.348,.026,0,.544,.133,white,.013).rotation.x = -.11;
+  box(wc,.040,.016,.015,-.15,.646,.151,hardware);
+
+  const towelY = .60;
+  for (const y of [towelY-.265,towelY+.265]) commonPart(backWall,.055,.07,.074,[back-.035,y,floorZ+1.085],white,.009);
+  between(backWall,scanPlace(back-.071,towelY-.26,floorZ+1.085),scanPlace(back-.071,towelY+.26,floorZ+1.085),.010,material('#929d9a',.25));
+  commonPart(backWall,.63,.104,.12,[back-.063,.44,floorZ+.052],white,.009);
+  for (let i=0;i<10;i++) commonPart(backWall,.041,.015,.010,[back-.126,.163+i*.056,floorZ+.082],material('#68706a'));
+  commonPart(backWall,.13,.104,.09,[back-.047,.442,floorZ+.52],white,.013);
+  commonPart(root,.375,.012,.445,[back-.275,.707,floorZ+.010],material('#4d514a',.94),.004);
+  return { root, entryWall, backWall, sinkWall, showerWall, captured };
 }
 
 export function bathProducts(key) {
-  const ceramic = material('#e7e8df',.52);
-  const metal = material('#717c72',.35);
-  const tray = (parent, w,d,y,x = 0) => {
-    box(parent,w,.015,d,x,y,0,ceramic);
-    for (const s of [-1,1]) {
-      box(parent,w,.046,.009,x,y+.021,s*d/2,ceramic);
-      box(parent,.009,.046,d,x+s*w/2,y+.021,0,ceramic);
+  const { floorZ, toilet, envelope } = bath;
+  if (key === 'bath-shelves' || key === 'bath-cabinet') {
+    const closed = key === 'bath-cabinet';
+    const item = interactiveGroup(closed ? 'Slim oak wall cabinet' : 'Over-toilet shelves');
+    const frame = new THREE.Group();
+    frame.position.set(...scanPlace(toilet.x,envelope.vanityWall+.083,floorZ+1.235));
+    frame.rotation.y = -Math.PI/2;
+    item.add(frame);
+    const width = unit(18), depth = unit(6), height = unit(closed ? 37 : 30);
+    const finish = material(closed ? '#785b40' : '#363a35',.65);
+    if (closed) {
+      rounded(frame,width,height,depth,0,height/2,0,finish,.004);
+      box(frame,width-.009,height-.01,.017,0,height/2,-depth/2-.003,material('#816447'));
+      box(frame,.039,.008,.021,width*.37,.034,-depth/2-.006,material('#5a4331'));
+    } else {
+      for (const x of [-1,1]) for (const z of [-1,1]) box(frame,.016,height,.016,x*(width-.016)/2,height/2,z*(depth-.016)/2,finish);
+      for (const h of [.031,.375,height-.012]) {
+        box(frame,width,.017,.019,0,h,-depth/2+.010,finish);
+        box(frame,width,.017,.019,0,h,depth/2-.010,finish);
+      }
+      for (const h of [.033,.375]) box(frame,width-.024,.015,depth-.012,0,h,0,finish);
+      const linen = material('#c4bdac',.91);
+      for (let i=0;i<2;i++) rounded(frame,.204,.034,.123,-.075,.060+i*.032,0,linen,.009);
+      rounded(frame,.105,.111,.097,.122,.097,-.012,material('#82795d'),.012);
     }
-  };
-  if (key === 'bath-cart') {
-    const cart = interactiveGroup('Bath cart');
-    for (const y of [.095,.37,.68]) tray(cart,.538,.18,y);
-    for (const x of [-.258,.258]) for (const z of [-.075,.075]) {
-      box(cart,.014,.653,.015,x,.36,z,ceramic);
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.021,.021,.015,16),metal);
-      wheel.rotation.z = Math.PI/2;
-      wheel.position.set(x,.024,z);
-      cart.add(wheel);
+    return [item];
+  }
+  if (key === 'bath-wall') {
+    const caddy = interactiveGroup('Shower basket');
+    const hooks = interactiveGroup('Suction hooks');
+    const polymer = material('#e7e7df',.46);
+    const inside = envelope.back-.11;
+    const showerY = bath.shower.y;
+    commonPart(caddy,.286,.018,.124,[inside,showerY,floorZ+1.09],polymer);
+    for (const x of [inside-.055,inside+.057]) commonPart(caddy,.286,.058,.012,[x,showerY,floorZ+1.12],polymer);
+    for (const y of [showerY-.137,showerY+.137]) commonPart(caddy,.012,.058,.115,[inside,y,floorZ+1.12],polymer);
+    for (const y of [.64,.76]) {
+      const disk = new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.014,18),polymer);
+      disk.rotation.x = Math.PI/2;
+      disk.position.set(...scanPlace(envelope.back-.019,y,floorZ+1.45));
+      hooks.add(disk);
+      commonPart(hooks,.014,.028,.021,[envelope.back-.034,y,floorZ+1.435],polymer);
     }
-    return [cart];
+    return [caddy,hooks];
   }
-  const caddy = interactiveGroup('Shower basket');
-  tray(caddy,.286,.14,.22,-.17);
-  for (const x of [-.255,-.085]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.015,24),ceramic);
-    cup.rotation.x = Math.PI/2;
-    cup.position.set(x,.33,-.077);
-    caddy.add(cup);
-    box(caddy,.017,.11,.016,x,.276,-.067,ceramic);
-  }
-  const hooks = interactiveGroup('Suction hooks');
-  for (const x of [.128,.235]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.017,24),ceramic);
-    cup.rotation.x = Math.PI/2;
-    cup.position.set(x,.263,-.047);
-    hooks.add(cup);
-    box(hooks,.016,.029,.022,x,.249,-.034,ceramic);
-    box(hooks,.016,.018,.021,x,.243,-.020,ceramic);
-  }
-  return [caddy,hooks];
+  return [];
 }
 
 export function makeCloset() {

@@ -23,6 +23,9 @@ export const products = {
   tray: product('Threshold grooved wood tray', 'Target', '$30.00', '18 × 12 × 1½ in', 'Keep the coffee table and gather remotes, coasters, and small items in one spot. Clear the tabletop before setting the tray down.', target(94685951)),
   throw: product('PAVILIA knit throw in emerald', 'Target', '$20.09', '50 × 60 in', 'Optional washable accent for the existing sectional. The 3D preview shows it folded over the near seat.', target(89437296)),
   ottoman: product('Better Homes & Gardens hinged storage ottoman', 'Walmart', '$62.00', '30 × 14.7 × 16.5 in', 'Rubberwood frame and legs, gray polyester, and a hinged lid. Walmart lists a 200 lb seat limit. Use the compartment for throws and accessories. Interior volume is unverified.', walmart(5480502212)),
+  chairs: product('FRÖSVI folding chair, black', 'IKEA', '$35 each', '17⅜ × 20⅛ × 30⅜ in', 'Preassembled solid beech. IKEA lists $28 each for Family members through Dec 21, 2026, while supply lasts. Try one at each end of the round table so the side routes stay clear. Fold the doorway-side chair between uses.', ikea('froesvi-folding-chair-black-10534318')),
+  shelves: product('ENHET wall frame with shelves, anthracite', 'IKEA', '$55.00', '18 × 6 × 30 in · 7 lb per shelf', 'Powder-coated and galvanized steel. Use above the tank for toiletries and small towels. Measure usable width between the corner and mirror. Confirm tank-lid lift, reach, and the outlet location. Follow the mounting instructions with fixings suited to the tile over the actual wall.', ikea('enhet-wall-fr-w-shelves-anthracite-30514456')),
+  bathCabinet: product('ÄNGSJÖN slim wall cabinet, brown oak effect', 'IKEA', '$169.00', '18 × 6 × 37 in', 'Closed storage with a soft-close door. Check ceiling and installation clearance, door swing toward the mirror, and tank access. This cabinet hangs on the wall and requires suitable fixings.', ikea('aengsjoen-wall-cabinet-with-door-brown-oak-effect-10535313')),
   caddy: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11¼ in long', 'Choose a smooth, nonporous tile or glass spot without grout under the suction cups. IKEA marks this item Last chance. Verify availability before ordering.', ikea('tisken-basket-with-suction-cup-white-40381253')),
   hooks: product('TISKEN suction hooks', 'IKEA', '$4.99 / 2', '1¾ in high', 'Use for lightweight bath items on a smooth compatible surface. Check the listing load limit and actual wall finish before applying.', ikea('tisken-hook-with-suction-cup-white-70381275')),
   cart: product('VESKEN slim bathroom cart', 'IKEA', '$17.99', '21¼ × 7⅛ × 28 in', 'Conditional. Tape out at least 22 × 8 in and check the door, fixture access, and walking space with the door fully open.', ikea('vesken-cart-white-00471222')),
@@ -30,8 +33,8 @@ export const products = {
 
 export const regions = {
   bedroom: { label: 'Bedroom', initial: 'window-bed', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
-  living: { label: 'Living room', initial: 'living-reset', steps: ['Overview', 'From the hall', 'Coffee table', 'Sofa', 'Overhead'], scan: 'living-scan' },
-  bath: { label: 'Bathroom', initial: 'bath-wall', steps: ['Doorway', 'Threshold', 'Overhead'], scan: 'bath-scan' },
+  living: { label: 'Living room', initial: 'living-seating', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead'], scan: 'living-scan' },
+  bath: { label: 'Bathroom', initial: 'bath-shelves', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
 
 export const closet = { u: 16, v: 77, width: 28, height: 78, reserve: [16, 76, 20, 30] };
@@ -70,11 +73,15 @@ const bedroomUpdates = {
   'desk-in-back': { badge: 'Tight access', note: 'The fabric tower overlaps the closet reserve and the turn to the desk is narrow. Try the arrangement with your current furniture before considering either purchase.', shopping: [link('Grain Wood Furniture Greenport', 'greenport', 'Pine chest'), link('Desk & monitors', 'desk', 'Compact desk'), mount] },
 };
 
-const livingCurrent = { key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', description: 'The scan shows your sectional, rug, TV area and coffee table.', stats: [], note: 'The gaps are from the original scan. Use the viewpoints to check the seating area and passage.', shopping: [] };
+const livingCurrent = { key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', description: 'The sectional faces the solid TV wall, with the windows on the adjacent long wall. The common area also includes the round table by the hall.', stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']], note: 'Footprints are approximate from the scan. Use the TV wall and Round table views to check the corrected orientation.', shopping: [] };
+const livingSeating = { key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', description: 'Keep the sectional and TV where they are. Add two folding chairs at opposite ends of the existing round table, along the long axis of the hall.', stats: [['~32 in','Existing round table diameter'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']], note: 'Start with one chair. Keep the doorway-side chair folded when it isn’t needed, and tape out the pullback space before setting up both.', shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')] };
 const livingReset = { key: 'living-reset', room: 'living', name: 'Reset the coffee table', group: 'Small upgrades', badge: 'Start here', description: 'Keep the sectional, table and rug. Give remotes and small items one place to land. Add a throw if you want a change in texture.', stats: [['$30', 'First purchase'], ['$50.09', 'Tray and optional throw'], ['0 in', 'Added floor footprint']], note: 'The tray and folded throw are approximate placements on the captured furniture. Clear the table and the route beside the sectional before adding anything.', shopping: [link('Wood tray', 'tray', 'Coffee-table tray'), link('Knit throw', 'throw', 'Optional knit throw')] };
 const livingOttoman = { key: 'living-ottoman', room: 'living', name: 'Trade table for storage', group: 'Furniture swap', description: 'Put a compact, hinged ottoman on the rug in the coffee table’s spot. It stores blankets and doubles as a footrest.', stats: [['$62', 'Ottoman list price'], ['30 × 14.7 in', 'Ottoman footprint']], note: 'Test lid access from the sofa. The padded top is best for feet and a removable tray.', shopping: [link('Storage ottoman','ottoman','Hinged ottoman'), link('Wood tray','tray','Optional removable tray')] };
-const bathWall = { key: 'bath-wall', room: 'bath', name: 'Use the walls first', group: 'Small upgrades', badge: 'Check the surface', description: 'A shower basket and two hooks can give bottles and small bath items a home without taking up floor space.', stats: [['$13.98', 'Basket + hook pack'], ['0 in', 'Added floor footprint']], note: 'The bathroom scan captured only the entry. Choose mounting spots in person and check the surface and load limits.', shopping: [link('Shower basket', 'caddy', 'Shower basket'), link('Suction hooks', 'hooks', 'Suction hooks')] };
-const bathCart = { key: 'bath-cart', room: 'bath', name: 'Try a slim cart', group: 'Floor storage', badge: 'Measure first', description: 'A narrow rolling cart could hold towels and refills in an unused slot.', stats: [['$17.99', 'Cart list price'], ['21¼ × 7⅛ in', 'Cart footprint']], note: 'The scan gives no reliable location for the cart. Buy only if the taped footprint clears the door and fixtures.', shopping: [link('Bath cart', 'cart', 'Slim cart')] };
+const bathCurrent = { key: 'bath-current', room: 'bath', name: 'Current bathroom', group: 'Reference', description: 'Blue tile, vanity beside the door, toilet on the same wall, and a curtained shower opposite.', stats: [], note: 'The scan supplies the threshold. The photos establish fixture order and finishes. Interior dimensions are estimates.', shopping: [] };
+const bathShelves = { key: 'bath-shelves', room: 'bath', name: 'Open shelves over the toilet', group: 'Wall storage', badge: 'Recommended', description: 'Use the open tile above the toilet tank for a slim steel shelf. The shelf leaves the floor, heater and vanity clear.', stats: [['$55', 'ENHET shelf frame'], ['6 in', 'Shelf depth'], ['18 in', 'Frame width']], note: 'Fixture locations follow the photos. Verify wall width, toilet-tank lid lift, nearby outlet and tile mounting before buying.', shopping: [link('Over-toilet shelves','shelves','ENHET shelves')] };
+const bathCabinet = { key: 'bath-cabinet', room: 'bath', name: 'Closed storage above the toilet', group: 'Wall storage', description: 'Choose an oak-effect cabinet if you want to hide the clutter above the toilet. The cabinet is 6 in deep.', stats: [['$169','ÄNGSJÖN cabinet'],['37 in','Cabinet height']], note: 'Check space above the tank and under the ceiling, door swing toward the mirror, and mounting. The model shows the cabinet on the same wall as the vanity.', shopping: [link('Slim oak wall cabinet','bathCabinet','ÄNGSJÖN cabinet')] };
+const bathWall = { key: 'bath-wall', room: 'bath', name: 'Shower and towel accessories', group: 'Small upgrades', badge: 'Check the surface', description: 'The shower already has a shelf. Use a suction basket only if you need another place for bottles.', stats: [['$13.98', 'Basket + hook pack'], ['0 in', 'Added floor footprint']], note: 'Choose mounting spots on a compatible smooth surface and check the load limits. The tile joints can interfere with suction.', shopping: [link('Shower basket', 'caddy', 'Shower basket'), link('Suction hooks', 'hooks', 'Suction hooks')] };
+const bathCart = { key: 'bath-cart', room: 'bath', name: 'Try a slim cart', group: 'Floor storage', badge: 'Measure first', description: 'A narrow rolling cart could hold towels and refills in an unused slot.', stats: [['$17.99', 'Cart list price'], ['21¼ × 7⅛ in', 'Cart footprint']], note: 'A cart could take useful floor space in this bath. Buy only if the taped footprint clears the door and fixtures.', shopping: [link(null, 'cart', 'Slim cart')] };
 
 function intersects(a, b) {
   return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
@@ -121,7 +128,7 @@ export function reviseOptions(source) {
       part.product = p.shopping.find(({ mesh }) => mesh === part.mesh)?.id;
     }
     return p;
-  }), livingReset, livingOttoman, livingCurrent, bathWall, bathCart];
+  }), livingSeating, livingReset, livingOttoman, livingCurrent, bathShelves, bathCabinet, bathCurrent, bathWall, bathCart];
 }
 
 export const scanPlace = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
@@ -130,15 +137,30 @@ export function commonViewpoints(room, aspect) {
   const fit = Math.max(1, 1.12 / aspect);
   const pose = (eye, target, fov) => [scanPlace(...eye), scanPlace(...target), fov];
   if (room === 'living') return [
-    pose([-2.9, -4.0, .12 + 4.24 * fit], [.26, -1.65, -.80], 51),
-    pose([-.38, .21, .28], [1.16, -2.40, -.64], 66),
-    pose([-.57, -2.14, .16], [.72, -2.18, -.78], 53),
-    pose([.35, -3.10, .06], [1.96, -1.91, -.67], 60),
-    pose([.40, -1.60, 5.5 * fit], [.4, -1.597, -.84], 47),
+    pose([.10+4.8*fit, -.35+4.25*fit, .18+5.35*fit], [.39, -.44, -.64], 50),
+    pose([.73,.20,.28], [-.28,1.83,-.56], 64),
+    pose([.13,-3.08,.22], [1.03,-1.13,-.63], 59),
+    pose([-.12,-.93,.12], [.45,-3.34,-.32], 60),
+    pose([.76,-.08,.18], [-1.89,-.47,-.06], 69),
+    pose([-.57,-2.14,.16], [.72,-2.18,-.78], 53),
+    pose([.39,-.43,6.55*fit], [.39,-.427,-.84], 52),
   ];
   return [
-    pose([.27, .38, .02], [1.74, .23, -.49], 66),
-    pose([.72, .39, -.28], [1.52, .28, -1.11], 61),
-    pose([1.48, .23, 2.4 * fit], [1.48, .231, -1.05], 41),
+    pose([1.75-2.21*fit,.82+2.82*fit,-.43+3.20*fit], [1.74,.75,-.43], 45),
+    pose([.76,.37,.16], [2.09,.47,-.47], 66),
+    pose([1.87,1.48,.28], [2.09,.27,-.295], 70),
+    pose([1.30,.565,.16], [2.18,1.21,-.39], 68),
+    pose([1.74,.81,2.91*fit], [1.74,.811,-1.08], 41),
+  ];
+}
+
+export function bathroomScanViewpoints() {
+  const pose = (eye, target, fov) => [scanPlace(...eye), scanPlace(...target), fov];
+  return [
+    pose([.27,.38,.02],[1.74,.23,-.49],66),
+    pose([.65,.37,-.20],[1.50,.36,-.88],65),
+    pose([.70,.35,-.10],[1.82,.23,-.62],62),
+    pose([.82,.55,-.06],[1.52,.28,-.82],62),
+    pose([1.48,.35,2.30],[1.48,.351,-1.05],47),
   ];
 }

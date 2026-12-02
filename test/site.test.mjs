@@ -4,6 +4,8 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
+import { roundTableSeating } from '../src/furniture.js';
+import { Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
 
@@ -12,6 +14,17 @@ test('public site uses a responsive shell and contains no scan exports', async (
   assert.match(html, /name="viewport" content="width=device-width/);
   assert.match(html, /data-published="true"/);
   for (const name of await readdir(assets)) assert.doesNotMatch(name, /scan|bath-thumb|living-thumb/i);
+});
+
+test('both round-table chairs face the table in the staged layout', () => {
+  const pair = roundTableSeating();
+  assert.equal(pair.children.length, 2);
+  const center = pair.children[0].position.clone().lerp(pair.children[1].position, .5);
+  for (const chair of pair.children) {
+    const toTable = center.clone().sub(chair.position).normalize();
+    const chairFront = new Vector3(0,0,-1).applyQuaternion(chair.quaternion);
+    assert.ok(chairFront.dot(toTable) > .99);
+  }
 });
 
 test('all bedroom layouts resolve to reconstructed geometry and all product links resolve to known stores', async () => {

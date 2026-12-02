@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { closet, commonViewpoints, products, regions, reviseOptions } from './apartment.js';
-import { animateSwitch, bathProducts, livingObjects, makeCloset, modeledLiving, placePivot, playSwitch, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
+import { animateSwitch, bathProducts, livingObjects, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { bath, living } from './common-measurements.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (query) => [...document.querySelectorAll(query)];
@@ -19,7 +20,7 @@ const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
 const room = () => state.selected.room;
-const steps = () => published && room() === 'bath' ? ['Overview', 'Front', 'Detail'] : regions[room()].steps;
+const steps = () => regions[room()].steps;
 
 window.roomPayloads = Object.create(null);
 const models = new Map();
@@ -29,7 +30,7 @@ const decoded = new Map();
 const roomScans = new Map();
 const shellWalls = new Map();
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
-let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom;
+let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom;
 let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let doorAngle = 1;
@@ -129,7 +130,8 @@ async function layoutModel(key) {
     } else {
       root = new THREE.Group();
       if (key === 'living-reset' || key === 'living-ottoman') root.add(...livingObjects(key));
-      if (published && option.room === 'bath') root.add(...bathProducts(key));
+      if (key === 'living-seating') root.add(roundTableSeating());
+      if (option.room === 'bath') root.add(...bathProducts(key));
     }
     root.children.forEach(placePivot);
     if (option.turn) {
@@ -285,8 +287,8 @@ function clearHighlight() {
 function sourceLabel() {
   const layout = {
     bedroom: 'Reconstructed layout · Click a new item',
-    living: published ? 'Reconstructed living room · Click an upgrade' : 'Polycam scan · Click an upgrade',
-    bath: 'Product previews · Placement to be measured',
+    living: 'Scan-based living room · Click a new item',
+    bath: state.step === 4 ? 'Dotted outline shows scan-covered floor' : 'Photo-based bathroom · Dimensions estimated',
   }[room()];
   $('source-label').textContent = selectedMesh || ({ layout, scan: 'Textured Polycam scan', points: scans ? `${scans.count.toLocaleString()} scan-derived points` : 'Scan-derived points' })[state.mode];
 }
@@ -303,15 +305,24 @@ function applyCutaway() {
   for (const [key, object] of shellWalls) object.visible = !(state.cutaway && hide[key]);
   if (closetModel) closetModel.hinge.visible = !(state.cutaway && hide['entry-wall']);
   if (room() !== 'bedroom') {
-    hide['bed-wall'] = p.z > 5.56;
+    hide['bed-wall'] = p.z > scanPlace(living.floor.east,0,0)[2];
     hide['head-wall'] = p.x < -5.82;
     hide['entry-wall'] = p.x > -2.36;
     hide['window-wall'] = p.z < 1.06;
     hide.ceiling = p.y > 2.10;
   }
   if (livingRoom?.root.visible) {
-    livingRoom.side.visible = !state.cutaway || p.z < 5.55;
-    livingRoom.end.visible = !state.cutaway || p.x > -5.76;
+    livingRoom.westWall.visible = !state.cutaway || p.z > scanPlace(living.floor.west,0,0)[2];
+    livingRoom.eastWall.visible = !state.cutaway || p.z < scanPlace(living.floor.east,0,0)[2];
+    livingRoom.tvWall.visible = !state.cutaway || p.x > scanPlace(0,living.floor.south,0)[0];
+  }
+  if (bathroom?.root.visible) {
+    const { entry, back, vanityWall, showerWall } = bath.envelope;
+    bathroom.entryWall.visible = !state.cutaway || p.z > scanPlace(entry,0,0)[2];
+    bathroom.backWall.visible = !state.cutaway || p.z < scanPlace(back,0,0)[2];
+    bathroom.sinkWall.visible = !state.cutaway || p.x > scanPlace(0,vanityWall,0)[0];
+    bathroom.showerWall.visible = !state.cutaway || p.x < scanPlace(0,showerWall,0)[0];
+    bathroom.captured.visible = state.step === 4;
   }
   if (scans) for (let i = 1; i < scanWalls.length; i++) {
     const tableRemoved = i === 6 && presented?.key === 'living-ottoman' && state.mode === 'layout';
@@ -407,9 +418,7 @@ function goToStep(immediate = false) {
   const model = models.get(shown.key);
   if (!model) return;
   clearHighlight();
-  const poses = isBedroom ? viewpoints(shown, model) : published && room() === 'bath' ? [
-    [[.72,.68,1.28],[0,.31,0],39], [[0,.43,1.25],[0,.31,0],40], [[.55,.76,.76],[0,.33,0],47],
-  ] : commonViewpoints(room(), camera.aspect);
+  const poses = isBedroom ? viewpoints(shown, model) : room() === 'bath' && state.mode !== 'layout' ? bathroomScanViewpoints() : commonViewpoints(room(), camera.aspect);
   const [eye, target, fov] = (rawScan ? scanViewpoints(poses) : poses)[state.step];
   const endEye = new THREE.Vector3(...eye);
   const endTarget = new THREE.Vector3(...target);
@@ -439,7 +448,7 @@ async function syncScene() {
   const mode = state.mode;
   const isBedroom = room() === 'bedroom';
   const scanKey = regions[room()].scan;
-  const useScan = !published && (!isBedroom || mode !== 'layout');
+  const useScan = !published && mode !== 'layout';
   if (!models.has(key) || (isBedroom && !shell) || (useScan && !roomScans.has(scanKey))) {
     showStatus(useScan ? 'Loading the Polycam scan…' : 'Loading layout…');
   }
@@ -453,10 +462,15 @@ async function syncScene() {
         scene.add(shell);
       }
     }));
-    if (published && room() === 'living' && !livingRoom) {
+    if (room() === 'living' && !livingRoom) {
       livingRoom = modeledLiving();
       livingRoom.root.visible = false;
       scene.add(livingRoom.root);
+    }
+    if (room() === 'bath' && !bathroom) {
+      bathroom = modeledBathroom();
+      bathroom.root.visible = false;
+      scene.add(bathroom.root);
     }
     if (useScan && !roomScans.has(scanKey)) tasks.push(payload(scanKey).then((d) => {
       if (!roomScans.has(scanKey)) roomScans.set(scanKey, buildScan(d));
@@ -481,9 +495,10 @@ async function syncScene() {
     for (const [k, m] of models) m.root.visible = mode === 'layout' && k === key;
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
-      livingRoom.root.visible = room() === 'living';
+      livingRoom.root.visible = room() === 'living' && mode === 'layout';
       livingRoom.table.visible = key !== 'living-ottoman';
     }
+    if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     if (closetModel) {
       closetModel.root.visible = isBedroom && mode === 'layout';
       closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
@@ -772,7 +787,7 @@ function showShopping() {
     button.append(title, price);
     button.addEventListener('click', (e) => showProduct(id, e));
     list.append(button);
-    if (!mesh || (room() !== 'living' && !(published && room() === 'bath'))) continue;
+    if (!mesh || room() === 'bedroom') continue;
     const pin = button.cloneNode(false);
     pin.className = 'shop-pin';
     pin.dataset.mesh = mesh;
@@ -948,12 +963,9 @@ function showRoomNav() {
   $('options-title').textContent = current === 'bedroom' ? 'Bedroom layouts' : `${regions[current].label} options`;
   $('filters').hidden = current !== 'bedroom';
   all('[data-tab="plan"]')[0].hidden = current !== 'bedroom';
-  all('[data-mode="layout"]')[0].textContent = current === 'living' ? 'Upgrades' : 'Layout';
-  all('[data-mode="layout"]')[0].hidden = current === 'bath' && !published;
+  all('[data-mode="layout"]')[0].textContent = 'Layout';
   document.querySelector('.scene-modes').hidden = published;
-  if (current === 'bath' && !published) state.mode = 'scan';
-  $('cutaway').hidden = published && current === 'bath';
-  $('animate-label').hidden = current === 'bath';
+  $('animate-label').hidden = false;
   $('viewpoints').replaceChildren(...steps().map((name, i) => {
     const button = document.createElement('button');
     button.type = 'button';
