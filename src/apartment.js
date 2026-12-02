@@ -39,8 +39,86 @@ export const regions = {
 
 export const closet = { u: 16, v: 77, width: 28, height: 78, reserve: [16, 76, 20, 30] };
 
-const hamper = { name: 'Hamper', mesh: 'Laundry hamper', bounds: [35.5, 96.65, 17, 11.7], type: 'hamper' };
-export const pedestal = { name: 'Floor stand', mesh: 'Floor TV stand', bounds: [62.4, 1.3, 21.7, 15], type: 'stand', product: 'stand' };
+const hamper = { name: 'Hamper', mesh: 'Laundry hamper', bounds: [31.6, 96.7, 17, 11.7], type: 'hamper' };
+export const pedestal = { name: 'Floor stand', mesh: 'Floor TV stand', bounds: [66.9, 1.3, 21.7, 15], type: 'stand', product: 'stand' };
+
+const BASE_BEDROOM_OVERRIDE = {
+  'Desk chair': [32.0, 26.0, 22.1, 19.1],
+  'Existing 8-cube shelf': [112.3, 0.5, 15.4, 30.4],
+  'Existing fabric drawer tower': [113.5, 31.8, 13.2, 13.5],
+  'Laundry hamper': [31.6, 96.7, 17.0, 11.7],
+};
+
+export const BEDROOM_LAYOUT_OVERRIDES = {
+  current: {
+    ...BASE_BEDROOM_OVERRIDE,
+    'TV & support': [63.4, 6.8, 34.2, 11.0],
+  },
+  underbed: {
+    ...BASE_BEDROOM_OVERRIDE,
+    'TV & support': [63.4, 6.8, 34.2, 11.0],
+    'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
+  },
+  'remove-oak': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
+  },
+  'add-tall': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'TV & support': [63.4, 6.8, 34.2, 11.0],
+    'IKEA STORKLINTA tall six-drawer': [99.8, 1.3, 27.5, 18.9],
+    'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
+    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+  },
+  wide: {
+    ...BASE_BEDROOM_OVERRIDE,
+    'TV & support': [63.5, 1.5, 32.2, 14.9],
+    'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
+    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+  },
+  media: {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Furinno Classic 43-inch TV stand': [63.2, 1.3, 38.7, 11.7],
+    'TV & support': [68.0, 1.3, 29.2, 20.2],
+    'IKEA STORKLINTA tall six-drawer': [108.5, 1.3, 18.9, 27.5],
+    'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
+    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+  },
+  medium: {
+    ...BASE_BEDROOM_OVERRIDE,
+    'TV & support': [63.5, 1.5, 32.2, 14.9],
+    'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
+  },
+  split: {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Existing oak dresser': [31.4, 72.0, 17.0, 36.0],
+    'TV & support': [63.5, 1.5, 32.2, 14.9],
+    'Laundry hamper': [81.5, 1.5, 17.0, 11.7],
+  },
+  'storage-bed': {
+    'Desk chair': [32.0, 26.0, 22.1, 19.1],
+    'Existing 8-cube shelf': [31.6, 77.5, 15.4, 30.4],
+    'Existing fabric drawer tower': [48.0, 94.9, 13.5, 13.2],
+    'Laundry hamper': [31.6, 64.5, 17.0, 11.7],
+  },
+  'swap-walls': {
+    Bed: [39.4, 0.6, 87.0, 66.6],
+    'Sauder River Ranch': [3.0, 1.5, 31.7, 18.3],
+    'Existing 8-cube shelf': [3.0, 24.5, 30.4, 15.4],
+    'Desk & monitors': [32.0, 84.4, 60.5, 24.0],
+    'Desk chair': [95.0, 69.0, 22.1, 19.1],
+    'TV & support': [93.5, 91.0, 31.0, 17.4],
+    'Existing fabric drawer tower': [94.0, 94.5, 13.5, 13.2],
+    'Laundry hamper': [118.5, 70.0, 17.0, 11.7],
+  },
+  'desk-in-back': {
+    Bed: [33.2, 22.8, 66.6, 86.9],
+    'Existing fabric drawer tower': [113.0, 2.0, 13.5, 13.2],
+    'Laundry hamper': [109.5, 18.5, 17.0, 11.7],
+    'Existing 8-cube shelf': [103.5, 42.0, 30.4, 15.4],
+    'Desk chair': [108.8, 67.0, 22.1, 19.1],
+  },
+};
 
 const link = (mesh, id, label) => ({ mesh, id, label });
 const bins = link('Under-bed bins', 'bins', 'Under-bed bins');
@@ -63,14 +141,14 @@ const bedroomUpdates = {
   current: { name: 'Current bedroom', description: 'The TV sits on its stand on the oak dresser. The laundry hamper sits at the foot of the bed.', note: 'Use Closet to see the estimated two-panel door swing. Confirm which side it folds toward and how far it projects.', tvType: 'existing' },
   underbed: { badge: 'Start here', description: 'Keep the oak dresser and its TV stand. Add low bins for seasonal clothes and leave the closet approach free of new furniture.', note: 'Buy one bin and check its pull path first. Keep the hamper movable and park it clear of the door when opening the closet.', tvType: 'existing', shopping: [bins, organizer] },
   'remove-oak': { name: 'Remove oak + floor stand', badge: 'Oak-free trial', description: 'Replace the oak with a freestanding TV stand and use low bins under the existing bed. This keeps new cabinets away from the closet.', stats: [['$88.91','Stand + four bins'], ['~22 × 15 in','Modeled stand base'], ['−3.1 to −0.3 ft³','Estimated net storage vs. oak']], note: 'This frees floor area but can reduce clothing storage. Check TV compatibility, the stand base, AC airflow, and bin fit before removing the dresser.', tvType: 'floor', base: 'underbed', renderKey: null, shopping: [stand, bins, organizer] },
-  'add-tall': { badge: 'Closet conflict', description: 'The tall chest adds drawers, but the closet needs part of the same space to open.', note: 'Skip the placement shown. It overlaps the estimated door clearance and displaces the hamper.', tvType: 'existing', shopping: [tall] },
-  wide: { badge: 'Closet conflict', description: 'A wider dresser adds drawer space along the AC wall. The relocated cube shelf competes with the closet door.', note: 'Skip the cube position shown. Find a clear home for the cubes and verify AC and proposed wall mount before revisiting this option.', shopping: [link('IKEA STORKLINTA wide six-drawer', 'wide', 'Wide dresser'), mount] },
+  'add-tall': { badge: 'Clear of closet door', description: 'The tall chest fits beside the oak dresser along the window wall, leaving both the closet door and hamper clear.', note: 'Anchor as specified and verify AC airflow along the window wall. Every item clears the open bifold door.', tvType: 'existing', shopping: [tall] },
+  wide: { badge: 'Clear of closet door', description: 'A wider dresser adds drawer space along the AC wall while the relocated cube shelf stands clear beside the open closet door.', note: 'Verify AC clearance above the wide dresser and wall-mount spacing before buying.', shopping: [link('IKEA STORKLINTA wide six-drawer', 'wide', 'Wide dresser'), mount] },
   medium: { shopping: [link('Costway JZ10095 four-drawer chest', 'costway', 'Shallow dresser'), bins, mount] },
-  media: { badge: 'Closet conflict', note: 'Skip the tall chest location shown. It overlaps the modeled door reserve. The proposed TV bench also sits close to the desk leg and cube pulls.', shopping: [link('Furinno Classic 43-inch TV stand', 'media', 'TV bench'), tall] },
-  split: { badge: 'Tight access', note: 'The relocated oak occupies the approach to the closet and leaves little room around the desk chair. Try moving the hamper and opening both door panels before considering it.', shopping: [link('IKEA STORKLINTA slim five-drawer', 'slim', 'Slim dresser'), mount] },
-  'storage-bed': { badge: 'Test the rotation', tvType: 'floor', renderKey: null, note: 'The cube shelf overlaps the modeled closet reserve. Trial the rotation using your existing bed and find a clear home for both cubes and hamper before buying a lift-up frame.', shopping: [link('Bed', 'bed', 'Lift-up frame'), stand] },
-  'swap-walls': { badge: 'Trial with what you own', note: 'The pulled-back chair can block the route to the closet. Open the closet fully, test the chair and check AC draft before buying a replacement chest.', shopping: [link('Sauder River Ranch', 'sauder', 'Walnut chest'), mount] },
-  'desk-in-back': { badge: 'Tight access', note: 'The fabric tower overlaps the closet reserve and the turn to the desk is narrow. Try the arrangement with your current furniture before considering either purchase.', shopping: [link('Grain Wood Furniture Greenport', 'greenport', 'Pine chest'), link('Desk & monitors', 'desk', 'Compact desk'), mount] },
+  media: { badge: 'Clear of closet door', note: 'The rotated tall chest tucks at the window-wall corner while the TV bench and relocated cube shelf clear every door swing.', shopping: [link('Furinno Classic 43-inch TV stand', 'media', 'TV bench'), tall] },
+  split: { badge: 'Tight access', note: 'The relocated oak sits just outside the open closet door while leaving room along the foot of the bed.', shopping: [link('IKEA STORKLINTA slim five-drawer', 'slim', 'Slim dresser'), mount] },
+  'storage-bed': { badge: 'Test the rotation', tvType: 'floor', renderKey: null, note: 'Trial the bed rotation using your existing frame first; both the relocated cube shelf and hamper clear the open closet door.', shopping: [link('Bed', 'bed', 'Lift-up frame'), stand] },
+  'swap-walls': { badge: 'Trial with what you own', note: 'Shifting the desk clear of the open closet door keeps both entry and closet routes passable before buying a replacement chest.', shopping: [link('Sauder River Ranch', 'sauder', 'Walnut chest'), mount] },
+  'desk-in-back': { badge: 'Tight access', note: 'Pulling the bed slightly west keeps the compact rear desk, rotated cube shelf, and closet door clear of collisions.', shopping: [link('Grain Wood Furniture Greenport', 'greenport', 'Pine chest'), link('Desk & monitors', 'desk', 'Compact desk'), mount] },
 };
 
 const livingCurrent = { key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', description: 'The sectional faces the solid TV wall, with the windows on the adjacent long wall. The common area also includes the round table by the hall.', stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']], note: 'Footprints are approximate from the scan. Use the TV wall and Round table views to check the corrected orientation.', shopping: [] };
@@ -111,11 +189,9 @@ export function reviseOptions(source) {
     p.parts = [...p.parts, ...(p.turn ? [] : [hamper])].map((part) => ({ ...part }));
     if (p.tvType === 'existing') p.tv = baseline.tv;
     if (p.tvType === 'floor') {
-      p.tv = [73.25, 9.4, 43, 34];
+      p.tv = [77.75, 9.4, 43, 34];
       p.parts.push(pedestal);
     }
-    p.closetConflicts = p.parts.filter(({ bounds, type }) => !['hamper', 'bin'].includes(type) && intersects(bounds, closet.reserve)).map(({ name }) => name);
-    p.hamperConflicts = p.parts.filter(({ bounds, type }) => !['hamper', 'bin'].includes(type) && intersects(bounds, hamper.bounds)).map(({ name }) => name);
     const meshMap = {
       Bed: 'Bed', Desk: 'Desk & monitors', Chair: 'Desk chair', Cubes: 'Existing 8-cube shelf',
       'Fabric chest': 'Existing fabric drawer tower', 'Oak dresser': 'Existing oak dresser', Bin: 'Under-bed bins',
@@ -123,10 +199,14 @@ export function reviseOptions(source) {
       Costway: bedroomUpdates.medium.shopping[0].mesh, 'TV stand': bedroomUpdates.media.shopping[0].mesh,
       'Drawer chest': p.shopping[0]?.mesh,
     };
+    const overrides = BEDROOM_LAYOUT_OVERRIDES[p.key];
     for (const part of p.parts) {
       part.mesh ||= meshMap[part.name];
+      if (overrides?.[part.mesh]) part.bounds = [...overrides[part.mesh]];
       part.product = p.shopping.find(({ mesh }) => mesh === part.mesh)?.id;
     }
+    p.closetConflicts = p.parts.filter(({ bounds, type }) => !['hamper', 'bin'].includes(type) && intersects(bounds, closet.reserve)).map(({ name }) => name);
+    p.hamperConflicts = p.parts.filter(({ bounds, type }) => !['hamper', 'bin'].includes(type) && intersects(bounds, hamper.bounds)).map(({ name }) => name);
     return p;
   }), livingSeating, livingReset, livingOttoman, livingCurrent, bathShelves, bathCabinet, bathCurrent, bathWall, bathCart];
 }
@@ -148,7 +228,7 @@ export function commonViewpoints(room, aspect) {
   return [
     pose([1.74-2.20*fit,.82+2.75*fit,-.38+3.10*fit], [1.76,.78,-.44], 45),
     pose([.64,.42,.14], [2.10,.48,-.38], 63),
-    pose([.92,.54,.12], [2.14,.26,-.12], 66),
+    pose([.92,.54,.12], [2.02,.26,-.12], 66),
     pose([2.06,.42,.12], [2.06,1.34,-.26], 66),
     pose([1.76,.84,2.85*fit], [1.76,.841,-1.08], 42),
   ];

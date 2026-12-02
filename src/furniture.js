@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { closet, scanPlace } from './apartment.js';
+import { BEDROOM_LAYOUT_OVERRIDES, closet, scanPlace } from './apartment.js';
 import { bath, living } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -112,7 +112,39 @@ export function placePivot(group) {
   for (const mesh of group.children) mesh.position.sub(center);
   group.position.copy(center);
   group.userData.home = center.clone();
+  group.userData.yaw = 0;
   group.traverse((o) => { if (o.isMesh) o.userData.item = group.name; });
+}
+
+function fitGroupToBounds(group, [u, v, w, d], fixedYaw = null) {
+  let yaw = fixedYaw ?? 0;
+  if (fixedYaw === null) {
+    group.rotation.y = 0;
+    group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(group);
+    const bw = (box.max.x - box.min.x) / inch;
+    const bd = (box.max.z - box.min.z) / inch;
+    if (Math.abs(bd - w) + Math.abs(bw - d) + 0.05 < Math.abs(bw - w) + Math.abs(bd - d)) {
+      yaw = Math.PI / 2;
+    }
+  }
+  group.rotation.y = yaw;
+  group.updateMatrixWorld(true);
+  const aligned = new THREE.Box3().setFromObject(group);
+  group.position.x += (u + w / 2) * inch - (aligned.min.x + aligned.max.x) / 2;
+  group.position.z += (v + d / 2) * inch - (aligned.min.z + aligned.max.z) / 2;
+  group.updateMatrixWorld(true);
+  group.userData.home.copy(group.position);
+  group.userData.yaw = yaw;
+}
+
+export function applyBedroomLayout(root, option) {
+  const overrides = BEDROOM_LAYOUT_OVERRIDES[option.key];
+  if (!overrides) return;
+  for (const [name, bounds] of Object.entries(overrides)) {
+    const item = root.getObjectByName(name);
+    if (item) fitGroupToBounds(item, bounds);
+  }
 }
 
 export function tvPedestal([u,v,h,yaw]) {
@@ -138,7 +170,6 @@ export function windowBedroom(root, option) {
   const moves = [
     ['Bed', [95.2,79], [u,v], 90],
     ['Desk & monitors', [31.75,13], center(option.turn.desk), -90],
-    ['Desk chair', [33.935,41.045], center(option.turn.chair), -90],
     ['Existing oak dresser', [81.1,9.55], center(option.turn.oak), 90],
     ['Laundry hamper', [44,102.5], center(option.turn.hamper), 0],
   ];
@@ -153,6 +184,8 @@ export function windowBedroom(root, option) {
     item.userData.home.copy(item.position);
     item.userData.yaw = yaw;
   }
+  const chair = root.getObjectByName('Desk chair');
+  if (chair && option.turn.chair) fitGroupToBounds(chair, option.turn.chair, 0);
   const [x,z,h] = option.tv;
   const tv = interactiveGroup('TV & support');
   const dark = material('#242b29', .52);
@@ -405,7 +438,7 @@ export function roundTableSeating() {
   const { x, y } = living.round;
   for (const direction of [-1, 1]) {
     const chair = new THREE.Group();
-    chair.position.set(...scanPlace(x, y + direction * .558, living.floorZ));
+    chair.position.set(...scanPlace(x, y + direction * .685, living.floorZ));
     chair.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
     const w = unit(17.375), d = unit(20.125), h = unit(30.375);
     const seat = unit(18.125);
@@ -601,7 +634,7 @@ export function modeledBathroom() {
   commonPart(sinkWall, .11, .024, .31, [vanity.x, vanityWall + .055, floorZ + 1.04], white, .008);
   commonPart(sinkWall, .022, .082, .048, [1.78, vanityWall + .016, floorZ + 1.06], white);
   commonPart(sinkWall, .022, .11, .072, [1.13, vanityWall + .018, floorZ + 1.24], white);
-  commonPart(root, .18, .25, .21, [1.78, vanityWall + .14, floorZ + .125], material('#5a5d5b', .75), .01);
+  commonPart(root, .18, .25, .21, [1.48, 1.48, floorZ + .125], material('#5a5d5b', .75), .01);
 
   // Toilet on sinkWall (vanityWall)
   const wc = new THREE.Group();
@@ -775,7 +808,7 @@ function angle(layout, name) {
   switch (name) {
     case 'Bed': return bedTurns.get(layout.key) ?? 0;
     case 'Desk & monitors': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
-    case 'Desk chair': return layout.key === 'window-bed' ? -90 : (['swap-walls','desk-in-back'].includes(layout.key) ? 180 : 0);
+    case 'Desk chair': return ['swap-walls','desk-in-back'].includes(layout.key) ? 180 : 0;
     case 'Existing 8-cube shelf': return cubeTurns.get(layout.key) ?? 0;
     case 'Existing fabric drawer tower': return fabricTurns.get(layout.key) ?? 0;
     case 'Existing oak dresser': return ['split','window-bed'].includes(layout.key) ? 90 : 0;
@@ -801,7 +834,7 @@ export function animateSwitch(oldModel, newModel, oldLayout, newLayout, now) {
     const end = item.userData.home;
     if (old) {
       const start = old.userData.home;
-      const yaw = THREE.MathUtils.degToRad(angle(oldLayout, old.name) - angle(newLayout, item.name));
+      const yaw = THREE.MathUtils.degToRad(angle(oldLayout, old.name) - angle(newLayout, item.name)) + ((old.userData.yaw || 0) - (item.userData.yaw || 0));
       if (start.distanceTo(end) > .012 || Math.abs(yaw) > .01) tracks.push({ item, start, end, yaw, from: 1, to: 1 });
     } else {
       const start = end.clone().add(new THREE.Vector3(0,.12,0));

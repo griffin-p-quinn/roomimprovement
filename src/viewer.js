@@ -11,7 +11,8 @@ import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
-import { animateSwitch, bathProducts, livingObjects, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { bath, living } from './common-measurements.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +29,7 @@ const asset = (name) => {
 const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
 const room = () => state.selected.room;
 const steps = () => regions[room()].steps;
 
@@ -40,7 +41,7 @@ const decoded = new Map();
 const roomScans = new Map();
 const shellWalls = new Map();
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
-let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom, keyLight;
+let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
 let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let doorAngle = 1;
@@ -143,12 +144,17 @@ async function layoutModel(key) {
       root = new THREE.Group();
       if (key === 'living-reset' || key === 'living-ottoman') root.add(...livingObjects(key));
       if (key === 'living-seating') root.add(roundTableSeating());
-      if (option.room === 'bath') root.add(...bathProducts(key));
+      if (option.room === 'bath') {
+        const bathItems = bathProducts(key);
+        if (bathItems.length) root.add(...bathItems);
+      }
     }
     root.children.forEach(placePivot);
     if (option.turn) {
       windowBedroom(root, option);
-      bed = [world(62.75,15,42),world(66,104,46)];
+      bed = [world(64.75,15,42),world(66,104,46)];
+    } else if (bedroom) {
+      applyBedroomLayout(root, option);
     }
     root.visible = false;
     scene.add(root);
@@ -385,6 +391,7 @@ function loop(now) {
   if (movement && playSwitch(movement, now)) {
     movement = null;
     $('stage').dataset.motion = 'false';
+    updateBoundsOverlay();
   }
   if (closetModel?.root.visible) {
     const end = Number(state.closetOpen);
@@ -474,6 +481,33 @@ function goToStep(immediate = false) {
   flight = { start: performance.now(), duration: 620, eye: camera.position.clone(), target: controls.target.clone(), fov: camera.fov, endEye, endTarget, endFov: fov };
 }
 
+function updateBoundsOverlay() {
+  if (boundsOverlay) {
+    boundsOverlay.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) o.material.dispose();
+    });
+    boundsOverlay.removeFromParent();
+    boundsOverlay = null;
+  }
+  const badge = $('collision-badge');
+  const model = models.get(state.selected.key);
+  if (!model || !scene) {
+    if (badge) { badge.textContent = 'Checking…'; badge.dataset.state = 'ok'; }
+    return;
+  }
+  const boxes = computeSceneBoxes(room(), model.root, { closetOpen: state.closetOpen });
+  const hits = detectCollisions(room(), boxes);
+  if (badge) {
+    badge.dataset.state = hits.length ? 'warn' : 'ok';
+    badge.textContent = hits.length ? `${hits.length} collision${hits.length > 1 ? 's' : ''}` : '0 collisions · Clear';
+  }
+  if (state.showBounds && state.tab === '3d' && state.mode === 'layout') {
+    boundsOverlay = buildBoundsOverlay(boxes, hits);
+    scene.add(boundsOverlay);
+  }
+}
+
 function showStatus(message = '') {
   $('stage-state').textContent = message;
   $('stage-state').hidden = !message;
@@ -522,15 +556,6 @@ async function syncScene() {
       movement = null;
       $('stage').dataset.motion = 'false';
     }
-    const previous = presented;
-    presented = { key, mode, room: room() };
-    if (state.animate && !reducedMotion.matches && previous?.room === room() && previous.key !== key && previous.mode === 'layout' && mode === 'layout') {
-      const old = options.find((p) => p.key === previous.key);
-      movement = animateSwitch(models.get(old.key), model, old, state.selected, performance.now());
-      scene.add(movement.outgoing);
-      playSwitch(movement, movement.now);
-      $('stage').dataset.motion = 'true';
-    }
     for (const [k, m] of models) m.root.visible = mode === 'layout' && k === key;
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
@@ -552,6 +577,16 @@ async function syncScene() {
     }
     if (mode !== 'layout' && state.overlay) buildGhost(key, model);
     if (ghost) ghost.visible = mode !== 'layout' && state.overlay;
+    updateBoundsOverlay();
+    const previous = presented;
+    presented = { key, mode, room: room() };
+    if (state.animate && !reducedMotion.matches && previous?.room === room() && previous.key !== key && previous.mode === 'layout' && mode === 'layout') {
+      const old = options.find((p) => p.key === previous.key);
+      movement = animateSwitch(models.get(old.key), model, old, state.selected, performance.now());
+      scene.add(movement.outgoing);
+      playSwitch(movement, movement.now);
+      $('stage').dataset.motion = 'true';
+    }
     showStatus();
     resize();
     goToStep(firstView || previous?.room !== room());
@@ -1196,10 +1231,16 @@ $('cutaway').addEventListener('click', () => {
   state.cutaway = !state.cutaway;
   $('cutaway').setAttribute('aria-pressed', String(state.cutaway));
 });
+$('bounds-toggle')?.addEventListener('click', () => {
+  state.showBounds = !state.showBounds;
+  $('bounds-toggle').setAttribute('aria-pressed', String(state.showBounds));
+  updateBoundsOverlay();
+});
 $('closet-toggle').addEventListener('click', () => {
   state.closetOpen = !state.closetOpen;
   if (closetModel) closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
   modeControls();
+  updateBoundsOverlay();
   if (state.tab === '3d' && state.step === 0) changeStep(6);
   if (state.tab === 'plan') drawPlan();
 });

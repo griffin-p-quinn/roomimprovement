@@ -924,6 +924,37 @@ html[data-polarity="dark"] .product-popover {
   color: var(--md-sys-color-primary);
 }
 
+.details-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.collision-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-tertiary) 35%, transparent);
+}
+
+.collision-badge[data-state="warn"] {
+  background: rgba(192, 57, 43, 0.14);
+  color: #b03024;
+  border-color: rgba(192, 57, 43, 0.38);
+}
+
+html[data-polarity="dark"] .collision-badge[data-state="warn"] {
+  color: #f59b90;
+}
+
 #stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

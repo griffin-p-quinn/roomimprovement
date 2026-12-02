@@ -97,6 +97,7 @@
               </div>
               <div class="stage-actions">
                 <button type="button" id="cutaway" class="glass" aria-pressed="true">Cutaway</button>
+                <button type="button" id="bounds-toggle" class="glass" aria-pressed="false">Bounds</button>
                 <button type="button" id="fullscreen" class="glass">Full screen</button>
               </div>
             </div>
@@ -194,7 +195,10 @@
     <aside class="side" id="spec-side" aria-label="Layout details and viewpoints">
       <md-outlined-card class="panel details" aria-labelledby="details-title">
         <div class="panel-pad">
-          <h2 id="details-title">Clearances</h2>
+          <div class="details-top">
+            <h2 id="details-title">Clearances</h2>
+            <span id="collision-badge" class="collision-badge">Checking…</span>
+          </div>
           <dl id="stats"></dl>
           <p id="fit-note" class="fit-note"></p>
         </div>
