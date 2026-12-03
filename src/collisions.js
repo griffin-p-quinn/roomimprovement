@@ -61,13 +61,14 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
     const { floorZ, door, envelope, vanity, toilet, shower } = bath;
     const fixtures = [
       ['Bathroom door swing', 'door', rawBox(door.x, door.x + door.width, door.y - door.width, door.y, floorZ, floorZ + door.height)],
+      ['Left entry wall', 'fixture', rawBox(envelope.entry, shower.xStart, envelope.aisleLeft, envelope.aisleLeft + 0.06, floorZ, floorZ + envelope.height)],
       ['Vanity', 'fixture', rawBox(vanity.x - vanity.width / 2, vanity.x + vanity.width / 2, envelope.vanityWall, envelope.vanityWall + vanity.depth, floorZ, floorZ + vanity.height)],
       ['Toilet pedestal', 'fixture', rawBox(toilet.x - 0.145, toilet.x + 0.145, envelope.vanityWall + 0.25, toilet.y + 0.22, floorZ, floorZ + 0.40)],
       ['Toilet tank', 'fixture', rawBox(toilet.x - 0.23, toilet.x + 0.23, toilet.y - 0.34, toilet.y - 0.145, floorZ + 0.41, floorZ + 0.75)],
       ['Baseboard heater', 'fixture', rawBox(envelope.back - 0.125, envelope.back, 0.17, 0.75, floorZ, floorZ + 0.105)],
       ['Towel bar', 'fixture', rawBox(envelope.back - 0.08, envelope.back, 0.28, 0.76, floorZ + 1.10, floorZ + 1.18)],
       ['Shower enclosure', 'fixture', rawBox(shower.xStart, shower.xEnd, shower.yStart, shower.yEnd, floorZ, floorZ + 1.95)],
-      ['Wastebasket', 'fixture', rawBox(1.48 - 0.09, 1.48 + 0.09, 1.48 - 0.105, 1.48 + 0.105, floorZ, floorZ + 0.25)],
+      ['Wastebasket', 'fixture', rawBox(2.255 - 0.075, 2.255 + 0.075, 0.52 - 0.075, 0.52 + 0.075, floorZ, floorZ + 0.25)],
       ['Back wall', 'fixture', rawBox(envelope.back, envelope.back + 0.08, envelope.vanityWall, envelope.showerWall, floorZ, floorZ + envelope.height)],
     ];
     for (const [name, kind, box] of fixtures) boxes.push({ name, kind, box });

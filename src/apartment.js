@@ -34,9 +34,9 @@ export const products = {
   industrialOtt: product('17 Stories Agassiz Metal & Wood Over-the-Toilet Rack', 'Wayfair', '$69.99', '23¾ × 9⅜ × 68 in · 35 in tank clearance', 'Airy matte-black steel frame with warm rustic brown shelves and wire basket lets blue wall tile show through cleanly.', 'https://www.wayfair.com/storage-organization/pdp/17-stories-agassiz-metal-adjustable-freestanding-over-the-toilet-storage-w100040512.html'),
   espressoOtt: product('Yaheetech Espresso Over-the-Toilet Cabinet', 'Target', '$71.99', '25 × 9 × 65¾ in · 33 in tank clearance', 'Rich espresso shaker double doors with adjustable inner shelf and full-width lower open cubby, standing cleanly on the floor.', 'https://www.target.com/p/yaheetech-over-the-toilet-bathroom-cabinet-with-adjustable-shelf/-/A-88274234'),
   skinnyTower: product('Brightroom 4-Drawer Dark Gray Skinny Tower', 'Target', '$22.00', '8⅜ × 14¼ × 31¾ in', 'Waterproof matte dark-gray 4-drawer freestanding floor tower that slips beside the door clear of the shower and vanity.', 'https://www.target.com/p/4-drawer-skinny-tower-dark-gray-brightroom/-/A-83640808'),
-  powellWalnut: product('Powell Pensy Solid Wood 6-Drawer Dresser', 'Target', '$341.99', '48⅝ × 17⅞ × 31⅜ in', 'Solid pine mid-century double dresser in rich walnut with cutout drawer pulls and splayed legs.', target(90574274)),
-  stantonFluted: product('Ebern Designs Stanton Fluted 6-Drawer Dresser', 'Wayfair', '$245.99', '47¼ × 15½ × 32½ in', 'Waveform fluted natural walnut double dresser at only 15½ in deep—maximizes walkway space along the window wall.', 'https://www.wayfair.com/furniture/pdp/ebern-designs-stanton-472-w-6-drawer-double-dresser-with-waveform-fluted-panels-w112127595.html'),
-  tonstadOak: product('IKEA TONSTAD 6-Drawer Dresser', 'IKEA', '$499.99', '47¼ × 18½ × 35⅜ in', 'Brushed brown-stained oak veneer with 2-over-4 soft-close drawers and matching plinth base.', ikea('tonstad-6-drawer-dresser-brown-stained-oak-veneer-10614621')),
+  amerlifeFluted: product('AMERLIFE Fluted 5-Drawer Walnut Chest', 'Target', '$219.99', '33⅛ × 15¾ × 48 in', 'Tall 5-drawer fluted dark walnut chest—3 in narrower than your oak dresser so you keep generous breathing room beside the standing desk and 8-cube shelf.', 'https://www.target.com/p/amerlife-fluted-5-drawer-modern-chest-dresser-with-pine-handles-rounded-corners-anti-tip-48-tall-wood-storage-organizer-dark-walnut/-/A-1007578351'),
+  tonstad4: product('IKEA TONSTAD 4-Drawer Dresser', 'IKEA', '$379.99', '32¼ × 18½ × 35⅜ in · 4.0 ft³', 'Brushed brown-stained oak veneer with soft-closing drawers and solid oak knobs—3¾ in narrower than your oak dresser with comfortable low height for wall-mounted TV viewing.', ikea('tonstad-4-drawer-dresser-brown-stained-oak-veneer-00614612')),
+  storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering more storage (6.8 ft³) than the current oak dresser in 8½ in less width, staying completely clear of the AC unit and desk.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
   darinBlack: product('Wade Logan Darin 5-Drawer Black Oak Chest', 'Wayfair', '$219.99', '31⅜ × 15⅝ × 47¼ in', 'Slim architectural black oak 5-drawer chest with minimalist pulls—leaves wide floor breathing room on the window wall.', 'https://www.wayfair.com/furniture/pdp/wade-logan-darin-313-w-5-drawer-wood-dresser-w008606990.html'),
   astridSlim: product('Ebern Designs Astrid Slim 6-Drawer Chest', 'Wayfair', '$209.99', '19¾ × 16½ × 50 in', 'Under-20-inch-wide dark espresso 6-drawer tower that slips neatly beside your existing oak dresser.', 'https://www.wayfair.com/furniture/pdp/ebern-designs-astrid-simplistic-6-drawer-1975w-x-50h-x-165d-lingerie-chest-w005417183.html'),
   flutedConsole: product('Ebern Designs Stanton 55" Fluted Walnut TV Console', 'Wayfair', '$197.99', '55 × 15¾ × 23¼ in', 'Light walnut TV media stand with vertical fluted cabinet doors, open center shelves, and 6¼ in mid-century legs.', 'https://www.wayfair.com/furniture/pdp/ebern-designs-stanton-55-light-walnut-fluted-tv-stand-w114561777.html'),
@@ -57,7 +57,11 @@ export const closet = { u: 16, v: 77, width: 28, height: 78, reserve: [16, 76, 2
 const hamper = { name: 'Hamper', mesh: 'Laundry hamper', bounds: [31.6, 96.7, 17, 11.7], type: 'hamper' };
 export const pedestal = { name: 'Floor stand', mesh: 'Floor TV stand', bounds: [66.9, 1.3, 21.7, 15], type: 'stand', product: 'stand' };
 
+const pcTower = { name: 'PC tower', mesh: 'Gaming PC tower', bounds: [0.8, 3.2, 9.2, 19.2], type: 'desk' };
+
 const BASE_BEDROOM_OVERRIDE = {
+  'Gaming PC tower': [0.8, 3.2, 9.2, 19.2],
+  'Desk & monitors': [10.8, 1.0, 49.5, 24.0],
   'Desk chair': [32.0, 26.0, 22.1, 19.1],
   'Existing 8-cube shelf': [112.3, 0.5, 15.4, 30.4],
   'Existing fabric drawer tower': [113.5, 31.8, 13.2, 13.5],
@@ -111,6 +115,8 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Laundry hamper': [81.5, 1.5, 17.0, 11.7],
   },
   'storage-bed': {
+    'Gaming PC tower': [0.8, 3.2, 9.2, 19.2],
+    'Desk & monitors': [10.8, 1.0, 49.5, 24.0],
     'Desk chair': [32.0, 26.0, 22.1, 19.1],
     'Existing 8-cube shelf': [31.6, 77.5, 15.4, 30.4],
     'Existing fabric drawer tower': [48.0, 94.9, 13.5, 13.2],
@@ -120,7 +126,8 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     Bed: [39.4, 0.6, 87.0, 66.6],
     'Sauder River Ranch': [3.0, 1.5, 31.7, 18.3],
     'Existing 8-cube shelf': [3.0, 24.5, 30.4, 15.4],
-    'Desk & monitors': [32.0, 84.4, 60.5, 24.0],
+    'Gaming PC tower': [31.8, 87.0, 9.2, 19.2],
+    'Desk & monitors': [42.5, 84.4, 49.5, 24.0],
     'Desk chair': [95.0, 69.0, 22.1, 19.1],
     'TV & support': [93.5, 91.0, 31.0, 17.4],
     'Existing fabric drawer tower': [94.0, 94.5, 13.5, 13.2],
@@ -131,27 +138,28 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Existing fabric drawer tower': [113.0, 2.0, 13.5, 13.2],
     'Laundry hamper': [109.5, 18.5, 17.0, 11.7],
     'Existing 8-cube shelf': [103.5, 42.0, 30.4, 15.4],
-    'Desk chair': [108.8, 67.0, 22.1, 19.1],
-  },
-  'dresser-walnut': {
-    ...BASE_BEDROOM_OVERRIDE,
-    'Powell Pensy 6-Drawer': [63.1, 1.3, 48.6, 17.9],
-    'TV & support': [67.0, 1.5, 34.2, 11.0],
+    'Desk chair': [102.5, 67.0, 22.1, 19.1],
+    'Gaming PC tower': [126.2, 67.5, 9.2, 19.2],
   },
   'dresser-fluted': {
     ...BASE_BEDROOM_OVERRIDE,
-    'Stanton Fluted 6-Drawer': [63.1, 1.3, 47.2, 15.5],
-    'TV & support': [66.5, 1.5, 34.2, 11.0],
+    'AMERLIFE Fluted 5-Drawer': [64.5, 1.3, 33.1, 15.7],
+    'TV & support': [63.9, 1.5, 34.2, 11.0],
   },
   'dresser-tonstad': {
     ...BASE_BEDROOM_OVERRIDE,
-    'IKEA TONSTAD 6-Drawer': [63.1, 1.3, 47.25, 18.5],
-    'TV & support': [66.5, 1.5, 34.2, 11.0],
+    'IKEA TONSTAD 4-Drawer': [64.5, 1.3, 32.25, 18.5],
+    'TV & support': [63.5, 1.5, 34.2, 11.0],
+  },
+  'dresser-storklinta': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'IKEA STORKLINTA 6-Drawer Dark': [65.0, 1.3, 27.5, 18.9],
+    'TV & support': [61.7, 1.5, 34.2, 11.0],
   },
   'dresser-black': {
     ...BASE_BEDROOM_OVERRIDE,
-    'Wade Logan Darin 5-Drawer': [64.0, 1.3, 31.3, 15.6],
-    'TV & support': [64.0, 1.5, 34.2, 11.0],
+    'Wade Logan Darin 5-Drawer': [64.5, 1.3, 31.3, 15.6],
+    'TV & support': [63.1, 1.5, 34.2, 11.0],
   },
   'dresser-slim': {
     ...BASE_BEDROOM_OVERRIDE,
@@ -180,11 +188,11 @@ const windowLayout = {
 };
 
 const bedroomUpdates = {
-  current: { name: 'Current bedroom', description: 'The TV sits on its stand on the oak dresser. The laundry hamper sits at the foot of the bed.', note: 'Use Closet to see the estimated two-panel door swing. Confirm which side it folds toward and how far it projects.', tvType: 'existing' },
+  current: { name: 'Current bedroom', description: 'The gaming PC tower sits on the floor between the left desk leg and wall, with a small gap between the right desk leg and the 36-in oak dresser.', note: 'Use Closet to see the estimated two-panel door swing, and notice how tight the window wall is once you account for the PC tower + standing desk + 8-cube shelf.', tvType: 'existing' },
   underbed: { badge: 'Start here', description: 'Keep the oak dresser and its TV stand. Add low bins for seasonal clothes and leave the closet approach free of new furniture.', note: 'Buy one bin and check its pull path first. Keep the hamper movable and park it clear of the door when opening the closet.', tvType: 'existing', shopping: [bins, organizer] },
   'remove-oak': { name: 'Remove oak + floor stand', badge: 'Oak-free trial', description: 'Replace the oak with a freestanding TV stand and use low bins under the existing bed. This keeps new cabinets away from the closet.', stats: [['$88.91','Stand + four bins'], ['~22 × 15 in','Modeled stand base'], ['−3.1 to −0.3 ft³','Estimated net storage vs. oak']], note: 'This frees floor area but can reduce clothing storage. Check TV compatibility, the stand base, AC airflow, and bin fit before removing the dresser.', tvType: 'floor', base: 'underbed', renderKey: null, shopping: [stand, bins, organizer] },
   'add-tall': { badge: 'Clear of closet door', description: 'The tall chest fits beside the oak dresser along the window wall, leaving both the closet door and hamper clear.', note: 'Anchor as specified and verify AC airflow along the window wall. Every item clears the open bifold door.', tvType: 'existing', shopping: [tall] },
-  wide: { badge: 'Clear of closet door', description: 'A wider dresser adds drawer space along the AC wall while the relocated cube shelf stands clear beside the open closet door.', note: 'Verify AC clearance above the wide dresser and wall-mount spacing before buying.', shopping: [link('IKEA STORKLINTA wide six-drawer', 'wide', 'Wide dresser'), mount] },
+  wide: { badge: 'Tight fit · Verify width', description: 'A 55⅛-in wide dresser requires moving the 8-cube shelf away from the window wall; measure your exact desk + PC span carefully first.', note: 'Wide double dressers crowd the 128-in window wall once the PC tower and desk are accounted for. Prefer the 27½–33⅛ in tall dressers under the Dressers filter unless relocating the cube shelf.', shopping: [link('IKEA STORKLINTA wide six-drawer', 'wide', 'Wide dresser'), mount] },
   medium: { shopping: [link('Costway JZ10095 four-drawer chest', 'costway', 'Shallow dresser'), bins, mount] },
   media: { badge: 'Clear of closet door', note: 'The rotated tall chest tucks at the window-wall corner while the TV bench and relocated cube shelf clear every door swing.', shopping: [link('Furinno Classic 43-inch TV stand', 'media', 'TV bench'), tall] },
   split: { badge: 'Tight access', note: 'The relocated oak sits just outside the open closet door while leaving room along the foot of the bed.', shopping: [link('IKEA STORKLINTA slim five-drawer', 'slim', 'Slim dresser'), mount] },
@@ -195,34 +203,34 @@ const bedroomUpdates = {
 
 const proposedDressers = [
   {
-    key: 'dresser-walnut', base: 'current', name: 'Powell Pensy Walnut (48⅝ in)', group: 'Dressers', badge: 'Mid-century pine',
-    description: 'Replace the oak dresser with a solid wood mid-century 6-drawer walnut dresser and mount the TV above it.',
-    stats: [['$341.99', 'Dresser price'], ['48⅝ × 17⅞ in', 'Footprint'], ['31⅜ in', 'Height']],
-    note: 'Wall-mount the TV at least 5½ in above the walnut top and verify window AC side clearance.',
-    tvType: 'wall-window', replacesOak: true, dresserH: 31.38, dresserId: 'powellWalnut',
-    shopping: [link('Powell Pensy 6-Drawer', 'powellWalnut', 'Powell Pensy walnut dresser'), mount],
+    key: 'dresser-fluted', base: 'current', name: 'AMERLIFE Fluted Walnut 5-Drawer (33⅛ in)', group: 'Dressers', badge: 'Safe width + fluted',
+    description: 'Replace the 36-in oak dresser with a narrower 33⅛-in fluted dark walnut 5-drawer chest and mount the TV above it—keeps a generous gap to the desk leg and cube shelf.',
+    stats: [['$219.99', 'Target chest price'], ['33⅛ × 15¾ in', 'Compact footprint'], ['14.7 in', 'Clear gap to cube shelf']],
+    note: 'Leaves ~4.2 in from desk edge (5.2 in from desk leg) and 14.7 in clear before the 8-cube shelf—zero crowding on the window wall.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 48.0, dresserId: 'amerlifeFluted',
+    shopping: [link('AMERLIFE Fluted 5-Drawer', 'amerlifeFluted', 'AMERLIFE fluted 5-drawer chest'), mount],
   },
   {
-    key: 'dresser-fluted', base: 'current', name: 'Stanton Fluted Walnut (47¼ in)', group: 'Dressers', badge: '2026 Fluted',
-    description: 'Swap in a slim 15½-in-deep fluted walnut 6-drawer double dresser with flush handleless fronts and wall-mounted TV.',
-    stats: [['$245.99', 'Dresser price'], ['15½ in', 'Slim depth'], ['2.0 in', 'Gap to cube shelf']],
-    note: 'Shallow 15½ in depth opens the main walkway while keeping full 6-drawer storage.',
-    tvType: 'wall-window', replacesOak: true, dresserH: 32.5, dresserId: 'stantonFluted',
-    shopping: [link('Stanton Fluted 6-Drawer', 'stantonFluted', 'Stanton fluted walnut dresser'), mount],
+    key: 'dresser-tonstad', base: 'current', name: 'IKEA TONSTAD 4-Drawer Oak (32¼ in)', group: 'Dressers', badge: 'Soft-close + low TV',
+    description: 'Swap in IKEA’s brushed brown-stained oak TONSTAD 4-drawer dresser (3¾ in narrower than current oak) at an easy-viewing 35⅜ in height for the wall-mounted TV.',
+    stats: [['$379.99', 'IKEA dresser'], ['32¼ × 18½ in', 'Compact footprint'], ['15.5 in', 'Clear gap to cube shelf']],
+    note: 'Matches the existing oak height neighborhood while giving you 4.2 in beside the desk and 15½ in open wall space before the cube shelf.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 35.38, dresserId: 'tonstad4',
+    shopping: [link('IKEA TONSTAD 4-Drawer', 'tonstad4', 'IKEA TONSTAD 4-drawer oak'), mount],
   },
   {
-    key: 'dresser-tonstad', base: 'current', name: 'IKEA TONSTAD Brown Oak (47¼ in)', group: 'Dressers', badge: 'Soft-close oak',
-    description: 'Upgrade to brushed brown-stained oak veneer with 2-over-4 soft-closing drawers and a flush plinth base.',
-    stats: [['$499.99', 'Dresser price'], ['47¼ × 18½ in', 'Footprint'], ['35⅜ in', 'Height']],
-    note: 'Includes 2 in clearance beside the 8-cube shelf; mount the TV neatly above the 35⅜ in top.',
-    tvType: 'wall-window', replacesOak: true, dresserH: 35.38, dresserId: 'tonstadOak',
-    shopping: [link('IKEA TONSTAD 6-Drawer', 'tonstadOak', 'TONSTAD brown oak dresser'), mount],
+    key: 'dresser-storklinta', base: 'current', name: 'IKEA STORKLINTA 6-Drawer Dark (27½ in)', group: 'Dressers', badge: 'Most storage · Narrow',
+    description: 'Trade the 36-in oak dresser for a 27½-in-wide tall 6-drawer dark oak chest that beats the oak dresser vertically (6.8 ft³) in 8½ in less width.',
+    stats: [['$249.99', 'IKEA 6-drawer'], ['27½ × 18⅞ in', '8½ in narrower'], ['19.8 in', 'Clear gap to cube shelf']],
+    note: 'Saves 8½ in of precious wall span while jumping to 6.8 ft³ capacity; clears both desk leg (5.7 in) and 8-cube shelf (19.8 in) comfortably.',
+    tvType: 'wall-window', replacesOak: true, dresserH: 47.25, dresserId: 'storklintaDark',
+    shopping: [link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest'), mount],
   },
   {
     key: 'dresser-black', base: 'current', name: 'Darin Black Oak 5-Drawer (31⅜ in)', group: 'Dressers', badge: 'Architectural dark',
-    description: 'Trade the wide oak unit for a taller 31⅜ in black oak 5-drawer chest to gain open wall width beside the desk.',
-    stats: [['$219.99', 'Chest price'], ['31⅜ × 15⅝ in', 'Compact base'], ['47¼ in', 'Chest height']],
-    note: 'Mount the TV higher above the 47¼ in chest (centered ~59 in) or angle slightly toward the bed.',
+    description: 'Replace the wide oak unit with a slim 31⅜-in matte black oak 5-drawer chest to open relaxed breathing room on both sides.',
+    stats: [['$219.99', 'Chest price'], ['31⅜ × 15⅝ in', 'Slim base'], ['16.5 in', 'Clear gap to cube shelf']],
+    note: 'Leaves ~4.2 in beside the desk and 16½ in open wall before the cube shelf; mount the TV neatly above the 47¼ in top.',
     tvType: 'wall-window', replacesOak: true, dresserH: 47.2, dresserId: 'darinBlack',
     shopping: [link('Wade Logan Darin 5-Drawer', 'darinBlack', 'Darin black oak 5-drawer chest'), mount],
   },
@@ -253,7 +261,7 @@ const bathBamboo = { key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered ca
 const bathSlatted = { key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Floor-standing', badge: 'Ultra-slim 7⅜ in', description: 'Beachcrest Doniphan painted white slatted cabinet hugs the back wall at just 7⅜ in deep with 36¼ in tank clearance.', stats: [['$73.99', 'Doniphan slatted'], ['36¼ in', 'Tank clearance'], ['21⅝ × 7⅜ in', 'Slim footprint']], note: 'Compact 21⅝ in width leaves generous elbow room beside both the vanity and baseboard heater.', shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')] };
 const bathIndustrial = { key: 'bath-industrial', room: 'bath', name: 'Black steel + rustic wood rack', group: 'Floor-standing', badge: 'Airy open frame', description: '17 Stories black tubular steel over-the-toilet rack with warm rustic wood shelves and wire drying basket.', stats: [['$69.99', 'Agassiz rack'], ['35 in', 'Tank clearance'], ['23¾ × 9⅜ in', 'Footprint']], note: 'Open steel uprights keep the blue wall tile visible so the small bath feels larger.', shopping: [link('Industrial wood & metal rack', 'industrialOtt', '17 Stories Agassiz rack')] };
 const bathEspresso = { key: 'bath-espresso', room: 'bath', name: 'Espresso shaker cabinet + cubby', group: 'Floor-standing', badge: 'Rich contrast', description: 'Yaheetech dark espresso shaker cabinet with double doors above a full-width open lower cubby.', stats: [['$71.99', 'Yaheetech espresso'], ['33 in', 'Tank clearance'], ['25 × 9 in', 'Footprint']], note: 'Freestanding floor frame contrasts with blue tile while keeping extra towels hidden behind shaker doors.', shopping: [link('Espresso over-toilet cabinet', 'espressoOtt', 'Yaheetech espresso cabinet')] };
-const bathTower = { key: 'bath-tower', room: 'bath', name: 'Skinny 4-drawer floor tower', group: 'Floor storage', badge: 'Fits 8⅜ in gap', description: 'Waterproof dark-gray 4-drawer Brightroom skinny tower tucked along the shower wall clear of the inward door swing.', stats: [['$22.00', 'Brightroom tower'], ['8⅜ × 14¼ in', 'Narrow footprint'], ['31¾ in', 'Counter height']], note: 'Stands cleanly on the floor in front of the shower wall outside the door swing—can pair with any over-the-toilet shelf.', shopping: [link('Dark gray skinny tower', 'skinnyTower', 'Brightroom 4-drawer tower')] };
+const bathTower = { key: 'bath-tower', room: 'bath', name: 'Skinny 4-drawer floor tower', group: 'Floor storage', badge: 'Fits 8⅜ in gap', description: 'Waterproof dark-gray 4-drawer Brightroom skinny tower tucked against the back blue-tile wall beside the shower curb, clear of the toilet and door.', stats: [['$22.00', 'Brightroom tower'], ['8⅜ × 14¼ in', 'Narrow footprint'], ['31¾ in', 'Counter height']], note: 'Sits cleanly between the baseboard heater and shower pocket wall—can pair with any over-the-toilet shelf.', shopping: [link('Dark gray skinny tower', 'skinnyTower', 'Brightroom 4-drawer tower')] };
 const bathWall = { key: 'bath-wall', room: 'bath', name: 'Shower and towel accessories', group: 'Small upgrades', badge: 'Check the surface', description: 'The shower already has a shelf. Use a suction basket only if you need another place for bottles.', stats: [['$13.98', 'Basket + hook pack'], ['0 in', 'Added floor footprint']], note: 'Choose mounting spots on a compatible smooth surface and check the load limits. The tile joints can interfere with suction.', shopping: [link('Shower basket', 'caddy', 'Shower basket'), link('Suction hooks', 'hooks', 'Suction hooks')] };
 const bathCart = { key: 'bath-cart', room: 'bath', name: 'Try a slim cart', group: 'Floor storage', badge: 'Measure first', description: 'A narrow rolling cart could hold towels and refills in an unused slot.', stats: [['$17.99', 'Cart list price'], ['21¼ × 7⅛ in', 'Cart footprint']], note: 'A cart could take useful floor space in this bath. Buy only if the taped footprint clears the door and fixtures.', shopping: [link(null, 'cart', 'Slim cart')] };
 
@@ -269,6 +277,7 @@ export function reviseOptions(source) {
   const positioned = { Bed: bed, Desk: windowStudy.desk, Chair: windowStudy.chair, 'Oak dresser': windowStudy.oak };
   const movedParts = baseline.parts.map((part) => ({ ...part, bounds: positioned[part.name] || part.bounds }));
   movedParts.push({ ...hamper, bounds: windowStudy.hamper });
+  if (windowStudy.pc) movedParts.push({ ...pcTower, bounds: windowStudy.pc });
   const study = {
     ...windowLayout, parts: movedParts,
     sweeps: [[17.8, 3, 12, 36], [99.3, 1, 13, 30.4], [101, 32.6, 11, 13.5]],
@@ -298,7 +307,7 @@ export function reviseOptions(source) {
       p.parts = underbed.parts.filter(({ name }) => name !== 'Oak dresser');
       p.sweeps = underbed.sweeps.filter(([u, v]) => u !== 63.1 || v !== 17.8);
     }
-    p.parts = [...p.parts, ...(p.turn ? [] : [hamper])].map((part) => ({ ...part }));
+    p.parts = [...p.parts, ...(p.turn ? [] : [hamper, pcTower])].map((part) => ({ ...part }));
     if (p.tvType === 'existing') p.tv = baseline.tv;
     if (p.tvType === 'floor') {
       p.tv = [77.75, 9.4, 43, 34];
@@ -339,11 +348,11 @@ export function commonViewpoints(room, aspect) {
     pose([.39,-.43,6.55*fit], [.39,-.427,-.84], 52),
   ];
   return [
-    pose([1.74-2.20*fit,.82+2.75*fit,-.38+3.10*fit], [1.76,.78,-.44], 45),
-    pose([.64,.42,.14], [2.10,.48,-.38], 63),
-    pose([.92,.54,.12], [2.02,.26,-.12], 66),
-    pose([2.06,.42,.12], [2.06,1.34,-.26], 66),
-    pose([1.76,.84,2.85*fit], [1.76,.841,-1.08], 42),
+    pose([1.74 - 2.65*fit, 1.05 + 2.95*fit, -.15 + 3.60*fit], [1.78, .92, -.40], 46),
+    pose([.58, .84, .12], [2.12, .68, -.38], 63),
+    pose([.96, .88, .12], [2.02, .26, -.12], 64),
+    pose([1.84, .56, .12], [2.08, 1.62, -.26], 64),
+    pose([1.76, 1.02, 2.95*fit], [1.76, 1.021, -1.08], 44),
   ];
 }
 

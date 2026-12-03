@@ -5,7 +5,8 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
-import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { createHumanRig, getHumanScenarios, planHumanSimulation, poseHumanAt } from '../src/human.js';
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
@@ -66,6 +67,10 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
       assert.ok(payload.parts.length > 10);
       assert.ok(payload.parts.every(([category]) => category === 'furniture'));
     }
+    if (p.group === 'Dressers') {
+      const dresserPart = p.parts.find((part) => part.mesh === p.shopping[0]?.mesh);
+      assert.ok(dresserPart && dresserPart.bounds[2] <= 36, `Expected safe-width <= 36 in dresser for ${p.key}, got ${dresserPart?.bounds?.[2]}`);
+    }
     for (const { id } of p.shopping) {
       const { hostname, protocol } = new URL(products[id].url);
       assert.equal(protocol, 'https:');
@@ -88,11 +93,14 @@ test('all 36 room scenes have zero 3D bounding-box collisions with furniture, ha
       const useOriginalTv = p.tvType === 'existing';
       const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
       const omitOak = p.key === 'remove-oak' || p.replacesOak;
+      const useCompactDesk = p.key === 'desk-in-back';
       const parts = model.parts.filter(
-        ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
+        ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
       );
       parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
       root = makeModelGroup(parts);
+      if (!useCompactDesk) root.add(makeStandingDesk());
+      root.add(makeGamingPC());
       root.add(makeCubeShelf());
       const dressers = makeBedroomDresser(p);
       if (dressers.length) root.add(...dressers);
@@ -121,4 +129,38 @@ test('all 36 room scenes have zero 3D bounding-box collisions with furniture, ha
       `Expected zero 3D collisions in [${p.key}] (${p.name}), got: ${JSON.stringify(collisions)}`
     );
   }
+});
+
+test('human ergonomics simulator computes valid routes and poses across bedroom and bathroom', async () => {
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const layouts = reviseOptions(window.roomData.options);
+  const baseline = await loadPayload('current');
+  const rig = createHumanRig();
+
+  for (const key of ['current', 'window-bed']) {
+    const p = layouts.find((l) => l.key === key);
+    const parts = baseline.parts.filter(([, name]) => name !== 'Desk & monitors');
+    const root = makeModelGroup(parts);
+    root.add(makeStandingDesk(), makeGamingPC());
+    root.children.forEach(placePivot);
+    if (p.turn) windowBedroom(root, p);
+    else applyBedroomLayout(root, p);
+    for (const sc of getHumanScenarios('bedroom')) {
+      const sim = planHumanSimulation('bedroom', p, sc.id, root, true);
+      assert.ok(sim.samples.length >= 2, `${key}/${sc.id} missing path samples`);
+      assert.ok(Number.isFinite(sim.minClearIn), `${key}/${sc.id} invalid clearance`);
+      const info = poseHumanAt(rig, sim, 0.92);
+      assert.ok(Number.isFinite(rig.root.position.x) && Number.isFinite(rig.root.position.z));
+      assert.ok(info.stateText.length > 0);
+    }
+  }
+
+  const bathOpt = layouts.find((l) => l.key === 'bath-shelves');
+  const bathRoot = new Group();
+  bathRoot.add(...bathProducts('bath-shelves'));
+  const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true);
+  assert.ok(bathSim.samples.length >= 4);
+  assert.ok(!bathSim.blocked, `Expected passable bathroom ergonomics, got ${bathSim.summary}`);
+  assert.ok(bathSim.minClearIn >= 8.0, `Expected clear toilet standing aisle >= 8 in, got ${bathSim.minClearIn}`);
 });

@@ -11,8 +11,9 @@ import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
-import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCloset, makeCubeShelf, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCloset, makeCubeShelf, makeGamingPC, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
+import { buildPathRibbon, createHumanRig, getHumanScenarios, planHumanSimulation, poseHumanAt } from './human.js';
 import { bath, living } from './common-measurements.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +31,7 @@ const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMedia = window.matchMedia('(max-width: 720px)');
-const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
 const room = () => state.selected.room;
 const steps = () => regions[room()].steps;
 
@@ -43,6 +44,7 @@ const roomScans = new Map();
 const shellWalls = new Map();
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
 let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
+let humanRig = null, humanPath = null, humanSim = null, humanLastTime = 0;
 let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let doorAngle = 1;
@@ -137,9 +139,12 @@ async function layoutModel(key) {
       const useOriginalTv = option.tvType === 'existing';
       const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(option.tvType);
       const omitOak = key === 'remove-oak' || option.replacesOak;
-      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser'));
+      const useCompactDesk = key === 'desk-in-back';
+      const parts = model.parts.filter(([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser'));
       parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
       root = makeModel(parts);
+      if (!useCompactDesk) root.add(makeStandingDesk());
+      root.add(makeGamingPC());
       root.add(makeCubeShelf());
       const dressers = makeBedroomDresser(option);
       if (dressers.length) root.add(...dressers);
@@ -406,6 +411,7 @@ function loop(now) {
     doorAngle = reducedMotion.matches || Math.abs(end-doorAngle) < .002 ? end : THREE.MathUtils.lerp(doorAngle, end, .17);
     swingCloset(closetModel, doorAngle);
   }
+  updateHuman(now);
   if (flight) {
     const t = Math.min(1, (now - flight.start) / flight.duration);
     const smooth = t * t * (3 - 2 * t);
@@ -516,6 +522,89 @@ function updateBoundsOverlay() {
   }
 }
 
+function disposeGroup(group) {
+  if (!group) return;
+  group.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+  group.removeFromParent();
+}
+
+function rebuildHuman() {
+  const panel = $('human-panel');
+  if (humanPath) { disposeGroup(humanPath); humanPath = null; }
+  const active = state.humanOn && state.tab === '3d' && state.mode === 'layout' && scene;
+  if (!active) {
+    if (humanRig) { humanRig.root.visible = false; }
+    if (panel) panel.hidden = true;
+    humanSim = null;
+    return;
+  }
+  if (panel) panel.hidden = false;
+  const scenarios = getHumanScenarios(room());
+  if (!scenarios.some((s) => s.id === state.humanScenario)) {
+    state.humanScenario = scenarios[0]?.id || 'entry-to-bed';
+    state.humanT = 0;
+  }
+  const chips = $('human-scenarios');
+  if (chips) {
+    chips.replaceChildren();
+    for (const sc of scenarios) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = sc.label;
+      btn.dataset.scenario = sc.id;
+      btn.setAttribute('aria-pressed', String(sc.id === state.humanScenario));
+      btn.addEventListener('click', () => {
+        state.humanScenario = sc.id;
+        state.humanT = 0;
+        state.humanPlaying = true;
+        rebuildHuman();
+      });
+      chips.append(btn);
+    }
+  }
+  const model = models.get(state.selected.key);
+  if (!model) return;
+  humanSim = planHumanSimulation(room(), state.selected, state.humanScenario, model.root, state.closetOpen);
+  if (!humanRig) {
+    humanRig = createHumanRig();
+    scene.add(humanRig.root);
+  } else if (humanRig.root.parent !== scene) {
+    scene.add(humanRig.root);
+  }
+  humanRig.root.visible = true;
+  humanPath = buildPathRibbon(humanSim);
+  scene.add(humanPath);
+
+  const badge = $('human-status');
+  if (badge) {
+    badge.dataset.state = humanSim.blocked ? 'warn' : (humanSim.tight ? 'tight' : 'ok');
+    badge.textContent = humanSim.blocked ? 'Blocked' : (humanSim.tight ? `Tight · ${humanSim.minClearIn} in` : `Clear · ${humanSim.minClearIn} in`);
+  }
+  if ($('human-metrics')) $('human-metrics').textContent = humanSim.summary;
+  if ($('human-play')) $('human-play').textContent = state.humanPlaying ? 'Pause' : 'Play';
+  humanLastTime = performance.now();
+  poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+  if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
+}
+
+function updateHuman(now) {
+  if (!state.humanOn || !humanRig || !humanSim || state.tab !== '3d' || state.mode !== 'layout') return;
+  if (state.humanPlaying && !reducedMotion.matches) {
+    const dt = humanLastTime ? Math.min(0.08, (now - humanLastTime) / 1000) : 0;
+    state.humanT = (state.humanT + dt / 8.5) % 1;
+    if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
+  }
+  humanLastTime = now;
+  const poseT = Math.min(1, state.humanT / 0.86);
+  const info = poseHumanAt(humanRig, humanSim, poseT);
+  if ($('human-metrics') && humanSim && info?.stateText) {
+    $('human-metrics').textContent = `${info.stateText} · ${humanSim.summary}`;
+  }
+}
+
 function showStatus(message = '') {
   $('stage-state').textContent = message;
   $('stage-state').hidden = !message;
@@ -587,6 +676,7 @@ async function syncScene() {
     if (mode !== 'layout' && state.overlay) buildGhost(key, model);
     if (ghost) ghost.visible = mode !== 'layout' && state.overlay;
     updateBoundsOverlay();
+    rebuildHuman();
     const previous = presented;
     presented = { key, mode, room: room() };
     if (state.animate && !reducedMotion.matches && previous?.room === room() && previous.key !== key && previous.mode === 'layout' && mode === 'layout') {
@@ -854,8 +944,8 @@ function roomGlyph(item) {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   const paths = {
-    'dresser-walnut': 'M4 7h16v10H4zM12 7v10M4 12h16M7 17v3M17 17v3',
-    'dresser-fluted': 'M4 7h16v11H4zM7 9v7M10 9v7M14 9v7M17 9v7',
+    'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
+    'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
     'dresser-tonstad': 'M4 6h16v12H4zM4 10h16M12 6v4M4 14h16',
     'dresser-black': 'M7 4h10v16H7zM7 8h10M7 12h10M7 16h10',
     'dresser-slim': 'M8 3h8v18H8zM8 7h8M8 11h8M8 15h8',
@@ -1149,7 +1239,12 @@ function modeControls() {
   if (modesGroup) modesGroup.hidden = published || !spatial;
   $('cutaway').hidden = !spatial;
   $('bounds-toggle').hidden = !spatial;
+  if ($('human-toggle')) {
+    $('human-toggle').hidden = !spatial || state.mode !== 'layout';
+    $('human-toggle').setAttribute('aria-pressed', String(state.humanOn));
+  }
   $('fullscreen').hidden = !spatial;
+  if (!spatial || state.mode !== 'layout') rebuildHuman();
   press('[data-mode]', 'mode', state.mode);
 }
 
@@ -1284,11 +1379,31 @@ $('bounds-toggle')?.addEventListener('click', () => {
   $('bounds-toggle').setAttribute('aria-pressed', String(state.showBounds));
   updateBoundsOverlay();
 });
+$('human-toggle')?.addEventListener('click', () => {
+  state.humanOn = !state.humanOn;
+  state.humanPlaying = true;
+  state.humanT = 0;
+  $('human-toggle').setAttribute('aria-pressed', String(state.humanOn));
+  rebuildHuman();
+  requestAnimationFrame(resize);
+});
+$('human-play')?.addEventListener('click', () => {
+  state.humanPlaying = !state.humanPlaying;
+  humanLastTime = performance.now();
+  if ($('human-play')) $('human-play').textContent = state.humanPlaying ? 'Pause' : 'Play';
+});
+$('human-progress')?.addEventListener('input', (e) => {
+  state.humanPlaying = false;
+  state.humanT = Number(e.target.value) / 1000;
+  if ($('human-play')) $('human-play').textContent = 'Play';
+  if (humanRig && humanSim) poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+});
 $('closet-toggle').addEventListener('click', () => {
   state.closetOpen = !state.closetOpen;
   if (closetModel) closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
   modeControls();
   updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
   if (state.tab === '3d' && state.step === 0) changeStep(6);
   if (state.tab === 'plan') drawPlan();
 });

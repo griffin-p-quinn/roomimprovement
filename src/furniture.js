@@ -222,12 +222,105 @@ export function makeCubeShelf() {
   return enableShadows(shelf, true, true);
 }
 
+export function makeGamingPC() {
+  const pc = interactiveGroup('Gaming PC tower');
+  const chassisMat = material('#1c1f24', .46, .28);
+  const meshMat = material('#14161a', .78, .12);
+  const glassMat = material('#121820', .14, .22);
+  const bronzeMat = material('#b56e35', .35, .45);
+  const darkTrim = material('#2b2f36', .4, .35);
+
+  // Dimensions match BEDROOM_LAYOUT_OVERRIDES ['Gaming PC tower']: [0.8, 3.2, 9.2, 19.2]
+  const uMin = 0.8, vMin = 3.2;
+  const wIn = 9.2, dIn = 19.2, hIn = 20.2, footH = 0.7;
+  const uMid = unit(uMin + wIn / 2);
+  const vMid = unit(vMin + dIn / 2);
+  const w = unit(wIn), d = unit(dIn), bodyH = unit(hIn - footH), fh = unit(footH);
+
+  // 4 machined case feet
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      box(pc, unit(1.2), fh, unit(1.5), uMid + sx * (w / 2 - unit(1.1)), fh / 2, vMid + sz * (d / 2 - unit(1.4)), darkTrim);
+    }
+  }
+
+  // Main obsidian tower body
+  rounded(pc, w, bodyH, d, uMid, fh + bodyH / 2, vMid, chassisMat, .006);
+
+  // Perforated front intake panel facing bedroom (+v)
+  box(pc, w - unit(0.9), bodyH - unit(1.6), unit(0.28), uMid, fh + bodyH / 2, unit(vMin + dIn) + unit(0.05), meshMat);
+
+  // Top dust filter vent + illuminated power button
+  box(pc, w - unit(2.0), unit(0.14), d * 0.56, uMid, unit(hIn) + unit(0.04), vMid - unit(1.4), meshMat);
+  box(pc, unit(0.55), unit(0.16), unit(0.55), uMid, unit(hIn) + unit(0.05), unit(vMin + dIn - 1.5), bronzeMat);
+
+  // Tempered glass side panel on desk-facing side (+u) with subtle warm GPU glow bar inside
+  box(pc, unit(0.14), bodyH - unit(2.8), d - unit(2.8), unit(uMin + wIn) + unit(0.03), fh + bodyH / 2 + unit(0.3), vMid, glassMat);
+  box(pc, unit(0.16), unit(0.45), d * 0.42, unit(uMin + wIn) + unit(0.06), unit(10.6), vMid + unit(0.6), bronzeMat);
+  box(pc, unit(0.16), unit(2.4), unit(2.4), unit(uMin + wIn) + unit(0.06), unit(13.8), vMid - unit(2.4), darkTrim);
+
+  return enableShadows(pc, true, true);
+}
+
+export function makeStandingDesk() {
+  const desk = interactiveGroup('Desk & monitors');
+  const topMat = material('#7b5234', .58);
+  const legMat = material('#1e2226', .40, .50);
+  const padMat = material('#22262c', .85);
+  const screenCase = material('#1c2024', .45, .15);
+  const screenGlass = material('#13191e', .18, .12);
+  const keyMat = material('#2d323a', .65);
+
+  // Footprint [10.8, 1.0, 49.5, 24.0]: leaves 10.8 in on left for Gaming PC tower & 3.8 in right-leg gap to oak dresser (u=63.1)
+  const uMin = 10.8, vMin = 1.0;
+  const wIn = 49.5, dIn = 24.0;
+  const uMid = unit(uMin + wIn / 2), vMid = unit(vMin + dIn / 2);
+  const w = unit(wIn), d = unit(dIn);
+
+  // Desktop slab (y = 28.5..29.7 in)
+  rounded(desk, w, unit(1.2), d, uMid, unit(29.1), vMid, topMat, .009);
+  // Under-frame crossbar
+  box(desk, w - unit(8.0), unit(1.5), unit(1.8), uMid, unit(27.75), vMid, legMat);
+
+  // Two motorized steel T-legs (outer left = 11.8 in, outer right = 59.3 in)
+  for (const legU of [13.4, 57.7]) {
+    box(desk, unit(3.2), unit(1.7), unit(22.8), unit(legU), unit(0.85), unit(13.4), legMat);
+    box(desk, unit(2.6), unit(26.8), unit(2.2), unit(legU), unit(15.1), unit(13.4), legMat);
+  }
+
+  // Sit-stand height keypad on front-right underside
+  box(desk, unit(4.0), unit(0.75), unit(1.9), unit(56.0), unit(28.35), unit(24.3), legMat);
+
+  // Graphite desk mat, mechanical keyboard & mouse
+  rounded(desk, unit(28.0), unit(0.14), unit(10.8), uMid, unit(29.77), unit(18.8), padMat, .003);
+  rounded(desk, unit(13.0), unit(0.62), unit(4.5), unit(uMin + wIn / 2 - 3.6), unit(30.1), unit(18.3), keyMat, .004);
+  rounded(desk, unit(2.1), unit(0.7), unit(3.6), unit(uMin + wIn / 2 + 8.5), unit(30.15), unit(18.6), keyMat, .006);
+
+  // Dual 22.5-in monitors on rear dual-arm stand (stay strictly inside 49.5 in width)
+  box(desk, unit(5.6), unit(0.45), unit(4.4), uMid, unit(29.92), unit(5.6), legMat);
+  box(desk, unit(1.6), unit(13.5), unit(1.6), uMid, unit(36.7), unit(5.0), legMat);
+  box(desk, unit(25.0), unit(0.9), unit(1.1), uMid, unit(41.2), unit(6.0), legMat);
+  for (const offsetU of [-11.5, 11.5]) {
+    const mx = uMid + unit(offsetU);
+    const mz = unit(8.4);
+    const tilt = offsetU < 0 ? 0.14 : -0.14;
+    const panel = new THREE.Group();
+    panel.position.set(mx, unit(41.2), mz);
+    panel.rotation.y = tilt;
+    box(panel, unit(21.2), unit(12.6), unit(0.9), 0, 0, 0, screenCase);
+    box(panel, unit(20.4), unit(11.8), unit(0.14), 0, 0, unit(0.46), screenGlass);
+    desk.add(panel);
+  }
+
+  return enableShadows(desk, true, true);
+}
+
 export function makeBedroomDresser(option) {
   const specs = {
-    'dresser-walnut': { name: 'Powell Pensy 6-Drawer', w: 48.6, d: 17.9, h: 31.38, u: 63.1, v: 1.3, color: '#6e4429', trim: '#53321d', legH: 5.5, cols: 2, rows: 3, pull: 'cutout' },
-    'dresser-fluted': { name: 'Stanton Fluted 6-Drawer', w: 47.2, d: 15.5, h: 32.5, u: 63.1, v: 1.3, color: '#8a5b38', trim: '#704729', legH: 2.0, cols: 2, rows: 3, pull: 'fluted' },
-    'dresser-tonstad': { name: 'IKEA TONSTAD 6-Drawer', w: 47.25, d: 18.5, h: 35.38, u: 63.1, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 2, rows: 5, pull: 'tonstad' },
-    'dresser-black': { name: 'Wade Logan Darin 5-Drawer', w: 31.3, d: 15.6, h: 47.2, u: 64.0, v: 1.3, color: '#242628', trim: '#191b1d', legH: 1.8, cols: 1, rows: 5, pull: 'knob' },
+    'dresser-fluted': { name: 'AMERLIFE Fluted 5-Drawer', w: 33.1, d: 15.7, h: 48.0, u: 64.5, v: 1.3, color: '#6b4227', trim: '#52301b', legH: 4.7, cols: 1, rows: 5, pull: 'fluted' },
+    'dresser-tonstad': { name: 'IKEA TONSTAD 4-Drawer', w: 32.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 1, rows: 4, pull: 'tonstad4' },
+    'dresser-storklinta': { name: 'IKEA STORKLINTA 6-Drawer Dark', w: 27.5, d: 18.9, h: 47.25, u: 65.0, v: 1.3, color: '#3b2b22', trim: '#291d16', legH: 1.8, cols: 1, rows: 6, pull: 'cutout' },
+    'dresser-black': { name: 'Wade Logan Darin 5-Drawer', w: 31.3, d: 15.6, h: 47.2, u: 64.5, v: 1.3, color: '#242628', trim: '#191b1d', legH: 1.8, cols: 1, rows: 5, pull: 'knob' },
     'dresser-slim': { name: 'Astrid Slim 6-Drawer', w: 19.75, d: 16.5, h: 50.0, u: 102.5, v: 1.3, color: '#35231a', trim: '#261811', legH: 2.2, cols: 1, rows: 6, pull: 'knob' },
   };
   const cfg = specs[option.key];
@@ -241,10 +334,10 @@ export function makeBedroomDresser(option) {
   const uC = unit(cfg.u + cfg.w / 2), vC = unit(cfg.v + cfg.d / 2);
   const bodyH = h - legH;
 
-  // Base or splayed legs
-  if (cfg.pull === 'cutout') {
+  // Plinth or raised legs
+  if (cfg.pull === 'fluted') {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      between(group, [uC + sx * (w / 2 - .07), 0, vC + sz * (d / 2 - .06)], [uC + sx * (w / 2 - .04), legH, vC + sz * (d / 2 - .04)], .015, trimMat);
+      between(group, [uC + sx * (w / 2 - .05), 0, vC + sz * (d / 2 - .05)], [uC + sx * (w / 2 - .04), legH, vC + sz * (d / 2 - .04)], .014, trimMat);
     }
   } else {
     box(group, w - .02, legH, d - .02, uC, legH / 2, vC, trimMat);
@@ -255,24 +348,16 @@ export function makeBedroomDresser(option) {
 
   // Drawer grid on +v (bedroom-facing) face
   const faceZ = vC + d / 2 - .004;
-  if (cfg.pull === 'tonstad') {
-    // 2 small top drawers over 4 full-width drawers
-    const rowH = (bodyH - .045) / 5;
-    for (let c = 0; c < 2; c++) {
-      const dw = (w - .045) / 2;
-      const dx = uC + (c === 0 ? -dw / 2 - .006 : dw / 2 + .006);
-      const dy = legH + 4 * rowH + rowH / 2 + .012;
-      rounded(group, dw, rowH - .012, .016, dx, dy, faceZ + .008, bodyMat, .003);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
-      knob.position.set(dx, dy, faceZ + .022);
-      group.add(knob);
-    }
+  if (cfg.pull === 'tonstad4') {
+    const rowH = (bodyH - .045) / 4;
     for (let r = 0; r < 4; r++) {
+      const topSlim = r === 3;
+      const rh = topSlim ? rowH * .76 : rowH * 1.04 - .012;
       const dy = legH + (r + 0.5) * rowH + .012;
-      rounded(group, w - .032, rowH - .012, .016, uC, dy, faceZ + .008, bodyMat, .003);
+      rounded(group, w - .032, rh, .016, uC, dy, faceZ + .008, bodyMat, .003);
       for (const sx of [-1, 1]) {
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
-        knob.position.set(uC + sx * w * .22, dy, faceZ + .022);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), trimMat);
+        knob.position.set(uC + sx * w * .24, dy, faceZ + .022);
         group.add(knob);
       }
     }
@@ -287,11 +372,12 @@ export function makeBedroomDresser(option) {
         const rh = topSlim ? rowH * .82 : rowH - .012;
         rounded(group, colW, rh, .016, dx, dy, faceZ + .008, bodyMat, .003);
         if (cfg.pull === 'fluted') {
-          const ribCount = 12;
+          const ribCount = 16;
           for (let k = 0; k < ribCount; k++) {
-            const rx = dx - colW * .44 + (k / (ribCount - 1)) * colW * .88;
-            box(group, .008, rh - .016, .008, rx, dy, faceZ + .017, trimMat);
+            const rx = dx - colW * .45 + (k / (ribCount - 1)) * colW * .90;
+            box(group, .009, rh - .016, .008, rx, dy, faceZ + .017, trimMat);
           }
+          box(group, .072, .014, .012, dx, dy + rh * .22, faceZ + .021, material('#b48d62', .55));
         } else if (cfg.pull === 'cutout') {
           box(group, .085, .014, .006, dx, dy + rh * .26, faceZ + .016, trimMat);
         } else {
@@ -324,7 +410,8 @@ export function windowBedroom(root, option) {
   const center = ([x,z,w,d]) => [x+w/2, z+d/2];
   const moves = [
     ['Bed', [95.2,79], [u,v], 90],
-    ['Desk & monitors', [31.75,13], center(option.turn.desk), -90],
+    ['Desk & monitors', [35.55,13], center(option.turn.desk), -90],
+    ['Gaming PC tower', [5.4,12.8], center(option.turn.pc), -90],
     ['Existing oak dresser', [81.1,9.55], center(option.turn.oak), 90],
     ['Laundry hamper', [44,102.5], center(option.turn.hamper), 0],
   ];
@@ -775,12 +862,11 @@ export function modeledBathroom() {
   const showerWall = new THREE.Group();
   root.add(entryWall, backWall, sinkWall, showerWall);
   const { floorZ, door, envelope, shower, vanity, toilet } = bath;
-  const { entry, back, vanityWall, height } = envelope;
-  const farSide = envelope.showerWall;
-  const span = farSide - vanityWall;
+  const { entry, back, vanityWall, aisleLeft, showerWall: farSide, height } = envelope;
+  const span = aisleLeft - vanityWall;
   const length = back - entry;
   const xc = (entry + back) / 2;
-  const yc = (vanityWall + farSide) / 2;
+  const yc = (vanityWall + aisleLeft) / 2;
   const white = material('#f1eee6', .28);
   const surroundMat = material('#ebe8df', .34);
   const doorPaint = material('#e7e3d8', .54);
@@ -788,6 +874,7 @@ export function modeledBathroom() {
   const plinth = material('#3f4e54');
   const zMid = floorZ + height / 2;
 
+  // Main L-shaped blue mosaic floor stopping cleanly at the open door / shower-curtain line (y = aisleLeft)
   commonPart(root, span, .052, length, [xc, yc, floorZ - .026], plinth);
   tilePlane(root, span, length, .025, [xc, yc, floorZ + .001], [-Math.PI / 2, 0, 0], true);
   const scanBoundary = [...bath.threshold, bath.threshold[0]].map(([x, y]) => new THREE.Vector3(...scanPlace(x, y, floorZ + .012)));
@@ -796,33 +883,35 @@ export function modeledBathroom() {
   captured.visible = false;
   root.add(captured);
 
-  // Back wall: blue tile everywhere except the upper shower surround area (which has white square tile above the alcove)
-  tilePlane(backWall, shower.yStart - vanityWall, height, .108, [back, (vanityWall + shower.yStart) / 2, zMid], [0, Math.PI, 0]);
-  tilePlane(backWall, farSide - shower.yStart, height - 1.88, .108, [back, (shower.yStart + farSide) / 2, floorZ + 1.88 + (height - 1.88) / 2], [0, Math.PI, 0], false, true);
+  // Back wall: blue tile across the toilet/vanity aisle + white tile above the recessed shower pocket
+  tilePlane(backWall, aisleLeft - vanityWall, height, .108, [back, (vanityWall + aisleLeft) / 2, zMid], [0, Math.PI, 0]);
+  tilePlane(backWall, farSide - aisleLeft, height - 1.88, .108, [back, (aisleLeft + farSide) / 2, floorZ + 1.88 + (height - 1.88) / 2], [0, Math.PI, 0], false, true);
   tilePlane(sinkWall, length, height, .108, [xc, vanityWall, zMid], [0, Math.PI / 2, 0]);
-  // Shower wall: blue tile outside the shower stall + white square tile above the stall
-  tilePlane(showerWall, shower.xStart - entry, height, .108, [(entry + shower.xStart) / 2, farSide, zMid], [0, -Math.PI / 2, 0]);
+  // Left wall behind open door (y = aisleLeft, from entry to shower pocket) + deep shower pocket rear wall (y = farSide)
+  tilePlane(showerWall, shower.xStart - entry, height, .108, [(entry + shower.xStart) / 2, aisleLeft, zMid], [0, -Math.PI / 2, 0]);
+  commonPart(showerWall, .042, height, shower.xStart - entry, [(entry + shower.xStart) / 2, aisleLeft + .022, zMid], doorPaint);
   tilePlane(showerWall, shower.xEnd - shower.xStart, height - 1.88, .108, [(shower.xStart + shower.xEnd) / 2, farSide, floorZ + 1.88 + (height - 1.88) / 2], [0, -Math.PI / 2, 0], false, true);
 
   const left = door.y - door.width;
-  for (const [a, b] of [[vanityWall, left], [door.y, farSide]]) {
-    tilePlane(entryWall, b - a, height, .108, [entry, (a + b) / 2, zMid], [0, 0, 0]);
+  for (const [a, b] of [[vanityWall, left], [door.y, aisleLeft]]) {
+    if (b > a + .01) tilePlane(entryWall, b - a, height, .108, [entry, (a + b) / 2, zMid], [0, 0, 0]);
   }
   commonPart(entryWall, door.width + .062, height - door.height, .047, [entry, (left + door.y) / 2, floorZ + (height + door.height) / 2], doorPaint);
   for (const y of [left, door.y]) commonPart(entryWall, .047, door.height, .060, [entry, y, floorZ + door.height / 2], doorPaint);
   commonPart(root, door.width + .035, .031, .091, [entry, (left + door.y) / 2, floorZ + .012], material('#c9b592'));
 
+  // Open door leaf stays visible on root in line with the left entry wall & shower curtain
   const hinge = new THREE.Group();
   hinge.position.set(...scanPlace(door.x, door.y, floorZ));
   hinge.rotation.y = door.inwardYaw;
-  entryWall.add(hinge);
+  root.add(hinge);
   box(hinge, door.width * .98, door.height * .98, .033, -door.width * .49, door.height * .49, 0, doorPaint);
   for (const y of [.54, 1.43]) rounded(hinge, door.width * .77, .55, .012, -door.width * .49, y, .020, white, .008);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 10), material('#a1804d', .32, .65));
   knob.position.set(-door.width * .88, .94, .039);
   hinge.add(knob);
 
-  // Compact ~32x32 walk-in fiberglass shower stall in the back-left corner [shower.xStart..shower.xEnd, shower.yStart..shower.yEnd]
+  // Recessed fiberglass shower pocket in the left wall [shower.xStart..shower.xEnd, shower.yStart..shower.yEnd]
   const sxSpan = shower.xEnd - shower.xStart;
   const sySpan = shower.yEnd - shower.yStart;
   const sxMid = (shower.xStart + shower.xEnd) / 2;
@@ -831,24 +920,25 @@ export function modeledBathroom() {
   root.add(enclosure);
   commonPart(enclosure, sySpan, .072, sxSpan, [sxMid, syMid, floorZ + .036], surroundMat, .014);
   commonPart(enclosure, .062, .092, sxSpan, [sxMid, shower.yStart + .026, floorZ + .055], surroundMat, .014);
-  // 3 surround walls mapped to cutaway groups so orbiting never blocks the view
-  commonPart(entryWall, sySpan, 1.88, .042, [shower.xStart - .014, syMid, floorZ + .94], doorPaint, .008);
-  commonPart(entryWall, sySpan, height - 1.88, .042, [shower.xStart - .014, syMid, floorZ + 1.88 + (height - 1.88) / 2], doorPaint);
+  // Pocket return wall (x = shower.xStart) separates behind-door solid wall from the recessed shower stall
+  commonPart(enclosure, sySpan, 1.88, .042, [shower.xStart - .014, syMid, floorZ + .94], doorPaint, .008);
+  commonPart(enclosure, sySpan, 1.88, .018, [shower.xStart + .012, syMid, floorZ + .94], surroundMat, .006);
+  commonPart(enclosure, sySpan, height - 1.88, .042, [shower.xStart - .014, syMid, floorZ + 1.88 + (height - 1.88) / 2], doorPaint);
   commonPart(backWall, sySpan, 1.88, .034, [shower.xEnd - .017, syMid, floorZ + .94], surroundMat, .008);
-  // Molded recessed shampoo niche on backWall surround (flush interior relief, no floating shelf!)
+  // Molded recessed shampoo niche on backWall surround
   commonPart(backWall, .36, .52, .016, [shower.xEnd - .030, syMid + .04, floorZ + 1.24], material('#dcd8ce', .42), .008);
   commonPart(backWall, .36, .022, .052, [shower.xEnd - .046, syMid + .04, floorZ + .99], surroundMat, .006);
   for (const [by, bh, col] of [[syMid - .06, .16, '#1f3f6b'], [syMid + .03, .14, '#d98c2b'], [syMid + .12, .17, '#efede8']]) {
     commonPart(backWall, .046, bh, .046, [shower.xEnd - .052, by, floorZ + 1.00 + bh / 2], material(col, .36), .010);
   }
   commonPart(showerWall, .034, 1.88, sxSpan, [sxMid, farSide - .017, floorZ + .94], surroundMat, .008);
-  // Chrome showerhead + arm inside shower stall
+  // Chrome showerhead + arm inside shower pocket
   between(showerWall, scanPlace(sxMid, farSide - .028, floorZ + 1.68), scanPlace(sxMid, farSide - .145, floorZ + 1.75), .009, hardware);
   const head = new THREE.Mesh(new THREE.CylinderGeometry(.040, .035, .028, 22), hardware);
   head.position.set(...scanPlace(sxMid, farSide - .155, floorZ + 1.74));
   head.rotation.x = -.62;
   showerWall.add(head);
-  // Tension curtain rod + rings + white pleated curtain gathered on the doorway side (xStart)
+  // Tension curtain rod + pleated white curtain dead in line with open door (y = shower.yStart = 1.18)
   between(enclosure, scanPlace(shower.xStart + .018, shower.yStart + .02, floorZ + 1.92), scanPlace(shower.xEnd - .018, shower.yStart + .02, floorZ + 1.92), .012, white);
   const ringMat = material('#222423', .42);
   for (let r = 0; r < 6; r++) {
@@ -870,49 +960,12 @@ export function modeledBathroom() {
   linen.rotation.y = Math.PI / 2;
   enclosure.add(linen);
 
-  // Vanity, sculpted oval sink, faucet, frameless mirror, soap shelf, outlet, thermostat, wastebasket
-  const sink = new THREE.Group();
-  sink.position.set(...scanPlace(vanity.x, vanity.y, floorZ));
-  sink.rotation.y = -Math.PI / 2;
-  root.add(sink);
-  const vW = vanity.width * .98, vD = vanity.depth * .98, top = vanity.height * .98;
-  rounded(sink, vW - .026, top - .119, vD - .016, 0, (top - .119) / 2, 0, doorPaint, .011);
-  for (const x of [-1, 1]) box(sink, .057, .110, vD - .016, x * (vW - .078) / 2, top - .065, 0, doorPaint);
-  for (const z of [-1, 1]) box(sink, vW - .06, .110, .051, 0, top - .065, z * (vD - .066) / 2, doorPaint);
-  box(sink, vW, top * .085, vD, 0, top * .037, .004, doorPaint);
-  for (const x of [-vW / 4, vW / 4]) {
-    rounded(sink, vW / 2 - .018, top - .158, .026, x, (top + .04) / 2, -vD / 2 - .002, white, .009);
-    box(sink, vW / 2 - .077, top - .225, .012, x, top / 2, -vD / 2 - .018, doorPaint);
-    const pull = new THREE.Mesh(new THREE.SphereGeometry(.011, 12, 8), hardware);
-    pull.position.set(x * .32, top - .151, -vD / 2 - .032);
-    sink.add(pull);
-  }
-  const counter = new THREE.Shape();
-  counter.moveTo(-vW / 2, -vD / 2); counter.lineTo(vW / 2, -vD / 2); counter.lineTo(vW / 2, vD / 2); counter.lineTo(-vW / 2, vD / 2); counter.closePath();
-  const hole = new THREE.Path();
-  hole.absellipse(0, .022, .198, .147, 0, Math.PI * 2, true);
-  counter.holes.push(hole);
-  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(counter, { depth: .027, bevelEnabled: false, curveSegments: 28 }), white);
-  slab.rotation.x = -Math.PI / 2;
-  slab.position.y = top - .022;
-  sink.add(slab);
-  const basin = new THREE.Mesh(new THREE.LatheGeometry([[.020, -.098], [.063, -.092], [.115, -.068], [.155, -.035], [.198, 0]].map(([r, h]) => new THREE.Vector2(r, h)), 44), white);
-  basin.scale.z = .74;
-  basin.position.set(0, top + .004, -.022);
-  sink.add(basin);
-  const drain = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .004, 18), hardware);
-  drain.position.set(0, top - .09, -.022);
-  sink.add(drain);
-  between(sink, [0, top, .171], [0, top + .100, .157], .014, hardware);
-  between(sink, [0, top + .100, .157], [0, top + .083, .069], .013, hardware);
-  for (const x of [-.086, .086]) between(sink, [x, top, .169], [x, top + .035, .169], .017, hardware);
-
-  // Mirror + toothbrush shelf + GFCI outlet between vanity and toilet + thermostat
+  // Mirror + toothbrush shelf + GFCI outlet between vanity and toilet + thermostat + corner wastebasket
   commonPart(sinkWall, .014, .74, .58, [vanity.x, vanityWall + .018, floorZ + 1.48], material('#9cb1b5', .12, .35));
   commonPart(sinkWall, .11, .024, .31, [vanity.x, vanityWall + .055, floorZ + 1.04], white, .008);
   commonPart(sinkWall, .022, .082, .048, [1.78, vanityWall + .016, floorZ + 1.06], white);
   commonPart(sinkWall, .022, .11, .072, [1.13, vanityWall + .018, floorZ + 1.24], white);
-  commonPart(root, .18, .25, .21, [1.48, 1.48, floorZ + .125], material('#5a5d5b', .75), .01);
+  commonPart(root, .15, .25, .15, [2.255, .52, floorZ + .125], material('#5a5d5b', .75), .01);
 
   // Toilet on sinkWall (vanityWall)
   const wc = new THREE.Group();
@@ -942,7 +995,7 @@ export function modeledBathroom() {
   commonPart(backWall, .58, .104, .12, [back - .063, .46, floorZ + .052], white, .009);
   for (let i = 0; i < 9; i++) commonPart(backWall, .041, .015, .010, [back - .126, .20 + i * .058, floorZ + .082], material('#68706a'));
   commonPart(backWall, .13, .104, .09, [back - .047, .46, floorZ + .52], white, .013);
-  commonPart(root, .42, .012, .56, [1.96, .84 - .28, floorZ + .008], material('#5a5d56', .95), .004);
+  commonPart(root, .42, .012, .56, [1.98, .92, floorZ + .008], material('#5a5d56', .95), .004);
   enableShadows(root, true, true);
   return { root, entryWall, backWall, sinkWall, showerWall, captured };
 }
@@ -1076,7 +1129,7 @@ export function bathProducts(key) {
   if (key === 'bath-tower') {
     const tower = interactiveGroup('Dark gray skinny tower');
     const frame = new THREE.Group();
-    frame.position.set(...scanPlace(1.24, 1.43, floorZ));
+    frame.position.set(...scanPlace(2.35, 0.96, floorZ));
     tower.add(frame);
     const bodyM = material('#44484d', .62);
     const trimM = material('#2e3135', .68);
@@ -1094,7 +1147,7 @@ export function bathProducts(key) {
     const caddy = interactiveGroup('Shower basket');
     const hooks = interactiveGroup('Suction hooks');
     const polymer = material('#eae9e1', .42);
-    const inside = shower.xEnd - .10;
+    const inside = shower.xStart + .09;
     const showerY = (shower.yStart + shower.yEnd) / 2;
     commonPart(caddy, .286, .018, .124, [inside, showerY, floorZ + 1.09], polymer);
     for (const x of [inside - .055, inside + .057]) commonPart(caddy, .286, .058, .012, [x, showerY, floorZ + 1.12], polymer);
@@ -1153,6 +1206,7 @@ function angle(layout, name) {
   switch (name) {
     case 'Bed': return bedTurns.get(layout.key) ?? 0;
     case 'Desk & monitors': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
+    case 'Gaming PC tower': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
     case 'Desk chair': return ['swap-walls','desk-in-back'].includes(layout.key) ? 180 : 0;
     case 'Existing fabric drawer tower': return fabricTurns.get(layout.key) ?? 0;
     case 'Existing oak dresser': return ['split','window-bed'].includes(layout.key) ? 90 : 0;

@@ -14,9 +14,9 @@ export const living = {
 export const bath = {
   floorZ: -1.28,
   threshold: [[1.04,.095],[1.77,.045],[1.85,.135],[1.73,.31],[1.04,.65]],
-  envelope: { entry: 1.025, back: 2.48, vanityWall: .055, showerWall: 1.64, height: 2.26 },
-  door: { x: 1.025, y: 1.18, width: .615, height: 2.03, inwardYaw: 1.56 },
+  envelope: { entry: 1.025, back: 2.48, vanityWall: .055, aisleLeft: 1.18, showerWall: 1.98, height: 2.26 },
+  door: { x: 1.025, y: 1.16, width: .615, height: 2.03, inwardYaw: 1.56 },
   vanity: { x: 1.37, y: .295, width: .61, depth: .48, height: .84 },
-  toilet: { x: 2.02, y: .46 },
-  shower: { xStart: 1.62, xEnd: 2.48, yStart: .84, yEnd: 1.64 },
+  toilet: { x: 2.02, y: .42 },
+  shower: { xStart: 1.66, xEnd: 2.48, yStart: 1.18, yEnd: 1.98 },
 };

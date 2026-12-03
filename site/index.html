@@ -99,6 +99,7 @@
                 <button type="button" id="closet-toggle" class="glass closet-toggle" aria-pressed="true">Close closet</button>
                 <button type="button" id="cutaway" class="glass" aria-pressed="true">Cutaway</button>
                 <button type="button" id="bounds-toggle" class="glass" aria-pressed="false">Bounds</button>
+                <button type="button" id="human-toggle" class="glass" aria-pressed="false">Human</button>
                 <button type="button" id="fullscreen" class="glass">Full screen</button>
               </div>
             </div>
@@ -151,6 +152,21 @@
             <div class="turn-timeline">
               <md-filled-button id="replay-turn">Replay</md-filled-button>
               <input id="turn-progress" type="range" min="0" max="1000" value="0" aria-label="Bed rotation progress">
+            </div>
+          </div>
+
+          <div id="human-panel" class="human-controls" hidden>
+            <div class="human-head">
+              <div class="human-title">
+                <span class="group-label">Ergonomics simulator · 5&apos;10&quot; adult</span>
+                <strong id="human-metrics">Calculating route…</strong>
+              </div>
+              <span id="human-status" class="collision-badge" data-state="ok">Comfortable</span>
+            </div>
+            <div id="human-scenarios" class="human-scenarios" role="group" aria-label="Ergonomic simulation routes"></div>
+            <div class="turn-timeline">
+              <md-filled-tonal-button id="human-play">Pause</md-filled-tonal-button>
+              <input id="human-progress" type="range" min="0" max="1000" value="0" aria-label="Human ergonomics simulation timeline">
             </div>
           </div>
         </div>
