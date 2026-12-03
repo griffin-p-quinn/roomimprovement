@@ -516,30 +516,18 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
     const sitYaw = Math.abs(dx) >= Math.abs(dz)
       ? (dx >= 0 ? Math.PI / 2 : -Math.PI / 2)
       : (dz >= 0 ? 0 : Math.PI);
-    const spots = [];
-    for (const pad of (shimmyMode === 'max' ? [10.5 * INCH, 7.2 * INCH, 4.5 * INCH] : [10.5 * INCH, 7.2 * INCH])) {
-      spots.push(
-        { x: cb.min.x - pad, z: cz },
-        { x: cb.min.x - pad, z: cz - 3.5 * INCH },
-        { x: cb.max.x + pad, z: cz },
-        { x: cx, z: cb.max.z + pad },
-        { x: cx, z: cb.min.z - pad },
-        { x: cx - Math.sin(sitYaw) * (Math.hypot(cb.max.x - cb.min.x, cb.max.z - cb.min.z) * 0.45 + pad), z: cz - Math.cos(sitYaw) * (Math.hypot(cb.max.x - cb.min.x, cb.max.z - cb.min.z) * 0.45 + pad) }
-      );
-    }
-    let bestSpot = spots[0], bestClr = -999;
-    for (const s of spots) {
-      const clr = clearanceAt(s.x, s.z, poly, obstacles);
-      const wallClr = distToPolyEdge(s.x, s.z, poly);
-      if (clr < cfg.tightPassIn || wallClr < 8.4 * INCH) continue;
-      const route = findPath(fromPt, { x: s.x, z: s.z }, poly, obstacles, doorway, shimmyMode);
-      const score = (route.blocked ? -500 : 100) + clr;
-      if (score > bestClr) { bestClr = score; bestSpot = s; }
-    }
     // Keep pelvis forward of chair backrest while keeping seated knees clear of desk front edge
     const seatBackOffset = 4.2 * INCH;
     let seatX = cx - Math.sin(sitYaw) * seatBackOffset;
     let seatZ = cz - Math.cos(sitYaw) * seatBackOffset;
+    if (db) {
+      const deskClear = 12.2 * INCH;
+      if (Math.abs(Math.sin(sitYaw)) > 0.5) {
+        seatX = Math.sin(sitYaw) > 0 ? Math.min(seatX, db.min.x - deskClear) : Math.max(seatX, db.max.x + deskClear);
+      } else {
+        seatZ = Math.cos(sitYaw) > 0 ? Math.min(seatZ, db.min.z - deskClear) : Math.max(seatZ, db.max.z + deskClear);
+      }
+    }
     if (distToPolyEdge(seatX, seatZ, poly) < 11.1 * INCH) {
       // Nudge inward away from nearby perimeter wall so seated shoulders & legs never touch drywall
       const step = 0.6 * INCH;
@@ -555,6 +543,33 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
         }
         if (distToPolyEdge(seatX, seatZ, poly) >= 11.1 * INCH) break;
       }
+    }
+    const spots = [];
+    for (const pad of (shimmyMode === 'max' ? [10.5 * INCH, 7.2 * INCH, 4.5 * INCH] : [10.5 * INCH, 7.2 * INCH])) {
+      spots.push(
+        { x: cb.min.x - pad, z: cz },
+        { x: cb.min.x - pad, z: cb.max.z - 6.0 * INCH },
+        { x: cb.min.x - pad, z: cz - 3.5 * INCH },
+        { x: seatX, z: cb.max.z + pad },
+        { x: seatX, z: cb.min.z - pad },
+        { x: cb.min.x - pad, z: seatZ },
+        { x: cb.max.x + pad, z: seatZ },
+        { x: cb.max.x + pad, z: cz },
+        { x: cx, z: cb.max.z + pad },
+        { x: cx, z: cb.min.z - pad },
+        { x: cx - Math.sin(sitYaw) * (Math.hypot(cb.max.x - cb.min.x, cb.max.z - cb.min.z) * 0.45 + pad), z: cz - Math.cos(sitYaw) * (Math.hypot(cb.max.x - cb.min.x, cb.max.z - cb.min.z) * 0.45 + pad) }
+      );
+    }
+    const nonChairObstacles = obstacles.filter((o) => o.name !== (chairObj?.name || 'Desk chair'));
+    let bestSpot = spots[0], bestClr = -999;
+    for (const s of spots) {
+      const clr = clearanceAt(s.x, s.z, poly, obstacles);
+      const wallClr = distToPolyEdge(s.x, s.z, poly);
+      if (clr < cfg.tightPassIn || wallClr < 8.4 * INCH) continue;
+      const route = findPath(fromPt, { x: s.x, z: s.z }, poly, obstacles, doorway, shimmyMode);
+      const midClr = clearanceAt((s.x + seatX) / 2, (s.z + seatZ) / 2, poly, nonChairObstacles);
+      const score = (route.blocked ? -500 : 100) + clr - (midClr < cfg.tightPassIn ? 300 : 0);
+      if (score > bestClr) { bestClr = score; bestSpot = s; }
     }
     chairTarget = {
       approach: bestSpot,
@@ -1558,8 +1573,8 @@ function applySitPose(rig, seatSurfaceY, floorY, sitT, armStyle = 'desk') {
     rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -0.95, k);
   } else {
     rig.torso.rotation.x = 0.04 * k;
-    rig.leftArm.rotation.x = -0.12 * k;
-    rig.rightArm.rotation.x = -0.12 * k;
+    rig.leftArm.rotation.x = -0.05 * k;
+    rig.rightArm.rotation.x = -0.05 * k;
     rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.55, k);
     rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.55, k);
   }

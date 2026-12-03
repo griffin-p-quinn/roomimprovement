@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
-import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
 import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
 import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
@@ -98,14 +98,13 @@ test('all 36 room scenes have zero 3D bounding-box collisions with furniture, ha
       const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
       const omitOak = p.key === 'remove-oak' || p.replacesOak;
       const useCompactDesk = p.key === 'desk-in-back';
-      const parts = model.parts.filter(
-        ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
-      );
-      parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
-      root = makeModelGroup(parts);
-      if (!useCompactDesk) root.add(makeStandingDesk());
-      root.add(makeGamingPC());
-      root.add(makeCubeShelf());
+    const parts = model.parts.filter(
+      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
+    );
+    parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
+    root = makeModelGroup(parts);
+    if (!useCompactDesk) root.add(makeStandingDesk());
+    root.add(makeGamingPC(), makeCubeShelf(), makeSecretlabTitanChair(), makeLaundryHamper());
       const dressers = makeBedroomDresser(p);
       if (dressers.length) root.add(...dressers);
       if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
@@ -147,9 +146,9 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   for (const key of ['current', 'window-bed']) {
     const p = layouts.find((l) => l.key === key);
     const omitTv = ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
-    const parts = baseline.parts.filter(([, name]) => name !== 'Desk & monitors' && (!omitTv || name !== 'TV & support'));
+    const parts = baseline.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Desk & monitors' && (!omitTv || name !== 'TV & support'));
     const root = makeModelGroup(parts);
-    root.add(makeStandingDesk(), makeGamingPC());
+    root.add(makeStandingDesk(), makeGamingPC(), makeSecretlabTitanChair(), makeLaundryHamper());
     root.children.forEach(placePivot);
     if (p.turn) windowBedroom(root, p);
     else applyBedroomLayout(root, p);
@@ -193,8 +192,8 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   assert.ok(Number.isFinite(sweep.minClearIn));
 
   const winBed = layouts.find((l) => l.key === 'window-bed');
-  const winRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk & monitors'));
-  winRoot.add(makeStandingDesk(), makeGamingPC());
+  const winRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Desk & monitors'));
+  winRoot.add(makeStandingDesk(), makeGamingPC(), makeSecretlabTitanChair(), makeLaundryHamper());
   winRoot.children.forEach(placePivot);
   windowBedroom(winRoot, winBed);
   const winColsClosed = buildSceneColliders('bedroom', winRoot, { closetOpen: false });
@@ -208,8 +207,8 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
 
   // Verify pelvis-pivoted bed mount never plunges feet below floor and Freeform headboard detection works at 0° & 180°
   const curOpt = layouts.find((l) => l.key === 'current');
-  const curRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk & monitors'));
-  curRoot.add(makeStandingDesk(), makeGamingPC());
+  const curRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Desk & monitors'));
+  curRoot.add(makeStandingDesk(), makeGamingPC(), makeSecretlabTitanChair(), makeLaundryHamper());
   curRoot.children.forEach(placePivot);
   applyBedroomLayout(curRoot, curOpt);
   const bedSim = planHumanSimulation('bedroom', curOpt, 'entry-to-bed', curRoot, true, 'normal');
@@ -317,12 +316,12 @@ test('all 17 bedroom layouts pass functional orientation audit (TV sightline, de
     const omitOak = p.key === 'remove-oak' || p.replacesOak;
     const useCompactDesk = p.key === 'desk-in-back';
     const parts = model.parts.filter(
-      ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
+      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
     );
-    parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
+    parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
     const root = makeModelGroup(parts);
     if (!useCompactDesk) root.add(makeStandingDesk());
-    root.add(makeGamingPC(), makeCubeShelf());
+    root.add(makeGamingPC(), makeCubeShelf(), makeSecretlabTitanChair(), makeLaundryHamper());
     const dressers = makeBedroomDresser(p);
     if (dressers.length) root.add(...dressers);
     if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
@@ -330,6 +329,16 @@ test('all 17 bedroom layouts pass functional orientation audit (TV sightline, de
     if (p.turn) windowBedroom(root, p);
     else applyBedroomLayout(root, p);
     root.updateMatrixWorld(true);
+
+    if (p.key === 'current') {
+      const chairSz = new Box3().setFromObject(root.getObjectByName('Desk chair')).getSize(new Vector3());
+      const hamperH = new Box3().setFromObject(root.getObjectByName('Laundry hamper')).getSize(new Vector3()).y / INCH;
+      const pcH = new Box3().setFromObject(root.getObjectByName('Gaming PC tower')).getSize(new Vector3()).y / INCH;
+      assert.ok(chairSz.x / INCH >= 25.0 && chairSz.x / INCH <= 27.5, `Expected Secretlab TITAN width ~26 in, got ${(chairSz.x / INCH).toFixed(2)}`);
+      assert.ok(chairSz.z / INCH >= 24.0 && chairSz.z / INCH <= 26.5, `Expected Secretlab TITAN depth ~25 in, got ${(chairSz.z / INCH).toFixed(2)}`);
+      assert.ok(chairSz.y / INCH >= 50.5 && chairSz.y / INCH <= 53.5, `Expected Secretlab TITAN height ~52 in, got ${(chairSz.y / INCH).toFixed(2)}`);
+      assert.ok(Math.abs((hamperH - pcH) - 6.0) < 0.25, `Expected hamper 6 in taller than PC (${hamperH.toFixed(2)} vs ${pcH.toFixed(2)})`);
+    }
 
     const bed = root.getObjectByName('Bed');
     const tv = root.getObjectByName('TV & support');

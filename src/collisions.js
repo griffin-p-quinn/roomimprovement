@@ -34,7 +34,34 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
 
   if (room === 'bedroom') {
     for (const child of root.children) {
-      boxes.push({ name: child.name, kind: 'furniture', box: new THREE.Box3().setFromObject(child) });
+      const box = new THREE.Box3().setFromObject(child);
+      if (child.name === 'Desk chair') {
+        const meshBoxes = [];
+        child.traverse((o) => { if (o.isMesh) meshBoxes.push(new THREE.Box3().setFromObject(o)); });
+        boxes.push({ name: child.name, kind: 'furniture', box, meshBoxes });
+      } else if (child.name === 'Desk & monitors') {
+        const meshBoxes = [];
+        child.traverse((o) => {
+          if (!o.isMesh) return;
+          const mb = new THREE.Box3().setFromObject(o);
+          const spanH = (mb.max.y - mb.min.y) / INCH;
+          const spanW = (mb.max.x - mb.min.x) / INCH;
+          // Merged compact desk body spans floor to hutch; carve open knee bay below 28.5 in while keeping side panels & rear strut solid
+          if (mb.min.y < 2 * INCH && spanH > 30 && spanW > 20) {
+            const legT = 2.0 * INCH;
+            const deskTopY = 28.5 * INCH;
+            meshBoxes.push(new THREE.Box3(new THREE.Vector3(mb.min.x, mb.min.y, mb.min.z), new THREE.Vector3(mb.min.x + legT, mb.max.y, mb.max.z)));
+            meshBoxes.push(new THREE.Box3(new THREE.Vector3(mb.max.x - legT, mb.min.y, mb.min.z), new THREE.Vector3(mb.max.x, mb.max.y, mb.max.z)));
+            meshBoxes.push(new THREE.Box3(new THREE.Vector3(mb.min.x, mb.min.y, mb.max.z - legT), new THREE.Vector3(mb.max.x, mb.max.y, mb.max.z)));
+            meshBoxes.push(new THREE.Box3(new THREE.Vector3(mb.min.x, deskTopY, mb.min.z), new THREE.Vector3(mb.max.x, mb.max.y, mb.max.z)));
+          } else {
+            meshBoxes.push(mb);
+          }
+        });
+        boxes.push({ name: child.name, kind: 'furniture', box, meshBoxes });
+      } else {
+        boxes.push({ name: child.name, kind: 'furniture', box });
+      }
     }
     if (closetOpen) {
       boxes.push({
@@ -158,16 +185,32 @@ export function detectCollisions(room, boxes) {
   if (room === 'bedroom') {
     const furniture = boxes.filter((b) => b.kind === 'furniture');
     const doors = boxes.filter((b) => b.kind === 'door');
+    const worstPartOverlap = (a, b) => {
+      const aParts = a.meshBoxes?.length ? a.meshBoxes : [a.box];
+      const bParts = b.meshBoxes?.length ? b.meshBoxes : [b.box];
+      let worst = null;
+      for (const pa of aParts) {
+        for (const pb of bParts) {
+          const ov = overlap3D(pa, pb, 0.008);
+          if (ov && (!worst || ov[0] * ov[1] * ov[2] > worst[0] * worst[1] * worst[2])) {
+            worst = ov;
+          }
+        }
+      }
+      return worst;
+    };
     for (let i = 0; i < furniture.length; i++) {
       for (let j = i + 1; j < furniture.length; j++) {
         const a = furniture[i];
         const b = furniture[j];
         if (BEDROOM_ALLOWED_PAIRS.has(pairKey(a.name, b.name))) continue;
-        const ov = overlap3D(a.box, b.box, 0.008);
+        if (!overlap3D(a.box, b.box, 0.008)) continue;
+        const ov = (a.meshBoxes?.length || b.meshBoxes?.length) ? worstPartOverlap(a, b) : overlap3D(a.box, b.box, 0.008);
         if (ov) collisions.push({ a: a.name, b: b.name, overlapIn: ov });
       }
       for (const d of doors) {
-        const ov = overlap3D(furniture[i].box, d.box, 0.008);
+        if (!overlap3D(furniture[i].box, d.box, 0.008)) continue;
+        const ov = furniture[i].meshBoxes?.length ? worstPartOverlap(furniture[i], d) : overlap3D(furniture[i].box, d.box, 0.008);
         if (ov) collisions.push({ a: furniture[i].name, b: d.name, overlapIn: ov });
       }
     }

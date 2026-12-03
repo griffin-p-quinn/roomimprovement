@@ -318,6 +318,216 @@ export function makeStandingDesk() {
   return enableShadows(desk, true, true);
 }
 
+function titanEmblemTexture() {
+  if (typeof document === 'undefined') return null;
+  const art = document.createElement('canvas');
+  art.width = 256;
+  art.height = 160;
+  const ctx = art.getContext('2d');
+  ctx.fillStyle = '#1b1d21';
+  ctx.fillRect(0, 0, 256, 160);
+  // Gold embroidered-style shield & T crest
+  ctx.strokeStyle = '#c59849';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(128, 16);
+  ctx.lineTo(170, 32);
+  ctx.lineTo(162, 82);
+  ctx.lineTo(128, 108);
+  ctx.lineTo(94, 82);
+  ctx.lineTo(86, 32);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fillStyle = '#c59849';
+  ctx.fillRect(102, 36, 52, 10);
+  ctx.fillRect(122, 46, 12, 42);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('TITAN', 128, 142);
+  const tex = new THREE.CanvasTexture(art);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function makeSecretlabTitanChair() {
+  const chair = interactiveGroup('Desk chair');
+  const leatherMat = material('#1b1d21', 0.48, 0.06);
+  const suedeMat = material('#262930', 0.86, 0.02);
+  const metalMat = material('#17191d', 0.36, 0.56);
+  const puPadMat = material('#1e2126', 0.62, 0.04);
+  const chromeMat = material('#9ca3af', 0.28, 0.75);
+  const goldMat = material('#b78b3e', 0.42, 0.35);
+  const carbonMat = material('#202329', 0.40, 0.20);
+  const emblemTex = titanEmblemTexture();
+  const emblemMat = emblemTex
+    ? new THREE.MeshStandardMaterial({ map: emblemTex, roughness: 0.50, metalness: 0.10 })
+    : leatherMat;
+
+  // Native facing -Z (North) centered around u0=42.0, v0=33.0: ~26.0W x 25.0D x 52.0H in
+  const u0 = unit(42.0), v0 = unit(33.0);
+
+  // 1. Heavy 5-star ADC12 cast-aluminum wheelbase, dual PU casters & Class-4 piston
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(unit(1.75), unit(2.05), unit(2.2), 18), metalMat);
+  hub.position.set(u0, unit(3.8), v0);
+  chair.add(hub);
+
+  const legTipR = unit(10.8);
+  const wheelR = unit(1.15);
+  for (let k = 0; k < 5; k++) {
+    const a = THREE.MathUtils.degToRad(k * 72 + 36);
+    const dx = Math.sin(a), dz = Math.cos(a);
+    const arm = between(
+      chair,
+      [u0 + dx * unit(1.4), unit(4.4), v0 + dz * unit(1.4)],
+      [u0 + dx * legTipR, unit(2.6), v0 + dz * legTipR],
+      unit(0.74),
+      metalMat
+    );
+    arm.scale.set(1.25, 0.72, 1.0);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(unit(0.42), unit(0.42), unit(1.3), 10), metalMat);
+    stem.position.set(u0 + dx * legTipR, unit(2.15), v0 + dz * legTipR);
+    chair.add(stem);
+    const casterHood = box(chair, unit(1.6), unit(1.3), unit(2.3), u0 + dx * legTipR, unit(1.65), v0 + dz * legTipR, metalMat);
+    casterHood.rotation.y = a;
+    for (const side of [-0.52, 0.52]) {
+      const wx = u0 + dx * legTipR + Math.cos(a) * unit(side);
+      const wz = v0 + dz * legTipR - Math.sin(a) * unit(side);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, unit(0.62), 16), puPadMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.rotation.y = a;
+      wheel.position.set(wx, wheelR, wz);
+      chair.add(wheel);
+    }
+  }
+
+  // Class-4 hydraulic cylinder + telescoping shroud + multi-tilt frog mechanism
+  const piston = new THREE.Mesh(new THREE.CylinderGeometry(unit(1.15), unit(1.35), unit(10.5), 16), metalMat);
+  piston.position.set(u0, unit(9.4), v0);
+  chair.add(piston);
+  const mech = box(chair, unit(10.4), unit(2.8), unit(11.2), u0, unit(15.6), v0 + unit(0.4), metalMat);
+  void mech;
+  // Under-seat tilt tension knob + left/right paddle levers
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(unit(0.95), unit(0.95), unit(2.1), 12), metalMat);
+  knob.position.set(u0, unit(14.3), v0 - unit(4.0));
+  chair.add(knob);
+  for (const sx of [-1, 1]) {
+    box(chair, unit(4.6), unit(0.32), unit(0.75), u0 + sx * unit(6.8), unit(15.2), v0 + unit(1.8), metalMat);
+    box(chair, unit(2.2), unit(0.38), unit(1.3), u0 + sx * unit(9.2), unit(15.2), v0 + unit(1.8), puPadMat);
+  }
+
+  // 2. Wide, thick pebble cold-cure foam seat base (front at z = 20.5, rear z = 40.3, top y = 19.9)
+  const seatZ = v0 - unit(2.6); // center 30.4 in -> 20.5..40.3 in
+  rounded(chair, unit(17.4), unit(3.7), unit(19.6), u0, unit(18.05), seatZ, leatherMat, 0.014);
+  rounded(chair, unit(18.0), unit(1.6), unit(4.2), u0, unit(18.6), seatZ - unit(7.8), leatherMat, 0.018);
+  for (const sx of [-1, 1]) {
+    const bolster = rounded(chair, unit(2.8), unit(4.3), unit(18.4), u0 + sx * unit(9.6), unit(18.85), seatZ + unit(0.4), leatherMat, 0.014);
+    bolster.rotation.z = sx * -0.22;
+    const suedeStrip = box(chair, unit(0.9), unit(2.5), unit(17.2), u0 + sx * unit(10.35), unit(19.3), seatZ + unit(0.3), suedeMat);
+    suedeStrip.rotation.z = sx * -0.22;
+    box(chair, unit(0.22), unit(0.22), unit(17.0), u0 + sx * unit(8.35), unit(20.15), seatZ + unit(0.2), goldMat);
+  }
+
+  // 3. Beefy 4D metal armrests spanning x = 29.0..55.0 (26.0 in W), max y = 26.5 in (< 27.0 desk crossbar)
+  for (const sx of [-1, 1]) {
+    const armU = u0 + sx * unit(11.1);
+    const armZ = v0 - unit(1.5);
+    box(chair, unit(5.6), unit(0.55), unit(2.6), u0 + sx * unit(8.4), unit(17.3), armZ, metalMat);
+    box(chair, unit(2.15), unit(8.2), unit(1.9), armU, unit(21.4), armZ, metalMat);
+    rounded(chair, unit(3.8), unit(1.35), unit(10.6), armU, unit(25.85), armZ, puPadMat, 0.011);
+    box(chair, unit(0.35), unit(0.65), unit(2.8), armU + sx * unit(1.8), unit(25.2), armZ - unit(1.2), chromeMat);
+  }
+
+  // 4. Reclined high-back TITAN bucket backrest + flared shoulders + magnetic head pillow (top y = 52.0 in)
+  const backGroup = new THREE.Group();
+  backGroup.position.set(u0, unit(19.5), v0 + unit(6.75));
+  backGroup.rotation.x = THREE.MathUtils.degToRad(5.5);
+  chair.add(backGroup);
+
+  // Side hinge shrouds + L-ADAPT lumbar knob
+  for (const sx of [-1, 1]) {
+    box(backGroup, unit(1.6), unit(8.2), unit(3.4), sx * unit(9.4), unit(2.4), -unit(0.4), metalMat);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(unit(0.75), unit(0.75), unit(0.4), 12), chromeMat);
+    cap.rotation.z = Math.PI / 2;
+    cap.position.set(sx * unit(10.2), unit(1.2), -unit(0.2));
+    backGroup.add(cap);
+  }
+  const lumbarDial = new THREE.Mesh(new THREE.CylinderGeometry(unit(1.1), unit(1.1), unit(0.9), 14), metalMat);
+  lumbarDial.rotation.z = Math.PI / 2;
+  lumbarDial.position.set(unit(8.8), unit(9.5), -unit(0.6));
+  backGroup.add(lumbarDial);
+
+  // Sculpted main backrest cushion + rear shell (y_local = 0..32.6 -> world y up to 52.0)
+  rounded(backGroup, unit(15.2), unit(25.5), unit(3.9), 0, unit(13.2), unit(0.2), leatherMat, 0.016);
+  // Contoured upper head crown (tapering neatly toward y_local = 32.6)
+  rounded(backGroup, unit(12.2), unit(7.8), unit(3.6), 0, unit(28.7), unit(0.25), leatherMat, 0.018);
+
+  // Racing side waist bolsters & wide flared upper shoulder wings
+  for (const sx of [-1, 1]) {
+    const waist = rounded(backGroup, unit(3.1), unit(16.0), unit(4.4), sx * unit(8.3), unit(8.4), -unit(0.35), leatherMat, 0.014);
+    waist.rotation.z = sx * -0.10;
+    waist.rotation.y = sx * 0.20;
+    const waistSuede = box(backGroup, unit(1.3), unit(14.5), unit(2.4), sx * unit(9.05), unit(8.4), -unit(0.75), suedeMat);
+    waistSuede.rotation.z = sx * -0.10;
+    const shoulder = rounded(backGroup, unit(3.4), unit(10.8), unit(4.4), sx * unit(9.1), unit(21.2), -unit(0.3), leatherMat, 0.015);
+    shoulder.rotation.z = sx * 0.14;
+    shoulder.rotation.y = sx * 0.24;
+    const shoulderSuede = box(backGroup, unit(1.4), unit(9.6), unit(2.4), sx * unit(9.8), unit(21.2), -unit(0.75), suedeMat);
+    shoulderSuede.rotation.z = sx * 0.14;
+    // Vertical gold stealth trim accents along inner wing seams
+    box(backGroup, unit(0.24), unit(21.0), unit(0.24), sx * unit(6.9), unit(14.2), -unit(1.75), goldMat);
+    // Carbon harness accent pockets on upper shoulders
+    box(backGroup, unit(2.6), unit(2.8), unit(0.35), sx * unit(4.4), unit(22.2), -unit(1.65), carbonMat);
+  }
+
+  // Front upper gold 'T TITAN' embroidered emblem badge
+  box(backGroup, unit(6.4), unit(4.0), unit(0.22), 0, unit(22.0), -unit(1.78), emblemMat);
+
+  // Contoured magnetic memory-foam head pillow nestled below crown
+  rounded(backGroup, unit(11.4), unit(6.0), unit(3.3), 0, unit(28.0), -unit(2.35), suedeMat, 0.022);
+  box(backGroup, unit(2.8), unit(0.32), unit(0.2), 0, unit(28.0), -unit(3.98), goldMat);
+
+  return enableShadows(chair, true, true);
+}
+
+export function makeLaundryHamper() {
+  const hamper = interactiveGroup('Laundry hamper');
+  const bodyMat = material('#e8e6e1', 0.62, 0.02);
+  const bandMat = material('#d2ccc0', 0.72, 0.01);
+  const rimMat = material('#f0eee9', 0.52, 0.03);
+  const handleVoid = material('#32363e', 0.85);
+  const laundryDark = material('#2b313a', 0.90);
+  const laundryMid = material('#424c5c', 0.88);
+
+  // Initial bounds [31.6, 96.7, 17.0, 11.7] and height 26.2 in (6.0 in taller than 20.2 in Gaming PC tower)
+  const u0 = unit(31.6 + 17.0 / 2);
+  const v0 = unit(96.7 + 11.7 / 2);
+  const wIn = 17.0, dIn = 11.7, hIn = 26.2;
+
+  // Slightly tapered vented body stacked smoothly in 3 clean tiers (base -> mid -> upper flare)
+  rounded(hamper, unit(15.2), unit(8.4), unit(10.1), u0, unit(4.2), v0, bodyMat, 0.012);
+  rounded(hamper, unit(15.9), unit(8.6), unit(10.7), u0, unit(12.6), v0, bodyMat, 0.012);
+  rounded(hamper, unit(16.5), unit(8.2), unit(11.2), u0, unit(20.9), v0, bodyMat, 0.012);
+
+  // Horizontal ventilation grille bands on all four faces
+  for (const bandY of [6.0, 11.0, 16.0, 21.0]) {
+    box(hamper, unit(15.4), unit(0.65), unit(10.4), u0, unit(bandY), v0, bandMat);
+  }
+
+  // Thick rolled ergonomic rim at top (y = 24.9..26.2 in -> top height = 26.2 in)
+  rounded(hamper, unit(wIn), unit(1.3), unit(dIn), u0, unit(hIn - 0.65), v0, rimMat, 0.009);
+
+  // Contoured side handle cutouts on narrow ends
+  for (const sx of [-1, 1]) {
+    box(hamper, unit(0.45), unit(1.1), unit(3.8), u0 + sx * unit(8.15), unit(hIn - 2.3), v0, handleVoid);
+  }
+
+  // Soft mound of folded dark laundry inside the top opening (below top rim)
+  rounded(hamper, unit(13.8), unit(2.6), unit(8.8), u0 - unit(0.6), unit(hIn - 1.9), v0, laundryDark, 0.018);
+  rounded(hamper, unit(9.4), unit(1.8), unit(6.8), u0 + unit(1.8), unit(hIn - 1.4), v0 + unit(0.4), laundryMid, 0.016);
+
+  return enableShadows(hamper, true, true);
+}
+
 export function makeBedroomDresser(option) {
   const specs = {
     'dresser-fluted': { name: 'AMERLIFE Fluted 5-Drawer', w: 33.1, d: 15.7, h: 48.0, u: 64.5, v: 1.3, color: '#6b4227', trim: '#52301b', legH: 4.7, cols: 1, rows: 5, pull: 'fluted' },
@@ -417,7 +627,6 @@ export function windowBedroom(root, option) {
     ['Gaming PC tower', [5.4,12.8], center(option.turn.pc), -90],
     ['Existing oak dresser', [81.1,9.55], center(option.turn.oak), 90],
     ['Existing fabric drawer tower', [118.5,39.35], [120.5,39.35], 0],
-    ['Laundry hamper', [44,102.5], center(option.turn.hamper), 0],
   ];
   for (const [name, source, target, degrees] of moves) {
     const item = root.getObjectByName(name);
@@ -430,6 +639,8 @@ export function windowBedroom(root, option) {
     item.userData.home.copy(item.position);
     item.userData.yaw = yaw;
   }
+  const hamper = root.getObjectByName('Laundry hamper');
+  if (hamper && option.turn.hamper) fitGroupToBounds(hamper, option.turn.hamper, 0);
   const chair = root.getObjectByName('Desk chair');
   if (chair && option.turn.chair) fitGroupToBounds(chair, option.turn.chair, -Math.PI / 2);
   const [x,z,h] = option.tv;
@@ -1267,7 +1478,7 @@ function angle(layout, name) {
     case 'Bed': return bedTurns.get(layout.key) ?? 0;
     case 'Desk & monitors': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
     case 'Gaming PC tower': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
-    case 'Desk chair': return ['swap-walls','desk-in-back'].includes(layout.key) ? 180 : 0;
+    case 'Desk chair': return 0;
     case 'Existing fabric drawer tower': return fabricTurns.get(layout.key) ?? 0;
     case 'Existing oak dresser': return ['split','window-bed'].includes(layout.key) ? 90 : 0;
     case 'TV & support': return layout.tv?.[3] ?? 0;

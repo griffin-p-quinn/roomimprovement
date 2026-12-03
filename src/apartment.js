@@ -61,7 +61,7 @@ const pcTower = { name: 'PC tower', mesh: 'Gaming PC tower', bounds: [0.8, 3.2, 
 const BASE_BEDROOM_OVERRIDE = {
   'Gaming PC tower': [0.8, 3.2, 9.2, 19.2],
   'Desk & monitors': [10.8, 1.0, 49.5, 24.0],
-  'Desk chair': [32.0, 26.0, 22.1, 19.1],
+  'Desk chair': [30.1, 17.6, 26.0, 24.4],
   'Existing 8-cube shelf': [112.3, 0.5, 15.4, 30.4],
   'Existing fabric drawer tower': [113.5, 31.8, 13.2, 13.5],
   'Laundry hamper': [31.6, 96.7, 17.0, 11.7],
@@ -121,7 +121,7 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Under-bed bins': [74.5, 34.0, 39.2, 71.4],
     'Gaming PC tower': [0.8, 3.2, 9.2, 19.2],
     'Desk & monitors': [10.8, 1.0, 49.5, 24.0],
-    'Desk chair': [32.0, 26.0, 22.1, 19.1],
+    'Desk chair': [30.1, 17.6, 26.0, 24.4],
     'Existing 8-cube shelf': [31.6, 77.5, 15.4, 30.4],
     'Existing fabric drawer tower': [47.4, 94.9, 13.5, 13.2],
     'Laundry hamper': [31.6, 64.5, 17.0, 11.7],
@@ -134,17 +134,17 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Gaming PC tower': [70.2, 89.5, 9.2, 19.2],
     'TV & support': [48.0, 91.5, 31.0, 17.4],
     'Desk & monitors': [80.0, 86.1, 49.5, 23.5],
-    'Desk chair': [93.7, 66.7, 22.1, 19.1],
+    'Desk chair': [91.8, 67.1, 26.0, 25.0],
     'Laundry hamper': [124.2, 67.2, 11.7, 17.0],
   },
   'desk-in-back': {
     Bed: [34.0, 22.8, 66.6, 86.9],
     'Existing fabric drawer tower': [113.0, 2.0, 13.5, 13.2],
-    'Laundry hamper': [110.5, 22.0, 17.0, 11.7],
+    'Laundry hamper': [101.2, 19.5, 11.7, 17.0],
+    'Gaming PC tower': [118.0, 16.0, 9.2, 19.2],
     'Existing 8-cube shelf': [120.5, 40.0, 15.4, 30.4],
     'Desk & monitors': [104.1, 89.8, 31.5, 19.7],
-    'Desk chair': [104.0, 70.5, 22.1, 19.1],
-    'Gaming PC tower': [126.8, 70.5, 9.2, 19.2],
+    'Desk chair': [106.8, 70.8, 26.0, 24.4],
   },
   'dresser-fluted': {
     ...BASE_BEDROOM_OVERRIDE,
@@ -179,10 +179,10 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
 export const BEDROOM_LAYOUT_YAWS = {
   split: { 'Existing oak dresser': 180 },
   'storage-bed': { Bed: -90, 'Existing fabric drawer tower': -90 },
-  'swap-walls': { 'Desk & monitors': 180, 'Gaming PC tower': 180, 'Desk chair': 0, 'Existing fabric drawer tower': 0, 'Existing 8-cube shelf': 0 },
+  'swap-walls': { 'Desk & monitors': 180, 'Gaming PC tower': 180, 'Desk chair': 180, 'Existing fabric drawer tower': 0, 'Existing 8-cube shelf': 0 },
   'add-tall': { 'IKEA STORKLINTA tall six-drawer': 180 },
   media: { 'IKEA STORKLINTA tall six-drawer': 180 },
-  'desk-in-back': { 'Existing fabric drawer tower': 90, 'Existing 8-cube shelf': 0 },
+  'desk-in-back': { 'Desk chair': 180, 'Existing fabric drawer tower': 90, 'Existing 8-cube shelf': 0 },
 };
 
 const link = (mesh, id, label) => ({ mesh, id, label });
