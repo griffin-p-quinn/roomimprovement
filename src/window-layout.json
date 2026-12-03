@@ -6,7 +6,7 @@
   "desk": [112.4, 57.0, 24, 49.5],
   "pc": [115.0, 46.5, 19.2, 9.2],
   "chair": [89.5, 90.2, 22.13, 19.1],
-  "oak": [1.3, 3.0, 16.5, 36],
+  "oak": [0.3, 3.0, 16.5, 36],
   "hamper": [31.5, 96.0, 17, 11.7],
   "tv": [66, 105.4, 48, 180],
   "steps": ["Slide left from the head wall", "Pull into the cleared center", "Turn the frame 90°", "Slide toward the windows"],

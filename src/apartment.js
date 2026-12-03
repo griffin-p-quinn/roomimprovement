@@ -15,7 +15,7 @@ export const products = {
   wide: product('STORKLINTA wide 6-drawer dresser', 'IKEA', '$249.99', '55⅛ × 18⅞ × 29½ in · 8.4 ft³', 'Anchor as specified. Requires moving the 8-cube shelf away from the window wall to keep desk + PC clearance.', ikea('storklinta-6-drawer-dresser-white-anchor-unlock-function-60561248')),
   slim: product('STORKLINTA slim 5-drawer dresser', 'IKEA', '$179.99', '15¾ × 18⅞ × 47¼ in · 3.6 ft³', 'Anchor as specified. Moving the oak dresser to the foot of the bed narrows the chair approach—verify both paths first.', ikea('storklinta-5-drawer-dresser-white-anchor-unlock-function-20559285')),
   costway: product('Costway four-drawer dresser', 'Target', '$114.99', '32 × 16 × 30 in', 'Limited upgrade by itself. Most of the storage gain depends on bins fitting under the bed. Check the AC manual, wall anchor, and drawer reach.', target(85349524)),
-  media: product('Furinno Classic TV bench (up to 43-in TVs)', 'Walmart', '$62.96', '38.7 × 11.7 × 23.7 in', 'Check the TV and pedestal footprint against the bench load rating. Pairs with the rotated tall chest at the window-wall corner.', walmart(2277849587)),
+  media: product('Furinno Classic TV bench (up to 43-in TVs)', 'Walmart', '$62.96', '38.7 × 11.7 × 23.7 in', 'Check the TV and pedestal footprint against the bench load rating. Pairs with the tall chest beside it along the window wall.', walmart(2277849587)),
   sauder: product('Sauder River Ranch four-drawer chest', 'Target', '$187.99', '31.73 × 17.87 × 42.13 in', 'Metal runners and safety stops. Full usable drawer volume is unverified. Try the rearrangement with furniture you already own and check the door and chair routes.', target(86278969)),
   greenport: product('Greenport five-drawer chest', 'Grain Wood Furniture', '$499.00', '34 × 18 × 51¼ in', 'Solid pine construction. The compact desk layout constrains the route to the bed. Try repositioning the oak before paying for this chest.', 'https://grainwoodfurniture.com/products/greenport-5-drawer-chest'),
   desk: product('ALISENED compact computer desk', 'Walmart', '$62.99 in black', '31½ × 19.7 in footprint', 'One-monitor workstation as shown. Confirm the shelf load rating and usable desktop depth before replacing the standing desk.', walmart(19896157914)),
@@ -85,22 +85,25 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     ...BASE_BEDROOM_OVERRIDE,
     'TV & support': [63.4, 6.8, 34.2, 11.0],
     'IKEA STORKLINTA tall six-drawer': [99.8, 1.3, 27.5, 18.9],
+    'Existing fabric drawer tower': [31.8, 63.0, 13.2, 13.5],
     'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
-    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+    'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
   },
   wide: {
     ...BASE_BEDROOM_OVERRIDE,
     'TV & support': [63.5, 1.5, 32.2, 14.9],
+    'Existing fabric drawer tower': [31.8, 63.0, 13.2, 13.5],
     'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
-    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+    'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
   },
   media: {
     ...BASE_BEDROOM_OVERRIDE,
-    'Furinno Classic 43-inch TV stand': [63.2, 1.3, 38.7, 11.7],
-    'TV & support': [68.0, 1.3, 29.2, 20.2],
-    'IKEA STORKLINTA tall six-drawer': [108.5, 1.3, 18.9, 27.5],
+    'Furinno Classic 43-inch TV stand': [60.8, 1.3, 38.7, 11.7],
+    'TV & support': [65.5, 1.3, 29.2, 20.2],
+    'IKEA STORKLINTA tall six-drawer': [99.8, 1.3, 27.5, 18.9],
+    'Existing fabric drawer tower': [31.8, 63.0, 13.2, 13.5],
     'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
-    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+    'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
   },
   medium: {
     ...BASE_BEDROOM_OVERRIDE,
@@ -111,7 +114,7 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     ...BASE_BEDROOM_OVERRIDE,
     'Existing oak dresser': [31.4, 72.0, 17.0, 36.0],
     'TV & support': [63.5, 1.5, 32.2, 14.9],
-    'Laundry hamper': [81.5, 1.5, 17.0, 11.7],
+    'Laundry hamper': [80.5, 1.5, 17.0, 11.7],
   },
   'storage-bed': {
     Bed: [61.2, 22.2, 66.6, 86.9],
@@ -126,21 +129,22 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
   'swap-walls': {
     Bed: [40.8, 0.0, 87.0, 66.6],
     'Sauder River Ranch': [3.0, 1.5, 31.7, 18.3],
-    'Existing 8-cube shelf': [3.0, 24.5, 30.4, 15.4],
-    'Desk & monitors': [76.5, 86.1, 49.5, 23.5],
-    'Gaming PC tower': [126.6, 87.5, 9.2, 19.2],
-    'Desk chair': [90.2, 66.7, 22.1, 19.1],
-    'TV & support': [40.0, 91.5, 31.0, 17.4],
-    'Existing fabric drawer tower': [54.5, 95.5, 13.5, 13.2],
-    'Laundry hamper': [36.5, 96.5, 17.0, 11.7],
+    'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
+    'Existing fabric drawer tower': [48.0, 95.5, 13.5, 13.2],
+    'Gaming PC tower': [70.2, 89.5, 9.2, 19.2],
+    'TV & support': [48.0, 91.5, 31.0, 17.4],
+    'Desk & monitors': [80.0, 86.1, 49.5, 23.5],
+    'Desk chair': [93.7, 66.7, 22.1, 19.1],
+    'Laundry hamper': [124.2, 67.2, 11.7, 17.0],
   },
   'desk-in-back': {
-    Bed: [33.2, 22.8, 66.6, 86.9],
+    Bed: [34.0, 22.8, 66.6, 86.9],
     'Existing fabric drawer tower': [113.0, 2.0, 13.5, 13.2],
-    'Laundry hamper': [109.5, 18.5, 17.0, 11.7],
-    'Existing 8-cube shelf': [103.5, 42.0, 30.4, 15.4],
-    'Desk chair': [102.5, 67.0, 22.1, 19.1],
-    'Gaming PC tower': [126.2, 67.5, 9.2, 19.2],
+    'Laundry hamper': [110.5, 22.0, 17.0, 11.7],
+    'Existing 8-cube shelf': [120.5, 40.0, 15.4, 30.4],
+    'Desk & monitors': [104.1, 89.8, 31.5, 19.7],
+    'Desk chair': [104.0, 70.5, 22.1, 19.1],
+    'Gaming PC tower': [126.8, 70.5, 9.2, 19.2],
   },
   'dresser-fluted': {
     ...BASE_BEDROOM_OVERRIDE,
@@ -165,18 +169,20 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
   'dresser-slim': {
     ...BASE_BEDROOM_OVERRIDE,
     'Astrid Slim 6-Drawer': [102.5, 1.3, 19.75, 16.5],
+    'Existing fabric drawer tower': [31.8, 63.0, 13.2, 13.5],
     'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
-    'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
+    'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
     'TV & support': [63.4, 6.8, 34.2, 11.0],
   },
 };
 
 export const BEDROOM_LAYOUT_YAWS = {
+  split: { 'Existing oak dresser': 180 },
   'storage-bed': { Bed: -90, 'Existing fabric drawer tower': -90 },
-  'swap-walls': { 'Desk & monitors': 180, 'Gaming PC tower': 180, 'Desk chair': 0 },
+  'swap-walls': { 'Desk & monitors': 180, 'Gaming PC tower': 180, 'Desk chair': 0, 'Existing fabric drawer tower': 0, 'Existing 8-cube shelf': 0 },
   'add-tall': { 'IKEA STORKLINTA tall six-drawer': 180 },
-  media: { 'IKEA STORKLINTA tall six-drawer': 90 },
-  'desk-in-back': { 'Existing fabric drawer tower': 90 },
+  media: { 'IKEA STORKLINTA tall six-drawer': 180 },
+  'desk-in-back': { 'Existing fabric drawer tower': 90, 'Existing 8-cube shelf': 0 },
 };
 
 const link = (mesh, id, label) => ({ mesh, id, label });
@@ -203,7 +209,7 @@ const bedroomUpdates = {
   'add-tall': { badge: 'Clear of closet door', description: 'The tall chest fits beside the oak dresser along the window wall, leaving both the closet door and hamper clear.', note: 'Anchor as specified and verify AC airflow along the window wall. Every item clears the open bifold door.', tvType: 'existing', shopping: [tall] },
   wide: { badge: 'Tight fit · Verify width', description: 'A 55⅛-in wide dresser requires moving the 8-cube shelf away from the window wall; measure your exact desk + PC span carefully first.', note: 'Wide double dressers crowd the 128-in window wall once the PC tower and desk are accounted for. Prefer the 27½–33⅛ in tall dressers under the Dressers filter unless relocating the cube shelf.', shopping: [link('IKEA STORKLINTA wide six-drawer', 'wide', 'Wide dresser'), mount] },
   medium: { shopping: [link('Costway JZ10095 four-drawer chest', 'costway', 'Shallow dresser'), bins, mount] },
-  media: { badge: 'Clear of closet door', note: 'The rotated tall chest tucks at the window-wall corner while the TV bench and relocated cube shelf clear every door swing.', shopping: [link('Furinno Classic 43-inch TV stand', 'media', 'TV bench'), tall] },
+  media: { badge: 'Clear of closet door', note: 'The tall chest sits beside the TV bench along the window wall with full drawer clearance while every door swing stays clear.', shopping: [link('Furinno Classic 43-inch TV stand', 'media', 'TV bench'), tall] },
   split: { badge: 'Tight access', note: 'The relocated oak sits just outside the open closet door while leaving room along the foot of the bed.', shopping: [link('IKEA STORKLINTA slim five-drawer', 'slim', 'Slim dresser'), mount] },
   'storage-bed': {
     name: 'Turn bed + under-bed bins',
@@ -300,7 +306,7 @@ export function reviseOptions(source) {
   if (windowStudy.pc) movedParts.push({ ...pcTower, bounds: windowStudy.pc });
   const study = {
     ...windowLayout, parts: movedParts,
-    sweeps: [[17.8, 3, 12, 36], [99.3, 1, 13, 30.4], [101, 32.6, 11, 13.5]],
+    sweeps: [[16.8, 3, 12, 36], [99.3, 1, 13, 30.4], [103, 32.6, 11, 13.5]],
   };
   const dresserSeeds = proposedDressers.map((d) => ({
     ...baseline,

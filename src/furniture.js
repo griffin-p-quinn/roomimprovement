@@ -416,6 +416,7 @@ export function windowBedroom(root, option) {
     ['Desk & monitors', [35.55,13], center(option.turn.desk), -90],
     ['Gaming PC tower', [5.4,12.8], center(option.turn.pc), -90],
     ['Existing oak dresser', [81.1,9.55], center(option.turn.oak), 90],
+    ['Existing fabric drawer tower', [118.5,39.35], [120.5,39.35], 0],
     ['Laundry hamper', [44,102.5], center(option.turn.hamper), 0],
   ];
   for (const [name, source, target, degrees] of moves) {

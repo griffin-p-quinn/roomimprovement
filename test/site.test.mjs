@@ -357,5 +357,62 @@ test('all 17 bedroom layouts pass functional orientation audit (TV sightline, de
       assert.ok(chairFront.dot(new Vector3(dCx - cCx, 0, dCz - cCz).normalize()) >= 0.55, `[${p.key}] Chair not facing desk`);
       assert.ok(Math.hypot(cCx - dCx, cCz - dCz) <= 34, `[${p.key}] Chair too far from desk`);
     }
+
+    const PULL_MIN_IN = 14.0;
+    const wallBoxes = [
+      new Box3(new Vector3(-4 * INCH, 0, -4 * INCH), new Vector3(140 * INCH, 96 * INCH, 0)),
+      new Box3(new Vector3(-4 * INCH, 0, 109.6 * INCH), new Vector3(140 * INCH, 96 * INCH, 114 * INCH)),
+      new Box3(new Vector3(-4 * INCH, 0, -4 * INCH), new Vector3(0, 96 * INCH, 80 * INCH)),
+      new Box3(new Vector3(128 * INCH, 0, -4 * INCH), new Vector3(140 * INCH, 96 * INCH, 40 * INCH)),
+      new Box3(new Vector3(136.4 * INCH, 0, 40 * INCH), new Vector3(142 * INCH, 96 * INCH, 114 * INCH)),
+      new Box3(new Vector3(-4 * INCH, 0, 76 * INCH), new Vector3(16 * INCH, 96 * INCH, 114 * INCH)),
+    ];
+    const unitBoxes = new Map();
+    for (const ch of root.children) unitBoxes.set(ch.name, new Box3().setFromObject(ch));
+
+    const nativeFront = (name) => {
+      if (name === 'Grain Wood Furniture Greenport') return new Vector3(1, 0, 0);
+      if (name === 'Existing oak dresser') return p.key === 'split' ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1);
+      if (name === 'IKEA STORKLINTA tall six-drawer') return new Vector3(0, 0, -1);
+      if (name === 'Existing fabric drawer tower') {
+        return (p.key === 'swap-walls' || p.key === 'desk-in-back') ? new Vector3(0, 0, -1) : new Vector3(-1, 0, 0);
+      }
+      if (name === 'Existing 8-cube shelf') return new Vector3(-1, 0, 0);
+      if (/^(IKEA STORKLINTA|Costway|Sauder River Ranch|AMERLIFE|IKEA TONSTAD|Wade Logan Darin|Astrid Slim)/.test(name)) {
+        return new Vector3(0, 0, 1);
+      }
+      return null;
+    };
+
+    for (const ch of root.children) {
+      const localN = nativeFront(ch.name);
+      if (!localN) continue;
+      const pullIn = ch.name === 'Existing 8-cube shelf' ? 12.5 : PULL_MIN_IN;
+      const dir = localN.clone().applyAxisAngle(new Vector3(0, 1, 0), ch.rotation.y);
+      const ax = Math.abs(dir.x) >= Math.abs(dir.z) ? (dir.x >= 0 ? 'x+' : 'x-') : (dir.z >= 0 ? 'z+' : 'z-');
+      const b = unitBoxes.get(ch.name);
+      const inset = 0.5 * INCH;
+      const yMin = b.min.y + 1.0 * INCH;
+      const yMax = Math.max(yMin + 1.0 * INCH, b.max.y - 1.0 * INCH);
+      const pull = new Box3(
+        new Vector3(
+          ax === 'x+' ? b.max.x + inset : ax === 'x-' ? b.min.x - pullIn * INCH : b.min.x + inset,
+          yMin,
+          ax === 'z+' ? b.max.z + inset : ax === 'z-' ? b.min.z - pullIn * INCH : b.min.z + inset
+        ),
+        new Vector3(
+          ax === 'x+' ? b.max.x + pullIn * INCH : ax === 'x-' ? b.min.x - inset : b.max.x - inset,
+          yMax,
+          ax === 'z+' ? b.max.z + pullIn * INCH : ax === 'z-' ? b.min.z - inset : b.max.z - inset
+        )
+      );
+      for (const [otherName, ob] of unitBoxes) {
+        if (otherName === ch.name) continue;
+        assert.ok(!pull.intersectsBox(ob), `[${p.key}] ${ch.name} (${ax}) drawer pull blocked by ${otherName}`);
+      }
+      for (let wi = 0; wi < wallBoxes.length; wi++) {
+        assert.ok(!pull.intersectsBox(wallBoxes[wi]), `[${p.key}] ${ch.name} (${ax}) drawer pull faces into wall #${wi}`);
+      }
+    }
   }
 });
