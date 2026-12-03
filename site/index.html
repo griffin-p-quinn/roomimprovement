@@ -32,6 +32,7 @@
           <md-primary-tab active data-room="bedroom" role="tab">Bedroom</md-primary-tab>
           <md-primary-tab data-room="living" role="tab">Living room</md-primary-tab>
           <md-primary-tab data-room="bath" role="tab">Bathroom</md-primary-tab>
+          <md-primary-tab data-room="freeform" role="tab">Freeform</md-primary-tab>
         </md-tabs>
       </nav>
 
@@ -128,6 +129,21 @@
             <div id="shop-markers" class="shop-markers"></div>
           </div>
 
+          <div id="editor-toolbar" class="editor-toolbar" hidden>
+            <div class="seg gizmo-modes" role="group" aria-label="Transform gizmo mode">
+              <button type="button" data-gizmo-mode="translate" aria-pressed="true">Move (G)</button>
+              <button type="button" data-gizmo-mode="rotate" aria-pressed="false">Rotate (R)</button>
+            </div>
+            <div class="ed-toolbar-actions">
+              <button type="button" id="ed-rot90" class="human-pill-btn">Rotate 90°</button>
+              <button type="button" id="ed-snap" class="human-pill-btn" aria-pressed="true">Snap 1&quot;</button>
+              <button type="button" id="ed-dup" class="human-pill-btn">Duplicate</button>
+              <button type="button" id="ed-del" class="human-pill-btn ed-danger-btn">Delete</button>
+              <button type="button" id="ed-undo" class="human-pill-btn" disabled>Undo</button>
+              <button type="button" id="ed-redo" class="human-pill-btn" disabled>Redo</button>
+            </div>
+          </div>
+
           <div id="viewer-footer" class="viewer-footer">
             <div class="step-readout">
               <span id="step-count" class="step-count"></span>
@@ -186,7 +202,7 @@
       </md-outlined-card>
 
       <!-- Bottom Spacious Filmstrip of Room Layouts -->
-      <md-outlined-card class="scenarios panel" aria-label="Room layouts">
+      <md-outlined-card id="scenarios-card" class="scenarios panel" aria-label="Room layouts">
         <div class="scenarios-inner">
           <div class="scenarios-head">
             <div class="scenarios-title-row">
@@ -203,6 +219,87 @@
           <div id="layout-list" class="layout-list"></div>
         </div>
       </md-outlined-card>
+
+      <!-- Freeform Furniture Catalog & Custom Dimension Builder -->
+      <md-outlined-card id="editor-catalog-card" class="panel editor-card" aria-label="Freeform furniture studio" hidden>
+        <div class="editor-inner">
+          <div class="ed-head">
+            <div class="ed-head-copy">
+              <span class="group-label">Freeform studio · Drag gizmo or tap to place</span>
+              <h2>Add furniture &amp; custom dimensions</h2>
+            </div>
+            <div class="seg ed-room-switch" role="group" aria-label="Editable room shell">
+              <button type="button" data-ed-room="bedroom" aria-pressed="true">Bedroom</button>
+              <button type="button" data-ed-room="living" aria-pressed="false">Living room</button>
+              <button type="button" data-ed-room="bath" aria-pressed="false">Bathroom</button>
+            </div>
+          </div>
+
+          <div class="ed-scene-actions">
+            <button type="button" id="ed-load-room" class="human-pill-btn">Load current room</button>
+            <button type="button" id="ed-clear" class="human-pill-btn">Clear room</button>
+            <button type="button" id="ed-export" class="human-pill-btn">Export JSON</button>
+            <button type="button" id="ed-import" class="human-pill-btn">Import JSON</button>
+            <input type="file" id="ed-import-file" accept=".json,application/json" hidden>
+          </div>
+
+          <form id="ed-add-form" class="ed-add-form">
+            <div class="ed-form-grid">
+              <label class="ed-field ed-field-wide">
+                <span>Label</span>
+                <input id="ed-name" type="text" maxlength="48" placeholder="e.g. Walnut Credenza" required>
+              </label>
+              <label class="ed-field">
+                <span>Style</span>
+                <select id="ed-style">
+                  <option value="dresser">Dresser / Chest</option>
+                  <option value="desk">Desk / Standing Desk</option>
+                  <option value="bed">Bed</option>
+                  <option value="bookshelf">Bookshelf / Cube Unit</option>
+                  <option value="cabinet">Cabinet / TV Console</option>
+                  <option value="over-toilet">Over-Toilet Rack</option>
+                  <option value="table">Table / Nightstand</option>
+                  <option value="chair">Chair / Swivel</option>
+                  <option value="sofa">Sofa / Ottoman</option>
+                  <option value="pc-tower">Gaming PC Tower</option>
+                  <option value="box">Custom Box</option>
+                </select>
+              </label>
+              <label class="ed-field">
+                <span>Width (in)</span>
+                <input id="ed-w" type="number" min="4" max="120" step="0.5" value="36" required>
+              </label>
+              <label class="ed-field">
+                <span>Depth (in)</span>
+                <input id="ed-d" type="number" min="4" max="100" step="0.5" value="18" required>
+              </label>
+              <label class="ed-field">
+                <span>Height (in)</span>
+                <input id="ed-h" type="number" min="2" max="96" step="0.5" value="34" required>
+              </label>
+              <label class="ed-field">
+                <span>Off floor (in)</span>
+                <input id="ed-elev" type="number" min="0" max="84" step="0.5" value="0">
+              </label>
+              <div class="ed-field ed-finish-field">
+                <span>Finish</span>
+                <div class="ed-finish-row">
+                  <div id="ed-swatches" class="ed-swatches" role="group" aria-label="Finish presets"></div>
+                  <input id="ed-color" type="color" value="#6a4932" aria-label="Custom finish color">
+                </div>
+              </div>
+              <div class="ed-submit-wrap">
+                <md-filled-button id="ed-add-btn" type="submit">Add to room</md-filled-button>
+              </div>
+            </div>
+          </form>
+
+          <div class="ed-catalog-wrap">
+            <span class="group-label">One-click catalog presets</span>
+            <div id="ed-catalog-grid" class="ed-catalog-grid"></div>
+          </div>
+        </div>
+      </md-outlined-card>
     </div>
 
     <!-- Collapsible Right Spec Column -->
@@ -212,6 +309,74 @@
         <button type="button" data-spec-target="shopping" id="spec-nav-shop">Shop</button>
         <button type="button" data-spec-target="walkthrough-card">Walkthrough</button>
       </nav>
+
+      <md-outlined-card id="editor-inspector-card" class="panel editor-inspector" aria-labelledby="inspector-title" hidden>
+        <div class="panel-pad">
+          <div class="details-top">
+            <h2 id="inspector-title">Selected item</h2>
+            <span id="ed-item-count" class="collision-badge">0 items</span>
+          </div>
+          <p id="ed-empty-hint" class="fit-note">Click any piece in 3D or pick from the inventory below to move, rotate, or resize it.</p>
+          <form id="ed-selected-form" class="ed-selected-form" hidden>
+            <div class="ed-sel-grid">
+              <label class="ed-field ed-field-full">
+                <span>Name</span>
+                <input id="ed-sel-name" type="text" maxlength="48">
+              </label>
+              <label class="ed-field ed-field-full">
+                <span>Style</span>
+                <select id="ed-sel-style">
+                  <option value="dresser">Dresser / Chest</option>
+                  <option value="desk">Desk / Standing Desk</option>
+                  <option value="bed">Bed</option>
+                  <option value="bookshelf">Bookshelf / Cube Unit</option>
+                  <option value="cabinet">Cabinet / TV Console</option>
+                  <option value="over-toilet">Over-Toilet Rack</option>
+                  <option value="table">Table / Nightstand</option>
+                  <option value="chair">Chair / Swivel</option>
+                  <option value="sofa">Sofa / Ottoman</option>
+                  <option value="pc-tower">Gaming PC Tower</option>
+                  <option value="box">Custom Box</option>
+                  <option value="imported">Scanned / Room Piece</option>
+                </select>
+              </label>
+              <label class="ed-field">
+                <span>W (in)</span>
+                <input id="ed-sel-w" type="number" min="4" max="120" step="0.5">
+              </label>
+              <label class="ed-field">
+                <span>D (in)</span>
+                <input id="ed-sel-d" type="number" min="4" max="100" step="0.5">
+              </label>
+              <label class="ed-field">
+                <span>H (in)</span>
+                <input id="ed-sel-h" type="number" min="2" max="96" step="0.5">
+              </label>
+              <label class="ed-field">
+                <span>Off floor</span>
+                <input id="ed-sel-elev" type="number" min="0" max="84" step="0.5">
+              </label>
+              <label class="ed-field">
+                <span>Yaw (°)</span>
+                <input id="ed-sel-yaw" type="number" min="-180" max="180" step="15">
+              </label>
+              <label class="ed-field">
+                <span>Finish</span>
+                <input id="ed-sel-color" type="color">
+              </label>
+            </div>
+            <div class="ed-sel-actions">
+              <button type="button" id="ed-sel-rot90" class="human-pill-btn">Rotate 90°</button>
+              <button type="button" id="ed-sel-dup" class="human-pill-btn">Duplicate</button>
+              <button type="button" id="ed-sel-del" class="human-pill-btn ed-danger-btn">Delete</button>
+            </div>
+          </form>
+          <div class="ed-inventory-head">
+            <span class="group-label">Scene inventory</span>
+          </div>
+          <div id="ed-items-list" class="ed-items-list" aria-label="Freeform scene items"></div>
+        </div>
+      </md-outlined-card>
 
       <md-outlined-card id="details-card" class="panel details" aria-labelledby="details-title">
         <div class="panel-pad">

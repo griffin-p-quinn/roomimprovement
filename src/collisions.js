@@ -177,8 +177,15 @@ export function detectCollisions(room, boxes) {
   const allowed = room === 'bath' ? BATH_ALLOWED_PAIRS : LIVING_ALLOWED_PAIRS;
   const furniture = boxes.filter((b) => b.kind === 'furniture');
   const others = boxes.filter((b) => b.kind !== 'furniture');
-  for (const item of furniture) {
+  for (let i = 0; i < furniture.length; i++) {
+    const item = furniture[i];
     const parts = item.meshBoxes?.length ? item.meshBoxes : [item.box];
+    for (let j = i + 1; j < furniture.length; j++) {
+      const sibling = furniture[j];
+      if (allowed.has(pairKey(item.name, sibling.name))) continue;
+      const ov = overlap3D(item.box, sibling.box, 0.008);
+      if (ov) collisions.push({ a: item.name, b: sibling.name, overlapIn: ov });
+    }
     for (const target of others) {
       if (allowed.has(pairKey(item.name, target.name))) continue;
       let worst = null;

@@ -6,8 +6,9 @@ import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
 import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
-import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
 
@@ -176,4 +177,57 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 12);
   assert.equal(sweep.timeline.length, 12);
   assert.ok(Number.isFinite(sweep.minClearIn));
+});
+
+test('freeform editor creates accurate custom-dimension furniture, detects overlaps, and round-trips JSON', async () => {
+  const credenza = createFreeformFurniture({
+    name: 'Custom Credenza',
+    style: 'dresser',
+    widthIn: 40,
+    depthIn: 18,
+    heightIn: 34,
+    color: '#6a4932',
+    x: 2.0,
+    z: 1.5,
+  }, 'bedroom');
+  const box = new Box3().setFromObject(credenza);
+  const size = box.getSize(new Vector3());
+  assert.ok(Math.abs(size.x / INCH - 40) < 0.25, `Expected width ~40 in, got ${size.x / INCH}`);
+  assert.ok(Math.abs(size.z / INCH - 18) < 0.25, `Expected depth ~18 in, got ${size.z / INCH}`);
+  assert.ok(Math.abs(size.y / INCH - 34) < 0.25, `Expected height ~34 in, got ${size.y / INCH}`);
+  assert.ok(Math.abs(box.min.y) < 0.005, `Expected floor resting bottom, got ${box.min.y}`);
+
+  for (const { id: style } of EDITOR_STYLES) {
+    const piece = createFreeformFurniture({ name: `Test-${style}`, style, widthIn: 30, depthIn: 16, heightIn: 28, color: '#7d5a3b' }, 'bedroom');
+    const sb = new Box3().setFromObject(piece);
+    const ss = sb.getSize(new Vector3());
+    assert.ok(Math.abs(ss.x / INCH - 30) < 0.3, `Style ${style} width mismatch: ${ss.x / INCH}`);
+    assert.ok(Math.abs(ss.y / INCH - 28) < 0.3, `Style ${style} height mismatch: ${ss.y / INCH}`);
+    assert.ok(Math.abs(ss.z / INCH - 16) < 0.3, `Style ${style} depth mismatch: ${ss.z / INCH}`);
+  }
+
+  const baseline = await loadPayload('current');
+  const baseRoot = makeModelGroup(baseline.parts);
+  baseRoot.children.forEach(placePivot);
+  const cloned = cloneRoomToFreeform(baseRoot, 'bedroom', 'current');
+  assert.equal(cloned.length, baseRoot.children.length);
+
+  for (const rKey of ['bedroom', 'living', 'bath']) {
+    const edRoot = new Group();
+    const a = createFreeformFurniture({ name: 'Item A', style: 'cabinet', widthIn: 24, depthIn: 16, heightIn: 30, x: 1.4, z: 0.7 }, rKey);
+    const b = createFreeformFurniture({ name: 'Item B', style: 'table', widthIn: 20, depthIn: 14, heightIn: 24, x: 1.4, z: 0.7 }, rKey);
+    edRoot.add(a, b);
+    const hitsOverlap = detectCollisions(rKey, computeSceneBoxes(rKey, edRoot, { closetOpen: false }));
+    assert.ok(hitsOverlap.some((h) => (h.a === 'Item A' && h.b === 'Item B') || (h.a === 'Item B' && h.b === 'Item A')), `Expected overlap in ${rKey}`);
+  }
+
+  const snapRoot = new Group();
+  snapRoot.add(credenza);
+  const json = JSON.parse(JSON.stringify(serializeFreeformItems(snapRoot, 'bedroom')));
+  const restored = deserializeFreeformItems(json, 'bedroom', baseRoot);
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].userData.spec.widthIn, 40);
+  assert.equal(restored[0].userData.spec.depthIn, 18);
+  assert.equal(restored[0].userData.spec.heightIn, 34);
+  assert.ok(Math.abs(restored[0].position.x - 2.0) < 0.002);
 });

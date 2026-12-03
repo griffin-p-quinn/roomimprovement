@@ -304,9 +304,9 @@ function smoothPath(pts) {
 }
 
 function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt = doorway) {
-  const bedObj = sceneRoot.getObjectByName('Bed');
-  const chairObj = sceneRoot.getObjectByName('Desk chair');
-  const deskObj = sceneRoot.getObjectByName('Desk & monitors');
+  const bedObj = sceneRoot.getObjectByName('Bed') || sceneRoot.children.find((c) => c.userData?.spec?.style === 'bed' || /\bbed\b/i.test(c.name));
+  const chairObj = sceneRoot.getObjectByName('Desk chair') || sceneRoot.children.find((c) => c.userData?.spec?.style === 'chair' || /\bchair\b/i.test(c.name));
+  const deskObj = sceneRoot.getObjectByName('Desk & monitors') || sceneRoot.children.find((c) => c.userData?.spec?.style === 'desk' || /\bdesk\b/i.test(c.name));
 
   let bedTarget = null;
   if (bedObj) {
@@ -350,7 +350,8 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
           { x: cx, z: option.key === 'window-bed' ? bb.max.z + offset : bb.min.z - offset, edgeX: cx, edgeZ: option.key === 'window-bed' ? bb.max.z - 8 * INCH : bb.min.z + 8 * INCH },
         ];
     let bestCand = candidates[0], bestScore = -999;
-    const bedObs = obstacles.filter((o) => o.name !== 'Desk chair');
+    const chairName = chairObj?.name || 'Desk chair';
+    const bedObs = obstacles.filter((o) => o.name !== chairName);
     for (const c of candidates) {
       const localClr = clearanceAt(c.x, c.z, poly, bedObs);
       if (localClr < 2.0) continue;
@@ -381,7 +382,8 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
     const dx = db ? (db.min.x + db.max.x) / 2 - cx : 0;
     const dz = db ? (db.min.z + db.max.z) / 2 - cz : -1;
     const sitYaw = Math.atan2(dx, dz);
-    const obsNoChair = obstacles.filter((o) => o.name !== 'Desk chair');
+    const chairName = chairObj.name || 'Desk chair';
+    const obsNoChair = obstacles.filter((o) => o.name !== chairName);
     const r = 13 * INCH;
     const spots = [
       { x: cx - Math.sin(sitYaw) * r, z: cz - Math.cos(sitYaw) * r },
@@ -405,7 +407,7 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
     };
   }
 
-  return { bedTarget, chairTarget, doorway };
+  return { bedTarget, chairTarget, doorway, bedName: bedObj?.name || 'Bed', chairName: chairObj?.name || 'Desk chair' };
 }
 
 /** Plan ergonomic simulation path + action keyframes across real scene bounds. */
@@ -480,7 +482,7 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
   }
 
   const obsAll = collectObstacles('bedroom', sceneRoot, closetOpen, floorY);
-  const { bedTarget, chairTarget } = getBedroomTargets(option, sceneRoot, poly, obsAll, doorway);
+  const { bedTarget, chairTarget, bedName, chairName } = getBedroomTargets(option, sceneRoot, poly, obsAll, doorway);
 
   let from = doorway;
   let to = doorway;
@@ -488,7 +490,7 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
   let endPose = { type: 'stand', x: doorway.x, z: doorway.z, yaw: doorway.yaw };
   let mode = 'walk';
   const walkObs = chosen.id === 'entry-to-desk' || chosen.id === 'bed-to-desk' || chosen.id === 'entry-to-bed'
-    ? obsAll.filter((o) => o.name !== 'Desk chair')
+    ? obsAll.filter((o) => o.name !== chairName)
     : obsAll;
 
   if (chosen.id === 'entry-to-bed' && bedTarget) {
@@ -529,6 +531,8 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
     tight: minClr < COMFORT_CLEAR_IN,
     samples: smoothed,
     mode,
+    bedName,
+    chairName,
     startPose,
     endPose,
     summary: seg.blocked ? `Path blocked (${minClr} in)` : `Path ${minClr} in`,
@@ -1181,7 +1185,7 @@ export function poseHumanAt(rig, sim, t) {
       applyWalkPose(rig, u * Math.max(8, pts.length * 1.1), pt.clearIn < COMFORT_CLEAR_IN ? 0.72 : 0);
       stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping tight gap' : 'Walking to seat';
     } else {
-      allowedObstacles.add(sim.room === 'living' ? 'Sectional sofa' : 'Desk chair');
+      allowedObstacles.add(sim.room === 'living' ? 'Sectional sofa' : (sim.chairName || 'Desk chair'));
       const u = (clamped - 0.74) / 0.26;
       const endApproach = pts.at(-1);
       const endSeat = sim.endPose;
@@ -1201,7 +1205,7 @@ export function poseHumanAt(rig, sim, t) {
       applyWalkPose(rig, u * Math.max(8, pts.length * 1.1), pt.clearIn < COMFORT_CLEAR_IN ? 0.72 : 0);
       stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping toward bed' : 'Walking to bedside';
     } else if (clamped < 0.85) {
-      allowedObstacles.add('Bed');
+      allowedObstacles.add(sim.bedName || 'Bed');
       const u = (clamped - 0.72) / 0.13;
       const endApproach = pts.at(-1);
       const b = sim.endPose;
@@ -1212,7 +1216,7 @@ export function poseHumanAt(rig, sim, t) {
       applySitPose(rig, b.mattTop - 2 * INCH, floorY, u);
       stateText = 'Sitting on bed edge';
     } else {
-      allowedObstacles.add('Bed');
+      allowedObstacles.add(sim.bedName || 'Bed');
       const u = THREE.MathUtils.smoothstep((clamped - 0.85) / 0.15, 0, 1);
       const b = sim.endPose;
       const lieRootX = b.headCrown.x + b.dir.x * (1.72 * s);
@@ -1231,7 +1235,7 @@ export function poseHumanAt(rig, sim, t) {
   } else if (sim.mode === 'bed-to-sit') {
     const b = sim.startPose;
     if (clamped < 0.18) {
-      allowedObstacles.add('Bed');
+      allowedObstacles.add(sim.bedName || 'Bed');
       const u = THREE.MathUtils.smoothstep(clamped / 0.18, 0, 1);
       const lieRootX = b.headCrown.x + b.dir.x * (1.72 * s);
       const lieRootZ = b.headCrown.z + b.dir.z * (1.72 * s);
@@ -1252,7 +1256,7 @@ export function poseHumanAt(rig, sim, t) {
       applyWalkPose(rig, u * Math.max(8, pts.length * 1.1), pt.clearIn < COMFORT_CLEAR_IN ? 0.72 : 0);
       stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping toward desk' : 'Walking to desk chair';
     } else {
-      allowedObstacles.add('Desk chair');
+      allowedObstacles.add(sim.chairName || 'Desk chair');
       const u = (clamped - 0.78) / 0.22;
       const endApproach = pts.at(-1);
       const endSeat = sim.endPose;

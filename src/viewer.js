@@ -10,8 +10,10 @@ import '@material/web/labs/card/outlined-card.js';
 import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
 import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCloset, makeCubeShelf, makeGamingPC, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
 import { bath, living } from './common-measurements.js';
@@ -31,9 +33,11 @@ const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMedia = window.matchMedia('(max-width: 720px)');
-const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanHitboxes: true, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
-const room = () => state.selected.room;
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanHitboxes: true, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
+const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
+const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
 const steps = () => regions[room()].steps;
+const EDITOR_STORAGE_KEY = 'apartment-study-freeform-v1';
 
 window.roomPayloads = Object.create(null);
 const models = new Map();
@@ -42,12 +46,23 @@ const pending = new Map();
 const decoded = new Map();
 const roomScans = new Map();
 const shellWalls = new Map();
+const editorRoots = new Map();
+const editorHistory = {
+  bedroom: { undo: [], redo: [] },
+  living: { undo: [], redo: [] },
+  bath: { undo: [], redo: [] },
+};
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
-let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
+let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, transformControls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
 let humanRig = null, humanPath = null, humanSim = null, humanColliders = null, humanSweep = null, humanLastTime = 0;
 let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
+let gizmoDragging = false, lastGizmoDragTime = 0, dragStartSnapshot = null;
 let doorAngle = 1;
+
+function activeRoot() {
+  return state.editorActive ? editorRoots.get(state.editorRoom) : models.get(state.selected.key)?.root;
+}
 
 function scriptPayload(key) {
   if (pending.has(key)) return pending.get(key);
@@ -292,6 +307,37 @@ function init3D() {
   controls.enablePan = true;
   controls.update();
   controls.addEventListener('start', () => { flight = null; });
+  transformControls = new TransformControls(camera, renderer.domElement);
+  const gizmoHelper = transformControls.getHelper();
+  gizmoHelper.visible = false;
+  transformControls.enabled = false;
+  scene.add(gizmoHelper);
+  transformControls.addEventListener('dragging-changed', (e) => {
+    gizmoDragging = Boolean(e.value);
+    controls.enabled = !e.value;
+    if (!e.value) lastGizmoDragTime = performance.now();
+  });
+  transformControls.addEventListener('mouseDown', () => {
+    if (!state.editorActive) return;
+    dragStartSnapshot = JSON.stringify(serializeFreeformItems(editorRoots.get(state.editorRoom), state.editorRoom));
+  });
+  transformControls.addEventListener('mouseUp', () => {
+    if (!state.editorActive) return;
+    const after = JSON.stringify(serializeFreeformItems(editorRoots.get(state.editorRoom), state.editorRoom));
+    if (dragStartSnapshot && dragStartSnapshot !== after) {
+      pushEditorUndo(dragStartSnapshot);
+      saveEditorState();
+      if (state.humanOn) rebuildHuman();
+    }
+    dragStartSnapshot = null;
+  });
+  transformControls.addEventListener('objectChange', () => {
+    if (!state.editorActive || !transformControls.object) return;
+    clampToRoom(state.editorRoom, transformControls.object);
+    if (highlight) highlight.update();
+    syncEditorInspectorValues();
+    updateBoundsOverlay();
+  });
   renderer.domElement.addEventListener('pointerdown', (e) => { pointerStart = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', inspect);
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -304,6 +350,30 @@ function init3D() {
 
 function inspect(event) {
   if ((state.mode !== 'layout' && !state.overlay) || movement || event.button !== 0 || !pointerStart || Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]) > 5) return;
+  if (state.editorActive) {
+    if (gizmoDragging || performance.now() - lastGizmoDragTime < 180 || transformControls?.axis) return;
+    const edRoot = editorRoots.get(state.editorRoom);
+    if (!edRoot || !scene) return;
+    const bounds = renderer.domElement.getBoundingClientRect();
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2), camera);
+    const candidates = ray.intersectObject(edRoot, true);
+    if (!candidates.length) {
+      selectEditorItem(null);
+      return;
+    }
+    const first = candidates[0];
+    const walls = shell?.visible ? ray.intersectObject(shell, true).filter(({ object }) => object.parent.visible) : [];
+    if (walls.length && walls[0].distance + 0.006 < first.distance) {
+      selectEditorItem(null);
+      return;
+    }
+    let obj = first.object;
+    while (obj && obj.parent !== edRoot) obj = obj.parent;
+    const id = obj?.userData?.spec?.id || null;
+    selectEditorItem(id);
+    return;
+  }
   const model = models.get(state.selected.key);
   if (!model || presented?.key !== state.selected.key) return;
   const bounds = renderer.domElement.getBoundingClientRect();
@@ -342,6 +412,13 @@ function clearHighlight() {
 }
 
 function sourceLabel() {
+  if (state.editorActive) {
+    const sel = findEditorItem(state.editorSelectedId);
+    $('source-label').textContent = sel
+      ? `${sel.name} · Drag arrows to ${state.editorMode === 'rotate' ? 'rotate' : 'move'}`
+      : `${getRoomSpace(state.editorRoom).label} Freeform · Click any item or add below`;
+    return;
+  }
   const layout = {
     bedroom: 'Reconstructed layout · Click a new item',
     living: 'Scan-based living room · Click a new item',
@@ -473,6 +550,26 @@ function scanViewpoints(fallback) {
 function goToStep(immediate = false) {
   if (!renderer || state.tab !== '3d') return;
   const isBedroom = room() === 'bedroom';
+  if (state.editorActive) {
+    const poses = isBedroom
+      ? viewpoints(original, { bed: [world(64.75, 15, 42), world(66, 104, 46)] })
+      : commonViewpoints(room(), camera.aspect);
+    const [eye, target, fov] = poses[Math.min(state.step, poses.length - 1)];
+    const endEye = new THREE.Vector3(...eye);
+    const endTarget = new THREE.Vector3(...target);
+    if (immediate || reducedMotion.matches) {
+      flight = null;
+      camera.position.copy(endEye);
+      controls.target.copy(endTarget);
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+      controls.update();
+      draw();
+      return;
+    }
+    flight = { start: performance.now(), duration: 620, eye: camera.position.clone(), target: controls.target.clone(), fov: camera.fov, endEye, endTarget, endFov: fov };
+    return;
+  }
   const rawScan = isBedroom && state.mode !== 'layout' && !state.overlay;
   const shown = rawScan ? original : state.selected;
   const model = models.get(shown.key);
@@ -505,17 +602,18 @@ function updateBoundsOverlay() {
     boundsOverlay = null;
   }
   const badge = $('collision-badge');
-  const model = models.get(state.selected.key);
-  if (!model || !scene) {
+  const root = activeRoot();
+  if (!root || !scene) {
     if (badge) { badge.textContent = 'Checking…'; badge.dataset.state = 'ok'; }
     return;
   }
-  const boxes = computeSceneBoxes(room(), model.root, { closetOpen: state.closetOpen });
+  const boxes = computeSceneBoxes(room(), root, { closetOpen: state.closetOpen });
   const hits = detectCollisions(room(), boxes);
   if (badge) {
     badge.dataset.state = hits.length ? 'warn' : 'ok';
     badge.textContent = hits.length ? `${hits.length} collision${hits.length > 1 ? 's' : ''}` : '0 collisions · Clear';
   }
+  if (state.editorActive) updateEditorStats(hits);
   if (state.showBounds && state.tab === '3d' && state.mode === 'layout') {
     boundsOverlay = buildBoundsOverlay(boxes, hits);
     scene.add(boundsOverlay);
@@ -607,11 +705,12 @@ function rebuildHuman() {
   }
   if ($('human-hitboxes')) $('human-hitboxes').setAttribute('aria-pressed', String(state.humanHitboxes));
 
-  const model = models.get(state.selected.key);
-  if (!model) return;
+  const root = activeRoot();
+  if (!root) return;
+  const simOpt = state.editorActive ? { key: 'freeform', room: room(), turn: false, parts: [] } : state.selected;
   const envRoot = room() === 'bath' ? bathroom?.root : (room() === 'living' ? livingRoom?.root : null);
-  humanSim = planHumanSimulation(room(), state.selected, state.humanScenario, model.root, state.closetOpen);
-  humanColliders = buildSceneColliders(room(), model.root, { envRoot, closetModel, closetOpen: state.closetOpen });
+  humanSim = planHumanSimulation(room(), simOpt, state.humanScenario, root, state.closetOpen);
+  humanColliders = buildSceneColliders(room(), root, { envRoot, closetModel, closetOpen: state.closetOpen });
 
   if (!humanRig || humanRig.heightIn !== state.humanHeight) {
     if (humanRig) {
@@ -681,6 +780,74 @@ async function syncScene() {
   const id = ++requested;
   if (state.tab !== '3d') { showStatus(); return; }
   if (gpuError) { showStatus(room() === 'bedroom' ? '3D is unavailable in this browser session. Use Floor plan.' : '3D is unavailable in this browser session. Shopping details are available below.'); return; }
+  if (state.editorActive) {
+    const edRoom = state.editorRoom;
+    const isBedroom = edRoom === 'bedroom';
+    const baseKey = getRoomSpace(edRoom).baselineKey;
+    if ((isBedroom && !shell) || !editorRoots.has(edRoom)) showStatus('Loading freeform studio…');
+    try {
+      const tasks = [];
+      if (isBedroom && !shell) tasks.push(payload('shell').then((d) => {
+        if (!shell) {
+          shell = makeModel(d.parts, true);
+          closetModel = makeCloset();
+          shell.add(closetModel.root);
+          scene.add(shell);
+        }
+      }));
+      if (edRoom === 'living' && !livingRoom) {
+        livingRoom = modeledLiving();
+        livingRoom.root.visible = false;
+        scene.add(livingRoom.root);
+      }
+      if (edRoom === 'bath' && !bathroom) {
+        bathroom = modeledBathroom();
+        bathroom.root.visible = false;
+        scene.add(bathroom.root);
+      }
+      tasks.push(ensureEditorRoomLoaded(edRoom, baseKey));
+      await Promise.all(tasks);
+      if (id !== requested) return;
+      if (movement) {
+        playSwitch(movement, performance.now(), true);
+        movement = null;
+        $('stage').dataset.motion = 'false';
+      }
+      for (const [, m] of models) m.root.visible = false;
+      for (const [rKey, rGroup] of editorRoots) rGroup.visible = rKey === edRoom;
+      for (const [, part] of roomScans) { part.mesh.visible = false; part.points.visible = false; }
+      if (ghost) ghost.visible = false;
+      if (shell) shell.visible = isBedroom;
+      if (livingRoom) {
+        livingRoom.root.visible = edRoom === 'living';
+        livingRoom.table.visible = true;
+        if (livingRoom.tvStand) livingRoom.tvStand.visible = true;
+      }
+      if (bathroom) bathroom.root.visible = edRoom === 'bath';
+      updateLightingForRoom(edRoom);
+      if (closetModel) {
+        closetModel.root.visible = isBedroom;
+        closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
+        swingCloset(closetModel, doorAngle);
+      }
+      renderEditorInventory();
+      if (!findEditorItem(state.editorSelectedId)) selectEditorItem(null);
+      else selectEditorItem(state.editorSelectedId);
+      updateBoundsOverlay();
+      rebuildHuman();
+      const previous = presented;
+      presented = { key: `freeform-${edRoom}`, mode: 'layout', room: edRoom };
+      showStatus();
+      resize();
+      goToStep(firstView || previous?.room !== edRoom);
+      firstView = false;
+      sourceLabel();
+    } catch (error) {
+      if (id === requested) showStatus('Could not open the freeform studio.');
+      console.error(error);
+    }
+    return;
+  }
   const key = state.selected.key;
   const mode = state.mode;
   const isBedroom = room() === 'bedroom';
@@ -721,6 +888,12 @@ async function syncScene() {
       $('stage').dataset.motion = 'false';
     }
     for (const [k, m] of models) m.root.visible = mode === 'layout' && k === key;
+    for (const [, rGroup] of editorRoots) rGroup.visible = false;
+    if (transformControls) {
+      transformControls.detach();
+      transformControls.enabled = false;
+      transformControls.getHelper().visible = false;
+    }
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
@@ -1199,10 +1372,397 @@ function projectMarkers() {
   }
 }
 
-function select(item) {
-  if (item.key === state.selected.key) return;
-  const changingRooms = item.room !== room();
-  remembered.set(room(), state.selected.key);
+function readStoredEditorState() {
+  try {
+    const raw = localStorage.getItem(EDITOR_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveEditorState() {
+  try {
+    const edRoot = editorRoots.get(state.editorRoom);
+    if (!edRoot) return;
+    const allSaved = readStoredEditorState();
+    allSaved[state.editorRoom] = serializeFreeformItems(edRoot, state.editorRoom);
+    localStorage.setItem(EDITOR_STORAGE_KEY, JSON.stringify(allSaved));
+  } catch {}
+}
+
+function updateHistoryButtons() {
+  const hist = editorHistory[state.editorRoom];
+  if ($('ed-undo')) $('ed-undo').disabled = !hist.undo.length;
+  if ($('ed-redo')) $('ed-redo').disabled = !hist.redo.length;
+}
+
+function pushEditorUndo(snapshotJson) {
+  const hist = editorHistory[state.editorRoom];
+  hist.undo.push(snapshotJson);
+  if (hist.undo.length > 40) hist.undo.shift();
+  hist.redo.length = 0;
+  updateHistoryButtons();
+}
+
+function findEditorItem(id) {
+  if (!id) return null;
+  const edRoot = editorRoots.get(state.editorRoom);
+  return edRoot?.children.find((c) => c.userData?.spec?.id === id) || null;
+}
+
+function applyGizmoMode() {
+  if (!transformControls) return;
+  if (!state.editorActive || state.tab !== '3d') {
+    transformControls.detach();
+    transformControls.enabled = false;
+    transformControls.getHelper().visible = false;
+    return;
+  }
+  transformControls.setMode(state.editorMode);
+  if (state.editorMode === 'rotate') {
+    transformControls.showX = false;
+    transformControls.showY = true;
+    transformControls.showZ = false;
+    transformControls.rotationSnap = state.editorSnap ? Math.PI / 12 : null;
+  } else {
+    transformControls.showX = true;
+    transformControls.showY = false;
+    transformControls.showZ = true;
+    transformControls.translationSnap = state.editorSnap ? INCH : null;
+  }
+  const obj = findEditorItem(state.editorSelectedId);
+  if (obj) {
+    transformControls.attach(obj);
+    transformControls.enabled = true;
+    transformControls.getHelper().visible = true;
+  } else {
+    transformControls.detach();
+    transformControls.enabled = false;
+    transformControls.getHelper().visible = false;
+  }
+  press('[data-gizmo-mode]', 'gizmoMode', state.editorMode);
+  if ($('ed-snap')) $('ed-snap').setAttribute('aria-pressed', String(state.editorSnap));
+}
+
+function selectEditorItem(id) {
+  state.editorSelectedId = id;
+  clearHighlight();
+  const obj = findEditorItem(id);
+  if (obj && scene) {
+    highlight = new THREE.BoxHelper(obj, '#88d5aa');
+    highlight.material.depthTest = false;
+    highlight.material.transparent = true;
+    highlight.material.opacity = 0.72;
+    highlight.renderOrder = 10;
+    scene.add(highlight);
+  }
+  applyGizmoMode();
+  syncEditorInspectorValues();
+  renderEditorInventory();
+  sourceLabel();
+  if (state.editorActive) updateBoundsOverlay();
+}
+
+function syncEditorInspectorValues() {
+  const obj = findEditorItem(state.editorSelectedId);
+  const form = $('ed-selected-form');
+  const hint = $('ed-empty-hint');
+  if (!form || !hint) return;
+  if (!obj) {
+    form.hidden = true;
+    hint.hidden = false;
+    return;
+  }
+  form.hidden = false;
+  hint.hidden = true;
+  const spec = obj.userData.spec;
+  if ($('ed-sel-name') && document.activeElement !== $('ed-sel-name')) $('ed-sel-name').value = spec.name;
+  if ($('ed-sel-style')) $('ed-sel-style').value = spec.style;
+  if ($('ed-sel-w') && document.activeElement !== $('ed-sel-w')) $('ed-sel-w').value = String(spec.widthIn);
+  if ($('ed-sel-d') && document.activeElement !== $('ed-sel-d')) $('ed-sel-d').value = String(spec.depthIn);
+  if ($('ed-sel-h') && document.activeElement !== $('ed-sel-h')) $('ed-sel-h').value = String(spec.heightIn);
+  if ($('ed-sel-elev') && document.activeElement !== $('ed-sel-elev')) $('ed-sel-elev').value = String(spec.elevationIn || 0);
+  if ($('ed-sel-yaw') && document.activeElement !== $('ed-sel-yaw')) $('ed-sel-yaw').value = String(Math.round(spec.yawDeg || 0));
+  if ($('ed-sel-color')) $('ed-sel-color').value = spec.color || '#6a4932';
+}
+
+function renderEditorInventory() {
+  const list = $('ed-items-list');
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!list) return;
+  const children = edRoot?.children || [];
+  if ($('ed-item-count')) $('ed-item-count').textContent = `${children.length} item${children.length === 1 ? '' : 's'}`;
+  list.replaceChildren();
+  for (const child of children) {
+    const spec = child.userData?.spec;
+    if (!spec) continue;
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'ed-item-pill';
+    pill.dataset.itemId = spec.id;
+    pill.setAttribute('aria-current', String(spec.id === state.editorSelectedId));
+    pill.textContent = `${child.name} · ${spec.widthIn}×${spec.depthIn}"`;
+    pill.addEventListener('click', () => selectEditorItem(spec.id));
+    list.append(pill);
+  }
+}
+
+function updateEditorStats(hits = []) {
+  const edRoot = editorRoots.get(state.editorRoom);
+  const sel = findEditorItem(state.editorSelectedId);
+  const spec = sel?.userData?.spec;
+  const stats = [
+    [String(edRoot?.children.length || 0), 'Items placed'],
+    [hits.length ? `${hits.length} hit${hits.length > 1 ? 's' : ''}` : 'Clear', 'Box3 status'],
+    [spec ? `${spec.widthIn}×${spec.depthIn}"` : 'None', spec ? 'Selected footprint' : 'Selected item'],
+    [getRoomSpace(state.editorRoom).label, 'Room shell'],
+  ];
+  $('stats').hidden = false;
+  $('stats').replaceChildren(...stats.map(([value, name]) => {
+    const row = document.createElement('div');
+    row.className = 'stat';
+    const term = document.createElement('dt');
+    term.textContent = value;
+    const details = document.createElement('dd');
+    details.textContent = name;
+    row.append(term, details);
+    return row;
+  }));
+  $('fit-note').textContent = hits.length
+    ? `Overlapping: ${hits.slice(0, 3).map((h) => `${h.a} × ${h.b}`).join('; ')}`
+    : 'Zero bounding-box collisions across current Freeform items and room fixtures.';
+}
+
+async function applyEditorSnapshot(snapshot, recordUndo = false) {
+  const edRoom = state.editorRoom;
+  const edRoot = editorRoots.get(edRoom);
+  if (!edRoot) return;
+  if (recordUndo) {
+    pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
+  }
+  const baseKey = getRoomSpace(edRoom).baselineKey;
+  const templateModel = await layoutModel(baseKey);
+  while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
+  const rebuilt = deserializeFreeformItems(snapshot, edRoom, templateModel.root);
+  if (rebuilt.length) edRoot.add(...rebuilt);
+  saveEditorState();
+  selectEditorItem(rebuilt[0]?.userData?.spec?.id || null);
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+}
+
+async function ensureEditorRoomLoaded(edRoom, baseKey) {
+  if (editorRoots.has(edRoom)) return editorRoots.get(edRoom);
+  const edRoot = new THREE.Group();
+  edRoot.name = `freeform-${edRoom}`;
+  edRoot.visible = false;
+  scene.add(edRoot);
+  editorRoots.set(edRoom, edRoot);
+
+  const baseline = await layoutModel(baseKey);
+  const saved = readStoredEditorState()[edRoom];
+  if (saved && Array.isArray(saved.items)) {
+    const restored = deserializeFreeformItems(saved, edRoom, baseline.root);
+    if (restored.length) edRoot.add(...restored);
+  } else {
+    const cloned = cloneRoomToFreeform(baseline.root, edRoom, baseKey);
+    if (cloned.length) edRoot.add(...cloned);
+    saveEditorState();
+  }
+  return edRoot;
+}
+
+async function editorUndo() {
+  const hist = editorHistory[state.editorRoom];
+  if (!hist.undo.length) return;
+  const edRoot = editorRoots.get(state.editorRoom);
+  hist.redo.push(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  const prev = JSON.parse(hist.undo.pop());
+  await applyEditorSnapshot(prev, false);
+  updateHistoryButtons();
+}
+
+async function editorRedo() {
+  const hist = editorHistory[state.editorRoom];
+  if (!hist.redo.length) return;
+  const edRoot = editorRoots.get(state.editorRoom);
+  hist.undo.push(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  const next = JSON.parse(hist.redo.pop());
+  await applyEditorSnapshot(next, false);
+  updateHistoryButtons();
+}
+
+function addFreeformItem(specInput) {
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!edRoot) return;
+  pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  const space = getRoomSpace(state.editorRoom);
+  const offset = ((edRoot.children.length % 5) - 2) * 3 * INCH;
+  const name = uniqueItemName(edRoot, specInput.name || 'Custom piece');
+  const item = createFreeformFurniture({
+    id: makeFreeformId(),
+    ...specInput,
+    name,
+    x: specInput.x ?? space.spawn[0] + offset,
+    z: specInput.z ?? space.spawn[2] + offset,
+    yawDeg: specInput.yawDeg ?? 0,
+  }, state.editorRoom);
+  edRoot.add(item);
+  saveEditorState();
+  selectEditorItem(item.userData.spec.id);
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+}
+
+function duplicateSelectedEditorItem() {
+  const obj = findEditorItem(state.editorSelectedId);
+  if (!obj) return;
+  const spec = obj.userData.spec;
+  const edRoot = editorRoots.get(state.editorRoom);
+  pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  const name = uniqueItemName(edRoot, spec.name);
+  let copy;
+  if (spec.style === 'imported') {
+    const rawItems = deserializeFreeformItems({
+      items: [{
+        ...spec,
+        id: makeFreeformId(),
+        name,
+        x: obj.position.x + 8 * INCH,
+        z: obj.position.z + 8 * INCH,
+      }],
+    }, state.editorRoom, models.get(getRoomSpace(state.editorRoom).baselineKey)?.root);
+    copy = rawItems[0];
+  } else {
+    copy = createFreeformFurniture({
+      ...spec,
+      id: makeFreeformId(),
+      name,
+      x: obj.position.x + 8 * INCH,
+      z: obj.position.z + 8 * INCH,
+    }, state.editorRoom);
+  }
+  if (!copy) return;
+  clampToRoom(state.editorRoom, copy);
+  edRoot.add(copy);
+  saveEditorState();
+  selectEditorItem(copy.userData.spec.id);
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+}
+
+function deleteSelectedEditorItem() {
+  const obj = findEditorItem(state.editorSelectedId);
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!obj || !edRoot) return;
+  pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  transformControls?.detach();
+  clearHighlight();
+  edRoot.remove(obj);
+  obj.traverse((o) => {
+    if (o.isMesh) {
+      o.geometry?.dispose?.();
+      if (Array.isArray(o.material)) o.material.forEach((m) => m?.dispose?.());
+      else o.material?.dispose?.();
+    }
+  });
+  state.editorSelectedId = null;
+  saveEditorState();
+  selectEditorItem(edRoot.children.at(-1)?.userData?.spec?.id || null);
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+}
+
+function rotateSelected90() {
+  const obj = findEditorItem(state.editorSelectedId);
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!obj || !edRoot) return;
+  pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  obj.rotation.y += Math.PI / 2;
+  clampToRoom(state.editorRoom, obj);
+  if (highlight) highlight.update();
+  syncEditorInspectorValues();
+  saveEditorState();
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+}
+
+function initEditorUI() {
+  const swatches = $('ed-swatches');
+  const colorInput = $('ed-color');
+  if (swatches && colorInput) {
+    swatches.replaceChildren();
+    for (const f of EDITOR_FINISHES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ed-swatch';
+      btn.style.background = f.hex;
+      btn.title = f.label;
+      btn.setAttribute('aria-label', f.label);
+      btn.setAttribute('aria-pressed', String(f.hex.toLowerCase() === colorInput.value.toLowerCase()));
+      btn.addEventListener('click', () => {
+        colorInput.value = f.hex;
+        for (const s of swatches.children) s.setAttribute('aria-pressed', String(s === btn));
+      });
+      swatches.append(btn);
+    }
+    colorInput.addEventListener('input', () => {
+      for (const s of swatches.children) s.setAttribute('aria-pressed', 'false');
+    });
+  }
+  const grid = $('ed-catalog-grid');
+  if (grid) {
+    grid.replaceChildren();
+    for (const item of CATALOG_PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ed-preset-btn';
+      const strong = document.createElement('strong');
+      strong.textContent = item.name;
+      const small = document.createElement('small');
+      small.textContent = `${item.widthIn} × ${item.depthIn} × ${item.heightIn} in`;
+      btn.append(strong, small);
+      btn.addEventListener('click', () => addFreeformItem(item));
+      grid.append(btn);
+    }
+  }
+}
+
+function enterFreeform() {
+  state.editorActive = true;
+  state.mode = 'layout';
+  state.step = 0;
+  stopTurn();
+  closeProduct();
+  clearHighlight();
+  const params = new URLSearchParams(location.hash.slice(1));
+  params.set('layout', 'freeform');
+  history.replaceState(null, '', `#${params}`);
+  showRoomNav();
+  showDetails();
+  showStep();
+  updateHistoryButtons();
+  setTab('3d');
+}
+
+function exitFreeform() {
+  if (!state.editorActive) return;
+  state.editorActive = false;
+  clearHighlight();
+  if (transformControls) {
+    transformControls.detach();
+    transformControls.enabled = false;
+    transformControls.getHelper().visible = false;
+  }
+}
+
+function select(item, force = false) {
+  const wasEditor = state.editorActive;
+  exitFreeform();
+  if (item.key === state.selected.key && !wasEditor && !force) return;
+  const changingRooms = wasEditor || item.room !== state.selected.room;
+  if (!wasEditor) remembered.set(state.selected.room, state.selected.key);
   state.selected = item;
   stopTurn();
   closeProduct();
@@ -1233,6 +1793,21 @@ function select(item) {
 }
 
 function showDetails() {
+  if (state.editorActive) {
+    $('layout-title').textContent = 'Design your own layout';
+    $('layout-group').textContent = 'Freeform Room Editor · 3D Studio';
+    $('layout-group').classList.remove('caption-strong');
+    $('description').textContent = 'Click any item in 3D to drag or rotate it, add custom-dimension furniture below, and test your arrangement with live Box3 collisions and the 6\'0" BVH human simulator.';
+    $('details-title').textContent = 'Studio clearances';
+    $('move-guide').hidden = true;
+    $('turn-shortcut').hidden = true;
+    all('[data-tab="renders"]')[0].hidden = true;
+    $('shopping').hidden = true;
+    if ($('spec-nav-shop')) $('spec-nav-shop').hidden = true;
+    replayAnim($('layout-title'));
+    updateEditorStats([]);
+    return;
+  }
   const p = state.selected;
   $('layout-title').textContent = p.name;
   $('layout-group').textContent = p.badge || p.group;
@@ -1293,7 +1868,7 @@ function changeStep(next) {
 
 function modeControls() {
   const spatial = state.tab === '3d';
-  $('scan-tools').hidden = !spatial || state.mode === 'layout';
+  $('scan-tools').hidden = !spatial || state.mode === 'layout' || state.editorActive;
   $('size-control').hidden = state.mode !== 'points';
   $('overlay').closest('label').hidden = room() === 'bath';
   if (room() === 'bath' && state.mode !== 'points') $('scan-tools').hidden = true;
@@ -1303,7 +1878,7 @@ function modeControls() {
   $('closet-toggle').textContent = state.closetOpen ? 'Close closet' : 'Open closet';
   $('scene-tools').hidden = !spatial && !closetVisible;
   const modesGroup = document.querySelector('.scene-modes');
-  if (modesGroup) modesGroup.hidden = published || !spatial;
+  if (modesGroup) modesGroup.hidden = published || !spatial || state.editorActive;
   $('cutaway').hidden = !spatial;
   $('bounds-toggle').hidden = !spatial;
   if ($('human-toggle')) {
@@ -1311,6 +1886,8 @@ function modeControls() {
     $('human-toggle').setAttribute('aria-pressed', String(state.humanOn));
   }
   $('fullscreen').hidden = !spatial;
+  if ($('editor-toolbar')) $('editor-toolbar').hidden = !state.editorActive || !spatial;
+  applyGizmoMode();
   if (!spatial || state.mode !== 'layout') rebuildHuman();
   press('[data-mode]', 'mode', state.mode);
 }
@@ -1319,7 +1896,7 @@ function setTab(name) {
   if (name !== 'plan') stopTurn();
   if (state.tab === '3d' && name !== '3d') flight = null;
   state.tab = name;
-  $('viewer-label').textContent = { '3d': 'Room view', plan: 'Measured plan', renders: 'Blender images' }[name];
+  $('viewer-label').textContent = { '3d': state.editorActive ? 'Freeform studio' : 'Room view', plan: 'Measured plan', renders: 'Blender images' }[name];
   const spatial = name === '3d';
   $('viewport').hidden = !spatial;
   $('shop-markers').hidden = !spatial;
@@ -1363,21 +1940,26 @@ function startTurn() {
 }
 
 function showRoomNav() {
+  const activeTabKey = navTab();
   const current = room();
   for (const tab of all('[data-room]')) {
-    const isCurrent = tab.dataset.room === current;
+    const isCurrent = tab.dataset.room === activeTabKey;
     tab.active = isCurrent;
     tab.setAttribute('aria-pressed', String(isCurrent));
   }
   for (const chip of all('#filters md-filter-chip')) {
     chip.selected = chip.dataset.filter === state.filter;
   }
+  if ($('scenarios-card')) $('scenarios-card').hidden = state.editorActive;
+  if ($('editor-catalog-card')) $('editor-catalog-card').hidden = !state.editorActive;
+  if ($('editor-inspector-card')) $('editor-inspector-card').hidden = !state.editorActive;
+  press('[data-ed-room]', 'edRoom', state.editorRoom);
   $('options-title').textContent = current === 'bedroom' ? 'Bedroom layouts' : `${regions[current].label} options`;
-  $('filters').hidden = current !== 'bedroom';
-  all('[data-tab="plan"]')[0].hidden = current !== 'bedroom';
+  $('filters').hidden = state.editorActive || current !== 'bedroom';
+  all('[data-tab="plan"]')[0].hidden = state.editorActive || current !== 'bedroom';
   all('[data-mode="layout"]')[0].textContent = 'Layout';
-  document.querySelector('.scene-modes').hidden = published;
-  $('animate-label').hidden = false;
+  document.querySelector('.scene-modes').hidden = published || state.editorActive;
+  $('animate-label').hidden = state.editorActive;
   $('viewpoints').replaceChildren(...steps().map((name, i) => {
     const chip = document.createElement('md-filter-chip');
     chip.label = name;
@@ -1392,9 +1974,159 @@ function showRoomNav() {
 
 $('room-tabs').addEventListener('change', (e) => {
   const name = e.target.activeTab?.dataset?.room;
-  if (!name || name === room()) return;
-  select(options.find(({ key }) => key === (remembered.get(name) || regions[name].initial)));
+  if (!name || name === navTab()) return;
+  if (name === 'freeform') {
+    enterFreeform();
+    return;
+  }
+  const key = remembered.get(name) || regions[name].initial;
+  select(options.find((opt) => opt.key === key), true);
 });
+
+for (const btn of all('[data-gizmo-mode]')) btn.addEventListener('click', () => {
+  state.editorMode = btn.dataset.gizmoMode;
+  applyGizmoMode();
+  sourceLabel();
+});
+$('ed-snap')?.addEventListener('click', () => {
+  state.editorSnap = !state.editorSnap;
+  applyGizmoMode();
+});
+$('ed-rot90')?.addEventListener('click', rotateSelected90);
+$('ed-sel-rot90')?.addEventListener('click', rotateSelected90);
+$('ed-dup')?.addEventListener('click', duplicateSelectedEditorItem);
+$('ed-sel-dup')?.addEventListener('click', duplicateSelectedEditorItem);
+$('ed-del')?.addEventListener('click', deleteSelectedEditorItem);
+$('ed-sel-del')?.addEventListener('click', deleteSelectedEditorItem);
+$('ed-undo')?.addEventListener('click', editorUndo);
+$('ed-redo')?.addEventListener('click', editorRedo);
+
+for (const btn of all('[data-ed-room]')) btn.addEventListener('click', () => {
+  const targetRoom = btn.dataset.edRoom;
+  if (!targetRoom || targetRoom === state.editorRoom) return;
+  state.editorRoom = targetRoom;
+  state.editorSelectedId = null;
+  state.step = 0;
+  clearHighlight();
+  transformControls?.detach();
+  showRoomNav();
+  showDetails();
+  showStep();
+  updateHistoryButtons();
+  syncScene();
+});
+
+$('ed-add-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const style = $('ed-style')?.value || 'dresser';
+  const styleText = $('ed-style')?.selectedOptions?.[0]?.textContent || 'Custom item';
+  addFreeformItem({
+    name: $('ed-name')?.value.trim() || styleText.split('/')[0].trim(),
+    style,
+    widthIn: Number($('ed-w')?.value) || 36,
+    depthIn: Number($('ed-d')?.value) || 18,
+    heightIn: Number($('ed-h')?.value) || 34,
+    elevationIn: Number($('ed-elev')?.value) || 0,
+    color: $('ed-color')?.value || '#6a4932',
+  });
+});
+
+let inspectorPatchTimer = null;
+function applyInspectorChange() {
+  const obj = findEditorItem(state.editorSelectedId);
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!obj || !edRoot) return;
+  if (!inspectorPatchTimer) {
+    pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  }
+  clearTimeout(inspectorPatchTimer);
+  inspectorPatchTimer = setTimeout(() => { inspectorPatchTimer = null; }, 500);
+
+  const yawDeg = Number($('ed-sel-yaw')?.value) || 0;
+  obj.rotation.y = THREE.MathUtils.degToRad(yawDeg);
+  const patch = {
+    name: uniqueItemName(edRoot, $('ed-sel-name')?.value.trim() || obj.name, obj.userData.spec.id),
+    style: $('ed-sel-style')?.value || obj.userData.spec.style,
+    widthIn: Number($('ed-sel-w')?.value) || obj.userData.spec.widthIn,
+    depthIn: Number($('ed-sel-d')?.value) || obj.userData.spec.depthIn,
+    heightIn: Number($('ed-sel-h')?.value) || obj.userData.spec.heightIn,
+    elevationIn: Number($('ed-sel-elev')?.value) || 0,
+    color: $('ed-sel-color')?.value || obj.userData.spec.color,
+    yawDeg,
+  };
+  rebuildFreeformGeometry(obj, patch, state.editorRoom);
+  if (highlight) highlight.update();
+  saveEditorState();
+  renderEditorInventory();
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+}
+
+for (const id of ['ed-sel-name', 'ed-sel-style', 'ed-sel-w', 'ed-sel-d', 'ed-sel-h', 'ed-sel-elev', 'ed-sel-yaw', 'ed-sel-color']) {
+  $(id)?.addEventListener(id === 'ed-sel-style' || id === 'ed-sel-color' ? 'change' : 'input', applyInspectorChange);
+}
+
+$('ed-load-room')?.addEventListener('click', async () => {
+  const edRoom = state.editorRoom;
+  const edRoot = editorRoots.get(edRoom);
+  if (!edRoot) return;
+  pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
+  const baseKey = getRoomSpace(edRoom).baselineKey;
+  const baseline = await layoutModel(baseKey);
+  while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
+  const cloned = cloneRoomToFreeform(baseline.root, edRoom, baseKey);
+  if (cloned.length) edRoot.add(...cloned);
+  saveEditorState();
+  selectEditorItem(cloned[0]?.userData?.spec?.id || null);
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+});
+
+$('ed-clear')?.addEventListener('click', () => {
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!edRoot || !edRoot.children.length) return;
+  pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
+  transformControls?.detach();
+  clearHighlight();
+  while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
+  state.editorSelectedId = null;
+  saveEditorState();
+  selectEditorItem(null);
+  updateBoundsOverlay();
+  if (state.humanOn) rebuildHuman();
+});
+
+$('ed-export')?.addEventListener('click', () => {
+  const edRoot = editorRoots.get(state.editorRoom);
+  if (!edRoot) return;
+  const payloadJson = JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom), null, 2);
+  const blob = new Blob([payloadJson], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `freeform-${state.editorRoom}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+$('ed-import')?.addEventListener('click', () => $('ed-import-file')?.click());
+$('ed-import-file')?.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (parsed.room && ROOM_VALID_KEYS.includes(parsed.room) && parsed.room !== state.editorRoom) {
+      state.editorRoom = parsed.room;
+      showRoomNav();
+      await syncScene();
+    }
+    await applyEditorSnapshot(parsed, true);
+  } catch (err) {
+    console.warn('Could not import layout JSON.', err);
+  } finally {
+    e.target.value = '';
+  }
+});
+const ROOM_VALID_KEYS = ['bedroom', 'living', 'bath'];
 for (const chip of all('#filters md-filter-chip')) chip.addEventListener('click', () => {
   state.filter = chip.dataset.filter;
   queueMicrotask(() => {
@@ -1570,7 +2302,21 @@ $('fullscreen').addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', () => { $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; resize(); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && activeProduct) { closeProduct(true); return; }
-  if (state.tab !== '3d' || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target instanceof HTMLInputElement || e.ctrlKey || e.altKey || e.metaKey) return;
+  const editingField = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
+  if (state.editorActive && !editingField) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) editorRedo(); else editorUndo();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); editorRedo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelectedEditorItem(); return; }
+    if (e.key.toLowerCase() === 'g') { state.editorMode = 'translate'; applyGizmoMode(); sourceLabel(); return; }
+    if (e.key.toLowerCase() === 'r') { state.editorMode = 'rotate'; applyGizmoMode(); sourceLabel(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelectedEditorItem(); return; }
+    if (e.key === 'Escape') { selectEditorItem(null); return; }
+  }
+  if (state.tab !== '3d' || !['ArrowLeft', 'ArrowRight'].includes(e.key) || editingField || e.ctrlKey || e.altKey || e.metaKey) return;
   const target = e.target;
   if (!(target instanceof Element) || (target !== document.body && !target.closest('#viewer, .walkthrough'))) return;
   e.preventDefault();
@@ -1603,16 +2349,16 @@ function initCursor() {
     const now = performance.now();
     if (now - lastCast < 42 || !renderer || !camera || state.tab !== '3d' || (state.mode !== 'layout' && !state.overlay) || movement) return null;
     lastCast = now;
-    const model = models.get(state.selected.key);
-    if (!model || presented?.key !== state.selected.key) return null;
+    const root = activeRoot();
+    if (!root) return null;
     const bounds = renderer.domElement.getBoundingClientRect();
     hoverMouse.set((clientX - bounds.left) / bounds.width * 2 - 1, 1 - (clientY - bounds.top) / bounds.height * 2);
     hoverRay.setFromCamera(hoverMouse, camera);
-    const hits = hoverRay.intersectObject(model.root, true);
+    const hits = hoverRay.intersectObject(root, true);
     if (!hits.length) { hoveredMesh = null; return 'orbit'; }
     const meshName = hits[0].object.userData.item;
     hoveredMesh = meshName;
-    const isShop = state.selected.shopping.some(({ mesh }) => mesh === meshName);
+    const isShop = !state.editorActive && state.selected.shopping.some(({ mesh }) => mesh === meshName);
     return isShop ? 'shop' : 'inspect';
   };
 
@@ -1625,10 +2371,10 @@ function initCursor() {
 
     const target = e.target;
     if (!(target instanceof Element)) return;
-    if (target.matches('input[type="range"]')) { setCursorMode('cursor-hidden'); return; }
+    if (target.matches('input, select, textarea')) { setCursorMode('cursor-hidden'); return; }
     if (dragging) { setCursorMode('cursor-dragging', 'DRAG'); return; }
     if (target.closest('.shop-pin')) { setCursorMode('cursor-shop', 'SHOP'); return; }
-    if (target.closest('button, a, md-filled-button, md-filled-tonal-button, md-outlined-button, md-outlined-icon-button, md-primary-tab, md-filter-chip, md-switch, .animate-label, .overlay-label, .plan-canvas[data-clickable="true"]')) {
+    if (target.closest('button, a, md-filled-button, md-filled-tonal-button, md-outlined-button, md-outlined-icon-button, md-primary-tab, md-filter-chip, md-switch, .animate-label, .overlay-label, .ed-preset-btn, .ed-swatch, .ed-item-pill, .human-pill-btn, .plan-canvas[data-clickable="true"]')) {
       setCursorMode('cursor-hover');
       return;
     }
@@ -1672,6 +2418,7 @@ function initCursor() {
 const startLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
 state.selected = options.find((item) => item.key === startLayout) || state.selected;
 if (published) $('source-status').textContent = 'Reconstructed views';
+initEditorUI();
 showRoomNav();
 layoutList();
 showDetails();
@@ -1679,4 +2426,5 @@ showStep();
 init3D();
 initCursor();
 new ResizeObserver(() => resize()).observe($('stage'));
-setTab('3d');
+if (startLayout === 'freeform') enterFreeform();
+else setTab('3d');
