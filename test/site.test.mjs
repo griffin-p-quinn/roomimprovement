@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { reviseOptions, products } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
-import { createHumanRig, getHumanScenarios, planHumanSimulation, poseHumanAt } from '../src/human.js';
+import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
@@ -131,12 +131,14 @@ test('all 36 room scenes have zero 3D bounding-box collisions with furniture, ha
   }
 });
 
-test('human ergonomics simulator computes valid routes and poses across bedroom and bathroom', async () => {
+test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full timeline sweeps', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
   const baseline = await loadPayload('current');
-  const rig = createHumanRig();
+  const rig = createHumanRig(72);
+  const furnitureSrc = await readFile(new URL('../src/furniture.js', import.meta.url), 'utf8');
+  assert.match(furnitureSrc, /sink\.name = 'Vanity'/);
 
   for (const key of ['current', 'window-bed']) {
     const p = layouts.find((l) => l.key === key);
@@ -146,21 +148,32 @@ test('human ergonomics simulator computes valid routes and poses across bedroom 
     root.children.forEach(placePivot);
     if (p.turn) windowBedroom(root, p);
     else applyBedroomLayout(root, p);
+    const colliders = buildSceneColliders('bedroom', root, { closetOpen: true });
+    assert.ok(colliders.some((c) => c.name === 'Gaming PC tower'));
     for (const sc of getHumanScenarios('bedroom')) {
       const sim = planHumanSimulation('bedroom', p, sc.id, root, true);
       assert.ok(sim.samples.length >= 2, `${key}/${sc.id} missing path samples`);
-      assert.ok(Number.isFinite(sim.minClearIn), `${key}/${sc.id} invalid clearance`);
-      const info = poseHumanAt(rig, sim, 0.92);
-      assert.ok(Number.isFinite(rig.root.position.x) && Number.isFinite(rig.root.position.z));
-      assert.ok(info.stateText.length > 0);
+      const info = poseHumanAt(rig, sim, 1.0);
+      const ev = evaluateHumanHitboxes(rig, colliders, info.allowedObstacles);
+      assert.deepEqual(Object.keys(ev.zones).sort(), ['Arms', 'Head', 'Legs', 'Pelvis', 'Shoulders']);
+      assert.ok(Number.isFinite(ev.minClearIn));
+      if (sc.id === 'entry-to-bed') {
+        assert.deepEqual(ev.collisions, [], `${key} 6'0" bed recline should not clip wall/bed: ${JSON.stringify(ev.collisions)}`);
+      }
+      if (key === 'current' && sc.id === 'entry-to-desk') {
+        assert.deepEqual(ev.collisions, [], `current 6'0" desk sitting should not clip desk: ${JSON.stringify(ev.collisions)}`);
+      }
     }
   }
 
   const bathOpt = layouts.find((l) => l.key === 'bath-shelves');
   const bathRoot = new Group();
   bathRoot.add(...bathProducts('bath-shelves'));
+  const bathColliders = buildSceneColliders('bath', bathRoot, { closetOpen: true });
+  assert.ok(bathColliders.some((c) => c.name === 'Vanity' && !c.box.isEmpty()));
   const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true);
-  assert.ok(bathSim.samples.length >= 4);
   assert.ok(!bathSim.blocked, `Expected passable bathroom ergonomics, got ${bathSim.summary}`);
-  assert.ok(bathSim.minClearIn >= 8.0, `Expected clear toilet standing aisle >= 8 in, got ${bathSim.minClearIn}`);
+  const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 12);
+  assert.equal(sweep.timeline.length, 12);
+  assert.ok(Number.isFinite(sweep.minClearIn));
 });

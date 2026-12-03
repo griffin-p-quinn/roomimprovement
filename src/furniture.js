@@ -634,11 +634,14 @@ export function modeledLiving() {
   const { floor, floorZ, sofa, round, coffee, tv, northDoors, closet: hallCloset } = living;
   const { west, north, east, south, jogY, hallEast } = floor;
 
+  const floorGroup = new THREE.Group();
+  floorGroup.name = '__floor__';
+  root.add(floorGroup);
   const floorTex = oakFloorTexture();
   const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .52, metalness: .04, side: THREE.DoubleSide });
   for (const [left, right, near, far] of [[west, east, south, jogY], [west, hallEast, jogY, north]]) {
-    part(root, far - near, .05, right - left, [(left + right) / 2, (near + far) / 2, floorZ - .025], darkWood);
-    part(root, far - near - .002, .006, right - left - .002, [(left + right) / 2, (near + far) / 2, floorZ - .001], floorMat);
+    part(floorGroup, far - near, .05, right - left, [(left + right) / 2, (near + far) / 2, floorZ - .025], darkWood).userData.nonObstacle = true;
+    part(floorGroup, far - near - .002, .006, right - left - .002, [(left + right) / 2, (near + far) / 2, floorZ - .001], floorMat).userData.nonObstacle = true;
   }
 
   const wallHeight = 2.38;
@@ -710,6 +713,7 @@ export function modeledLiving() {
   knob.position.set(...scanPlace(-1.065, south + .09, floorZ + .92));
   tvWall.add(knob);
   const tvStand = new THREE.Group();
+  tvStand.name = 'TV stand';
   root.add(tvStand);
   part(tvStand, .39, .59, 1.37, [tv.x, -3.22, floorZ + .295], trim, .015);
   part(root, .055, tv.height, tv.width, [tv.x, tv.y, tv.z], material('#1f2220', .32, .12), .013);
@@ -717,34 +721,38 @@ export function modeledLiving() {
   for (const x of [tv.x - .37, tv.x + .37]) part(root, .21, .036, .066, [x, tv.y - .012, floorZ + .611], material('#2c2f2d', .45), .005);
 
   const rugMat = new THREE.MeshStandardMaterial({ map: wovenRugTexture(), roughness: .94, side: THREE.DoubleSide });
-  part(root, 1.77, .012, 3.05, [.96, -2.42, floorZ + .009], rugMat);
+  part(floorGroup, 1.77, .012, 3.05, [.96, -2.42, floorZ + .009], rugMat).userData.nonObstacle = true;
   const green = material('#273d30', .88);
   const upholstery = material('#3a4c39', .94);
   const pillow = material('#bfb394', .89);
   const mainWidth = sofa.east - sofa.west;
   const sofaFront = sofa.seatFront;
   const sofaZ = floorZ + .183;
+  const sofaGrp = new THREE.Group();
+  sofaGrp.name = 'Sectional sofa';
+  root.add(sofaGrp);
   // Main sofa body + seamless single long chaise base extending to sofa.south (open foot, no extra armchair)
-  part(root, sofa.north - sofaFront, .30, mainWidth, [(sofa.east + sofa.west) / 2, (sofa.north + sofaFront) / 2, sofaZ], green, .052);
-  part(root, sofaFront - sofa.south, .30, sofa.east - sofa.inside, [(sofa.east + sofa.inside) / 2, (sofaFront + sofa.south) / 2, sofaZ], green, .052);
-  part(root, .23, .55, mainWidth, [(sofa.east + sofa.west) / 2, sofa.north - .108, floorZ + .60], green, .055);
+  part(sofaGrp, sofa.north - sofaFront, .30, mainWidth, [(sofa.east + sofa.west) / 2, (sofa.north + sofaFront) / 2, sofaZ], green, .052);
+  part(sofaGrp, sofaFront - sofa.south, .30, sofa.east - sofa.inside, [(sofa.east + sofa.inside) / 2, (sofaFront + sofa.south) / 2, sofaZ], green, .052);
+  part(sofaGrp, .23, .55, mainWidth, [(sofa.east + sofa.west) / 2, sofa.north - .108, floorZ + .60], green, .055);
   for (const [x, w] of [[.10, .82], [.96, .84]]) {
-    part(root, .76, .142, w, [x, -1.19, floorZ + .40], upholstery, .04);
-    part(root, .165, .391, w, [x, -.745, floorZ + .69], upholstery, .047);
+    part(sofaGrp, .76, .142, w, [x, -1.19, floorZ + .40], upholstery, .04);
+    part(sofaGrp, .165, .391, w, [x, -.745, floorZ + .69], upholstery, .047);
   }
-  part(root, .165, .391, .96, [1.95, -.745, floorZ + .69], upholstery, .047);
+  part(sofaGrp, .165, .391, .96, [1.95, -.745, floorZ + .69], upholstery, .047);
   // Single continuous long chaise cushion running from the back cushion all the way to the front foot
   const chaiseLen = sofa.north - .24 - sofa.south;
-  part(root, chaiseLen, .148, .94, [2.01, (sofa.north - .24 + sofa.south) / 2, floorZ + .402], upholstery, .045);
+  part(sofaGrp, chaiseLen, .148, .94, [2.01, (sofa.north - .24 + sofa.south) / 2, floorZ + .402], upholstery, .045);
   // West armrest + upper-east armrest (only beside main seat depth, leaving chaise lounge open)
-  part(root, .95, .31, .169, [sofa.west + .083, -1.07, floorZ + .417], green, .043);
-  part(root, .95, .31, .169, [sofa.east - .083, -1.07, floorZ + .417], green, .043);
+  part(sofaGrp, .95, .31, .169, [sofa.west + .083, -1.07, floorZ + .417], green, .043);
+  part(sofaGrp, .95, .31, .169, [sofa.east - .083, -1.07, floorZ + .417], green, .043);
   for (const [x, y] of [[.04, -.85], [2.22, -.85]]) {
-    const cushion = part(root, .185, .387, .388, [x, y, floorZ + .62], pillow, .050);
+    const cushion = part(sofaGrp, .185, .387, .388, [x, y, floorZ + .62], pillow, .050);
     cushion.rotation.y = x < 1 ? .14 : -.18;
     cushion.rotation.z = -.24;
   }
 
+  table.name = 'Coffee table';
   part(table, coffee.depth, .04, coffee.width, [coffee.x, coffee.y, -.862], material('#b68452', .62), .014);
   for (const x of [coffee.x - .53, coffee.x + .53]) for (const y of [coffee.y - .27, coffee.y + .27]) part(table, .044, .34, .044, [x, y, floorZ + .172], pine);
 
@@ -875,12 +883,15 @@ export function modeledBathroom() {
   const zMid = floorZ + height / 2;
 
   // Main L-shaped blue mosaic floor stopping cleanly at the open door / shower-curtain line (y = aisleLeft)
-  commonPart(root, span, .052, length, [xc, yc, floorZ - .026], plinth);
-  tilePlane(root, span, length, .025, [xc, yc, floorZ + .001], [-Math.PI / 2, 0, 0], true);
+  const plinthMesh = commonPart(root, span, .052, length, [xc, yc, floorZ - .026], plinth);
+  plinthMesh.userData.nonObstacle = true;
+  const floorTileMesh = tilePlane(root, span, length, .025, [xc, yc, floorZ + .001], [-Math.PI / 2, 0, 0], true);
+  floorTileMesh.userData.nonObstacle = true;
   const scanBoundary = [...bath.threshold, bath.threshold[0]].map(([x, y]) => new THREE.Vector3(...scanPlace(x, y, floorZ + .012)));
   const captured = new THREE.Line(new THREE.BufferGeometry().setFromPoints(scanBoundary), new THREE.LineDashedMaterial({ color: '#d4a973', dashSize: .045, gapSize: .027 }));
   captured.computeLineDistances();
   captured.visible = false;
+  captured.userData.nonObstacle = true;
   root.add(captured);
 
   // Back wall: blue tile across the toilet/vanity aisle + white tile above the recessed shower pocket
@@ -902,6 +913,7 @@ export function modeledBathroom() {
 
   // Open door leaf stays visible on root in line with the left entry wall & shower curtain
   const hinge = new THREE.Group();
+  hinge.name = 'Bathroom door';
   hinge.position.set(...scanPlace(door.x, door.y, floorZ));
   hinge.rotation.y = door.inwardYaw;
   root.add(hinge);
@@ -917,6 +929,7 @@ export function modeledBathroom() {
   const sxMid = (shower.xStart + shower.xEnd) / 2;
   const syMid = (shower.yStart + shower.yEnd) / 2;
   const enclosure = new THREE.Group();
+  enclosure.name = 'Shower enclosure';
   root.add(enclosure);
   commonPart(enclosure, sySpan, .072, sxSpan, [sxMid, syMid, floorZ + .036], surroundMat, .014);
   commonPart(enclosure, .062, .092, sxSpan, [sxMid, shower.yStart + .026, floorZ + .055], surroundMat, .014);
@@ -960,15 +973,55 @@ export function modeledBathroom() {
   linen.rotation.y = Math.PI / 2;
   enclosure.add(linen);
 
+  // Restored Vanity cabinet, shaker doors, countertop slab, sculpted oval sink basin & faucet
+  const sink = new THREE.Group();
+  sink.name = 'Vanity';
+  sink.position.set(...scanPlace(vanity.x, vanity.y, floorZ));
+  sink.rotation.y = -Math.PI / 2;
+  root.add(sink);
+  const vW = vanity.width * .98, vD = vanity.depth * .98, top = vanity.height * .98;
+  rounded(sink, vW - .026, top - .119, vD - .016, 0, (top - .119) / 2, 0, doorPaint, .011);
+  for (const x of [-1, 1]) box(sink, .057, .110, vD - .016, x * (vW - .078) / 2, top - .065, 0, doorPaint);
+  for (const z of [-1, 1]) box(sink, vW - .06, .110, .051, 0, top - .065, z * (vD - .066) / 2, doorPaint);
+  box(sink, vW, top * .085, vD, 0, top * .037, .004, doorPaint);
+  for (const x of [-vW / 4, vW / 4]) {
+    rounded(sink, vW / 2 - .018, top - .158, .026, x, (top + .04) / 2, -vD / 2 - .002, white, .009);
+    box(sink, vW / 2 - .077, top - .225, .012, x, top / 2, -vD / 2 - .018, doorPaint);
+    const pull = new THREE.Mesh(new THREE.SphereGeometry(.011, 12, 8), hardware);
+    pull.position.set(x * .32, top - .151, -vD / 2 - .032);
+    sink.add(pull);
+  }
+  const counter = new THREE.Shape();
+  counter.moveTo(-vW / 2, -vD / 2); counter.lineTo(vW / 2, -vD / 2); counter.lineTo(vW / 2, vD / 2); counter.lineTo(-vW / 2, vD / 2); counter.closePath();
+  const hole = new THREE.Path();
+  hole.absellipse(0, .022, .198, .147, 0, Math.PI * 2, true);
+  counter.holes.push(hole);
+  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(counter, { depth: .027, bevelEnabled: false, curveSegments: 28 }), white);
+  slab.rotation.x = -Math.PI / 2;
+  slab.position.y = top - .022;
+  sink.add(slab);
+  const basin = new THREE.Mesh(new THREE.LatheGeometry([[.020, -.098], [.063, -.092], [.115, -.068], [.155, -.035], [.198, 0]].map(([r, h]) => new THREE.Vector2(r, h)), 44), white);
+  basin.scale.z = .74;
+  basin.position.set(0, top + .004, -.022);
+  sink.add(basin);
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .004, 18), hardware);
+  drain.position.set(0, top - .09, -.022);
+  sink.add(drain);
+  between(sink, [0, top, .171], [0, top + .100, .157], .014, hardware);
+  between(sink, [0, top + .100, .157], [0, top + .083, .069], .013, hardware);
+  for (const x of [-.086, .086]) between(sink, [x, top, .169], [x, top + .035, .169], .017, hardware);
+
   // Mirror + toothbrush shelf + GFCI outlet between vanity and toilet + thermostat + corner wastebasket
   commonPart(sinkWall, .014, .74, .58, [vanity.x, vanityWall + .018, floorZ + 1.48], material('#9cb1b5', .12, .35));
   commonPart(sinkWall, .11, .024, .31, [vanity.x, vanityWall + .055, floorZ + 1.04], white, .008);
   commonPart(sinkWall, .022, .082, .048, [1.78, vanityWall + .016, floorZ + 1.06], white);
   commonPart(sinkWall, .022, .11, .072, [1.13, vanityWall + .018, floorZ + 1.24], white);
-  commonPart(root, .15, .25, .15, [2.255, .52, floorZ + .125], material('#5a5d5b', .75), .01);
+  const binMesh = commonPart(root, .15, .25, .15, [2.255, .52, floorZ + .125], material('#5a5d5b', .75), .01);
+  binMesh.name = 'Wastebasket';
 
   // Toilet on sinkWall (vanityWall)
   const wc = new THREE.Group();
+  wc.name = 'Toilet';
   wc.position.set(...scanPlace(toilet.x, toilet.y, floorZ));
   wc.rotation.y = -Math.PI / 2;
   root.add(wc);
@@ -995,7 +1048,8 @@ export function modeledBathroom() {
   commonPart(backWall, .58, .104, .12, [back - .063, .46, floorZ + .052], white, .009);
   for (let i = 0; i < 9; i++) commonPart(backWall, .041, .015, .010, [back - .126, .20 + i * .058, floorZ + .082], material('#68706a'));
   commonPart(backWall, .13, .104, .09, [back - .047, .46, floorZ + .52], white, .013);
-  commonPart(root, .42, .012, .56, [1.98, .92, floorZ + .008], material('#5a5d56', .95), .004);
+  const bathMatMesh = commonPart(root, .42, .012, .56, [1.98, .92, floorZ + .008], material('#5a5d56', .95), .004);
+  bathMatMesh.userData.nonObstacle = true;
   enableShadows(root, true, true);
   return { root, entryWall, backWall, sinkWall, showerWall, captured };
 }
@@ -1189,7 +1243,9 @@ export function makeCloset() {
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(unit(rw), unit(rd)), new THREE.MeshBasicMaterial({ color: '#db892f', transparent:true, opacity:.24, depthWrite:false, side: THREE.DoubleSide }));
   pad.rotation.x = -Math.PI/2;
   pad.position.set(unit(ru+rw/2), unit(.2), unit(rv+rd/2));
+  pad.userData.nonObstacle = true;
   const perimeter = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[ru,rv],[ru+rw,rv],[ru+rw,rv+rd],[ru,rv+rd]].map(([x,z]) => new THREE.Vector3(unit(x),unit(.24),unit(z)))), new THREE.LineBasicMaterial({ color:'#cc7526' }));
+  perimeter.userData.nonObstacle = true;
   root.add(pad, perimeter);
   return { root, hinge, fold, pad, perimeter };
 }

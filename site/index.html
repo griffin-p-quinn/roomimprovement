@@ -158,16 +158,29 @@
           <div id="human-panel" class="human-controls" hidden>
             <div class="human-head">
               <div class="human-title">
-                <span class="group-label">Ergonomics simulator · 5&apos;10&quot; adult</span>
-                <strong id="human-metrics">Calculating route…</strong>
+                <span class="group-label">BVH Ergonomics Monitor · Multi-Segment 3D Hitboxes</span>
+                <strong id="human-metrics">Building triangle BVH colliders…</strong>
               </div>
-              <span id="human-status" class="collision-badge" data-state="ok">Comfortable</span>
+              <span id="human-status" class="collision-badge" data-state="ok">Checking…</span>
             </div>
-            <div id="human-scenarios" class="human-scenarios" role="group" aria-label="Ergonomic simulation routes"></div>
+            <div class="human-bar">
+              <div id="human-scenarios" class="human-scenarios" role="group" aria-label="Ergonomic simulation routes"></div>
+              <div class="human-tools" role="group" aria-label="Body stature and hitbox tools">
+                <div id="human-height" class="seg human-height">
+                  <button type="button" data-height="66" aria-pressed="false">5&apos;6&quot;</button>
+                  <button type="button" data-height="72" aria-pressed="true">6&apos;0&quot;</button>
+                  <button type="button" data-height="75" aria-pressed="false">6&apos;3&quot;</button>
+                </div>
+                <button type="button" id="human-hitboxes" class="human-pill-btn" aria-pressed="true">Hitboxes</button>
+                <button type="button" id="human-jump-pinch" class="human-pill-btn">Jump to pinch</button>
+              </div>
+            </div>
+            <div id="human-heatmap" class="human-heatmap" aria-hidden="true"></div>
             <div class="turn-timeline">
               <md-filled-tonal-button id="human-play">Pause</md-filled-tonal-button>
               <input id="human-progress" type="range" min="0" max="1000" value="0" aria-label="Human ergonomics simulation timeline">
             </div>
+            <div id="human-zones" class="human-zones" aria-label="Per-segment clearance telemetry"></div>
           </div>
         </div>
       </md-outlined-card>

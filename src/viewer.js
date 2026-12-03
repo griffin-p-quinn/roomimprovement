@@ -13,7 +13,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
 import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCloset, makeCubeShelf, makeGamingPC, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
-import { buildPathRibbon, createHumanRig, getHumanScenarios, planHumanSimulation, poseHumanAt } from './human.js';
+import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
 import { bath, living } from './common-measurements.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +31,7 @@ const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMedia = window.matchMedia('(max-width: 720px)');
-const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanHitboxes: true, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null };
 const room = () => state.selected.room;
 const steps = () => regions[room()].steps;
 
@@ -44,7 +44,7 @@ const roomScans = new Map();
 const shellWalls = new Map();
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
 let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
-let humanRig = null, humanPath = null, humanSim = null, humanLastTime = 0;
+let humanRig = null, humanPath = null, humanSim = null, humanColliders = null, humanSweep = null, humanLastTime = 0;
 let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let doorAngle = 1;
@@ -531,14 +531,51 @@ function disposeGroup(group) {
   group.removeFromParent();
 }
 
+function renderHumanZones(evalRes, poseInfo) {
+  const zonesBox = $('human-zones');
+  if (zonesBox && evalRes?.zones) {
+    if (zonesBox.children.length !== 5) {
+      zonesBox.replaceChildren();
+      for (const name of ['Head', 'Shoulders', 'Arms', 'Pelvis', 'Legs']) {
+        const pill = document.createElement('div');
+        pill.className = 'human-zone-pill';
+        pill.dataset.zone = name;
+        const lbl = document.createElement('strong');
+        lbl.textContent = name;
+        const val = document.createElement('span');
+        pill.append(lbl, val);
+        zonesBox.append(pill);
+      }
+    }
+    for (const pill of zonesBox.children) {
+      const z = evalRes.zones[pill.dataset.zone];
+      if (!z) continue;
+      pill.dataset.state = z.state;
+      pill.querySelector('span').textContent = z.clearIn >= 13.5 ? 'Clear' : `${z.clearIn.toFixed(1)} in`;
+    }
+  }
+  const metrics = $('human-metrics');
+  if (metrics && poseInfo && evalRes) {
+    const clip = evalRes.collisions[0];
+    metrics.textContent = clip
+      ? `${poseInfo.stateText} · CLIP: ${clip.zone} hits ${clip.obstacle} (${clip.clearIn.toFixed(1)} in)`
+      : `${poseInfo.stateText} · Min hitbox clearance ${evalRes.minClearIn.toFixed(1)} in (${evalRes.worstZone})`;
+  }
+}
+
 function rebuildHuman() {
   const panel = $('human-panel');
   if (humanPath) { disposeGroup(humanPath); humanPath = null; }
   const active = state.humanOn && state.tab === '3d' && state.mode === 'layout' && scene;
   if (!active) {
-    if (humanRig) { humanRig.root.visible = false; }
+    if (humanRig) {
+      humanRig.root.visible = false;
+      humanRig.contactGroup.visible = false;
+    }
     if (panel) panel.hidden = true;
     humanSim = null;
+    humanColliders = null;
+    humanSweep = null;
     return;
   }
   if (panel) panel.hidden = false;
@@ -565,28 +602,59 @@ function rebuildHuman() {
       chips.append(btn);
     }
   }
+  for (const hBtn of all('#human-height button')) {
+    hBtn.setAttribute('aria-pressed', String(Number(hBtn.dataset.height) === state.humanHeight));
+  }
+  if ($('human-hitboxes')) $('human-hitboxes').setAttribute('aria-pressed', String(state.humanHitboxes));
+
   const model = models.get(state.selected.key);
   if (!model) return;
+  const envRoot = room() === 'bath' ? bathroom?.root : (room() === 'living' ? livingRoom?.root : null);
   humanSim = planHumanSimulation(room(), state.selected, state.humanScenario, model.root, state.closetOpen);
-  if (!humanRig) {
-    humanRig = createHumanRig();
-    scene.add(humanRig.root);
+  humanColliders = buildSceneColliders(room(), model.root, { envRoot, closetModel, closetOpen: state.closetOpen });
+
+  if (!humanRig || humanRig.heightIn !== state.humanHeight) {
+    if (humanRig) {
+      disposeGroup(humanRig.root);
+      disposeGroup(humanRig.contactGroup);
+    }
+    humanRig = createHumanRig(state.humanHeight);
+    scene.add(humanRig.root, humanRig.contactGroup);
   } else if (humanRig.root.parent !== scene) {
-    scene.add(humanRig.root);
+    scene.add(humanRig.root, humanRig.contactGroup);
   }
   humanRig.root.visible = true;
+  humanRig.contactGroup.visible = state.humanHitboxes;
+  humanRig.setHitboxesVisible(state.humanHitboxes);
+
   humanPath = buildPathRibbon(humanSim);
   scene.add(humanPath);
 
+  humanSweep = sweepHumanTimeline(humanRig, humanSim, humanColliders, 36);
+  const hm = $('human-heatmap');
+  if (hm) {
+    hm.replaceChildren();
+    for (const sample of humanSweep.timeline) {
+      const seg = document.createElement('span');
+      seg.dataset.state = sample.status;
+      hm.append(seg);
+    }
+  }
+
   const badge = $('human-status');
   if (badge) {
-    badge.dataset.state = humanSim.blocked ? 'warn' : (humanSim.tight ? 'tight' : 'ok');
-    badge.textContent = humanSim.blocked ? 'Blocked' : (humanSim.tight ? `Tight · ${humanSim.minClearIn} in` : `Clear · ${humanSim.minClearIn} in`);
+    badge.dataset.state = humanSweep.status;
+    badge.textContent = humanSweep.status === 'warn'
+      ? `Clip (${humanSweep.clipFrames} frames · ${humanSweep.minClearIn} in)`
+      : humanSweep.status === 'tight'
+        ? `Tight · ${humanSweep.minClearIn} in`
+        : `Clear · ${humanSweep.minClearIn} in`;
   }
-  if ($('human-metrics')) $('human-metrics').textContent = humanSim.summary;
   if ($('human-play')) $('human-play').textContent = state.humanPlaying ? 'Pause' : 'Play';
   humanLastTime = performance.now();
-  poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+  const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+  renderHumanZones(evalRes, poseInfo);
   if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
 }
 
@@ -599,10 +667,9 @@ function updateHuman(now) {
   }
   humanLastTime = now;
   const poseT = Math.min(1, state.humanT / 0.86);
-  const info = poseHumanAt(humanRig, humanSim, poseT);
-  if ($('human-metrics') && humanSim && info?.stateText) {
-    $('human-metrics').textContent = `${info.stateText} · ${humanSim.summary}`;
-  }
+  const poseInfo = poseHumanAt(humanRig, humanSim, poseT);
+  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+  renderHumanZones(evalRes, poseInfo);
 }
 
 function showStatus(message = '') {
@@ -1396,7 +1463,30 @@ $('human-progress')?.addEventListener('input', (e) => {
   state.humanPlaying = false;
   state.humanT = Number(e.target.value) / 1000;
   if ($('human-play')) $('human-play').textContent = 'Play';
-  if (humanRig && humanSim) poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+  if (humanRig && humanSim) {
+    const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+    const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+    renderHumanZones(evalRes, poseInfo);
+  }
+});
+$('human-hitboxes')?.addEventListener('click', () => {
+  state.humanHitboxes = !state.humanHitboxes;
+  $('human-hitboxes').setAttribute('aria-pressed', String(state.humanHitboxes));
+  if (humanRig) humanRig.setHitboxesVisible(state.humanHitboxes);
+});
+$('human-jump-pinch')?.addEventListener('click', () => {
+  if (!humanSweep || !humanRig || !humanSim) return;
+  state.humanPlaying = false;
+  state.humanT = humanSweep.worstT;
+  if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
+  if ($('human-play')) $('human-play').textContent = 'Play';
+  const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+  renderHumanZones(evalRes, poseInfo);
+});
+for (const btn of all('#human-height button')) btn.addEventListener('click', () => {
+  state.humanHeight = Number(btn.dataset.height);
+  rebuildHuman();
 });
 $('closet-toggle').addEventListener('click', () => {
   state.closetOpen = !state.closetOpen;

@@ -1605,6 +1605,132 @@ html[data-polarity="dark"] .collision-badge[data-state="tight"] {
   border-color: var(--md-sys-color-primary);
 }
 
+.human-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.human-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.human-height button {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.human-pill-btn {
+  appearance: none;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface-variant);
+  padding: 6px 11px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--font-sans);
+  cursor: pointer;
+  min-height: 32px;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.human-pill-btn[aria-pressed="true"] {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+}
+
+.human-heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.human-heatmap span {
+  display: block;
+  height: 100%;
+}
+
+.human-heatmap span[data-state="ok"] {
+  background: #2d6a4f;
+}
+
+.human-heatmap span[data-state="tight"] {
+  background: #b86b27;
+}
+
+.human-heatmap span[data-state="warn"] {
+  background: #c0392b;
+}
+
+.human-zones {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.human-zone-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  font-size: 11px;
+}
+
+.human-zone-pill strong {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.human-zone-pill span {
+  font-weight: 800;
+  color: #2d6a4f;
+}
+
+.human-zone-pill[data-state="tight"] {
+  border-color: rgba(184, 107, 39, 0.45);
+  background: rgba(184, 107, 39, 0.10);
+}
+
+.human-zone-pill[data-state="tight"] span {
+  color: #9b5214;
+}
+
+.human-zone-pill[data-state="warn"] {
+  border-color: rgba(192, 57, 43, 0.45);
+  background: rgba(192, 57, 43, 0.12);
+}
+
+.human-zone-pill[data-state="warn"] span {
+  color: #b03024;
+}
+
+html[data-polarity="dark"] .human-zone-pill span {
+  color: #7eb896;
+}
+
+html[data-polarity="dark"] .human-zone-pill[data-state="tight"] span {
+  color: #f3b57d;
+}
+
+html[data-polarity="dark"] .human-zone-pill[data-state="warn"] span {
+  color: #f59b90;
+}
+
 @media (max-width: 720px) {
   .human-controls {
     padding: 12px;
@@ -1621,6 +1747,9 @@ html[data-polarity="dark"] .collision-badge[data-state="tight"] {
   .human-scenarios button {
     flex-shrink: 0;
     min-height: 44px;
+  }
+  .human-zones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   #human-play {
     --md-filled-tonal-button-container-height: 44px;
