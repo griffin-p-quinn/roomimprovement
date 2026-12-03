@@ -266,6 +266,8 @@ function buildProceduralGeometry(spec) {
           addPart(container, pilW, pilH, pilD, sx * mattW * 0.24, baseH + mattH + pilH * 0.5, -D * 0.5 + headT + pilD * 0.55, warmLinen, unit(0.9));
         }
       }
+      container.userData.mattTopY = baseH + mattH;
+      container.userData.headboardLocalZ = -D * 0.5;
       break;
     }
 
@@ -459,6 +461,8 @@ export function createFreeformFurniture(rawSpec = {}, roomKey = 'bedroom') {
   const inner = buildProceduralGeometry(spec);
   inner.name = '__ff_geometry__';
   group.add(inner);
+  if (Number.isFinite(inner.userData?.mattTopY)) group.userData.mattTopY = inner.userData.mattTopY;
+  if (Number.isFinite(inner.userData?.headboardLocalZ)) group.userData.headboardLocalZ = inner.userData.headboardLocalZ;
   enableShadows(group);
   tagItemMeshes(group);
   const space = getRoomSpace(roomKey);
@@ -508,6 +512,10 @@ export function rebuildFreeformGeometry(group, patch = {}, roomKey = 'bedroom') 
     const inner = buildProceduralGeometry(next);
     inner.name = '__ff_geometry__';
     group.add(inner);
+    if (Number.isFinite(inner.userData?.mattTopY)) group.userData.mattTopY = inner.userData.mattTopY;
+    else delete group.userData.mattTopY;
+    if (Number.isFinite(inner.userData?.headboardLocalZ)) group.userData.headboardLocalZ = inner.userData.headboardLocalZ;
+    else delete group.userData.headboardLocalZ;
   }
   enableShadows(group);
   tagItemMeshes(group);

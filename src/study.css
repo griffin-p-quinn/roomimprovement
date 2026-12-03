@@ -241,34 +241,37 @@ body {
 .workspace {
   max-width: 1620px;
   margin: 0 auto;
-  padding: 20px clamp(16px, 3vw, 44px) 52px;
+  padding: 16px clamp(14px, 2.5vw, 36px) 44px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 356px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
-.workspace.specs-collapsed {
-  grid-template-columns: minmax(0, 1fr);
+.rail-left {
+  min-width: 0;
+  max-width: 100%;
 }
 
-.workspace.specs-collapsed .side {
-  display: none;
-}
-
-.presentation {
-  grid-column: 1 / -1;
+.stage-headline {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.presentation-copy {
+.stage-headline-copy {
   display: grid;
-  gap: 6px;
-  max-width: 72ch;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stage-headline-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .eyebrow-row {
@@ -299,17 +302,17 @@ body {
 #layout-title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(36px, 4.6vw, 56px);
-  line-height: 0.98;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   color: var(--md-sys-color-on-surface);
 }
 
 #description {
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--md-sys-color-on-surface-variant);
-  max-width: 66ch;
+  margin-bottom: 10px;
 }
 
 .is-updating {
@@ -537,6 +540,11 @@ button.glass[aria-pressed="true"] {
   font-weight: 700;
   color: var(--md-sys-color-on-surface);
   z-index: 8;
+  pointer-events: none;
+}
+
+.orbit-tip button {
+  pointer-events: auto;
 }
 
 .tip-hint {
@@ -646,6 +654,34 @@ html[data-polarity="dark"] .product-popover {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--md-sys-color-primary);
+}
+
+.product-top[data-drag-handle] {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.product-popover[data-dragging="true"] {
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34);
+  transition: none;
+}
+
+.product-popover[data-dragging="true"] .product-top[data-drag-handle] {
+  cursor: grabbing;
+}
+
+.product-store-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.popover-grip {
+  opacity: 0.6;
+  letter-spacing: -1px;
+  font-size: 13px;
+  line-height: 1;
 }
 
 .close-product {
@@ -1150,6 +1186,138 @@ md-outlined-card.panel,
   max-width: 100%;
 }
 
+@media (min-width: 1121px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .site-header .header-inner {
+    max-width: none;
+    padding: 6px 16px;
+    min-height: 52px;
+  }
+  .workspace {
+    max-width: none;
+    height: calc(100dvh - 58px);
+    padding: 10px 14px;
+    grid-template-columns: 276px minmax(0, 1fr) 332px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  .workspace.specs-collapsed {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+  .workspace.specs-collapsed .side {
+    display: none;
+  }
+  .rail-left {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .rail-left > md-outlined-card.panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .scenarios-inner,
+  .editor-inner {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+  }
+  .editor-inner {
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+  .ed-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ed-field-wide,
+  .ed-finish-field,
+  .ed-submit-wrap {
+    grid-column: 1 / -1;
+  }
+  .layout-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding-right: 4px;
+    align-content: start;
+  }
+  .layout-button {
+    padding: 7px 8px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+    border-radius: 14px;
+  }
+  .layout-button img,
+  .layout-glyph {
+    width: 44px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .cinema-column,
+  #viewer {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .viewer-inner {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  #layout-title {
+    font-size: clamp(19px, 1.75vw, 24px);
+    line-height: 1.05;
+  }
+  .stage {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 260px;
+  }
+  .human-controls {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .human-scenarios button {
+    padding: 5px 10px;
+    min-height: 30px;
+    font-size: 11.5px;
+  }
+  .human-zone-pill {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .side {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    gap: 10px;
+    padding-right: 2px;
+  }
+  .side .panel-pad {
+    padding: 12px 14px;
+  }
+}
+
 @media (max-width: 1120px) {
   #specs-toggle {
     display: none;
@@ -1157,7 +1325,14 @@ md-outlined-card.panel,
   .workspace {
     grid-template-columns: 1fr;
   }
+  .cinema-column {
+    order: 1;
+  }
+  .rail-left {
+    order: 2;
+  }
   .side {
+    order: 3;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1199,11 +1374,15 @@ md-outlined-card.panel,
     padding: 10px 12px 28px;
     gap: 12px;
   }
-  .presentation {
-    gap: 10px;
+  .popover-grip {
+    display: none;
   }
-  .presentation-copy {
-    gap: 4px;
+  .stage-headline {
+    gap: 8px;
+  }
+  .stage-headline-actions {
+    width: 100%;
+    justify-content: space-between;
   }
   #layout-title {
     font-size: clamp(28px, 7.8vw, 36px);
@@ -1569,6 +1748,12 @@ html[data-polarity="dark"] .collision-badge[data-state="tight"] {
   flex-wrap: wrap;
 }
 
+.human-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .human-title {
   display: grid;
   gap: 2px;
@@ -1659,6 +1844,7 @@ html[data-polarity="dark"] .collision-badge[data-state="tight"] {
 .human-heatmap span {
   display: block;
   height: 100%;
+  cursor: pointer;
 }
 
 .human-heatmap span[data-state="ok"] {

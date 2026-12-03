@@ -54,35 +54,134 @@
   </header>
 
   <main class="workspace" id="workspace">
-    <section class="presentation" aria-labelledby="layout-title">
-      <div class="presentation-copy">
-        <div class="eyebrow-row">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <p id="layout-group" class="group-label">Bed rotated 90°</p>
+    <aside class="rail-left" id="options-rail" aria-label="Room options and catalog">
+      <md-outlined-card id="scenarios-card" class="scenarios panel" aria-label="Room layouts">
+        <div class="scenarios-inner">
+          <div class="scenarios-head">
+            <div class="scenarios-title-row">
+              <h2 id="options-title">Bedroom layouts</h2>
+              <span class="panel-meta" id="options-count"></span>
+            </div>
+            <md-chip-set id="filters" class="filters" aria-label="Filter layouts">
+              <md-filter-chip label="All" data-filter="All" selected></md-filter-chip>
+              <md-filter-chip label="Rearrange" data-filter="Rearrangements"></md-filter-chip>
+              <md-filter-chip label="Dressers" data-filter="Dressers"></md-filter-chip>
+              <md-filter-chip label="Storage" data-filter="Storage"></md-filter-chip>
+            </md-chip-set>
+          </div>
+          <div id="layout-list" class="layout-list"></div>
         </div>
-        <h1 id="layout-title">Between the windows</h1>
-        <p id="description"></p>
-      </div>
-      <md-filled-button id="turn-shortcut" class="turn-shortcut" hidden>
-        <svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d="M4.5 3.2v9.6l8-4.8-8-4.8z"/>
-        </svg>
-        <span>See the bed move</span>
-      </md-filled-button>
-    </section>
+      </md-outlined-card>
+
+      <!-- Freeform Furniture Catalog & Custom Dimension Builder -->
+      <md-outlined-card id="editor-catalog-card" class="panel editor-card" aria-label="Freeform furniture studio" hidden>
+        <div class="editor-inner">
+          <div class="ed-head">
+            <div class="ed-head-copy">
+              <span class="group-label">Freeform studio · Drag gizmo or tap to place</span>
+              <h2>Add furniture &amp; custom dimensions</h2>
+            </div>
+            <div class="seg ed-room-switch" role="group" aria-label="Editable room shell">
+              <button type="button" data-ed-room="bedroom" aria-pressed="true">Bedroom</button>
+              <button type="button" data-ed-room="living" aria-pressed="false">Living room</button>
+              <button type="button" data-ed-room="bath" aria-pressed="false">Bathroom</button>
+            </div>
+          </div>
+
+          <div class="ed-scene-actions">
+            <button type="button" id="ed-load-room" class="human-pill-btn">Reset to room baseline</button>
+            <button type="button" id="ed-clear" class="human-pill-btn">Clear room</button>
+            <button type="button" id="ed-export" class="human-pill-btn">Export JSON</button>
+            <button type="button" id="ed-import" class="human-pill-btn">Import JSON</button>
+            <input type="file" id="ed-import-file" accept=".json,application/json" hidden>
+          </div>
+
+          <form id="ed-add-form" class="ed-add-form">
+            <div class="ed-form-grid">
+              <label class="ed-field ed-field-wide">
+                <span>Label</span>
+                <input id="ed-name" type="text" maxlength="48" placeholder="e.g. Walnut Credenza" required>
+              </label>
+              <label class="ed-field">
+                <span>Style</span>
+                <select id="ed-style">
+                  <option value="dresser">Dresser / Chest</option>
+                  <option value="desk">Desk / Standing Desk</option>
+                  <option value="bed">Bed</option>
+                  <option value="bookshelf">Bookshelf / Cube Unit</option>
+                  <option value="cabinet">Cabinet / TV Console</option>
+                  <option value="over-toilet">Over-Toilet Rack</option>
+                  <option value="table">Table / Nightstand</option>
+                  <option value="chair">Chair / Swivel</option>
+                  <option value="sofa">Sofa / Ottoman</option>
+                  <option value="pc-tower">Gaming PC Tower</option>
+                  <option value="box">Custom Box</option>
+                </select>
+              </label>
+              <label class="ed-field">
+                <span>Width (in)</span>
+                <input id="ed-w" type="number" min="4" max="120" step="0.5" value="36" required>
+              </label>
+              <label class="ed-field">
+                <span>Depth (in)</span>
+                <input id="ed-d" type="number" min="4" max="100" step="0.5" value="18" required>
+              </label>
+              <label class="ed-field">
+                <span>Height (in)</span>
+                <input id="ed-h" type="number" min="2" max="96" step="0.5" value="34" required>
+              </label>
+              <label class="ed-field">
+                <span>Off floor (in)</span>
+                <input id="ed-elev" type="number" min="0" max="84" step="0.5" value="0">
+              </label>
+              <div class="ed-field ed-finish-field">
+                <span>Finish</span>
+                <div class="ed-finish-row">
+                  <div id="ed-swatches" class="ed-swatches" role="group" aria-label="Finish presets"></div>
+                  <input id="ed-color" type="color" value="#6a4932" aria-label="Custom finish color">
+                </div>
+              </div>
+              <div class="ed-submit-wrap">
+                <md-filled-button id="ed-add-btn" type="submit">Add to room</md-filled-button>
+              </div>
+            </div>
+          </form>
+
+          <div class="ed-catalog-wrap">
+            <span class="group-label">One-click catalog presets</span>
+            <div id="ed-catalog-grid" class="ed-catalog-grid"></div>
+          </div>
+        </div>
+      </md-outlined-card>
+    </aside>
 
     <div class="cinema-column">
       <md-outlined-card id="viewer" class="viewer panel" aria-labelledby="layout-title">
         <div class="viewer-inner">
-          <div class="viewer-heading">
-            <div class="viewer-title-wrap">
-              <span class="live-beacon" aria-hidden="true"></span>
-              <strong id="viewer-label">Room view</strong>
+          <div class="stage-headline">
+            <div class="stage-headline-copy">
+              <div class="eyebrow-row">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <p id="layout-group" class="group-label">Bed rotated 90°</p>
+              </div>
+              <h1 id="layout-title">Between the windows</h1>
             </div>
-            <div class="seg main-tabs" role="group" aria-label="View type">
-              <button type="button" data-tab="3d" aria-pressed="true">3D</button>
-              <button type="button" data-tab="plan" aria-pressed="false">Floor plan</button>
-              <button type="button" data-tab="renders" aria-pressed="false">Renders</button>
+            <div class="stage-headline-actions">
+              <md-filled-button id="turn-shortcut" class="turn-shortcut" hidden>
+                <svg slot="icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M4.5 3.2v9.6l8-4.8-8-4.8z"/>
+                </svg>
+                <span>See the bed move</span>
+              </md-filled-button>
+              <div class="viewer-title-wrap">
+                <span class="live-beacon" aria-hidden="true"></span>
+                <strong id="viewer-label">Room view</strong>
+              </div>
+              <div class="seg main-tabs" role="group" aria-label="View type">
+                <button type="button" data-tab="3d" aria-pressed="true">3D</button>
+                <button type="button" data-tab="plan" aria-pressed="false">Floor plan</button>
+                <button type="button" data-tab="renders" aria-pressed="false">Renders</button>
+              </div>
             </div>
           </div>
 
@@ -97,11 +196,11 @@
                 <button type="button" data-mode="points" aria-pressed="false">Points</button>
               </div>
               <div class="stage-actions">
-                <button type="button" id="closet-toggle" class="glass closet-toggle" aria-pressed="true">Close closet</button>
-                <button type="button" id="cutaway" class="glass" aria-pressed="true">Cutaway</button>
-                <button type="button" id="bounds-toggle" class="glass" aria-pressed="false">Bounds</button>
-                <button type="button" id="human-toggle" class="glass" aria-pressed="false">Human</button>
-                <button type="button" id="fullscreen" class="glass">Full screen</button>
+                <button type="button" id="closet-toggle" class="glass closet-toggle" aria-pressed="true" title="Toggle estimated bifold closet door open or closed">Closet: Open</button>
+                <button type="button" id="cutaway" class="glass" aria-pressed="true" title="Auto-hide room walls facing the camera">Cutaway</button>
+                <button type="button" id="bounds-toggle" class="glass" aria-pressed="false" title="Show 3D bounding-box footprints and closet reserve">Bounds</button>
+                <button type="button" id="human-toggle" class="glass" aria-pressed="false" title="Simulate 3D walking clearance and bed/desk ergonomics">Human</button>
+                <button type="button" id="fullscreen" class="glass" title="Expand 3D stage full screen">Full screen</button>
               </div>
             </div>
 
@@ -174,10 +273,13 @@
           <div id="human-panel" class="human-controls" hidden>
             <div class="human-head">
               <div class="human-title">
-                <span class="group-label">BVH Ergonomics Monitor · Multi-Segment 3D Hitboxes</span>
+                <span class="group-label">Walking Clearance Simulator</span>
                 <strong id="human-metrics">Building triangle BVH colliders…</strong>
               </div>
-              <span id="human-status" class="collision-badge" data-state="ok">Checking…</span>
+              <div class="human-head-actions">
+                <span id="human-status" class="collision-badge" data-state="ok">Checking…</span>
+                <button type="button" id="human-close" class="close-product" aria-label="Close walking simulator">×</button>
+              </div>
             </div>
             <div class="human-bar">
               <div id="human-scenarios" class="human-scenarios" role="group" aria-label="Ergonomic simulation routes"></div>
@@ -202,106 +304,6 @@
               <input id="human-progress" type="range" min="0" max="1000" value="0" aria-label="Human ergonomics simulation timeline">
             </div>
             <div id="human-zones" class="human-zones" aria-label="Per-segment clearance telemetry"></div>
-          </div>
-        </div>
-      </md-outlined-card>
-
-      <!-- Bottom Spacious Filmstrip of Room Layouts -->
-      <md-outlined-card id="scenarios-card" class="scenarios panel" aria-label="Room layouts">
-        <div class="scenarios-inner">
-          <div class="scenarios-head">
-            <div class="scenarios-title-row">
-              <h2 id="options-title">Bedroom layouts</h2>
-              <span class="panel-meta" id="options-count"></span>
-            </div>
-            <md-chip-set id="filters" class="filters" aria-label="Filter layouts">
-              <md-filter-chip label="All" data-filter="All" selected></md-filter-chip>
-              <md-filter-chip label="Rearrange" data-filter="Rearrangements"></md-filter-chip>
-              <md-filter-chip label="Dressers" data-filter="Dressers"></md-filter-chip>
-              <md-filter-chip label="Storage" data-filter="Storage"></md-filter-chip>
-            </md-chip-set>
-          </div>
-          <div id="layout-list" class="layout-list"></div>
-        </div>
-      </md-outlined-card>
-
-      <!-- Freeform Furniture Catalog & Custom Dimension Builder -->
-      <md-outlined-card id="editor-catalog-card" class="panel editor-card" aria-label="Freeform furniture studio" hidden>
-        <div class="editor-inner">
-          <div class="ed-head">
-            <div class="ed-head-copy">
-              <span class="group-label">Freeform studio · Drag gizmo or tap to place</span>
-              <h2>Add furniture &amp; custom dimensions</h2>
-            </div>
-            <div class="seg ed-room-switch" role="group" aria-label="Editable room shell">
-              <button type="button" data-ed-room="bedroom" aria-pressed="true">Bedroom</button>
-              <button type="button" data-ed-room="living" aria-pressed="false">Living room</button>
-              <button type="button" data-ed-room="bath" aria-pressed="false">Bathroom</button>
-            </div>
-          </div>
-
-          <div class="ed-scene-actions">
-            <button type="button" id="ed-load-room" class="human-pill-btn">Load current room</button>
-            <button type="button" id="ed-clear" class="human-pill-btn">Clear room</button>
-            <button type="button" id="ed-export" class="human-pill-btn">Export JSON</button>
-            <button type="button" id="ed-import" class="human-pill-btn">Import JSON</button>
-            <input type="file" id="ed-import-file" accept=".json,application/json" hidden>
-          </div>
-
-          <form id="ed-add-form" class="ed-add-form">
-            <div class="ed-form-grid">
-              <label class="ed-field ed-field-wide">
-                <span>Label</span>
-                <input id="ed-name" type="text" maxlength="48" placeholder="e.g. Walnut Credenza" required>
-              </label>
-              <label class="ed-field">
-                <span>Style</span>
-                <select id="ed-style">
-                  <option value="dresser">Dresser / Chest</option>
-                  <option value="desk">Desk / Standing Desk</option>
-                  <option value="bed">Bed</option>
-                  <option value="bookshelf">Bookshelf / Cube Unit</option>
-                  <option value="cabinet">Cabinet / TV Console</option>
-                  <option value="over-toilet">Over-Toilet Rack</option>
-                  <option value="table">Table / Nightstand</option>
-                  <option value="chair">Chair / Swivel</option>
-                  <option value="sofa">Sofa / Ottoman</option>
-                  <option value="pc-tower">Gaming PC Tower</option>
-                  <option value="box">Custom Box</option>
-                </select>
-              </label>
-              <label class="ed-field">
-                <span>Width (in)</span>
-                <input id="ed-w" type="number" min="4" max="120" step="0.5" value="36" required>
-              </label>
-              <label class="ed-field">
-                <span>Depth (in)</span>
-                <input id="ed-d" type="number" min="4" max="100" step="0.5" value="18" required>
-              </label>
-              <label class="ed-field">
-                <span>Height (in)</span>
-                <input id="ed-h" type="number" min="2" max="96" step="0.5" value="34" required>
-              </label>
-              <label class="ed-field">
-                <span>Off floor (in)</span>
-                <input id="ed-elev" type="number" min="0" max="84" step="0.5" value="0">
-              </label>
-              <div class="ed-field ed-finish-field">
-                <span>Finish</span>
-                <div class="ed-finish-row">
-                  <div id="ed-swatches" class="ed-swatches" role="group" aria-label="Finish presets"></div>
-                  <input id="ed-color" type="color" value="#6a4932" aria-label="Custom finish color">
-                </div>
-              </div>
-              <div class="ed-submit-wrap">
-                <md-filled-button id="ed-add-btn" type="submit">Add to room</md-filled-button>
-              </div>
-            </div>
-          </form>
-
-          <div class="ed-catalog-wrap">
-            <span class="group-label">One-click catalog presets</span>
-            <div id="ed-catalog-grid" class="ed-catalog-grid"></div>
           </div>
         </div>
       </md-outlined-card>
@@ -389,6 +391,7 @@
             <h2 id="details-title">Clearances</h2>
             <span id="collision-badge" class="collision-badge">Checking…</span>
           </div>
+          <p id="description"></p>
           <dl id="stats"></dl>
           <p id="fit-note" class="fit-note"></p>
         </div>
@@ -423,10 +426,10 @@
   </main>
 
   <div id="product-scrim" class="product-scrim" hidden></div>
-  <section id="product-popover" class="product-popover" aria-labelledby="product-title" role="dialog" aria-modal="true" hidden>
+  <section id="product-popover" class="product-popover" aria-labelledby="product-title" role="dialog" aria-modal="false" hidden>
     <div class="sheet-handle" id="sheet-handle" aria-hidden="true"><span></span></div>
-    <div class="product-top">
-      <span id="product-store"></span>
+    <div class="product-top" data-drag-handle title="Drag popup anywhere">
+      <span class="product-store-wrap"><span class="popover-grip" aria-hidden="true">⋮⋮</span><span id="product-store"></span></span>
       <button type="button" id="close-product" class="close-product" aria-label="Close product details">×</button>
     </div>
     <h2 id="product-title"></h2>

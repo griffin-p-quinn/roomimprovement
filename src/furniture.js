@@ -1272,7 +1272,6 @@ function angle(layout, name) {
 }
 
 function identity(layout, name) {
-  if (name === 'Bed' && layout.key === 'storage-bed') return 'Lift-up bed';
   if (name === 'Desk & monitors' && layout.key === 'desk-in-back') return 'Compact desk';
   return name;
 }

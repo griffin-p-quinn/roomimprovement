@@ -61,6 +61,9 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
+  assert.equal(products.bed, undefined, 'Should never recommend buying a redundant storage bedframe');
+  const turnBed = layouts.find((l) => l.key === 'storage-bed');
+  assert.ok(turnBed.shopping.some((s) => s.id === 'bins'), 'Repurposed Turn bed option must use under-bed bins');
   assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 17);
   for (const p of layouts) {
     if (p.room === 'bedroom') {
@@ -202,6 +205,35 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   assert.ok(winSqueeze.shimmyPct >= 50, `Expected high shimmyPct for Squeeze foot-of-bed path, got ${winSqueeze.shimmyPct}`);
   const winSqueezeSweep = sweepHumanTimeline(rig, winSqueeze, winColsClosed, 36);
   assert.equal(winSqueezeSweep.clipFrames, 0, `window-bed Squeeze clips: ${winSqueezeSweep.worstZone} vs ${winSqueezeSweep.worstObstacle}`);
+
+  // Verify pelvis-pivoted bed mount never plunges feet below floor and Freeform headboard detection works at 0° & 180°
+  const curOpt = layouts.find((l) => l.key === 'current');
+  const curRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk & monitors'));
+  curRoot.add(makeStandingDesk(), makeGamingPC());
+  curRoot.children.forEach(placePivot);
+  applyBedroomLayout(curRoot, curOpt);
+  const bedSim = planHumanSimulation('bedroom', curOpt, 'entry-to-bed', curRoot, true, 'normal');
+  for (let i = 42; i <= 60; i++) {
+    poseHumanAt(rig, bedSim, i / 60);
+    rig.root.updateMatrixWorld(true);
+    const shinMinY = Math.min(new Box3().setFromObject(rig.leftShin).min.y, new Box3().setFromObject(rig.rightShin).min.y);
+    assert.ok(shinMinY >= -0.02, `Expected floor-pinned bed sit/swing shin minY >= -0.02m, got ${shinMinY.toFixed(3)}m`);
+  }
+
+  const livOpt = layouts.find((l) => l.key === 'living-seating');
+  const liv = livingObjects('living-seating');
+  const livCols = buildSceneColliders('living', liv.root, { closetOpen: true }, liv.root);
+  const livSim = planHumanSimulation('living', livOpt, 'living-lounge', liv.root, true, 'normal');
+  assert.ok(!livSim.blocked && livSim.mode === 'walk-to-sit', 'Expected passable Living room sofa path');
+  const livSweep = sweepHumanTimeline(rig, livSim, livCols, 36);
+  assert.equal(livSweep.clipFrames, 0, `Living room sofa clips: ${livSweep.worstZone} vs ${livSweep.worstObstacle}`);
+
+  for (const [yawDeg, expectedDirZ] of [[0, 1], [180, -1]]) {
+    const ffRoot = new Group();
+    ffRoot.add(createFreeformFurniture({ name: 'Queen Bed', style: 'bed', widthIn: 62, depthIn: 82, heightIn: 40, x: 2.0, z: 1.5, yawDeg }, 'bedroom'));
+    const ffSim = planHumanSimulation('bedroom', { key: 'freeform', room: 'bedroom', turn: false, parts: [] }, 'entry-to-bed', ffRoot, true, 'normal');
+    assert.equal(ffSim.endPose.dir.z, expectedDirZ, `Freeform bed yaw=${yawDeg} expected dir.z=${expectedDirZ}`);
+  }
 });
 
 test('freeform editor creates accurate custom-dimension furniture, detects overlaps, and round-trips JSON', async () => {

@@ -374,6 +374,85 @@ function smoothPath(pts) {
   return out;
 }
 
+function measureBedGeometry(bedObj, bb, option) {
+  bedObj.updateMatrixWorld(true);
+  const cx = (bb.min.x + bb.max.x) / 2;
+  const cz = (bb.min.z + bb.max.z) / 2;
+  const bw = bb.max.x - bb.min.x;
+  const bd = bb.max.z - bb.min.z;
+  const bedArea = Math.max(0.01, bw * bd);
+
+  let mattTop = Number.isFinite(bedObj.userData?.mattTopY)
+    ? bb.min.y + bedObj.userData.mattTopY
+    : null;
+
+  if (!Number.isFinite(mattTop)) {
+    let bestY = -Infinity;
+    const cBox = new THREE.Box3();
+    bedObj.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      cBox.setFromObject(o);
+      const area = Math.max(0, cBox.max.x - cBox.min.x) * Math.max(0, cBox.max.z - cBox.min.z);
+      const relTop = cBox.max.y - bb.min.y;
+      if (area >= bedArea * 0.28 && relTop >= 14 * INCH && relTop <= 30 * INCH) {
+        bestY = Math.max(bestY, cBox.max.y);
+      }
+    });
+    mattTop = Number.isFinite(bestY) && bestY > -Infinity
+      ? THREE.MathUtils.clamp(bestY, bb.min.y + 20 * INCH, bb.min.y + 29 * INCH)
+      : bb.min.y + 25.0 * INCH;
+  }
+
+  let hx = null;
+  let hz = null;
+  if (Number.isFinite(bedObj.userData?.headboardLocalZ)) {
+    const hb = new THREE.Vector3(0, 0, bedObj.userData.headboardLocalZ);
+    bedObj.localToWorld(hb);
+    hx = hb.x;
+    hz = hb.z;
+  } else {
+    const v = new THREE.Vector3();
+    for (const threshIn of [4.5, 1.2]) {
+      let sx = 0, sz = 0, cnt = 0;
+      bedObj.traverse((o) => {
+        const pos = o.isMesh && o.geometry?.getAttribute?.('position');
+        if (!pos) return;
+        const step = Math.max(1, Math.floor(pos.count / 900));
+        for (let i = 0; i < pos.count; i += step) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          if (v.y > mattTop + threshIn * INCH) {
+            sx += v.x;
+            sz += v.z;
+            cnt++;
+          }
+        }
+      });
+      if (cnt >= 4) {
+        hx = sx / cnt;
+        hz = sz / cnt;
+        break;
+      }
+    }
+  }
+
+  let dirX = 0, dirZ = 1;
+  let headCrownX = cx, headCrownZ = cz;
+  if (bw > bd) {
+    const headAtMaxX = hx !== null ? hx >= cx : true;
+    dirX = headAtMaxX ? -1 : 1;
+    dirZ = 0;
+    headCrownX = headAtMaxX ? bb.max.x - 11.5 * INCH : bb.min.x + 11.5 * INCH;
+    headCrownZ = cz;
+  } else {
+    const headAtMinZ = hz !== null ? hz <= cz : option?.key === 'window-bed';
+    dirX = 0;
+    dirZ = headAtMinZ ? 1 : -1;
+    headCrownX = cx;
+    headCrownZ = headAtMinZ ? bb.min.z + 11.5 * INCH : bb.max.z - 11.5 * INCH;
+  }
+  return { cx, cz, bw, bd, mattTop, headCrownX, headCrownZ, dirX, dirZ };
+}
+
 function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt = doorway, shimmyMode = 'normal') {
   const cfg = SHIMMY_MODES[shimmyMode] || SHIMMY_MODES.normal;
   const bedObj = sceneRoot.getObjectByName('Bed') || sceneRoot.children.find((c) => c.userData?.spec?.style === 'bed' || /\bbed\b/i.test(c.name));
@@ -383,51 +462,33 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
   let bedTarget = null;
   if (bedObj) {
     const bb = new THREE.Box3().setFromObject(bedObj);
-    const cx = (bb.min.x + bb.max.x) / 2;
-    const cz = (bb.min.z + bb.max.z) / 2;
-    const bw = bb.max.x - bb.min.x;
-    const bd = bb.max.z - bb.min.z;
-    const mattTop = bb.min.y + 23.5 * INCH;
-    let headCrownX = cx, headCrownZ = cz, dirX = 0, dirZ = 1;
-    if (bw > bd) {
-      dirX = -1;
-      dirZ = 0;
-      headCrownX = bb.max.x - 11.5 * INCH;
-      headCrownZ = cz;
-    } else if (option.key === 'window-bed') {
-      dirX = 0;
-      dirZ = 1;
-      headCrownX = cx;
-      headCrownZ = bb.min.z + 11.5 * INCH;
-    } else {
-      dirX = 0;
-      dirZ = -1;
-      headCrownX = cx;
-      headCrownZ = bb.max.z - 11.5 * INCH;
-    }
+    const { cx, cz, bw, bd, mattTop, headCrownX, headCrownZ, dirX, dirZ } = measureBedGeometry(bedObj, bb, option);
 
     const offset = 13.5 * INCH;
     const clampZ = THREE.MathUtils.clamp(doorway.z, bb.min.z + 18 * INCH, bb.max.z - 22 * INCH);
+    const footX = dirX < 0 ? bb.min.x : bb.max.x;
+    const footEdgeX = dirX < 0 ? bb.min.x + 9 * INCH : bb.max.x - 9 * INCH;
+    const footSignX = dirX < 0 ? -1 : 1;
     const candidates = bw > bd
       ? [
-          { x: bb.min.x - offset, z: clampZ, edgeX: bb.min.x + 9 * INCH, edgeZ: clampZ },
-          { x: cx - bw * 0.08, z: bb.min.z - offset, edgeZ: bb.min.z + 9 * INCH, edgeX: cx - bw * 0.08 },
-          { x: cx - bw * 0.16, z: bb.min.z - offset, edgeZ: bb.min.z + 9 * INCH, edgeX: cx - bw * 0.16 },
-          { x: cx, z: bb.max.z + offset, edgeZ: bb.max.z - 9 * INCH, edgeX: cx },
-          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 9 * INCH, edgeZ: cz },
+          { x: cx - bw * 0.06, z: bb.min.z - offset, edgeZ: bb.min.z + 9 * INCH, edgeX: cx - bw * 0.06, side: true },
+          { x: cx - bw * 0.14, z: bb.min.z - offset, edgeZ: bb.min.z + 9 * INCH, edgeX: cx - bw * 0.14, side: true },
+          { x: cx, z: bb.max.z + offset, edgeZ: bb.max.z - 9 * INCH, edgeX: cx, side: true },
+          { x: footX + footSignX * offset, z: clampZ, edgeX: footEdgeX, edgeZ: clampZ, side: false },
+          { x: footX + footSignX * offset, z: cz, edgeX: footEdgeX, edgeZ: cz, side: false },
         ]
       : [
-          { x: bb.min.x - offset, z: clampZ, edgeX: bb.min.x + 9 * INCH, edgeZ: clampZ },
-          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 9 * INCH, edgeZ: cz },
-          { x: bb.max.x + offset, z: cz, edgeX: bb.max.x - 9 * INCH, edgeZ: cz },
-          { x: cx, z: option.key === 'window-bed' ? bb.max.z + offset : bb.min.z - offset, edgeX: cx, edgeZ: option.key === 'window-bed' ? bb.max.z - 10 * INCH : bb.min.z + 10 * INCH },
+          { x: bb.min.x - offset, z: clampZ, edgeX: bb.min.x + 9 * INCH, edgeZ: clampZ, side: true },
+          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 9 * INCH, edgeZ: cz, side: true },
+          { x: bb.max.x + offset, z: cz, edgeX: bb.max.x - 9 * INCH, edgeZ: cz, side: true },
+          { x: cx, z: dirZ > 0 ? bb.max.z + offset : bb.min.z - offset, edgeX: cx, edgeZ: dirZ > 0 ? bb.max.z - 10 * INCH : bb.min.z + 10 * INCH, side: false },
         ];
     let bestCand = candidates[0], bestScore = -999;
     for (const c of candidates) {
       const localClr = clearanceAt(c.x, c.z, poly, obstacles);
       if (localClr < 2.0) continue;
       const route = findPath(fromPt, { x: c.x, z: c.z }, poly, obstacles, doorway, shimmyMode);
-      const score = (route.blocked ? -500 : 100) + route.minClearIn * 2 + localClr;
+      const score = (route.blocked ? -500 : 100) + (c.side ? 40 : 0) + route.minClearIn * 2 + localClr;
       if (score > bestScore) { bestScore = score; bestCand = c; }
     }
     const standYaw = Math.atan2(bestCand.x - bestCand.edgeX, bestCand.z - bestCand.edgeZ);
@@ -452,7 +513,9 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
     const cz = (cb.min.z + cb.max.z) / 2;
     const dx = db ? (db.min.x + db.max.x) / 2 - cx : 0;
     const dz = db ? (db.min.z + db.max.z) / 2 - cz : -1;
-    const sitYaw = Math.atan2(dx, dz);
+    const sitYaw = Math.abs(dx) >= Math.abs(dz)
+      ? (dx >= 0 ? Math.PI / 2 : -Math.PI / 2)
+      : (dz >= 0 ? 0 : Math.PI);
     const spots = [];
     for (const pad of (shimmyMode === 'max' ? [10.5 * INCH, 7.2 * INCH, 4.5 * INCH] : [10.5 * INCH, 7.2 * INCH])) {
       spots.push(
@@ -473,26 +536,30 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
       const score = (route.blocked ? -500 : 100) + clr;
       if (score > bestClr) { bestClr = score; bestSpot = s; }
     }
-    // Pull seat 5.8 in back so seated knees & forearms clear the desk edge & legs cleanly,
-    // keeping axial pullback away from desk edge when angled against a room corner wall.
-    const seatBackOffset = 5.8 * INCH;
+    // Keep pelvis forward of chair backrest while keeping seated knees clear of desk front edge
+    const seatBackOffset = 4.2 * INCH;
     let seatX = cx - Math.sin(sitYaw) * seatBackOffset;
     let seatZ = cz - Math.cos(sitYaw) * seatBackOffset;
-    if (distToPolyEdge(seatX, seatZ, poly) < 9.2 * INCH) {
-      const pullX = Math.abs(dx) >= Math.abs(dz) ? -Math.sign(dx) * 4.5 * INCH : 0;
-      const pullZ = Math.abs(dz) > Math.abs(dx) ? -Math.sign(dz) * 4.5 * INCH : 0;
-      if (distToPolyEdge(cx + pullX, cz + pullZ, poly) >= 9.2 * INCH) {
-        seatX = cx + pullX;
-        seatZ = cz + pullZ;
-      } else {
-        seatX = cx;
-        seatZ = cz;
+    if (distToPolyEdge(seatX, seatZ, poly) < 11.1 * INCH) {
+      // Nudge inward away from nearby perimeter wall so seated shoulders & legs never touch drywall
+      const step = 0.6 * INCH;
+      for (const [ox, oz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        for (let m = 1; m <= 6; m++) {
+          const tx = seatX + ox * step * m;
+          const tz = seatZ + oz * step * m;
+          if (distToPolyEdge(tx, tz, poly) >= 11.1 * INCH) {
+            seatX = tx;
+            seatZ = tz;
+            break;
+          }
+        }
+        if (distToPolyEdge(seatX, seatZ, poly) >= 11.1 * INCH) break;
       }
     }
     chairTarget = {
       approach: bestSpot,
       seat: { x: seatX, z: seatZ },
-      seatY: cb.min.y + 20.5 * INCH,
+      seatY: cb.min.y + 19.5 * INCH,
       sitYaw,
     };
   }
@@ -580,11 +647,11 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
 
   if (room === 'living') {
     const obs = collectObstacles('living', sceneRoot, closetOpen, floorY, modeKey);
-    const pGoal = scanPlace(0.65, -1.35, living.floorZ);
+    const pGoal = scanPlace(-0.38, -1.95, living.floorZ);
     const seg = findPath(doorway, { x: pGoal[0], z: pGoal[2] }, poly, obs, doorway, modeKey);
     const smoothed = smoothPath(seg.points);
     const { shimmyPct, shimmyLabel } = computeShimmyMeta(smoothed, room, modeKey);
-    const pSeat = scanPlace(0.65, -1.06, living.floorZ);
+    const pSeat = scanPlace(-0.15, -1.25, living.floorZ);
     return {
       room,
       scenarioId: chosen.id,
@@ -601,7 +668,7 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
       samples: smoothed,
       mode: seg.blocked ? 'walk' : 'walk-to-sit',
       startPose: { type: 'stand', x: doorway.x, z: doorway.z, yaw: doorway.yaw },
-      endPose: { type: 'sit', x: pSeat[0], z: pSeat[2], yaw: Math.PI, seatY: floorY + 0.45 },
+      endPose: { type: 'sit', x: pSeat[0], z: pSeat[2], yaw: -Math.PI / 2, seatY: floorY + 0.46 },
       summary: `Path ${seg.minClearIn.toFixed(1)} in`,
     };
   }
@@ -1408,15 +1475,15 @@ function resetLimbs(rig) {
   rig.rightForearm.rotation.set(-0.14, 0, 0);
 }
 
-function applyWalkPose(rig, phase, shimmyBlend = 0, sideYaw = 1.48, squeeze = false) {
+function applyWalkPose(rig, phase, shimmyBlend = 0, sideYaw = 1.48, squeeze = false, strideScale = 1) {
   resetLimbs(rig);
   const s = rig.scale || 1;
-  const sn = Math.sin(phase);
-  const cs = Math.cos(phase);
+  const sn = Math.sin(phase) * strideScale;
+  const cs = Math.cos(phase) * strideScale;
   const b = THREE.MathUtils.clamp(shimmyBlend, 0, 1);
 
   if (b <= 0.02) {
-    rig.pelvis.position.y = (0.95 + Math.abs(cs) * 0.012) * s;
+    rig.pelvis.position.y = (0.962 + Math.abs(cs) * 0.012) * s;
     rig.leftLeg.rotation.x = sn * 0.25;
     rig.rightLeg.rotation.x = -sn * 0.25;
     rig.leftShin.rotation.x = Math.max(0, -cs * 0.26);
@@ -1432,7 +1499,7 @@ function applyWalkPose(rig, phase, shimmyBlend = 0, sideYaw = 1.48, squeeze = fa
   const yawSign = sideYaw >= 0 ? 1 : -1;
   rig.body.rotation.y = sideYaw * b;
   rig.head.rotation.y = -sideYaw * b * 0.65;
-  rig.pelvis.position.y = (0.945 + Math.abs(cs) * 0.011) * s;
+  rig.pelvis.position.y = (0.958 + Math.abs(cs) * 0.011) * s;
 
   const fwdAmp = 0.25 * (1 - b);
   const latStepA = Math.max(0, sn * yawSign) * 0.16 * b;
@@ -1441,8 +1508,8 @@ function applyWalkPose(rig, phase, shimmyBlend = 0, sideYaw = 1.48, squeeze = fa
   rig.rightLeg.rotation.x = -sn * fwdAmp;
   rig.leftLeg.rotation.z = -latStepA;
   rig.rightLeg.rotation.z = latStepB;
-  rig.leftShin.rotation.x = THREE.MathUtils.lerp(Math.max(0, -cs * 0.26), 0.10 + Math.abs(sn) * 0.06, b);
-  rig.rightShin.rotation.x = THREE.MathUtils.lerp(Math.max(0, cs * 0.26), 0.10 + Math.abs(sn) * 0.06, b);
+  rig.leftShin.rotation.x = THREE.MathUtils.lerp(Math.max(0, -cs * 0.26), (0.10 + Math.abs(sn) * 0.06) * strideScale, b);
+  rig.rightShin.rotation.x = THREE.MathUtils.lerp(Math.max(0, cs * 0.26), (0.10 + Math.abs(sn) * 0.06) * strideScale, b);
 
   // Keep arms pinned vertically flush along hips/thighs so elbows & hands never poke out into narrow corridor walls
   rig.leftArm.rotation.x = THREE.MathUtils.lerp(-sn * 0.20, 0.0, b);
@@ -1462,23 +1529,110 @@ function applyWalkPose(rig, phase, shimmyBlend = 0, sideYaw = 1.48, squeeze = fa
   }
 }
 
-function applySitPose(rig, seatY, floorY, sitT) {
+function applySitPose(rig, seatSurfaceY, floorY, sitT, armStyle = 'desk') {
   resetLimbs(rig);
   const s = rig.scale || 1;
-  const k = THREE.MathUtils.smoothstep(sitT, 0, 1);
-  const targetPelvisH = Math.max(0.44 * s, seatY - floorY);
-  rig.pelvis.position.y = THREE.MathUtils.lerp(0.95 * s, targetPelvisH, k);
-  rig.leftLeg.rotation.x = -1.48 * k;
-  rig.rightLeg.rotation.x = -1.48 * k;
-  rig.leftShin.rotation.x = 1.48 * k;
-  rig.rightShin.rotation.x = 1.48 * k;
-  rig.torso.rotation.x = 0.04 * k;
-  rig.leftArm.rotation.x = -0.12 * k;
-  rig.rightArm.rotation.x = -0.12 * k;
+  const k = THREE.MathUtils.smoothstep(THREE.MathUtils.clamp(sitT, 0, 1), 0, 1);
+  const targetPelvisH = Math.max(0.47 * s, (seatSurfaceY - floorY) + 2.8 * INCH * s);
+  const pelvisY = THREE.MathUtils.lerp(0.955 * s, targetPelvisH, k);
+  const cosHip = THREE.MathUtils.clamp((pelvisY / s - 0.512) / 0.438, -0.15, 1);
+  const hipFlex = Math.acos(cosHip);
+  rig.pelvis.position.y = pelvisY;
+  rig.leftLeg.rotation.x = -hipFlex;
+  rig.rightLeg.rotation.x = -hipFlex;
+  rig.leftShin.rotation.x = Math.min(hipFlex, 1.48);
+  rig.rightShin.rotation.x = Math.min(hipFlex, 1.48);
   rig.leftArm.rotation.z = -0.05;
   rig.rightArm.rotation.z = 0.05;
-  rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.62, k);
-  rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.62, k);
+  if (armStyle === 'bed') {
+    rig.torso.rotation.x = 0.06 * k;
+    rig.leftArm.rotation.x = 0.08 * k;
+    rig.rightArm.rotation.x = 0.08 * k;
+    rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -0.26, k);
+    rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -0.26, k);
+  } else if (armStyle === 'sofa') {
+    rig.torso.rotation.x = -0.08 * k;
+    rig.leftArm.rotation.x = -0.28 * k;
+    rig.rightArm.rotation.x = -0.28 * k;
+    rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -0.95, k);
+    rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -0.95, k);
+  } else {
+    rig.torso.rotation.x = 0.04 * k;
+    rig.leftArm.rotation.x = -0.12 * k;
+    rig.rightArm.rotation.x = -0.12 * k;
+    rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.55, k);
+    rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.55, k);
+  }
+}
+
+/** Smooth 4-phase pelvis-pivoted bed mount (mountU 0..1) and exact reverse bed exit. */
+function applyBedTransitionPose(rig, b, floorY, approachPt, walkEndYaw, mountU) {
+  const s = rig.scale || 1;
+  const u = THREE.MathUtils.clamp(mountU, 0, 1);
+  const seatPelvisY = Math.max(0.47 * s, (b.mattTop - floorY) + 2.8 * INCH * s);
+  const liePelvisY = Math.max(0.48 * s, (b.mattTop - floorY) + 3.6 * INCH * s);
+  const liePelvisX = b.headCrown.x + b.dir.x * (0.83 * s);
+  const liePelvisZ = b.headCrown.z + b.dir.z * (0.83 * s);
+  let curX = approachPt.x;
+  let curZ = approachPt.z;
+  let curYaw = b.standYaw;
+  let stateText = 'At bedside';
+
+  if (u < 0.16) {
+    resetLimbs(rig);
+    const k = THREE.MathUtils.smoothstep(u / 0.16, 0, 1);
+    curYaw = lerpAngle(walkEndYaw, b.standYaw, k);
+    stateText = 'Turning at bedside';
+  } else if (u < 0.44) {
+    const k = THREE.MathUtils.smoothstep((u - 0.16) / 0.28, 0, 1);
+    curX = THREE.MathUtils.lerp(approachPt.x, b.edge.x, k);
+    curZ = THREE.MathUtils.lerp(approachPt.z, b.edge.z, k);
+    curYaw = b.standYaw;
+    applySitPose(rig, b.mattTop, floorY, k, 'bed');
+    stateText = 'Sitting on bed edge';
+  } else if (u < 0.74) {
+    resetLimbs(rig);
+    const k = THREE.MathUtils.smoothstep((u - 0.44) / 0.30, 0, 1);
+    const legLiftL = THREE.MathUtils.smoothstep(k, 0.0, 0.36);
+    const legLiftR = THREE.MathUtils.smoothstep(k, 0.06, 0.42);
+    const scootK = THREE.MathUtils.smoothstep(k, 0.34, 1.0);
+    const turnK = THREE.MathUtils.smoothstep(k, 0.16, 0.92);
+    curX = THREE.MathUtils.lerp(b.edge.x, liePelvisX, scootK);
+    curZ = THREE.MathUtils.lerp(b.edge.z, liePelvisZ, scootK);
+    curYaw = lerpAngle(b.standYaw, b.lieYaw, turnK);
+    rig.pelvis.position.y = seatPelvisY + Math.sin(k * Math.PI) * 2.4 * INCH * s;
+    rig.torso.rotation.x = THREE.MathUtils.lerp(0.06, -0.10, k);
+    rig.leftLeg.rotation.x = THREE.MathUtils.lerp(-1.42, -1.56, legLiftL);
+    rig.leftShin.rotation.x = THREE.MathUtils.lerp(1.38, 0.08, legLiftL);
+    rig.rightLeg.rotation.x = THREE.MathUtils.lerp(-1.42, -1.56, legLiftR);
+    rig.rightShin.rotation.x = THREE.MathUtils.lerp(1.38, 0.08, legLiftR);
+    rig.leftArm.rotation.x = 0.08;
+    rig.rightArm.rotation.x = 0.08;
+    rig.leftForearm.rotation.x = -0.26;
+    rig.rightForearm.rotation.x = -0.26;
+    stateText = 'Swinging legs onto bed';
+  } else {
+    resetLimbs(rig);
+    const k = THREE.MathUtils.smoothstep((u - 0.74) / 0.26, 0, 1);
+    curX = liePelvisX;
+    curZ = liePelvisZ;
+    curYaw = b.lieYaw;
+    rig.pelvis.position.y = THREE.MathUtils.lerp(seatPelvisY, liePelvisY, k);
+    rig.torso.rotation.x = THREE.MathUtils.lerp(-0.10, -Math.PI / 2, k);
+    rig.head.rotation.x = THREE.MathUtils.lerp(0, 0.14, k);
+    rig.leftLeg.rotation.x = -1.56;
+    rig.rightLeg.rotation.x = -1.56;
+    rig.leftShin.rotation.x = THREE.MathUtils.lerp(0.08, 0.04, k);
+    rig.rightShin.rotation.x = THREE.MathUtils.lerp(0.08, 0.04, k);
+    rig.leftArm.rotation.x = THREE.MathUtils.lerp(0.08, 0.02, k);
+    rig.rightArm.rotation.x = THREE.MathUtils.lerp(0.08, 0.02, k);
+    rig.leftArm.rotation.z = THREE.MathUtils.lerp(-0.05, -0.10, k);
+    rig.rightArm.rotation.z = THREE.MathUtils.lerp(0.05, 0.10, k);
+    rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.26, -0.06, k);
+    rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.26, -0.06, k);
+    stateText = 'Reclining on mattress';
+  }
+  return { x: curX, z: curZ, yaw: curYaw, stateText, reclining: u > 0.44 };
 }
 
 function samplePath(pts, t) {
@@ -1527,14 +1681,17 @@ export function poseHumanAt(rig, sim, t) {
     return tightness * THREE.MathUtils.smoothstep(uPhase, 0, 0.06);
   };
 
+  let recliningBed = false;
+
   if (sim.mode === 'walk' || sim.mode === 'bath-stand') {
     const moveT = THREE.MathUtils.clamp(clamped / 0.88, 0, 1);
     const pt = samplePath(pts, moveT);
     curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
     if (clamped < 0.88) {
       const shimmyB = evalShimmy(moveT, pt.clearIn);
+      const stride = 1 - THREE.MathUtils.smoothstep(moveT, 0.90, 1.0);
       const sideYaw = sim.room === 'bath' ? lerpAngle(0, sim.endPose.yaw - curYaw, 1) : corridorSideYaw(curYaw);
-      applyWalkPose(rig, moveT * Math.max(6, pts.length * 0.9), shimmyB, sideYaw, squeeze);
+      applyWalkPose(rig, moveT * Math.max(6, pts.length * 0.9), shimmyB, sideYaw, squeeze, stride);
       stateText = shimmyB > 0.25 ? (squeeze && pt.clearIn < TIGHT_CLEAR_IN ? 'Squeezing sideways' : 'Shimmying sideways') : 'Walking route';
     } else {
       resetLimbs(rig);
@@ -1542,8 +1699,9 @@ export function poseHumanAt(rig, sim, t) {
       if (sim.room === 'bath') {
         curYaw = lerpAngle(pt.yaw, sim.endPose.yaw, settleK);
         if (shimmyAllowed) {
-          rig.body.rotation.y = lerpAngle(0, sim.endPose.yaw - curYaw, 1);
-          rig.head.rotation.y = -rig.body.rotation.y * 0.5;
+          const endSide = lerpAngle(0, sim.endPose.yaw - curYaw, 1);
+          rig.body.rotation.y = endSide;
+          rig.head.rotation.y = THREE.MathUtils.lerp(-endSide * 0.65, -endSide * 0.5, settleK);
           rig.leftArm.rotation.z = 0.03;
           rig.rightArm.rotation.z = -0.03;
           rig.leftForearm.rotation.x = -0.22;
@@ -1564,27 +1722,31 @@ export function poseHumanAt(rig, sim, t) {
       stateText = sim.room === 'bath' ? 'Standing at toilet & shower' : (sim.blocked ? `Blocked by ${sim.pinchItem}` : 'At destination');
     }
   } else if (sim.mode === 'walk-to-sit') {
+    const armStyle = sim.room === 'living' ? 'sofa' : 'desk';
     if (clamped < 0.74) {
       const u = clamped / 0.74;
       const pt = samplePath(pts, u);
       curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
+      const stride = 1 - THREE.MathUtils.smoothstep(u, 0.90, 1.0);
       const shimmyB = evalShimmy(u, pt.clearIn) * ((pts.at(-1)?.clearIn ?? 14) < 9.8 ? 1 : (1 - THREE.MathUtils.smoothstep(u, 0.92, 1)));
-      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), shimmyB, corridorSideYaw(curYaw), squeeze);
+      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), shimmyB, corridorSideYaw(curYaw), squeeze, stride);
       stateText = shimmyB > 0.25 ? (squeeze && pt.clearIn < TIGHT_CLEAR_IN ? 'Squeezing to chair' : 'Shimmying tight gap') : 'Walking to seat';
     } else {
       allowedObstacles.add(sim.room === 'living' ? 'Sectional sofa' : (sim.chairName || 'Desk chair'));
       const u = (clamped - 0.74) / 0.26;
       const endApproach = pts.at(-1);
       const endSeat = sim.endPose;
-      const k = THREE.MathUtils.smoothstep(u, 0, 0.55);
-      curX = THREE.MathUtils.lerp(endApproach.x, endSeat.x, k);
-      curZ = THREE.MathUtils.lerp(endApproach.z, endSeat.z, k);
-      curYaw = lerpAngle(samplePath(pts, 1).yaw, endSeat.yaw, THREE.MathUtils.smoothstep(u, 0, 0.45));
+      const entryYaw = samplePath(pts, 1).yaw;
+      const moveK = THREE.MathUtils.smoothstep(u, 0.0, 0.55);
+      curX = THREE.MathUtils.lerp(endApproach.x, endSeat.x, moveK);
+      curZ = THREE.MathUtils.lerp(endApproach.z, endSeat.z, moveK);
+      curYaw = lerpAngle(entryYaw, endSeat.yaw, THREE.MathUtils.smoothstep(u, 0.16, 0.52));
       curClr = sim.minClearIn;
-      applySitPose(rig, endSeat.seatY, floorY, (u - 0.3) / 0.7);
-      if (shimmyAllowed && endApproach.clearIn < 9.8 && u < 0.38) {
-        const untwist = 1 - THREE.MathUtils.smoothstep(u, 0.0, 0.38);
-        rig.body.rotation.y = corridorSideYaw(curYaw) * untwist;
+      applySitPose(rig, endSeat.seatY, floorY, (u - 0.34) / 0.66, armStyle);
+      if (shimmyAllowed && endApproach.clearIn < 9.8 && u < 0.50) {
+        const untwist = 1 - THREE.MathUtils.smoothstep(u, 0.18, 0.50);
+        const startSide = corridorSideYaw(entryYaw);
+        rig.body.rotation.y = startSide * untwist;
         rig.head.rotation.y = -rig.body.rotation.y * 0.6;
         rig.leftArm.rotation.z = THREE.MathUtils.lerp(-0.05, 0.03, untwist);
         rig.rightArm.rotation.z = THREE.MathUtils.lerp(0.05, -0.03, untwist);
@@ -1596,101 +1758,63 @@ export function poseHumanAt(rig, sim, t) {
       stateText = sim.room === 'living' ? 'Seated on sectional sofa' : 'Seated at standing desk';
     }
   } else if (sim.mode === 'walk-to-bed') {
-    if (clamped < 0.72) {
-      const u = clamped / 0.72;
+    if (clamped < 0.70) {
+      const u = clamped / 0.70;
       const pt = samplePath(pts, u);
       curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
-      const shimmyB = evalShimmy(u, pt.clearIn) * (1 - THREE.MathUtils.smoothstep(u, 0.92, 1));
-      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), shimmyB, corridorSideYaw(curYaw), squeeze);
+      const stride = 1 - THREE.MathUtils.smoothstep(u, 0.90, 1.0);
+      const shimmyB = evalShimmy(u, pt.clearIn) * (1 - THREE.MathUtils.smoothstep(u, 0.90, 1));
+      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), shimmyB, corridorSideYaw(curYaw), squeeze, stride);
       stateText = shimmyB > 0.25 ? 'Shimmying toward bed' : 'Walking to bedside';
-    } else if (clamped < 0.84) {
-      allowedObstacles.add(sim.bedName || 'Bed');
-      const u = (clamped - 0.72) / 0.12;
-      const endApproach = pts.at(-1);
-      const b = sim.endPose;
-      curX = THREE.MathUtils.lerp(endApproach.x, b.edge.x, THREE.MathUtils.smoothstep(u, 0, 1));
-      curZ = THREE.MathUtils.lerp(endApproach.z, b.edge.z, THREE.MathUtils.smoothstep(u, 0, 1));
-      curYaw = lerpAngle(samplePath(pts, 1).yaw, b.standYaw, u);
-      curClr = sim.minClearIn;
-      applySitPose(rig, b.mattTop - 2 * INCH, floorY, u);
-      stateText = 'Sitting on bed edge';
     } else {
       allowedObstacles.add(sim.bedName || 'Bed');
-      const u = THREE.MathUtils.smoothstep((clamped - 0.84) / 0.16, 0, 1);
-      const b = sim.endPose;
-      const sitCenterX = b.headCrown.x + b.dir.x * (0.96 * s);
-      const sitCenterZ = b.headCrown.z + b.dir.z * (0.96 * s);
-      const lieRootX = b.headCrown.x + b.dir.x * (1.72 * s);
-      const lieRootZ = b.headCrown.z + b.dir.z * (1.72 * s);
-      const lieBodyY = Math.max(0.25, b.mattTop - floorY + 5.2 * INCH * s);
-      if (u < 0.42) {
-        const k1 = THREE.MathUtils.smoothstep(u / 0.42, 0, 1);
-        curX = THREE.MathUtils.lerp(b.edge.x, sitCenterX, k1);
-        curZ = THREE.MathUtils.lerp(b.edge.z, sitCenterZ, k1);
-        curYaw = lerpAngle(b.standYaw, b.lieYaw, k1);
-        applySitPose(rig, b.mattTop - 2 * INCH, floorY, 1 - k1 * 0.5);
-      } else {
-        const k2 = THREE.MathUtils.smoothstep((u - 0.42) / 0.58, 0, 1);
-        curX = THREE.MathUtils.lerp(sitCenterX, lieRootX, k2);
-        curZ = THREE.MathUtils.lerp(sitCenterZ, lieRootZ, k2);
-        curYaw = b.lieYaw;
-        resetLimbs(rig);
-        rig.pelvis.position.y = 0.95 * s;
-        rig.body.position.y = THREE.MathUtils.lerp(0, lieBodyY, k2);
-        rig.body.rotation.x = THREE.MathUtils.lerp(0, -Math.PI / 2, k2);
-      }
+      const mountU = (clamped - 0.70) / 0.30;
+      const endApproach = pts.at(-1) || sim.endPose.approach || { x: curX, z: curZ };
+      const bedPose = applyBedTransitionPose(rig, sim.endPose, floorY, endApproach, samplePath(pts, 1).yaw, mountU);
+      curX = bedPose.x;
+      curZ = bedPose.z;
+      curYaw = bedPose.yaw;
       curClr = sim.minClearIn;
-      stateText = 'Reclining on mattress';
+      stateText = bedPose.stateText;
+      recliningBed = bedPose.reclining;
     }
   } else if (sim.mode === 'bed-to-sit') {
     const b = sim.startPose;
-    if (clamped < 0.18) {
+    if (clamped < 0.24) {
       allowedObstacles.add(sim.bedName || 'Bed');
-      const u = THREE.MathUtils.smoothstep(clamped / 0.18, 0, 1);
-      const sitCenterX = b.headCrown.x + b.dir.x * (0.96 * s);
-      const sitCenterZ = b.headCrown.z + b.dir.z * (0.96 * s);
-      const lieRootX = b.headCrown.x + b.dir.x * (1.72 * s);
-      const lieRootZ = b.headCrown.z + b.dir.z * (1.72 * s);
-      const lieBodyY = Math.max(0.25, b.mattTop - floorY + 5.2 * INCH * s);
-      if (u < 0.55) {
-        const k1 = THREE.MathUtils.smoothstep(u / 0.55, 0, 1);
-        curX = THREE.MathUtils.lerp(lieRootX, sitCenterX, k1);
-        curZ = THREE.MathUtils.lerp(lieRootZ, sitCenterZ, k1);
-        curYaw = b.lieYaw;
-        resetLimbs(rig);
-        rig.pelvis.position.y = 0.95 * s;
-        rig.body.position.y = THREE.MathUtils.lerp(lieBodyY, 0, k1);
-        rig.body.rotation.x = THREE.MathUtils.lerp(-Math.PI / 2, 0, k1);
-      } else {
-        const k2 = THREE.MathUtils.smoothstep((u - 0.55) / 0.45, 0, 1);
-        curX = THREE.MathUtils.lerp(sitCenterX, pts[0].x, k2);
-        curZ = THREE.MathUtils.lerp(sitCenterZ, pts[0].z, k2);
-        curYaw = lerpAngle(b.lieYaw, b.standYaw, k2);
-        resetLimbs(rig);
-      }
+      const mountU = 1 - clamped / 0.24;
+      const walkStartYaw = samplePath(pts, 0).yaw;
+      const bedPose = applyBedTransitionPose(rig, b, floorY, pts[0] || { x: curX, z: curZ }, walkStartYaw, mountU);
+      curX = bedPose.x;
+      curZ = bedPose.z;
+      curYaw = bedPose.yaw;
       curClr = sim.minClearIn;
-      stateText = 'Getting out of bed';
+      stateText = mountU > 0.44 ? 'Getting out of bed' : 'Standing at bedside';
+      recliningBed = bedPose.reclining;
     } else if (clamped < 0.78) {
-      const u = (clamped - 0.18) / 0.60;
+      const u = (clamped - 0.24) / 0.54;
       const pt = samplePath(pts, u);
       curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
+      const stride = 1 - THREE.MathUtils.smoothstep(u, 0.90, 1.0);
       const shimmyB = evalShimmy(u, pt.clearIn) * ((pts.at(-1)?.clearIn ?? 14) < 9.8 ? 1 : (1 - THREE.MathUtils.smoothstep(u, 0.92, 1)));
-      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), shimmyB, corridorSideYaw(curYaw), squeeze);
+      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), shimmyB, corridorSideYaw(curYaw), squeeze, stride);
       stateText = shimmyB > 0.25 ? 'Shimmying toward desk' : 'Walking to desk chair';
     } else {
       allowedObstacles.add(sim.chairName || 'Desk chair');
       const u = (clamped - 0.78) / 0.22;
       const endApproach = pts.at(-1);
       const endSeat = sim.endPose;
-      const k = THREE.MathUtils.smoothstep(u, 0, 0.55);
-      curX = THREE.MathUtils.lerp(endApproach.x, endSeat.x, k);
-      curZ = THREE.MathUtils.lerp(endApproach.z, endSeat.z, k);
-      curYaw = lerpAngle(samplePath(pts, 1).yaw, endSeat.yaw, THREE.MathUtils.smoothstep(u, 0, 0.45));
+      const entryYaw = samplePath(pts, 1).yaw;
+      const moveK = THREE.MathUtils.smoothstep(u, 0.0, 0.55);
+      curX = THREE.MathUtils.lerp(endApproach.x, endSeat.x, moveK);
+      curZ = THREE.MathUtils.lerp(endApproach.z, endSeat.z, moveK);
+      curYaw = lerpAngle(entryYaw, endSeat.yaw, THREE.MathUtils.smoothstep(u, 0.16, 0.52));
       curClr = sim.minClearIn;
-      applySitPose(rig, endSeat.seatY, floorY, (u - 0.3) / 0.7);
-      if (shimmyAllowed && endApproach.clearIn < 9.8 && u < 0.38) {
-        const untwist = 1 - THREE.MathUtils.smoothstep(u, 0.0, 0.38);
-        rig.body.rotation.y = corridorSideYaw(curYaw) * untwist;
+      applySitPose(rig, endSeat.seatY, floorY, (u - 0.34) / 0.66, 'desk');
+      if (shimmyAllowed && endApproach.clearIn < 9.8 && u < 0.50) {
+        const untwist = 1 - THREE.MathUtils.smoothstep(u, 0.18, 0.50);
+        const startSide = corridorSideYaw(entryYaw);
+        rig.body.rotation.y = startSide * untwist;
         rig.head.rotation.y = -rig.body.rotation.y * 0.6;
         rig.leftArm.rotation.z = THREE.MathUtils.lerp(-0.05, 0.03, untwist);
         rig.rightArm.rotation.z = THREE.MathUtils.lerp(0.05, -0.03, untwist);
@@ -1705,7 +1829,7 @@ export function poseHumanAt(rig, sim, t) {
 
   rig.root.position.set(curX, floorY, curZ);
   rig.root.rotation.y = curYaw;
-  const reclining = rig.body.rotation.x < -0.5;
+  const reclining = recliningBed || rig.torso.rotation.x < -0.5;
   if (rig.ring) rig.ring.visible = !reclining;
   if (rig.halo) rig.halo.visible = !reclining;
   const activeTight = sim.blocked || (!shimmyAllowed && curClr < COMFORT_CLEAR_IN) || curClr < (SHIMMY_MODES[sim.shimmyMode]?.tightPassIn ?? TIGHT_CLEAR_IN);

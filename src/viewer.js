@@ -546,7 +546,7 @@ function viewpoints(layout, model) {
   const deskTarget = world(du + dw * 0.55, dv + dd * 0.45, 35);
   let storage;
   if (layout.key === 'storage-bed') {
-    storage = [world(51, 65, 54), world(74, 76, 12), 50];
+    storage = [world(51, 65, 54), world(84, 66, 12), 52];
   } else {
     const key = layout.parts.find((p) => /tall|wide|costway|slim|drawer chest|oak dresser/i.test(p.name));
     const [u, v, width, depth] = key?.bounds || [112, 1, 15, 30];
@@ -791,11 +791,26 @@ function rebuildHuman() {
   const hm = $('human-heatmap');
   if (hm) {
     hm.replaceChildren();
-    for (const sample of humanSweep.timeline) {
+    const total = Math.max(1, humanSweep.timeline.length - 1);
+    humanSweep.timeline.forEach((sample, idx) => {
       const seg = document.createElement('span');
       seg.dataset.state = sample.status;
+      seg.title = `Jump to ${Math.round((idx / total) * 100)}%`;
+      seg.addEventListener('click', () => {
+        if (!humanRig || !humanSim) return;
+        state.humanPlaying = false;
+        state.humanT = idx / total;
+        if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
+        if ($('human-play')) $('human-play').textContent = 'Play';
+        lastHumanEvalT = state.humanT;
+        lastHumanEvalMs = performance.now();
+        const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
+        const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles, poseInfo.softObstacles);
+        renderHumanZones(evalRes, poseInfo);
+        invalidate(true);
+      });
       hm.append(seg);
-    }
+    });
   }
 
   const badge = $('human-status');
@@ -1365,6 +1380,18 @@ function closeProduct(restoreFocus = false) {
   productTrigger = null;
 }
 
+let popoverPos = null;
+
+function clampPopoverPos(popup, x, y) {
+  const margin = 10;
+  const w = popup.offsetWidth || 320;
+  const h = popup.offsetHeight || 280;
+  return {
+    x: Math.max(margin, Math.min(Math.max(margin, innerWidth - w - margin), x)),
+    y: Math.max(margin, Math.min(Math.max(margin, innerHeight - h - margin), y)),
+  };
+}
+
 function showProduct(id, event) {
   const p = products[id];
   if (!p) return;
@@ -1381,6 +1408,7 @@ function showProduct(id, event) {
   $('product-buy').href = p.url;
   const popup = $('product-popover');
   popup.hidden = false;
+  popup.setAttribute('aria-modal', String(mobileMedia.matches));
   if (mobileMedia.matches) {
     popup.style.left = '';
     popup.style.top = '';
@@ -1388,15 +1416,20 @@ function showProduct(id, event) {
   } else {
     if ($('product-scrim')) $('product-scrim').hidden = true;
     const rect = $('stage').getBoundingClientRect();
-    const pointer = event && event.detail !== 0 && rect.left <= event.clientX && event.clientX <= rect.right && rect.top <= event.clientY && event.clientY <= rect.bottom;
-    const margin = 12;
-    const maxW = Math.max(margin, innerWidth - popup.offsetWidth - margin);
-    const maxH = Math.max(margin, innerHeight - popup.offsetHeight - margin);
-    const x = pointer ? event.clientX : rect.right - popup.offsetWidth - margin;
-    const y = pointer ? event.clientY + 14 : Math.max(margin, rect.top + 54);
-    popup.style.left = `${Math.max(margin, Math.min(maxW, x))}px`;
-    popup.style.top = `${Math.max(margin, Math.min(maxH, y))}px`;
-    if (rect.bottom < 240 || rect.top > innerHeight - 200) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    const margin = 14;
+    let targetX;
+    let targetY;
+    if (popoverPos) {
+      targetX = popoverPos.x;
+      targetY = popoverPos.y;
+    } else {
+      const clickOnRight = event && event.detail !== 0 && event.clientX > (rect.left + rect.right) / 2;
+      targetX = clickOnRight ? rect.left + margin : rect.right - (popup.offsetWidth || 320) - margin;
+      targetY = Math.max(margin, rect.top + 56);
+    }
+    const clamped = clampPopoverPos(popup, targetX, targetY);
+    popup.style.left = `${clamped.x}px`;
+    popup.style.top = `${clamped.y}px`;
   }
   for (const button of all('[data-product][aria-expanded]')) button.setAttribute('aria-expanded', String(button.dataset.product === id));
   $('close-product').focus({ preventScroll: true });
@@ -1526,6 +1559,9 @@ function applyGizmoMode() {
   }
   press('[data-gizmo-mode]', 'gizmoMode', state.editorMode);
   if ($('ed-snap')) $('ed-snap').setAttribute('aria-pressed', String(state.editorSnap));
+  for (const actId of ['ed-rot90', 'ed-dup', 'ed-del']) {
+    if ($(actId)) $(actId).disabled = !obj;
+  }
 }
 
 function selectEditorItem(id) {
@@ -1815,6 +1851,7 @@ function initEditorUI() {
 
 function enterFreeform() {
   state.editorActive = true;
+  state.editorRoom = state.selected?.room || state.editorRoom;
   state.mode = 'layout';
   state.step = 0;
   stopTurn();
@@ -1824,6 +1861,7 @@ function enterFreeform() {
   params.set('layout', 'freeform');
   history.replaceState(null, '', `#${params}`);
   showRoomNav();
+  press('[data-ed-room]', 'edRoom', state.editorRoom);
   showDetails();
   showStep();
   updateHistoryButtons();
@@ -1959,7 +1997,7 @@ function modeControls() {
   const closetVisible = room() === 'bedroom' && (state.tab === 'plan' || (spatial && state.mode === 'layout'));
   $('closet-toggle').hidden = !closetVisible;
   $('closet-toggle').setAttribute('aria-pressed', String(state.closetOpen));
-  $('closet-toggle').textContent = state.closetOpen ? 'Close closet' : 'Open closet';
+  $('closet-toggle').textContent = state.closetOpen ? 'Closet: Open' : 'Closet: Closed';
   $('scene-tools').hidden = !spatial && !closetVisible;
   const modesGroup = document.querySelector('.scene-modes');
   if (modesGroup) modesGroup.hidden = published || !spatial || state.editorActive;
@@ -2321,12 +2359,53 @@ $('closet-toggle').addEventListener('click', () => {
   modeControls();
   updateBoundsOverlay();
   if (state.humanOn) rebuildHuman();
-  if (state.tab === '3d' && state.step === 0) changeStep(6);
   if (state.tab === 'plan') drawPlan();
+});
+$('human-close')?.addEventListener('click', () => {
+  state.humanOn = false;
+  $('human-toggle')?.setAttribute('aria-pressed', 'false');
+  rebuildHuman();
+  requestAnimationFrame(resize);
 });
 $('animate-layouts').addEventListener('change', (e) => { state.animate = Boolean(e.target.selected); });
 $('close-product').addEventListener('click', () => closeProduct(true));
 $('product-scrim')?.addEventListener('click', () => closeProduct(true));
+(() => {
+  const popup = $('product-popover');
+  const handle = popup?.querySelector('.product-top[data-drag-handle]');
+  if (!popup || !handle) return;
+  let draggingPopup = false;
+  let startX = 0;
+  let startY = 0;
+  let originLeft = 0;
+  let originTop = 0;
+  handle.addEventListener('pointerdown', (e) => {
+    if (mobileMedia.matches || e.button !== 0 || e.target.closest('button, a')) return;
+    const rect = popup.getBoundingClientRect();
+    draggingPopup = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    originLeft = rect.left;
+    originTop = rect.top;
+    popup.dataset.dragging = 'true';
+    handle.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!draggingPopup || mobileMedia.matches) return;
+    const clamped = clampPopoverPos(popup, originLeft + (e.clientX - startX), originTop + (e.clientY - startY));
+    popup.style.left = `${clamped.x}px`;
+    popup.style.top = `${clamped.y}px`;
+    popoverPos = clamped;
+  });
+  const endPopupDrag = () => {
+    if (!draggingPopup) return;
+    draggingPopup = false;
+    delete popup.dataset.dragging;
+  };
+  handle.addEventListener('pointerup', endPopupDrag);
+  handle.addEventListener('pointercancel', endPopupDrag);
+})();
 (() => {
   const handle = $('sheet-handle');
   const sheet = $('product-popover');
@@ -2361,8 +2440,17 @@ for (const btn of all('[data-spec-target]')) {
   });
 }
 mobileMedia.addEventListener?.('change', () => {
+  popoverPos = null;
   if (activeProduct) closeProduct(false);
   resize();
+});
+window.addEventListener('resize', () => {
+  if (!activeProduct || mobileMedia.matches || !popoverPos) return;
+  const popup = $('product-popover');
+  const clamped = clampPopoverPos(popup, popoverPos.x, popoverPos.y);
+  popup.style.left = `${clamped.x}px`;
+  popup.style.top = `${clamped.y}px`;
+  popoverPos = clamped;
 });
 $('preview-turn').addEventListener('click', () => {
   startTurn();
@@ -2468,6 +2556,7 @@ function initCursor() {
     if (!(target instanceof Element)) return;
     if (target.matches('input, select, textarea')) { setCursorMode('cursor-hidden'); return; }
     if (dragging) { setCursorMode('cursor-dragging', 'DRAG'); return; }
+    if (target.closest('[data-drag-handle]') && !target.closest('button, a')) { setCursorMode('cursor-dragging', 'MOVE'); return; }
     if (target.closest('.shop-pin')) { setCursorMode('cursor-shop', 'SHOP'); return; }
     if (target.closest('button, a, md-filled-button, md-filled-tonal-button, md-outlined-button, md-outlined-icon-button, md-primary-tab, md-filter-chip, md-switch, .animate-label, .overlay-label, .ed-preset-btn, .ed-swatch, .ed-item-pill, .human-pill-btn, .plan-canvas[data-clickable="true"]')) {
       setCursorMode('cursor-hover');
