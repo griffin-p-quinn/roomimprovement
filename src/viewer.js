@@ -33,7 +33,7 @@ const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMedia = window.matchMedia('(max-width: 720px)');
-const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanHitboxes: false, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanShimmy: 'normal', humanHitboxes: false, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
 const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
 const steps = () => regions[room()].steps;
@@ -758,13 +758,16 @@ function rebuildHuman() {
   for (const hBtn of all('#human-height button')) {
     hBtn.setAttribute('aria-pressed', String(Number(hBtn.dataset.height) === state.humanHeight));
   }
+  for (const sBtn of all('#human-shimmy button')) {
+    sBtn.setAttribute('aria-pressed', String(sBtn.dataset.shimmy === state.humanShimmy));
+  }
   if ($('human-hitboxes')) $('human-hitboxes').setAttribute('aria-pressed', String(state.humanHitboxes));
 
   const root = activeRoot();
   if (!root) return;
   const simOpt = state.editorActive ? { key: 'freeform', room: room(), turn: false, parts: [] } : state.selected;
   const envRoot = room() === 'bath' ? bathroom?.root : (room() === 'living' ? livingRoom?.root : null);
-  humanSim = planHumanSimulation(room(), simOpt, state.humanScenario, root, state.closetOpen);
+  humanSim = planHumanSimulation(room(), simOpt, state.humanScenario, root, state.closetOpen, state.humanShimmy);
   humanColliders = getCachedColliders(root, envRoot);
 
   if (!humanRig || humanRig.heightIn !== state.humanHeight) {
@@ -797,19 +800,27 @@ function rebuildHuman() {
 
   const badge = $('human-status');
   if (badge) {
-    badge.dataset.state = humanSweep.status;
-    badge.textContent = humanSweep.status === 'warn'
-      ? `Clip (${humanSweep.clipFrames} frames · ${humanSweep.minClearIn} in)`
-      : humanSweep.status === 'tight'
-        ? `Tight · ${humanSweep.minClearIn} in`
-        : `Clear · ${humanSweep.minClearIn} in`;
+    if (humanSim.blocked) {
+      badge.dataset.state = 'warn';
+      const hint = humanSim.shimmyMode === 'none' ? 'try Shimmy' : (humanSim.shimmyMode === 'normal' ? 'try Squeeze' : 'tight');
+      badge.textContent = `Blocked · ${humanSim.minClearIn} in (${hint})`;
+    } else if (humanSweep.status === 'warn') {
+      badge.dataset.state = 'warn';
+      badge.textContent = `Clip (${humanSweep.clipFrames} frames · ${humanSweep.minClearIn} in)`;
+    } else if (humanSweep.shimmyPct > 0) {
+      badge.dataset.state = humanSweep.status;
+      badge.textContent = `${humanSweep.shimmyLabel} ${humanSweep.shimmyPct}% · ${humanSweep.minClearIn} in`;
+    } else {
+      badge.dataset.state = humanSweep.status;
+      badge.textContent = `Clear · 0% shimmy · ${humanSweep.minClearIn} in`;
+    }
   }
   if ($('human-play')) $('human-play').textContent = state.humanPlaying ? 'Pause' : 'Play';
   humanLastTime = performance.now();
   lastHumanEvalT = state.humanT;
   lastHumanEvalMs = humanLastTime;
   const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
-  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles, poseInfo.softObstacles);
   renderHumanZones(evalRes, poseInfo);
   if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
   invalidate(true);
@@ -832,7 +843,7 @@ function updateHuman(now) {
   if (!state.humanPlaying || (now - lastHumanEvalMs >= 80)) {
     lastHumanEvalMs = now;
     lastHumanEvalT = state.humanT;
-    const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+    const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles, poseInfo.softObstacles);
     renderHumanZones(evalRes, poseInfo);
   }
   return true;
@@ -988,10 +999,12 @@ async function syncScene() {
     presented = { key, mode, room: room() };
     if (state.animate && !reducedMotion.matches && previous?.room === room() && previous.key !== key && previous.mode === 'layout' && mode === 'layout') {
       const old = options.find((p) => p.key === previous.key);
-      movement = animateSwitch(models.get(old.key), model, old, state.selected, performance.now());
-      scene.add(movement.outgoing);
-      playSwitch(movement, movement.now);
-      $('stage').dataset.motion = 'true';
+      if (old) {
+        movement = animateSwitch(models.get(old.key), model, old, state.selected, performance.now());
+        scene.add(movement.outgoing);
+        playSwitch(movement, movement.now);
+        $('stage').dataset.motion = 'true';
+      }
     }
     showStatus();
     resize();
@@ -2271,7 +2284,7 @@ $('human-progress')?.addEventListener('input', (e) => {
     lastHumanEvalT = state.humanT;
     lastHumanEvalMs = performance.now();
     const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
-    const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+    const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles, poseInfo.softObstacles);
     renderHumanZones(evalRes, poseInfo);
     invalidate(true);
   }
@@ -2290,12 +2303,16 @@ $('human-jump-pinch')?.addEventListener('click', () => {
   lastHumanEvalT = state.humanT;
   lastHumanEvalMs = performance.now();
   const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
-  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles, poseInfo.softObstacles);
   renderHumanZones(evalRes, poseInfo);
   invalidate(true);
 });
 for (const btn of all('#human-height button')) btn.addEventListener('click', () => {
   state.humanHeight = Number(btn.dataset.height);
+  rebuildHuman();
+});
+for (const btn of all('#human-shimmy button')) btn.addEventListener('click', () => {
+  state.humanShimmy = btn.dataset.shimmy;
   rebuildHuman();
 });
 $('closet-toggle').addEventListener('click', () => {

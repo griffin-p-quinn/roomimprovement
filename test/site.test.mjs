@@ -178,12 +178,30 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   bathRoot.add(...bathProducts('bath-shelves'));
   const bathColliders = buildSceneColliders('bath', bathRoot, { closetOpen: true });
   assert.ok(bathColliders.some((c) => c.name === 'Vanity' && !c.box.isEmpty()));
-  const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true);
-  assert.ok(!bathSim.blocked, `Expected passable bathroom ergonomics, got ${bathSim.summary}`);
+  const bathWalkSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true, 'none');
+  assert.ok(bathWalkSim.blocked, 'Expected Walk (no shimmy) mode to flag narrow bathroom pocket as blocked');
+  assert.equal(bathWalkSim.shimmyPct, 0);
+  const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true, 'normal');
+  assert.ok(!bathSim.blocked, `Expected passable bathroom ergonomics with Shimmy, got ${bathSim.summary}`);
+  assert.equal(bathSim.shimmyPct, 100);
   const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 36);
   assert.equal(sweep.timeline.length, 36);
   assert.equal(sweep.clipFrames, 0, `bath-shelves clips: ${sweep.worstZone} vs ${sweep.worstObstacle}`);
   assert.ok(Number.isFinite(sweep.minClearIn));
+
+  const winBed = layouts.find((l) => l.key === 'window-bed');
+  const winRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk & monitors'));
+  winRoot.add(makeStandingDesk(), makeGamingPC());
+  winRoot.children.forEach(placePivot);
+  windowBedroom(winRoot, winBed);
+  const winColsClosed = buildSceneColliders('bedroom', winRoot, { closetOpen: false });
+  const winWalk = planHumanSimulation('bedroom', winBed, 'entry-to-desk', winRoot, false, 'none');
+  assert.ok(winWalk.blocked, 'Expected Walk mode to fail foot-of-bed squeeze in window-bed');
+  const winSqueeze = planHumanSimulation('bedroom', winBed, 'entry-to-desk', winRoot, false, 'max');
+  assert.ok(!winSqueeze.blocked, 'Expected Squeeze mode to navigate foot-of-bed corridor in window-bed');
+  assert.ok(winSqueeze.shimmyPct >= 50, `Expected high shimmyPct for Squeeze foot-of-bed path, got ${winSqueeze.shimmyPct}`);
+  const winSqueezeSweep = sweepHumanTimeline(rig, winSqueeze, winColsClosed, 36);
+  assert.equal(winSqueezeSweep.clipFrames, 0, `window-bed Squeeze clips: ${winSqueezeSweep.worstZone} vs ${winSqueezeSweep.worstObstacle}`);
 });
 
 test('freeform editor creates accurate custom-dimension furniture, detects overlaps, and round-trips JSON', async () => {
