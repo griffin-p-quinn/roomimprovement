@@ -124,15 +124,15 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Laundry hamper': [31.6, 64.5, 17.0, 11.7],
   },
   'swap-walls': {
-    Bed: [39.4, 0.6, 87.0, 66.6],
+    Bed: [40.8, 0.0, 87.0, 66.6],
     'Sauder River Ranch': [3.0, 1.5, 31.7, 18.3],
     'Existing 8-cube shelf': [3.0, 24.5, 30.4, 15.4],
-    'Gaming PC tower': [31.8, 87.0, 9.2, 19.2],
-    'Desk & monitors': [42.5, 84.4, 49.5, 24.0],
-    'Desk chair': [95.0, 69.0, 22.1, 19.1],
-    'TV & support': [93.5, 91.0, 31.0, 17.4],
-    'Existing fabric drawer tower': [94.0, 94.5, 13.5, 13.2],
-    'Laundry hamper': [118.5, 70.0, 17.0, 11.7],
+    'Desk & monitors': [76.5, 86.1, 49.5, 23.5],
+    'Gaming PC tower': [126.6, 87.5, 9.2, 19.2],
+    'Desk chair': [90.2, 66.7, 22.1, 19.1],
+    'TV & support': [40.0, 91.5, 31.0, 17.4],
+    'Existing fabric drawer tower': [54.5, 95.5, 13.5, 13.2],
+    'Laundry hamper': [36.5, 96.5, 17.0, 11.7],
   },
   'desk-in-back': {
     Bed: [33.2, 22.8, 66.6, 86.9],
@@ -169,6 +169,14 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Laundry hamper': [31.8, 64.5, 17.0, 11.7],
     'TV & support': [63.4, 6.8, 34.2, 11.0],
   },
+};
+
+export const BEDROOM_LAYOUT_YAWS = {
+  'storage-bed': { Bed: -90, 'Existing fabric drawer tower': -90 },
+  'swap-walls': { 'Desk & monitors': 180, 'Gaming PC tower': 180, 'Desk chair': 0 },
+  'add-tall': { 'IKEA STORKLINTA tall six-drawer': 180 },
+  media: { 'IKEA STORKLINTA tall six-drawer': 90 },
+  'desk-in-back': { 'Existing fabric drawer tower': 90 },
 };
 
 const link = (mesh, id, label) => ({ mesh, id, label });

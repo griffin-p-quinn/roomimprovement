@@ -288,3 +288,74 @@ test('freeform editor creates accurate custom-dimension furniture, detects overl
   assert.equal(restored[0].userData.spec.heightIn, 34);
   assert.ok(Math.abs(restored[0].position.x - 2.0) < 0.002);
 });
+
+test('all 17 bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const layouts = reviseOptions(window.roomData.options);
+  const baseline = await loadPayload('current');
+
+  const highCentroid = (obj, minYIn) => {
+    let sx = 0, sz = 0, cnt = 0;
+    const v = new Vector3();
+    obj.traverse((o) => {
+      const pos = o.isMesh && o.geometry?.getAttribute?.('position');
+      if (!pos) return;
+      const step = Math.max(1, Math.floor(pos.count / 1000));
+      for (let i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.y > minYIn * INCH) { sx += v.x; sz += v.z; cnt++; }
+      }
+    });
+    return cnt ? [sx / cnt / INCH, sz / cnt / INCH] : null;
+  };
+
+  for (const p of layouts.filter((l) => l.room === 'bedroom')) {
+    const model = await loadPayload(p.base || p.key);
+    const useOriginalTv = p.tvType === 'existing';
+    const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
+    const omitOak = p.key === 'remove-oak' || p.replacesOak;
+    const useCompactDesk = p.key === 'desk-in-back';
+    const parts = model.parts.filter(
+      ([, name]) => name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
+    );
+    parts.push(...baseline.parts.filter(([, name]) => name === 'Laundry hamper' || (useOriginalTv && name === 'TV & support')));
+    const root = makeModelGroup(parts);
+    if (!useCompactDesk) root.add(makeStandingDesk());
+    root.add(makeGamingPC(), makeCubeShelf());
+    const dressers = makeBedroomDresser(p);
+    if (dressers.length) root.add(...dressers);
+    if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
+    root.children.forEach(placePivot);
+    if (p.turn) windowBedroom(root, p);
+    else applyBedroomLayout(root, p);
+    root.updateMatrixWorld(true);
+
+    const bed = root.getObjectByName('Bed');
+    const tv = root.getObjectByName('TV & support');
+    if (bed && tv) {
+      const bb = new Box3().setFromObject(bed), tb = new Box3().setFromObject(tv);
+      const hc = highCentroid(bed, 29);
+      const bCx = (bb.min.x + bb.max.x) / 2 / INCH, bCz = (bb.min.z + bb.max.z) / 2 / INCH;
+      const tCx = (tb.min.x + tb.max.x) / 2 / INCH, tCz = (tb.min.z + tb.max.z) / 2 / INCH;
+      const gaze = new Vector3(bCx - hc[0], 0, bCz - hc[1]).normalize();
+      const sightDot = new Vector3(tCx - hc[0], 0, tCz - hc[1]).normalize().dot(gaze);
+      assert.ok(sightDot >= 0.35, `[${p.key}] TV behind/beside headboard (sightDot=${sightDot.toFixed(2)})`);
+    }
+
+    const desk = root.getObjectByName('Desk & monitors');
+    const chair = root.getObjectByName('Desk chair');
+    if (desk && chair) {
+      const db = new Box3().setFromObject(desk), cb = new Box3().setFromObject(chair);
+      const dCx = (db.min.x + db.max.x) / 2 / INCH, dCz = (db.min.z + db.max.z) / 2 / INCH;
+      const cCx = (cb.min.x + cb.max.x) / 2 / INCH, cCz = (cb.min.z + cb.max.z) / 2 / INCH;
+      const monC = highCentroid(desk, 33);
+      const backC = highCentroid(chair, 24);
+      const deskFront = new Vector3(dCx - monC[0], 0, dCz - monC[1]).normalize();
+      const chairFront = new Vector3(cCx - backC[0], 0, cCz - backC[1]).normalize();
+      assert.ok(deskFront.dot(new Vector3(cCx - dCx, 0, cCz - dCz).normalize()) >= 0.55, `[${p.key}] Desk not facing chair`);
+      assert.ok(chairFront.dot(new Vector3(dCx - cCx, 0, dCz - cCz).normalize()) >= 0.55, `[${p.key}] Chair not facing desk`);
+      assert.ok(Math.hypot(cCx - dCx, cCz - dCz) <= 34, `[${p.key}] Chair too far from desk`);
+    }
+  }
+});

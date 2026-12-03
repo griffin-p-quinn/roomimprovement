@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, closet, scanPlace } from './apartment.js';
+import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, closet, scanPlace } from './apartment.js';
 import { bath, living } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -140,10 +140,13 @@ function fitGroupToBounds(group, [u, v, w, d], fixedYaw = null) {
 
 export function applyBedroomLayout(root, option) {
   const overrides = BEDROOM_LAYOUT_OVERRIDES[option.key];
-  if (!overrides) return;
-  for (const [name, bounds] of Object.entries(overrides)) {
+  const yaws = BEDROOM_LAYOUT_YAWS[option.key];
+  if (!overrides && !yaws) return;
+  for (const [name, bounds] of Object.entries(overrides || {})) {
     const item = root.getObjectByName(name);
-    if (item) fitGroupToBounds(item, bounds);
+    if (!item) continue;
+    const fixedYaw = yaws && Object.hasOwn(yaws, name) ? THREE.MathUtils.degToRad(yaws[name]) : null;
+    fitGroupToBounds(item, bounds, fixedYaw);
   }
 }
 
@@ -427,7 +430,7 @@ export function windowBedroom(root, option) {
     item.userData.yaw = yaw;
   }
   const chair = root.getObjectByName('Desk chair');
-  if (chair && option.turn.chair) fitGroupToBounds(chair, option.turn.chair, 0);
+  if (chair && option.turn.chair) fitGroupToBounds(chair, option.turn.chair, -Math.PI / 2);
   const [x,z,h] = option.tv;
   const tv = interactiveGroup('TV & support');
   const dark = material('#242b29', .52);
