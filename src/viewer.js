@@ -33,7 +33,7 @@ const inches = 0.0254;
 const world = (u, v, z) => [u * inches, z * inches, v * inches];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileMedia = window.matchMedia('(max-width: 720px)');
-const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanHitboxes: true, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
+const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanHitboxes: false, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
 const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
 const steps = () => regions[room()].steps;
@@ -54,7 +54,10 @@ const editorHistory = {
 };
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
 let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, transformControls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
+const colliderCache = new Map();
+let editorMutationRev = 0;
 let humanRig = null, humanPath = null, humanSim = null, humanColliders = null, humanSweep = null, humanLastTime = 0;
+let lastHumanEvalT = -1, lastHumanEvalMs = 0, needsRender = true, lastClosetAngle = 1;
 let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let gizmoDragging = false, lastGizmoDragTime = 0, dragStartSnapshot = null;
@@ -276,13 +279,15 @@ function init3D() {
     gpuError = true;
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   $('viewport').append(renderer.domElement);
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(45, 1, 0.028, 40);
@@ -306,12 +311,14 @@ function init3D() {
   controls.dampingFactor = 0.14;
   controls.enablePan = true;
   controls.update();
-  controls.addEventListener('start', () => { flight = null; });
+  controls.addEventListener('start', () => { flight = null; needsRender = true; });
+  controls.addEventListener('change', () => { needsRender = true; });
   transformControls = new TransformControls(camera, renderer.domElement);
   const gizmoHelper = transformControls.getHelper();
   gizmoHelper.visible = false;
   transformControls.enabled = false;
   scene.add(gizmoHelper);
+  transformControls.addEventListener('change', () => { needsRender = true; });
   transformControls.addEventListener('dragging-changed', (e) => {
     gizmoDragging = Boolean(e.value);
     controls.enabled = !e.value;
@@ -337,6 +344,8 @@ function init3D() {
     if (highlight) highlight.update();
     syncEditorInspectorValues();
     updateBoundsOverlay();
+    renderer.shadowMap.needsUpdate = true;
+    needsRender = true;
   });
   renderer.domElement.addEventListener('pointerdown', (e) => { pointerStart = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', inspect);
@@ -396,6 +405,7 @@ function inspect(event) {
   highlight.renderOrder = 10;
   scene.add(highlight);
   sourceLabel();
+  invalidate();
   const shop = state.selected.shopping.find(({ mesh }) => mesh === selectedMesh);
   if (shop) showProduct(shop.id, event);
 }
@@ -409,6 +419,7 @@ function clearHighlight() {
   }
   selectedMesh = null;
   sourceLabel();
+  invalidate();
 }
 
 function sourceLabel() {
@@ -467,28 +478,49 @@ function applyCutaway() {
   }
 }
 
-function draw() {
+function invalidate(shadow = false) {
+  needsRender = true;
+  if (shadow && renderer) renderer.shadowMap.needsUpdate = true;
+}
+
+function draw(updateShadow = false) {
   if (renderer && state.tab === '3d') {
+    if (updateShadow) renderer.shadowMap.needsUpdate = true;
     applyCutaway();
     renderer.render(scene, camera);
     projectMarkers();
+    needsRender = false;
   }
 }
 
 function loop(now) {
   requestAnimationFrame(loop);
   if (!renderer || state.tab !== '3d' || document.hidden) return;
-  if (movement && playSwitch(movement, now)) {
-    movement = null;
-    $('stage').dataset.motion = 'false';
-    updateBoundsOverlay();
+  let dirty = needsRender;
+  let shadowDirty = false;
+  if (movement) {
+    dirty = true;
+    shadowDirty = true;
+    if (playSwitch(movement, now)) {
+      movement = null;
+      $('stage').dataset.motion = 'false';
+      updateBoundsOverlay();
+    }
   }
   if (closetModel?.root.visible) {
     const end = Number(state.closetOpen);
-    doorAngle = reducedMotion.matches || Math.abs(end-doorAngle) < .002 ? end : THREE.MathUtils.lerp(doorAngle, end, .17);
-    swingCloset(closetModel, doorAngle);
+    const nextAngle = reducedMotion.matches || Math.abs(end - doorAngle) < 0.002 ? end : THREE.MathUtils.lerp(doorAngle, end, 0.17);
+    if (Math.abs(nextAngle - doorAngle) > 1e-4 || Math.abs(nextAngle - lastClosetAngle) > 1e-4) {
+      doorAngle = nextAngle;
+      lastClosetAngle = nextAngle;
+      swingCloset(closetModel, doorAngle);
+      dirty = true;
+      shadowDirty = true;
+    }
   }
-  updateHuman(now);
+  if (updateHuman(now)) {
+    dirty = true;
+  }
   if (flight) {
     const t = Math.min(1, (now - flight.start) / flight.duration);
     const smooth = t * t * (3 - 2 * t);
@@ -496,10 +528,12 @@ function loop(now) {
     controls.target.lerpVectors(flight.target, flight.endTarget, smooth);
     camera.fov = THREE.MathUtils.lerp(flight.fov, flight.endFov, smooth);
     camera.updateProjectionMatrix();
+    dirty = true;
     if (t >= 1) flight = null;
   }
-  controls.update();
-  draw();
+  if (controls.update() || dirty) {
+    draw(shadowDirty);
+  }
 }
 
 function viewpoints(layout, model) {
@@ -618,6 +652,7 @@ function updateBoundsOverlay() {
     boundsOverlay = buildBoundsOverlay(boxes, hits);
     scene.add(boundsOverlay);
   }
+  invalidate();
 }
 
 function disposeGroup(group) {
@@ -648,17 +683,36 @@ function renderHumanZones(evalRes, poseInfo) {
     for (const pill of zonesBox.children) {
       const z = evalRes.zones[pill.dataset.zone];
       if (!z) continue;
-      pill.dataset.state = z.state;
-      pill.querySelector('span').textContent = z.clearIn >= 13.5 ? 'Clear' : `${z.clearIn.toFixed(1)} in`;
+      if (pill.dataset.state !== z.state) pill.dataset.state = z.state;
+      const nextVal = z.clearIn >= 13.5 ? 'Clear' : `${z.clearIn.toFixed(1)} in`;
+      const valEl = pill.querySelector('span');
+      if (valEl && valEl.textContent !== nextVal) valEl.textContent = nextVal;
     }
   }
   const metrics = $('human-metrics');
   if (metrics && poseInfo && evalRes) {
     const clip = evalRes.collisions[0];
-    metrics.textContent = clip
+    const nextMetrics = clip
       ? `${poseInfo.stateText} · CLIP: ${clip.zone} hits ${clip.obstacle} (${clip.clearIn.toFixed(1)} in)`
       : `${poseInfo.stateText} · Min hitbox clearance ${evalRes.minClearIn.toFixed(1)} in (${evalRes.worstZone})`;
+    if (metrics.textContent !== nextMetrics) metrics.textContent = nextMetrics;
   }
+}
+
+function getCachedColliders(root, envRoot) {
+  if (state.editorActive) {
+    const cacheKey = `freeform|${room()}|${editorMutationRev}|${state.closetOpen}`;
+    if (!colliderCache.has(cacheKey)) {
+      for (const k of colliderCache.keys()) if (k.startsWith('freeform|')) colliderCache.delete(k);
+      colliderCache.set(cacheKey, buildSceneColliders(room(), root, { envRoot, closetModel, closetOpen: state.closetOpen }));
+    }
+    return colliderCache.get(cacheKey);
+  }
+  const cacheKey = `${room()}|${state.selected.key}|${state.closetOpen}`;
+  if (!colliderCache.has(cacheKey)) {
+    colliderCache.set(cacheKey, buildSceneColliders(room(), root, { envRoot, closetModel, closetOpen: state.closetOpen }));
+  }
+  return colliderCache.get(cacheKey);
 }
 
 function rebuildHuman() {
@@ -674,6 +728,7 @@ function rebuildHuman() {
     humanSim = null;
     humanColliders = null;
     humanSweep = null;
+    invalidate(true);
     return;
   }
   if (panel) panel.hidden = false;
@@ -710,7 +765,7 @@ function rebuildHuman() {
   const simOpt = state.editorActive ? { key: 'freeform', room: room(), turn: false, parts: [] } : state.selected;
   const envRoot = room() === 'bath' ? bathroom?.root : (room() === 'living' ? livingRoom?.root : null);
   humanSim = planHumanSimulation(room(), simOpt, state.humanScenario, root, state.closetOpen);
-  humanColliders = buildSceneColliders(room(), root, { envRoot, closetModel, closetOpen: state.closetOpen });
+  humanColliders = getCachedColliders(root, envRoot);
 
   if (!humanRig || humanRig.heightIn !== state.humanHeight) {
     if (humanRig) {
@@ -723,8 +778,8 @@ function rebuildHuman() {
     scene.add(humanRig.root, humanRig.contactGroup);
   }
   humanRig.root.visible = true;
-  humanRig.contactGroup.visible = state.humanHitboxes;
   humanRig.setHitboxesVisible(state.humanHitboxes);
+  humanRig.contactGroup.visible = true;
 
   humanPath = buildPathRibbon(humanSim);
   scene.add(humanPath);
@@ -751,24 +806,36 @@ function rebuildHuman() {
   }
   if ($('human-play')) $('human-play').textContent = state.humanPlaying ? 'Pause' : 'Play';
   humanLastTime = performance.now();
+  lastHumanEvalT = state.humanT;
+  lastHumanEvalMs = humanLastTime;
   const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
   const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
   renderHumanZones(evalRes, poseInfo);
   if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
+  invalidate(true);
 }
 
 function updateHuman(now) {
-  if (!state.humanOn || !humanRig || !humanSim || state.tab !== '3d' || state.mode !== 'layout') return;
-  if (state.humanPlaying && !reducedMotion.matches) {
+  if (!state.humanOn || !humanRig || !humanSim || state.tab !== '3d' || state.mode !== 'layout') return false;
+  if (!state.humanPlaying || reducedMotion.matches) {
+    if (Math.abs(state.humanT - lastHumanEvalT) < 1e-6) return false;
+  } else {
     const dt = humanLastTime ? Math.min(0.08, (now - humanLastTime) / 1000) : 0;
     state.humanT = (state.humanT + dt / 8.5) % 1;
-    if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
+    const pEl = $('human-progress');
+    const nextVal = String(Math.round(state.humanT * 1000));
+    if (pEl && pEl.value !== nextVal) pEl.value = nextVal;
   }
   humanLastTime = now;
   const poseT = Math.min(1, state.humanT / 0.86);
   const poseInfo = poseHumanAt(humanRig, humanSim, poseT);
-  const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
-  renderHumanZones(evalRes, poseInfo);
+  if (!state.humanPlaying || (now - lastHumanEvalMs >= 80)) {
+    lastHumanEvalMs = now;
+    lastHumanEvalT = state.humanT;
+    const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
+    renderHumanZones(evalRes, poseInfo);
+  }
+  return true;
 }
 
 function showStatus(message = '') {
@@ -928,6 +995,7 @@ async function syncScene() {
     }
     showStatus();
     resize();
+    invalidate(true);
     goToStep(firstView || previous?.room !== room());
     firstView = false;
     sourceLabel();
@@ -944,6 +1012,7 @@ function resize() {
     renderer.setSize(bounds.width, bounds.height, false);
     camera.aspect = bounds.width / bounds.height;
     camera.updateProjectionMatrix();
+    invalidate();
   }
   if (state.tab === 'plan') drawPlan();
 }
@@ -1398,6 +1467,7 @@ function updateHistoryButtons() {
 }
 
 function pushEditorUndo(snapshotJson) {
+  editorMutationRev++;
   const hist = editorHistory[state.editorRoom];
   hist.undo.push(snapshotJson);
   if (hist.undo.length > 40) hist.undo.shift();
@@ -1538,6 +1608,7 @@ async function applyEditorSnapshot(snapshot, recordUndo = false) {
   const edRoom = state.editorRoom;
   const edRoot = editorRoots.get(edRoom);
   if (!edRoot) return;
+  editorMutationRev++;
   if (recordUndo) {
     pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
   }
@@ -2172,6 +2243,7 @@ $('point-size').addEventListener('input', (e) => {
 $('cutaway').addEventListener('click', () => {
   state.cutaway = !state.cutaway;
   $('cutaway').setAttribute('aria-pressed', String(state.cutaway));
+  invalidate(true);
 });
 $('bounds-toggle')?.addEventListener('click', () => {
   state.showBounds = !state.showBounds;
@@ -2196,15 +2268,18 @@ $('human-progress')?.addEventListener('input', (e) => {
   state.humanT = Number(e.target.value) / 1000;
   if ($('human-play')) $('human-play').textContent = 'Play';
   if (humanRig && humanSim) {
+    lastHumanEvalT = state.humanT;
+    lastHumanEvalMs = performance.now();
     const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
     const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
     renderHumanZones(evalRes, poseInfo);
+    invalidate(true);
   }
 });
 $('human-hitboxes')?.addEventListener('click', () => {
   state.humanHitboxes = !state.humanHitboxes;
   $('human-hitboxes').setAttribute('aria-pressed', String(state.humanHitboxes));
-  if (humanRig) humanRig.setHitboxesVisible(state.humanHitboxes);
+  if (humanRig) { humanRig.setHitboxesVisible(state.humanHitboxes); invalidate(); }
 });
 $('human-jump-pinch')?.addEventListener('click', () => {
   if (!humanSweep || !humanRig || !humanSim) return;
@@ -2212,9 +2287,12 @@ $('human-jump-pinch')?.addEventListener('click', () => {
   state.humanT = humanSweep.worstT;
   if ($('human-progress')) $('human-progress').value = String(Math.round(state.humanT * 1000));
   if ($('human-play')) $('human-play').textContent = 'Play';
+  lastHumanEvalT = state.humanT;
+  lastHumanEvalMs = performance.now();
   const poseInfo = poseHumanAt(humanRig, humanSim, Math.min(1, state.humanT / 0.86));
   const evalRes = evaluateHumanHitboxes(humanRig, humanColliders, poseInfo.allowedObstacles);
   renderHumanZones(evalRes, poseInfo);
+  invalidate(true);
 });
 for (const btn of all('#human-height button')) btn.addEventListener('click', () => {
   state.humanHeight = Number(btn.dataset.height);

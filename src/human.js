@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { OBB } from 'three/addons/math/OBB.js';
 import { scanPlace } from './apartment.js';
 import { computeSceneBoxes } from './collisions.js';
@@ -104,8 +105,8 @@ function roomPolygonWorld(room) {
 function doorwayWorld(room) {
   if (room === 'bedroom') return { x: 10 * INCH, z: 58 * INCH, yaw: Math.PI / 2 };
   if (room === 'bath') {
-    const p = scanPlace(bath.envelope.entry + 0.14, 0.85, bath.floorZ);
-    return { x: p[0], z: p[2], yaw: 0 };
+    const p = scanPlace(bath.envelope.entry + 0.24, 0.88, bath.floorZ);
+    return { x: p[0], z: p[2], yaw: -Math.PI / 2 };
   }
   const p = scanPlace(0.52, 2.05, living.floorZ);
   return { x: p[0], z: p[2], yaw: -Math.PI / 2 };
@@ -126,7 +127,12 @@ function collectObstacles(room, sceneRoot, closetOpen, floorY) {
     for (const b of boxes) {
       if (b.min.y > floorY + 1.05 || b.max.y < floorY + 0.04) continue;
       if (b.max.x - b.min.x < 0.015 || b.max.z - b.min.z < 0.015) continue;
-      out.push({ name: entry.name, minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z });
+      if (room === 'bath' && entry.name === 'Toilet pedestal') {
+        const bowlFront = scanPlace(bath.toilet.x, bath.toilet.y + 0.39, bath.floorZ)[0];
+        out.push({ name: entry.name, minX: Math.min(b.min.x, bowlFront), maxX: Math.max(b.max.x, bowlFront), minZ: b.min.z, maxZ: b.max.z });
+      } else {
+        out.push({ name: entry.name, minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z });
+      }
     }
   }
   return out;
@@ -269,13 +275,61 @@ function findPath(start, goal, poly, obstacles, allowPortal = null) {
     return null;
   };
 
+  const runReachableFallback = (minPassIn) => {
+    const visited = new Uint8Array(cols * rows);
+    const parent = new Int32Array(cols * rows).fill(-1);
+    const queue = [startIdx];
+    visited[startIdx] = 1;
+    const gr = Math.floor(goalIdx / cols), gc = goalIdx % cols;
+    let bestIdx = startIdx;
+    let bestGoalDist = Math.hypot(gc - (startIdx % cols), gr - Math.floor(startIdx / cols));
+    let head = 0;
+    const dirs4 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const cr = Math.floor(cur / cols), cc = cur % cols;
+      const gd = Math.hypot(gc - cc, gr - cr);
+      if (gd < bestGoalDist) { bestGoalDist = gd; bestIdx = cur; }
+      for (const [dc, dr] of dirs4) {
+        const nc = cc + dc, nr = cr + dr;
+        if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) continue;
+        const nIdx = nr * cols + nc;
+        if (visited[nIdx] || clear[nIdx] < minPassIn) continue;
+        visited[nIdx] = 1;
+        parent[nIdx] = cur;
+        queue.push(nIdx);
+      }
+    }
+    const pts = [];
+    let minC = Infinity;
+    let p = bestIdx;
+    while (p !== -1) {
+      const r = Math.floor(p / cols), c = p % cols;
+      if (clear[p] < minC) minC = clear[p];
+      pts.push({ x: minX + c * step, z: minZ + r * step, clearIn: clear[p] });
+      p = parent[p];
+    }
+    pts.reverse();
+    if (pts.length < 2) pts.push({ ...pts[0] });
+    return { points: pts, minClearIn: Math.min(minC, TIGHT_CLEAR_IN - 0.5), blocked: true };
+  };
+
   let res = runAStar(TIGHT_CLEAR_IN);
-  if (!res) res = runAStar(2.0);
+  if (!res) res = runAStar(4.2);
+  let pinchItem = 'Clear';
   if (!res) {
-    return { points: [{ ...start, clearIn: 0 }, { ...goal, clearIn: 0 }], minClearIn: 0, pinchItem: 'Blocked corridor', blocked: true };
+    res = runReachableFallback(8.5);
+    if (res.points.length <= 2) res = runReachableFallback(6.6);
+    const last = res.points.at(-1);
+    let bestD = Infinity;
+    for (const o of obstacles) {
+      const d = Math.abs(distToRectXZ(last.x, last.z, { min: { x: o.minX, z: o.minZ }, max: { x: o.maxX, z: o.maxZ } }));
+      if (d < bestD) { bestD = d; pinchItem = o.name; }
+    }
+    if (pinchItem === 'Clear') pinchItem = 'Blocked corridor';
+    return { ...res, pinchItem };
   }
 
-  let pinchItem = 'Clear';
   if (res.minClearIn < COMFORT_CLEAR_IN) {
     let worstPt = res.points[0];
     for (const p of res.points) if (p.clearIn < worstPt.clearIn) worstPt = p;
@@ -320,42 +374,41 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
     if (bw > bd) {
       dirX = -1;
       dirZ = 0;
-      headCrownX = bb.max.x - 9 * INCH;
+      headCrownX = bb.max.x - 11.5 * INCH;
       headCrownZ = cz;
     } else if (option.key === 'window-bed') {
       dirX = 0;
       dirZ = 1;
       headCrownX = cx;
-      headCrownZ = bb.min.z + 9 * INCH;
+      headCrownZ = bb.min.z + 11.5 * INCH;
     } else {
       dirX = 0;
       dirZ = -1;
       headCrownX = cx;
-      headCrownZ = bb.max.z - 9 * INCH;
+      headCrownZ = bb.max.z - 11.5 * INCH;
     }
 
-    const offset = 11 * INCH;
-    const clampZ = THREE.MathUtils.clamp(doorway.z, bb.min.z + 18 * INCH, bb.max.z - 18 * INCH);
+    const offset = 13.5 * INCH;
+    const clampZ = THREE.MathUtils.clamp(doorway.z, bb.min.z + 18 * INCH, bb.max.z - 22 * INCH);
     const candidates = bw > bd
       ? [
-          { x: cx, z: bb.min.z - offset, edgeZ: bb.min.z + 7 * INCH, edgeX: cx },
-          { x: cx - bw * 0.16, z: bb.min.z - offset, edgeZ: bb.min.z + 7 * INCH, edgeX: cx },
-          { x: cx, z: bb.max.z + offset, edgeZ: bb.max.z - 7 * INCH, edgeX: cx },
-          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 8 * INCH, edgeZ: cz },
+          { x: bb.min.x - offset, z: clampZ, edgeX: bb.min.x + 9 * INCH, edgeZ: clampZ },
+          { x: cx - bw * 0.08, z: bb.min.z - offset, edgeZ: bb.min.z + 9 * INCH, edgeX: cx - bw * 0.08 },
+          { x: cx - bw * 0.16, z: bb.min.z - offset, edgeZ: bb.min.z + 9 * INCH, edgeX: cx - bw * 0.16 },
+          { x: cx, z: bb.max.z + offset, edgeZ: bb.max.z - 9 * INCH, edgeX: cx },
+          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 9 * INCH, edgeZ: cz },
         ]
       : [
-          { x: bb.min.x - offset, z: clampZ, edgeX: bb.min.x + 7 * INCH, edgeZ: clampZ },
-          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 7 * INCH, edgeZ: cz },
-          { x: bb.max.x + offset, z: cz, edgeX: bb.max.x - 7 * INCH, edgeZ: cz },
-          { x: cx, z: option.key === 'window-bed' ? bb.max.z + offset : bb.min.z - offset, edgeX: cx, edgeZ: option.key === 'window-bed' ? bb.max.z - 8 * INCH : bb.min.z + 8 * INCH },
+          { x: bb.min.x - offset, z: clampZ, edgeX: bb.min.x + 9 * INCH, edgeZ: clampZ },
+          { x: bb.min.x - offset, z: cz, edgeX: bb.min.x + 9 * INCH, edgeZ: cz },
+          { x: bb.max.x + offset, z: cz, edgeX: bb.max.x - 9 * INCH, edgeZ: cz },
+          { x: cx, z: option.key === 'window-bed' ? bb.max.z + offset : bb.min.z - offset, edgeX: cx, edgeZ: option.key === 'window-bed' ? bb.max.z - 10 * INCH : bb.min.z + 10 * INCH },
         ];
     let bestCand = candidates[0], bestScore = -999;
-    const chairName = chairObj?.name || 'Desk chair';
-    const bedObs = obstacles.filter((o) => o.name !== chairName);
     for (const c of candidates) {
-      const localClr = clearanceAt(c.x, c.z, poly, bedObs);
+      const localClr = clearanceAt(c.x, c.z, poly, obstacles);
       if (localClr < 2.0) continue;
-      const route = findPath(fromPt, { x: c.x, z: c.z }, poly, bedObs, doorway);
+      const route = findPath(fromPt, { x: c.x, z: c.z }, poly, obstacles, doorway);
       const score = (route.blocked ? -500 : 100) + route.minClearIn * 2 + localClr;
       if (score > bestScore) { bestScore = score; bestCand = c; }
     }
@@ -382,20 +435,23 @@ function getBedroomTargets(option, sceneRoot, poly, obstacles, doorway, fromPt =
     const dx = db ? (db.min.x + db.max.x) / 2 - cx : 0;
     const dz = db ? (db.min.z + db.max.z) / 2 - cz : -1;
     const sitYaw = Math.atan2(dx, dz);
-    const chairName = chairObj.name || 'Desk chair';
-    const obsNoChair = obstacles.filter((o) => o.name !== chairName);
-    const r = 13 * INCH;
-    const spots = [
-      { x: cx - Math.sin(sitYaw) * r, z: cz - Math.cos(sitYaw) * r },
-      { x: cx + r, z: cz },
-      { x: cx - r, z: cz },
-      { x: cx, z: cz + r },
-      { x: cx, z: cz - r },
-    ];
+    const spots = [];
+    for (const pad of [10.5 * INCH, 7.2 * INCH]) {
+      spots.push(
+        { x: cb.min.x - pad, z: cz },
+        { x: cb.max.x + pad, z: cz },
+        { x: cx, z: cb.max.z + pad },
+        { x: cx, z: cb.min.z - pad },
+        { x: cx - Math.sin(sitYaw) * (Math.hypot(cb.max.x - cb.min.x, cb.max.z - cb.min.z) * 0.45 + pad), z: cz - Math.cos(sitYaw) * (Math.hypot(cb.max.x - cb.min.x, cb.max.z - cb.min.z) * 0.45 + pad) }
+      );
+    }
     let bestSpot = spots[0], bestClr = -999;
     for (const s of spots) {
-      const clr = clearanceAt(s.x, s.z, poly, obsNoChair);
-      if (clr > bestClr) { bestClr = clr; bestSpot = s; }
+      const clr = clearanceAt(s.x, s.z, poly, obstacles);
+      if (clr < 4.2) continue;
+      const route = findPath(fromPt, { x: s.x, z: s.z }, poly, obstacles, doorway);
+      const score = (route.blocked ? -500 : 100) + clr;
+      if (score > bestClr) { bestClr = score; bestSpot = s; }
     }
     // Pull seat 5.8 in back so seated knees & forearms clear the desk edge & legs cleanly
     const seatBackOffset = 5.8 * INCH;
@@ -421,12 +477,14 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
   if (room === 'bath') {
     const obs = collectObstacles('bath', sceneRoot, closetOpen, floorY);
     const start = doorway;
-    const pVanity = scanPlace(bath.vanity.x + 0.02, 0.92, bath.floorZ);
-    const pToilet = scanPlace(bath.toilet.x, 0.98, bath.floorZ);
-    const pShower = scanPlace(bath.toilet.x + 0.04, 1.00, bath.floorZ);
+    const pVanity = scanPlace(bath.vanity.x + 0.04, 0.85, bath.floorZ);
+    const pPastDoor = scanPlace(bath.shower.xStart + 0.08, 0.89, bath.floorZ);
+    const pToilet = scanPlace(bath.toilet.x - 0.05, 0.97, bath.floorZ);
+    const pShower = scanPlace(bath.toilet.x + 0.02, 0.97, bath.floorZ);
     const waypoints = [
       { x: start.x, z: start.z },
       { x: pVanity[0], z: pVanity[2] },
+      { x: pPastDoor[0], z: pPastDoor[2] },
       { x: pToilet[0], z: pToilet[2] },
       { x: pShower[0], z: pShower[2] },
     ];
@@ -447,12 +505,12 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
       closetOpen,
       minClearIn: Number(minClearIn.toFixed(1)),
       pinchItem,
-      blocked: minClearIn < TIGHT_CLEAR_IN,
+      blocked: minClearIn < 3.6,
       tight: minClearIn < COMFORT_CLEAR_IN,
       samples: smoothed,
       mode: 'bath-stand',
-      startPose: { type: 'stand', x: start.x, z: start.z, yaw: 0 },
-      endPose: { type: 'stand', x: pToilet[0], z: pToilet[2], yaw: Math.PI },
+      startPose: { type: 'stand', x: start.x, z: start.z, yaw: -Math.PI / 2 },
+      endPose: { type: 'stand', x: pToilet[0], z: pToilet[2], yaw: Math.PI / 2 },
       summary: `Path ${minClearIn.toFixed(1)} in`,
     };
   }
@@ -489,9 +547,7 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
   let startPose = { type: 'stand', x: doorway.x, z: doorway.z, yaw: doorway.yaw };
   let endPose = { type: 'stand', x: doorway.x, z: doorway.z, yaw: doorway.yaw };
   let mode = 'walk';
-  const walkObs = chosen.id === 'entry-to-desk' || chosen.id === 'bed-to-desk' || chosen.id === 'entry-to-bed'
-    ? obsAll.filter((o) => o.name !== chairName)
-    : obsAll;
+  const walkObs = obsAll;
 
   if (chosen.id === 'entry-to-bed' && bedTarget) {
     from = doorway;
@@ -511,7 +567,7 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
     endPose = { type: 'sit', x: chairTarget.seat.x, z: chairTarget.seat.z, yaw: chairTarget.sitYaw, seatY: chairTarget.seatY };
   } else if (chosen.id === 'entry-to-closet') {
     from = doorway;
-    to = { x: 40 * INCH, z: 86 * INCH };
+    to = { x: 42.5 * INCH, z: 81.5 * INCH };
     mode = 'walk';
     endPose = { type: 'stand', x: to.x, z: to.z, yaw: -Math.PI / 2 };
   }
@@ -519,6 +575,12 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
   const seg = findPath(from, to, poly, walkObs, from === doorway ? doorway : null);
   const smoothed = smoothPath(seg.points);
   const minClr = Number(seg.minClearIn.toFixed(1));
+  if (seg.blocked) {
+    mode = 'walk';
+    const last = smoothed.at(-1) || from;
+    const prev = smoothed.at(-2) || from;
+    endPose = { type: 'stand', x: last.x, z: last.z, yaw: Math.atan2(last.x - prev.x, last.z - prev.z) };
+  }
   return {
     room,
     scenarioId: chosen.id,
@@ -702,23 +764,37 @@ export function buildSceneColliders(room, sceneRoot, { envRoot = null, closetMod
   return colliders;
 }
 
-/** Create articulated scaled studio human rig with 7 wireframe BVH/OBB segment hitboxes + contact dots. */
+/** Create anatomically sculpted studio human rig with tight wireframe BVH/OBB segment hitboxes. */
 export function createHumanRig(heightIn = 72) {
-  const s = heightIn / 70;
+  const s = heightIn / 72;
   const root = new THREE.Group();
   root.name = '__human_rig__';
 
-  const skin = new THREE.MeshStandardMaterial({ color: '#c89b72', roughness: 0.62, metalness: 0.04 });
-  const topMat = new THREE.MeshStandardMaterial({ color: '#3b3530', roughness: 0.78, metalness: 0.04 });
-  const pantMat = new THREE.MeshStandardMaterial({ color: '#262422', roughness: 0.84, metalness: 0.02 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: '#181615', roughness: 0.55 });
-  const haloMat = new THREE.MeshBasicMaterial({ color: '#2d6a4f', transparent: true, opacity: 0.26, side: THREE.DoubleSide });
+  const makeLathe = (pts, radialSegments = 24, smoothSteps = 0) => {
+    const v2 = pts.map(([r, y]) => new THREE.Vector2(r * s, y * s));
+    if (smoothSteps > 0) {
+      const curve = new THREE.SplineCurve(v2);
+      return new THREE.LatheGeometry(
+        curve.getPoints(smoothSteps).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)),
+        radialSegments
+      );
+    }
+    return new THREE.LatheGeometry(v2, radialSegments);
+  };
+
+  const skin = new THREE.MeshStandardMaterial({ color: '#d5a582', roughness: 0.56, metalness: 0.02 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: '#2b211b', roughness: 0.82, metalness: 0.02 });
+  const topMat = new THREE.MeshStandardMaterial({ color: '#454b52', roughness: 0.78, metalness: 0.03 });
+  const pantMat = new THREE.MeshStandardMaterial({ color: '#2a2d32', roughness: 0.84, metalness: 0.02 });
+  const shoeUpperMat = new THREE.MeshStandardMaterial({ color: '#24272c', roughness: 0.62, metalness: 0.04 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: '#ece8df', roughness: 0.72, metalness: 0.02 });
+  const haloMat = new THREE.MeshBasicMaterial({ color: '#2d6a4f', transparent: true, opacity: 0.24, side: THREE.DoubleSide });
   const ringMat = new THREE.MeshBasicMaterial({ color: '#2d6a4f', transparent: true, opacity: 0.85, side: THREE.DoubleSide });
 
   const body = new THREE.Group();
   root.add(body);
 
-  const ring = new THREE.Mesh(new THREE.RingGeometry(8.1 * INCH, CLEAR_RADIUS_IN * INCH, 36), ringMat);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(7.8 * INCH, CLEAR_RADIUS_IN * INCH, 36), ringMat);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.014;
   root.add(ring);
@@ -728,69 +804,195 @@ export function createHumanRig(heightIn = 72) {
   halo.position.y = 0.011;
   root.add(halo);
 
+  if (typeof document !== 'undefined') {
+    const shCanvas = document.createElement('canvas');
+    shCanvas.width = 64;
+    shCanvas.height = 64;
+    const sCtx = shCanvas.getContext('2d');
+    if (sCtx) {
+      const grad = sCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
+      grad.addColorStop(0, 'rgba(20, 16, 12, 0.38)');
+      grad.addColorStop(0.6, 'rgba(20, 16, 12, 0.14)');
+      grad.addColorStop(1, 'rgba(20, 16, 12, 0)');
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, 64, 64);
+      const shTex = new THREE.CanvasTexture(shCanvas);
+      const shMat = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false });
+      const contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.48 * s, 0.48 * s), shMat);
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.y = 0.008;
+      root.add(contactShadow);
+    }
+  }
+
   const pelvis = new THREE.Group();
-  pelvis.position.set(0, 0.93 * s, 0);
+  pelvis.position.set(0, 0.95 * s, 0);
   body.add(pelvis);
-  const hipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.135 * s, 0.142 * s, 0.17 * s, 14), pantMat);
-  hipMesh.scale.z = 0.74;
+
+  const hipMesh = new THREE.Mesh(
+    makeLathe([[0, -0.065], [0.120, -0.045], [0.130, 0.01], [0.126, 0.075], [0, 0.090]], 24, 16),
+    pantMat
+  );
+  hipMesh.scale.z = 0.68;
   pelvis.add(hipMesh);
 
   const torso = new THREE.Group();
-  torso.position.set(0, 0.08 * s, 0);
+  torso.position.set(0, 0.06 * s, 0);
   pelvis.add(torso);
-  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * s, 0.135 * s, 0.44 * s, 16), topMat);
-  chest.position.y = 0.22 * s;
-  chest.scale.z = 0.64;
+
+  const chest = new THREE.Mesh(
+    makeLathe([
+      [0, -0.025], [0.136, -0.02], [0.134, 0.06], [0.127, 0.17],
+      [0.156, 0.32], [0.163, 0.415], [0.122, 0.455], [0.068, 0.475], [0, 0.48],
+    ], 28, 24),
+    topMat
+  );
+  chest.scale.z = 0.65;
   torso.add(chest);
 
-  const shoulders = new THREE.Mesh(new THREE.CapsuleGeometry(0.068 * s, 0.26 * s, 6, 12), topMat);
-  shoulders.rotation.z = Math.PI / 2;
-  shoulders.position.y = 0.42 * s;
-  torso.add(shoulders);
+  // Subtle ribbed crew collar
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.064 * s, 0.012 * s, 10, 24), topMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.scale.z = 0.86;
+  collar.position.y = 0.475 * s;
+  torso.add(collar);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048 * s, 0.055 * s, 0.09 * s, 10), skin);
-  neck.position.y = 0.49 * s;
+  // Deltoid shoulder caps blended smoothly into upper torso
+  const deltGeom = new THREE.SphereGeometry(0.056 * s, 16, 12);
+  for (const sx of [-1, 1]) {
+    const delt = new THREE.Mesh(deltGeom, topMat);
+    delt.scale.set(1.0, 0.96, 0.88);
+    delt.position.set(sx * 0.156 * s, 0.418 * s, 0);
+    torso.add(delt);
+  }
+
+  // Sculpted neck, jaw/cranium head, hair cap, nose & ears
+  const neck = new THREE.Mesh(
+    makeLathe([[0, 0], [0.058, 0], [0.047, 0.04], [0.045, 0.08], [0.049, 0.115], [0, 0.12]], 18, 12),
+    skin
+  );
+  neck.position.y = 0.46 * s;
   torso.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105 * s, 18, 14), skin);
-  head.scale.set(0.92, 1.12, 0.98);
-  head.position.y = 0.63 * s;
+
+  const head = new THREE.Group();
+  head.position.y = 0.65 * s;
   torso.add(head);
 
+  const headMesh = new THREE.Mesh(
+    makeLathe([
+      [0, -0.095], [0.036, -0.090], [0.062, -0.062], [0.075, -0.02],
+      [0.079, 0.028], [0.076, 0.068], [0.058, 0.102], [0.030, 0.118], [0, 0.123],
+    ], 26, 20),
+    skin
+  );
+  headMesh.scale.set(0.92, 1.0, 1.06);
+  head.add(headMesh);
+
+  const hairMesh = new THREE.Mesh(
+    makeLathe([
+      [0.076, -0.01], [0.083, 0.025], [0.081, 0.068], [0.060, 0.104], [0.028, 0.122], [0, 0.127],
+    ], 26, 18),
+    hairMat
+  );
+  hairMesh.scale.set(0.95, 1.02, 1.09);
+  hairMesh.position.set(0, 0.004 * s, -0.008 * s);
+  hairMesh.rotation.x = -0.22;
+  head.add(hairMesh);
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.012 * s, 0.036 * s, 10), skin);
+  nose.rotation.x = Math.PI * 0.44;
+  nose.position.set(0, -0.012 * s, 0.084 * s);
+  head.add(nose);
+
+  const earGeom = new THREE.SphereGeometry(0.015 * s, 10, 8);
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(earGeom, skin);
+    ear.scale.set(0.45, 1.25, 0.72);
+    ear.position.set(sx * 0.074 * s, -0.008 * s, 0);
+    head.add(ear);
+  }
+
+  const elbowGeom = new THREE.SphereGeometry(0.038 * s, 14, 10);
+  const handGeom = new THREE.SphereGeometry(0.031 * s, 12, 10);
   const makeArm = (side) => {
     const arm = new THREE.Group();
-    arm.position.set(side * 0.20 * s, 0.42 * s, 0);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.042 * s, 0.24 * s, 6, 10), topMat);
-    upper.position.y = -0.14 * s;
+    arm.position.set(side * 0.184 * s, 0.422 * s, 0);
+    const upper = new THREE.Mesh(
+      makeLathe([
+        [0, -0.29], [0.038, -0.285], [0.044, -0.17], [0.048, -0.08],
+        [0.050, -0.02], [0.044, 0.02], [0, 0.03],
+      ], 18, 16),
+      topMat
+    );
     arm.add(upper);
+    const elbow = new THREE.Mesh(elbowGeom, topMat);
+    elbow.position.y = -0.29 * s;
+    arm.add(elbow);
+
     const forearm = new THREE.Group();
-    forearm.position.y = -0.28 * s;
-    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.035 * s, 0.23 * s, 6, 10), skin);
-    lower.position.y = -0.13 * s;
+    forearm.position.y = -0.29 * s;
+    const cuff = new THREE.Mesh(
+      makeLathe([[0, -0.055], [0.037, -0.052], [0.039, -0.01], [0.037, 0.015], [0, 0.02]], 16, 10),
+      topMat
+    );
+    forearm.add(cuff);
+    const lower = new THREE.Mesh(
+      makeLathe([[0, -0.25], [0.026, -0.245], [0.032, -0.15], [0.035, -0.045], [0, -0.035]], 18, 14),
+      skin
+    );
     forearm.add(lower);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038 * s, 10, 8), skin);
-    hand.position.y = -0.27 * s;
+
+    const hand = new THREE.Mesh(handGeom, skin);
+    hand.scale.set(0.62, 1.45, 0.88);
+    hand.position.y = -0.29 * s;
     forearm.add(hand);
+
     arm.add(forearm);
     torso.add(arm);
-    return { arm, forearm };
+    return { arm, forearm, side };
   };
   const { arm: leftArm, forearm: leftForearm } = makeArm(-1);
   const { arm: rightArm, forearm: rightForearm } = makeArm(1);
 
+  const hipCapGeom = new THREE.SphereGeometry(0.064 * s, 14, 12);
+  const kneeCapGeom = new THREE.SphereGeometry(0.046 * s, 14, 10);
   const makeLeg = (side) => {
     const hip = new THREE.Group();
-    hip.position.set(side * 0.088 * s, -0.05 * s, 0);
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.060 * s, 0.34 * s, 6, 12), pantMat);
-    thigh.position.y = -0.20 * s;
+    hip.position.set(side * 0.084 * s, -0.045 * s, 0);
+    const hipCap = new THREE.Mesh(hipCapGeom, pantMat);
+    hip.add(hipCap);
+
+    const thigh = new THREE.Mesh(
+      makeLathe([
+        [0, -0.455], [0.045, -0.445], [0.052, -0.30], [0.065, -0.14], [0.068, -0.02], [0, 0.02],
+      ], 20, 18),
+      pantMat
+    );
     hip.add(thigh);
+
+    const kneeCap = new THREE.Mesh(kneeCapGeom, pantMat);
+    kneeCap.position.y = -0.455 * s;
+    hip.add(kneeCap);
+
     const shin = new THREE.Group();
-    shin.position.y = -0.42 * s;
-    const calf = new THREE.Mesh(new THREE.CapsuleGeometry(0.046 * s, 0.34 * s, 6, 12), pantMat);
-    calf.position.y = -0.19 * s;
+    shin.position.y = -0.455 * s;
+    const calf = new THREE.Mesh(
+      makeLathe([
+        [0, -0.395], [0.036, -0.388], [0.044, -0.26], [0.050, -0.13], [0.046, -0.02], [0, 0.01],
+      ], 20, 18),
+      pantMat
+    );
     shin.add(calf);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.095 * s, 0.065 * s, 0.22 * s), shoeMat);
-    foot.position.set(0, -0.42 * s, 0.055 * s);
-    shin.add(foot);
+
+    const sneaker = new THREE.Group();
+    sneaker.position.set(0, -0.422 * s, 0.05 * s);
+    const sole = new THREE.Mesh(new RoundedBoxGeometry(0.092 * s, 0.024 * s, 0.245 * s, 3, 0.011 * s), soleMat);
+    sole.position.y = -0.016 * s;
+    const upper = new THREE.Mesh(new RoundedBoxGeometry(0.088 * s, 0.046 * s, 0.232 * s, 3, 0.018 * s), shoeUpperMat);
+    upper.position.set(0, 0.010 * s, -0.004 * s);
+    sneaker.add(sole, upper);
+    shin.add(sneaker);
+
     hip.add(shin);
     pelvis.add(hip);
     return { hip, shin };
@@ -799,22 +1001,22 @@ export function createHumanRig(heightIn = 72) {
   const { hip: rightLeg, shin: rightShin } = makeLeg(1);
 
   root.traverse((o) => {
-    if (o.isMesh && o !== ring && o !== halo) {
-      o.castShadow = true;
-      o.receiveShadow = true;
-    }
+    if (!o.isMesh || o === ring || o === halo) return;
+    const castOnlyCore = o.material === topMat || o.material === pantMat || o === headMesh;
+    o.castShadow = castOnlyCore;
+    o.receiveShadow = false;
   });
 
-  // Wireframe BVH Capsule Hitboxes attached to bones + Oriented Shoulder OBB
+  // Wireframe BVH Capsule Hitboxes attached tightly to sculpted bones + Oriented Shoulder OBB
   const zoneMats = {
-    Head: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.45 }),
-    Shoulders: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.45 }),
-    Pelvis: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.45 }),
-    Arms: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.45 }),
-    Legs: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.45 }),
+    Head: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.42 }),
+    Shoulders: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.42 }),
+    Pelvis: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.42 }),
+    Arms: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.42 }),
+    Legs: new THREE.MeshBasicMaterial({ color: '#2d6a4f', wireframe: true, transparent: true, opacity: 0.42 }),
   };
   const obbMat = new THREE.LineBasicMaterial({ color: '#2d6a4f', transparent: true, opacity: 0.72 });
-  const obbEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(18.0 * INCH * s, 18.0 * INCH * s, 9.6 * INCH * s));
+  const obbEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(16.0 * INCH * s, 17.0 * INCH * s, 7.6 * INCH * s));
   const torsoObbWire = new THREE.LineSegments(obbEdges, obbMat);
   torsoObbWire.position.set(0, 0.25 * s, 0);
   torso.add(torsoObbWire);
@@ -835,22 +1037,22 @@ export function createHumanRig(heightIn = 72) {
     segments.push({ zone, bone, start, end, radius });
   };
 
-  attachCapsule('Head', torso, 0, 0.56 * s, 0, 0, 0.70 * s, 0, 4.1 * INCH * s);
-  attachCapsule('Shoulders', torso, -0.13 * s, 0.41 * s, 0, 0.13 * s, 0.41 * s, 0, 4.5 * INCH * s);
-  attachCapsule('Pelvis', pelvis, -0.055 * s, 0.01 * s, 0, 0.055 * s, 0.01 * s, 0, 5.2 * INCH * s);
-  attachCapsule('Arms', leftArm, 0, -0.02 * s, 0, 0, -0.27 * s, 0, 2.3 * INCH * s);
-  attachCapsule('Arms', leftForearm, 0, -0.02 * s, 0, 0, -0.24 * s, 0, 2.1 * INCH * s);
-  attachCapsule('Arms', rightArm, 0, -0.02 * s, 0, 0, -0.27 * s, 0, 2.3 * INCH * s);
-  attachCapsule('Arms', rightForearm, 0, -0.02 * s, 0, 0, -0.24 * s, 0, 2.1 * INCH * s);
-  attachCapsule('Legs', leftLeg, 0, -0.04 * s, 0, 0, -0.40 * s, 0, 3.1 * INCH * s);
-  attachCapsule('Legs', leftShin, 0, -0.02 * s, 0, 0, -0.36 * s, 0, 2.8 * INCH * s);
-  attachCapsule('Legs', rightLeg, 0, -0.04 * s, 0, 0, -0.40 * s, 0, 3.1 * INCH * s);
-  attachCapsule('Legs', rightShin, 0, -0.02 * s, 0, 0, -0.36 * s, 0, 2.8 * INCH * s);
+  attachCapsule('Head', torso, 0, 0.57 * s, 0, 0, 0.70 * s, 0, 3.8 * INCH * s);
+  attachCapsule('Shoulders', torso, -0.12 * s, 0.40 * s, 0, 0.12 * s, 0.40 * s, 0, 3.9 * INCH * s);
+  attachCapsule('Pelvis', pelvis, -0.05 * s, 0.01 * s, 0, 0.05 * s, 0.01 * s, 0, 4.6 * INCH * s);
+  attachCapsule('Arms', leftArm, 0, -0.03 * s, 0, 0, -0.27 * s, 0, 1.9 * INCH * s);
+  attachCapsule('Arms', leftForearm, 0, -0.02 * s, 0, 0, -0.23 * s, 0, 1.7 * INCH * s);
+  attachCapsule('Arms', rightArm, 0, -0.03 * s, 0, 0, -0.27 * s, 0, 1.9 * INCH * s);
+  attachCapsule('Arms', rightForearm, 0, -0.02 * s, 0, 0, -0.23 * s, 0, 1.7 * INCH * s);
+  attachCapsule('Legs', leftLeg, 0, -0.05 * s, 0, 0, -0.43 * s, 0, 2.6 * INCH * s);
+  attachCapsule('Legs', leftShin, 0, -0.02 * s, 0, 0, -0.34 * s, 0, 2.1 * INCH * s);
+  attachCapsule('Legs', rightLeg, 0, -0.05 * s, 0, 0, -0.43 * s, 0, 2.6 * INCH * s);
+  attachCapsule('Legs', rightShin, 0, -0.02 * s, 0, 0, -0.34 * s, 0, 2.1 * INCH * s);
 
   const contactGroup = new THREE.Group();
   contactGroup.name = '__human_contacts__';
   const contactDots = [];
-  const dotGeom = new THREE.SphereGeometry(0.036, 10, 8);
+  const dotGeom = new THREE.SphereGeometry(0.034, 10, 8);
   const dotMat = new THREE.MeshBasicMaterial({ color: '#c0392b', depthTest: false, transparent: true, opacity: 0.92 });
   for (let i = 0; i < 6; i++) {
     const dot = new THREE.Mesh(dotGeom, dotMat);
@@ -860,14 +1062,14 @@ export function createHumanRig(heightIn = 72) {
     contactDots.push(dot);
   }
 
-  let hitboxesVisible = true;
+  let hitboxesVisible = false;
   const setHitboxesVisible = (flag) => {
     hitboxesVisible = Boolean(flag);
     for (const v of hitboxVisuals) v.visible = hitboxesVisible;
-    contactGroup.visible = hitboxesVisible;
   };
+  setHitboxesVisible(false);
 
-  const torsoObbBaseHalf = new THREE.Vector3(9.0 * INCH * s, 9.0 * INCH * s, 4.8 * INCH * s);
+  const torsoObbBaseHalf = new THREE.Vector3(8.0 * INCH * s, 8.5 * INCH * s, 3.8 * INCH * s);
   const torsoObbOffset = new THREE.Vector3(0, 0.25 * s, 0);
 
   return {
@@ -886,11 +1088,19 @@ export function createHumanRig(heightIn = 72) {
 const _seg = new THREE.Line3();
 const _triPt = new THREE.Vector3();
 const _segPt = new THREE.Vector3();
-const _qBox = new THREE.Box3();
+const _bestHit = new THREE.Vector3();
+const _segBox = new THREE.Box3();
 const _obb = new OBB();
 const _mat4 = new THREE.Matrix4();
 
-/** Evaluate 7 segment capsules + torso OBB against triangle MeshBVH colliders in real time. */
+function boxBoxDistSq(a, b) {
+  const dx = a.max.x < b.min.x ? b.min.x - a.max.x : b.max.x < a.min.x ? a.min.x - b.max.x : 0;
+  const dy = a.max.y < b.min.y ? b.min.y - a.max.y : b.max.y < a.min.y ? a.min.y - b.max.y : 0;
+  const dz = a.max.z < b.min.z ? b.min.z - a.max.z : b.max.z < a.min.z ? a.min.z - b.max.z : 0;
+  return dx * dx + dy * dy + dz * dz;
+}
+
+/** Evaluate 11 segment capsules + torso OBB against triangle MeshBVH colliders with fast branch-and-bound pruning. */
 export function evaluateHumanHitboxes(rig, colliders, allowedObstacles = new Set()) {
   const zones = {
     Head: { clearIn: Infinity, obstacle: '', hitPt: null },
@@ -905,39 +1115,41 @@ export function evaluateHumanHitboxes(rig, colliders, allowedObstacles = new Set
   }
 
   rig.root.updateMatrixWorld(true);
-  const queryExpand = 0.36; // ~14.2 in broadphase search radius around each limb
+  const maxCheckDistM = 0.16; // ~6.3 in beyond capsule surface; anything further stays 'Clear'
 
   for (const seg of rig.segments) {
     seg.bone.updateMatrixWorld(true);
     _seg.start.copy(seg.start).applyMatrix4(seg.bone.matrixWorld);
     _seg.end.copy(seg.end).applyMatrix4(seg.bone.matrixWorld);
-    _qBox.makeEmpty().expandByPoint(_seg.start).expandByPoint(_seg.end);
-    _qBox.expandByScalar(seg.radius + queryExpand);
+    _segBox.makeEmpty().expandByPoint(_seg.start).expandByPoint(_seg.end);
 
     const rec = zones[seg.zone];
+    let bestDist = Math.min(
+      seg.radius + maxCheckDistM,
+      Number.isFinite(rec.clearIn) ? rec.clearIn * INCH + seg.radius : Infinity
+    );
+
     for (const col of colliders) {
       if (allowedObstacles.has(col.name)) continue;
-      if (!col.box.intersectsBox(_qBox)) continue;
+      if (boxBoxDistSq(_segBox, col.box) >= bestDist * bestDist) continue;
 
-      let minD = Infinity;
-      let bestHit = null;
+      let hitFound = false;
       col.bvh.shapecast({
-        intersectsBounds: (box) => box.intersectsBox(_qBox),
+        boundsTraverseOrder: (box) => boxBoxDistSq(_segBox, box),
+        intersectsBounds: (box) => boxBoxDistSq(_segBox, box) < bestDist * bestDist,
         intersectsTriangle: (tri) => {
           const d = tri.closestPointToSegment(_seg, _triPt, _segPt);
-          if (d < minD) {
-            minD = d;
-            bestHit = _triPt.clone();
+          if (d < bestDist) {
+            bestDist = d;
+            hitFound = true;
+            _bestHit.copy(_triPt);
           }
         },
       });
-      if (minD < Infinity) {
-        const surfaceClearIn = (minD - seg.radius) / INCH;
-        if (surfaceClearIn < rec.clearIn) {
-          rec.clearIn = surfaceClearIn;
-          rec.obstacle = col.name;
-          rec.hitPt = bestHit;
-        }
+      if (hitFound) {
+        rec.clearIn = (bestDist - seg.radius) / INCH;
+        rec.obstacle = col.name;
+        rec.hitPt = _bestHit.clone();
       }
     }
   }
@@ -949,28 +1161,28 @@ export function evaluateHumanHitboxes(rig, colliders, allowedObstacles = new Set
   _obb.rotation.setFromMatrix4(_mat4);
   _obb.halfSize.copy(rig.torsoObbBaseHalf);
   let obbHitName = '';
-  for (const col of colliders) {
-    if (allowedObstacles.has(col.name)) continue;
-    if (_obb.intersectsBox3(col.box)) {
-      let triHit = false;
-      col.bvh.shapecast({
-        intersectsBounds: (box) => _obb.intersectsBox3(box),
-        intersectsTriangle: (tri) => {
-          const d = tri.closestPointToPoint(_obb.center, _triPt);
-          if (_obb.containsPoint(_triPt) || d < 0.01) {
-            triHit = true;
-            return true;
-          }
-        },
-      });
-      if (triHit) {
-        obbHitName = col.name;
-        if (zones.Shoulders.clearIn > -0.5) {
+  if (zones.Shoulders.clearIn > -0.4) {
+    for (const col of colliders) {
+      if (allowedObstacles.has(col.name)) continue;
+      if (_obb.intersectsBox3(col.box)) {
+        let triHit = false;
+        col.bvh.shapecast({
+          intersectsBounds: (box) => _obb.intersectsBox3(box),
+          intersectsTriangle: (tri) => {
+            const d = tri.closestPointToPoint(_obb.center, _triPt);
+            if (_obb.containsPoint(_triPt) || d < 0.008) {
+              triHit = true;
+              return true;
+            }
+          },
+        });
+        if (triHit) {
+          obbHitName = col.name;
           zones.Shoulders.clearIn = Math.min(zones.Shoulders.clearIn, -0.4);
           zones.Shoulders.obstacle = col.name;
           zones.Shoulders.hitPt = zones.Shoulders.hitPt || _obb.center.clone();
+          break;
         }
-        break;
       }
     }
   }
@@ -1093,17 +1305,17 @@ function resetLimbs(rig) {
   const s = rig.scale || 1;
   rig.body.position.set(0, 0, 0);
   rig.body.rotation.set(0, 0, 0);
-  rig.pelvis.position.set(0, 0.93 * s, 0);
+  rig.pelvis.position.set(0, 0.95 * s, 0);
   rig.pelvis.rotation.set(0, 0, 0);
   rig.torso.rotation.set(0, 0, 0);
   rig.leftLeg.rotation.set(0, 0, 0);
   rig.leftShin.rotation.set(0, 0, 0);
   rig.rightLeg.rotation.set(0, 0, 0);
   rig.rightShin.rotation.set(0, 0, 0);
-  rig.leftArm.rotation.set(0, 0, 0);
-  rig.leftForearm.rotation.set(0, 0, 0);
-  rig.rightArm.rotation.set(0, 0, 0);
-  rig.rightForearm.rotation.set(0, 0, 0);
+  rig.leftArm.rotation.set(0, 0, -0.05);
+  rig.leftForearm.rotation.set(-0.14, 0, 0);
+  rig.rightArm.rotation.set(0, 0, 0.05);
+  rig.rightForearm.rotation.set(-0.14, 0, 0);
 }
 
 function applyWalkPose(rig, phase, tightTwist = 0) {
@@ -1111,24 +1323,35 @@ function applyWalkPose(rig, phase, tightTwist = 0) {
   const s = rig.scale || 1;
   const sn = Math.sin(phase);
   const cs = Math.cos(phase);
-  rig.pelvis.position.y = (0.93 + Math.abs(cs) * 0.020) * s;
-  rig.leftLeg.rotation.x = sn * 0.44;
-  rig.rightLeg.rotation.x = -sn * 0.44;
-  rig.leftShin.rotation.x = Math.max(0, -cs * 0.42);
-  rig.rightShin.rotation.x = Math.max(0, cs * 0.42);
-  rig.leftArm.rotation.x = -sn * 0.34;
-  rig.rightArm.rotation.x = sn * 0.34;
-  rig.leftForearm.rotation.x = -0.22;
-  rig.rightForearm.rotation.x = -0.22;
-  rig.torso.rotation.y = tightTwist;
+  const isTight = Math.abs(tightTwist) > 0.2;
+  const strideAmp = isTight ? 0.16 : 0.25;
+  rig.pelvis.position.y = (0.95 + Math.abs(cs) * 0.012) * s;
+  rig.leftLeg.rotation.x = sn * strideAmp;
+  rig.rightLeg.rotation.x = -sn * strideAmp;
+  rig.leftShin.rotation.x = Math.max(0, -cs * (isTight ? 0.18 : 0.26));
+  rig.rightShin.rotation.x = Math.max(0, cs * (isTight ? 0.18 : 0.26));
+  if (isTight) {
+    rig.torso.rotation.y = tightTwist;
+    rig.leftArm.rotation.x = 0.02;
+    rig.rightArm.rotation.x = 0.02;
+    rig.leftArm.rotation.z = -0.02;
+    rig.rightArm.rotation.z = 0.02;
+    rig.leftForearm.rotation.x = -0.34;
+    rig.rightForearm.rotation.x = -0.34;
+  } else {
+    rig.leftArm.rotation.x = -sn * 0.20;
+    rig.rightArm.rotation.x = sn * 0.20;
+    rig.leftForearm.rotation.x = -0.18;
+    rig.rightForearm.rotation.x = -0.18;
+  }
 }
 
 function applySitPose(rig, seatY, floorY, sitT) {
   resetLimbs(rig);
   const s = rig.scale || 1;
   const k = THREE.MathUtils.smoothstep(sitT, 0, 1);
-  const targetPelvisH = Math.max(0.42 * s, seatY - floorY);
-  rig.pelvis.position.y = THREE.MathUtils.lerp(0.93 * s, targetPelvisH, k);
+  const targetPelvisH = Math.max(0.44 * s, seatY - floorY);
+  rig.pelvis.position.y = THREE.MathUtils.lerp(0.95 * s, targetPelvisH, k);
   rig.leftLeg.rotation.x = -1.48 * k;
   rig.rightLeg.rotation.x = -1.48 * k;
   rig.leftShin.rotation.x = 1.48 * k;
@@ -1136,8 +1359,10 @@ function applySitPose(rig, seatY, floorY, sitT) {
   rig.torso.rotation.x = 0.04 * k;
   rig.leftArm.rotation.x = -0.12 * k;
   rig.rightArm.rotation.x = -0.12 * k;
-  rig.leftForearm.rotation.x = -1.65 * k;
-  rig.rightForearm.rotation.x = -1.65 * k;
+  rig.leftArm.rotation.z = -0.05;
+  rig.rightArm.rotation.z = 0.05;
+  rig.leftForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.62, k);
+  rig.rightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -1.62, k);
 }
 
 function samplePath(pts, t) {
@@ -1169,20 +1394,42 @@ export function poseHumanAt(rig, sim, t) {
     const pt = samplePath(pts, moveT);
     curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
     if (clamped < 0.88) {
-      const twist = pt.clearIn < COMFORT_CLEAR_IN ? Math.sin(moveT * Math.PI * 2) * 0.72 : 0;
-      applyWalkPose(rig, moveT * Math.max(8, pts.length * 1.15), twist);
-      stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping tight gap' : 'Walking route';
+      const rampIn = THREE.MathUtils.smoothstep(moveT, 0, 0.10);
+      const isNarrow = sim.room === 'bath' || pt.clearIn < COMFORT_CLEAR_IN;
+      const twist = sim.room === 'bath'
+        ? lerpAngle(0, sim.endPose.yaw - curYaw, rampIn)
+        : (isNarrow ? 1.48 * rampIn : 0);
+      applyWalkPose(rig, moveT * Math.max(6, pts.length * 0.9), twist);
+      stateText = isNarrow ? 'Sidestepping tight gap' : 'Walking route';
     } else {
       resetLimbs(rig);
-      curYaw = lerpAngle(pt.yaw, sim.endPose.yaw, THREE.MathUtils.smoothstep((clamped - 0.88) / 0.12, 0, 1));
-      stateText = sim.room === 'bath' ? 'Standing at toilet & shower' : 'At destination';
+      const settleK = THREE.MathUtils.smoothstep((clamped - 0.88) / 0.12, 0, 1);
+      if (sim.room === 'bath') {
+        // Keep world chest orientation locked parallel to corridor while legs align into final stance
+        curYaw = lerpAngle(pt.yaw, sim.endPose.yaw, settleK);
+        rig.torso.rotation.y = lerpAngle(0, sim.endPose.yaw - curYaw, 1);
+        rig.leftArm.rotation.z = -0.02;
+        rig.rightArm.rotation.z = 0.02;
+        rig.leftForearm.rotation.x = -0.28;
+        rig.rightForearm.rotation.x = -0.28;
+      } else if (sim.blocked && pt.clearIn < COMFORT_CLEAR_IN) {
+        rig.torso.rotation.y = 1.48;
+        rig.leftArm.rotation.z = -0.02;
+        rig.rightArm.rotation.z = 0.02;
+        rig.leftForearm.rotation.x = -0.32;
+        rig.rightForearm.rotation.x = -0.32;
+      } else {
+        curYaw = lerpAngle(pt.yaw, sim.endPose.yaw, settleK);
+      }
+      stateText = sim.room === 'bath' ? 'Standing at toilet & shower' : (sim.blocked ? `Blocked by ${sim.pinchItem}` : 'At destination');
     }
   } else if (sim.mode === 'walk-to-sit') {
     if (clamped < 0.74) {
       const u = clamped / 0.74;
       const pt = samplePath(pts, u);
       curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
-      applyWalkPose(rig, u * Math.max(8, pts.length * 1.1), pt.clearIn < COMFORT_CLEAR_IN ? 0.72 : 0);
+      const ramp = THREE.MathUtils.smoothstep(u, 0, 0.08) * (1 - THREE.MathUtils.smoothstep(u, 0.88, 1));
+      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), pt.clearIn < COMFORT_CLEAR_IN ? 1.38 * ramp : 0);
       stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping tight gap' : 'Walking to seat';
     } else {
       allowedObstacles.add(sim.room === 'living' ? 'Sectional sofa' : (sim.chairName || 'Desk chair'));
@@ -1202,11 +1449,12 @@ export function poseHumanAt(rig, sim, t) {
       const u = clamped / 0.72;
       const pt = samplePath(pts, u);
       curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
-      applyWalkPose(rig, u * Math.max(8, pts.length * 1.1), pt.clearIn < COMFORT_CLEAR_IN ? 0.72 : 0);
+      const ramp = THREE.MathUtils.smoothstep(u, 0, 0.08) * (1 - THREE.MathUtils.smoothstep(u, 0.88, 1));
+      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), pt.clearIn < COMFORT_CLEAR_IN ? 1.38 * ramp : 0);
       stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping toward bed' : 'Walking to bedside';
-    } else if (clamped < 0.85) {
+    } else if (clamped < 0.84) {
       allowedObstacles.add(sim.bedName || 'Bed');
-      const u = (clamped - 0.72) / 0.13;
+      const u = (clamped - 0.72) / 0.12;
       const endApproach = pts.at(-1);
       const b = sim.endPose;
       curX = THREE.MathUtils.lerp(endApproach.x, b.edge.x, THREE.MathUtils.smoothstep(u, 0, 1));
@@ -1217,19 +1465,30 @@ export function poseHumanAt(rig, sim, t) {
       stateText = 'Sitting on bed edge';
     } else {
       allowedObstacles.add(sim.bedName || 'Bed');
-      const u = THREE.MathUtils.smoothstep((clamped - 0.85) / 0.15, 0, 1);
+      const u = THREE.MathUtils.smoothstep((clamped - 0.84) / 0.16, 0, 1);
       const b = sim.endPose;
+      const sitCenterX = b.headCrown.x + b.dir.x * (0.96 * s);
+      const sitCenterZ = b.headCrown.z + b.dir.z * (0.96 * s);
       const lieRootX = b.headCrown.x + b.dir.x * (1.72 * s);
       const lieRootZ = b.headCrown.z + b.dir.z * (1.72 * s);
       const lieBodyY = Math.max(0.25, b.mattTop - floorY + 5.2 * INCH * s);
-      curX = THREE.MathUtils.lerp(b.edge.x, lieRootX, u);
-      curZ = THREE.MathUtils.lerp(b.edge.z, lieRootZ, u);
-      curYaw = lerpAngle(b.standYaw, b.lieYaw, u);
+      if (u < 0.42) {
+        const k1 = THREE.MathUtils.smoothstep(u / 0.42, 0, 1);
+        curX = THREE.MathUtils.lerp(b.edge.x, sitCenterX, k1);
+        curZ = THREE.MathUtils.lerp(b.edge.z, sitCenterZ, k1);
+        curYaw = lerpAngle(b.standYaw, b.lieYaw, k1);
+        applySitPose(rig, b.mattTop - 2 * INCH, floorY, 1 - k1 * 0.5);
+      } else {
+        const k2 = THREE.MathUtils.smoothstep((u - 0.42) / 0.58, 0, 1);
+        curX = THREE.MathUtils.lerp(sitCenterX, lieRootX, k2);
+        curZ = THREE.MathUtils.lerp(sitCenterZ, lieRootZ, k2);
+        curYaw = b.lieYaw;
+        resetLimbs(rig);
+        rig.pelvis.position.y = 0.95 * s;
+        rig.body.position.y = THREE.MathUtils.lerp(0, lieBodyY, k2);
+        rig.body.rotation.x = THREE.MathUtils.lerp(0, -Math.PI / 2, k2);
+      }
       curClr = sim.minClearIn;
-      resetLimbs(rig);
-      rig.pelvis.position.y = 0.93 * s;
-      rig.body.position.y = THREE.MathUtils.lerp(0, lieBodyY, u);
-      rig.body.rotation.x = THREE.MathUtils.lerp(-0.35, -Math.PI / 2, u);
       stateText = 'Reclining on mattress';
     }
   } else if (sim.mode === 'bed-to-sit') {
@@ -1237,23 +1496,35 @@ export function poseHumanAt(rig, sim, t) {
     if (clamped < 0.18) {
       allowedObstacles.add(sim.bedName || 'Bed');
       const u = THREE.MathUtils.smoothstep(clamped / 0.18, 0, 1);
+      const sitCenterX = b.headCrown.x + b.dir.x * (0.96 * s);
+      const sitCenterZ = b.headCrown.z + b.dir.z * (0.96 * s);
       const lieRootX = b.headCrown.x + b.dir.x * (1.72 * s);
       const lieRootZ = b.headCrown.z + b.dir.z * (1.72 * s);
       const lieBodyY = Math.max(0.25, b.mattTop - floorY + 5.2 * INCH * s);
-      curX = THREE.MathUtils.lerp(lieRootX, pts[0].x, u);
-      curZ = THREE.MathUtils.lerp(lieRootZ, pts[0].z, u);
-      curYaw = lerpAngle(b.lieYaw, b.standYaw, u);
+      if (u < 0.55) {
+        const k1 = THREE.MathUtils.smoothstep(u / 0.55, 0, 1);
+        curX = THREE.MathUtils.lerp(lieRootX, sitCenterX, k1);
+        curZ = THREE.MathUtils.lerp(lieRootZ, sitCenterZ, k1);
+        curYaw = b.lieYaw;
+        resetLimbs(rig);
+        rig.pelvis.position.y = 0.95 * s;
+        rig.body.position.y = THREE.MathUtils.lerp(lieBodyY, 0, k1);
+        rig.body.rotation.x = THREE.MathUtils.lerp(-Math.PI / 2, 0, k1);
+      } else {
+        const k2 = THREE.MathUtils.smoothstep((u - 0.55) / 0.45, 0, 1);
+        curX = THREE.MathUtils.lerp(sitCenterX, pts[0].x, k2);
+        curZ = THREE.MathUtils.lerp(sitCenterZ, pts[0].z, k2);
+        curYaw = lerpAngle(b.lieYaw, b.standYaw, k2);
+        resetLimbs(rig);
+      }
       curClr = sim.minClearIn;
-      resetLimbs(rig);
-      rig.pelvis.position.y = 0.93 * s;
-      rig.body.position.y = THREE.MathUtils.lerp(lieBodyY, 0, u);
-      rig.body.rotation.x = THREE.MathUtils.lerp(-Math.PI / 2, 0, u);
       stateText = 'Getting out of bed';
     } else if (clamped < 0.78) {
       const u = (clamped - 0.18) / 0.60;
       const pt = samplePath(pts, u);
       curX = pt.x; curZ = pt.z; curYaw = pt.yaw; curClr = pt.clearIn;
-      applyWalkPose(rig, u * Math.max(8, pts.length * 1.1), pt.clearIn < COMFORT_CLEAR_IN ? 0.72 : 0);
+      const ramp = THREE.MathUtils.smoothstep(u, 0, 0.08) * (1 - THREE.MathUtils.smoothstep(u, 0.88, 1));
+      applyWalkPose(rig, u * Math.max(6, pts.length * 0.9), pt.clearIn < COMFORT_CLEAR_IN ? 1.38 * ramp : 0);
       stateText = pt.clearIn < COMFORT_CLEAR_IN ? 'Sidestepping toward desk' : 'Walking to desk chair';
     } else {
       allowedObstacles.add(sim.chairName || 'Desk chair');

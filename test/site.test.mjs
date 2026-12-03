@@ -143,7 +143,8 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
 
   for (const key of ['current', 'window-bed']) {
     const p = layouts.find((l) => l.key === key);
-    const parts = baseline.parts.filter(([, name]) => name !== 'Desk & monitors');
+    const omitTv = ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
+    const parts = baseline.parts.filter(([, name]) => name !== 'Desk & monitors' && (!omitTv || name !== 'TV & support'));
     const root = makeModelGroup(parts);
     root.add(makeStandingDesk(), makeGamingPC());
     root.children.forEach(placePivot);
@@ -154,6 +155,11 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
     for (const sc of getHumanScenarios('bedroom')) {
       const sim = planHumanSimulation('bedroom', p, sc.id, root, true);
       assert.ok(sim.samples.length >= 2, `${key}/${sc.id} missing path samples`);
+      const t0 = performance.now();
+      const sw = sweepHumanTimeline(rig, sim, colliders, 36);
+      const elapsed = performance.now() - t0;
+      assert.ok(elapsed < 150, `Expected fast BVH sweep <150ms for ${key}/${sc.id}, got ${elapsed.toFixed(1)}ms`);
+      assert.equal(sw.clipFrames, 0, `${key}/${sc.id} had unexpected clips: ${sw.worstZone} vs ${sw.worstObstacle} (${sw.minClearIn} in)`);
       const info = poseHumanAt(rig, sim, 1.0);
       const ev = evaluateHumanHitboxes(rig, colliders, info.allowedObstacles);
       assert.deepEqual(Object.keys(ev.zones).sort(), ['Arms', 'Head', 'Legs', 'Pelvis', 'Shoulders']);
@@ -174,8 +180,9 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   assert.ok(bathColliders.some((c) => c.name === 'Vanity' && !c.box.isEmpty()));
   const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true);
   assert.ok(!bathSim.blocked, `Expected passable bathroom ergonomics, got ${bathSim.summary}`);
-  const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 12);
-  assert.equal(sweep.timeline.length, 12);
+  const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 36);
+  assert.equal(sweep.timeline.length, 36);
+  assert.equal(sweep.clipFrames, 0, `bath-shelves clips: ${sweep.worstZone} vs ${sweep.worstObstacle}`);
   assert.ok(Number.isFinite(sweep.minClearIn));
 });
 
