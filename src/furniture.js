@@ -830,17 +830,37 @@ export function windowBedroom(root, option) {
   if (chair && option.turn.chair) fitGroupToBounds(chair, option.turn.chair, -Math.PI / 2);
 }
 
+function chairFabric(color, ribbed = false) {
+  const size = 32;
+  const pattern = new Uint8Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const rib = Math.cos(x * 2 * Math.PI / size);
+      const weave = Math.sin(x * .91 + y * .61) * Math.cos(y * 1.17 - x * .34);
+      pattern[y * size + x] = Math.round(128 + (ribbed ? 70 * rib + 8 * weave : 36 * weave));
+    }
+  }
+  const bump = new THREE.DataTexture(pattern, size, size, THREE.RedFormat);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  bump.repeat.set(ribbed ? 52 : 42, ribbed ? 14 : 42);
+  bump.magFilter = THREE.LinearFilter;
+  bump.minFilter = THREE.LinearMipmapLinearFilter;
+  bump.generateMipmaps = true;
+  bump.needsUpdate = true;
+  const upholstery = material(color, .94);
+  upholstery.bumpMap = bump;
+  upholstery.bumpScale = ribbed ? .0019 : .0011;
+  return upholstery;
+}
+
 export function livingObjects(key) {
   if (DINING_CHAIRS[key]) return [roundTableSeating(key)];
 
   if (key === 'living-storage-chair') {
     const chair = interactiveGroup('Joule storage accent chair');
-    chair.position.set(...scanPlace(-.87, -2.38, living.floorZ));
-    chair.rotation.y = Math.PI + .14;
-    chair.scale.setScalar(.98);
     const wood = material('#60432f', .59);
-    const upholstery = material('#e9e0d2', .94);
-    const cushion = material('#f1e9df', .95);
+    const upholstery = chairFabric('#e9e0d2', true);
+    const cushion = chairFabric('#f1e9df', true);
     const width = unit(26.6), depth = unit(31.9), height = unit(28.3);
     const seatWidth = unit(24), seatDepth = unit(23.6), seatHeight = unit(15);
     const pad = unit(3.55), storageHeight = unit(4.33), wall = .024;
@@ -866,6 +886,9 @@ export function livingObjects(key) {
     back.rotation.x = .15;
     const pillow = rounded(chair, unit(16.5), unit(10), .080, 0, .472, .237, cushion, .035);
     pillow.rotation.x = .22;
+    fitChairSize(chair, width, height, depth);
+    chair.position.set(...scanPlace(-.87, -2.38, living.floorZ));
+    chair.rotation.y = Math.PI + .14;
     return [enableShadows(chair)];
   }
 
@@ -932,27 +955,49 @@ export function livingObjects(key) {
   };
 
   const buildSwivelChair = () => {
-    const chairGrp = interactiveGroup('Cream swivel chair');
-    const body = new THREE.Group();
-    body.position.set(...scanPlace(-0.82, -2.42, living.floorZ));
-    body.rotation.y = -0.58;
-    chairGrp.add(body);
-    const cream = material('#ebe5d8', .92);
-    const cushionMat = material('#e0d8c8', .94);
-    const brass = material('#b38c4e', .28, .72);
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(.29, .30, .048, 36), brass);
-    plinth.position.y = .024;
-    body.add(plinth);
-    const lower = new THREE.Mesh(new THREE.CylinderGeometry(.35, .34, .32, 36), cream);
-    lower.position.y = .208;
-    body.add(lower);
-    const seat = new THREE.Mesh(new THREE.CylinderGeometry(.31, .31, .11, 32), cushionMat);
-    seat.position.set(0, .41, -.02);
-    body.add(seat);
-    const backArc = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .36, 36, 1, false, Math.PI * .35, Math.PI * 1.3), cream);
-    backArc.position.y = .56;
-    body.add(backArc);
-    return enableShadows(chairGrp, true, true);
+    const chair = interactiveGroup('Cream swivel chair');
+    const [w, d, h, seatTop] = [29.25, 27.25, 29.5, 18].map(unit);
+    const upholstery = chairFabric('#ddd1bd');
+    const cushion = chairFabric('#e5dac8');
+    const brass = material('#5d5037', .33, .67);
+    const profile = [[0, 0], [.252, 0], [.264, .006], [.25, .016], [.204, .035],
+      [.139, .065], [.092, .100], [.070, .148], [.053, .167], [0, .167]];
+    const base = new THREE.Mesh(new THREE.LatheGeometry(profile.map((p) => new THREE.Vector2(...p)), 48), brass);
+    chair.add(base);
+    rounded(chair, w - .031, seatTop - .163, d - .10, 0, (seatTop + .163) / 2, -.041, cushion, .093);
+
+    // The wraparound upholstery falls from the raised back into the integrated arms.
+    const positions = [], uvs = [], triangles = [];
+    const steps = 42, ring = 16;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const angle = (2 * t - 1) * 2.39;
+      const top = unit(22.1) + (h - unit(22.1)) * Math.exp(-((angle / 1.19) ** 4));
+      const lower = .189;
+      const radius = Math.min(1, Math.sqrt(11 * Math.min(t, 1 - t)));
+      for (let j = 0; j <= ring; j++) {
+        const phi = 2 * Math.PI * j / ring;
+        const across = .88 + .12 * Math.cos(phi) * radius;
+        positions.push((w / 2) * Math.sin(angle) * across,
+          (lower + top) / 2 + (top - lower) / 2 * Math.sin(phi) * radius,
+          (d / 2) * Math.cos(angle) * across + .005);
+        uvs.push(t, j / ring);
+        if (i && j) {
+          const a = (i - 1) * (ring + 1) + j - 1, b = a + ring + 1;
+          triangles.push(a, b, a + 1, a + 1, b, b + 1);
+        }
+      }
+    }
+    const wrap = new THREE.BufferGeometry();
+    wrap.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    wrap.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    wrap.setIndex(triangles);
+    wrap.computeVertexNormals();
+    chair.add(new THREE.Mesh(wrap, upholstery));
+    fitChairSize(chair, w, h, d);
+    chair.position.set(...scanPlace(-.82, -2.42, living.floorZ));
+    chair.rotation.y = Math.PI + .17;
+    return enableShadows(chair);
   };
 
   const buildSofaConsole = () => {
@@ -1313,55 +1358,238 @@ export function modeledLiving() {
   return { root, westWall, eastWall, tvWall, northWall, table, tvStand };
 }
 
+function bentTube(parent, points, radius, finish) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', .24);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, points.length * 6, radius, 8), finish);
+  parent.add(tube);
+}
+
+function timberPost(parent, start, end, width, finish) {
+  const bottom = new THREE.Vector3(...start);
+  const top = new THREE.Vector3(...end);
+  const edge = top.clone().sub(bottom);
+  const center = bottom.lerp(top, .5);
+  const post = rounded(parent, width, edge.length(), width * .78, center.x, center.y, center.z, finish, .004);
+  post.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), edge.normalize());
+}
+
+function chairPanel(parent, width, height, thickness, finish, {
+  radius = .018, topWidth = 1, bottomWidth = 1, bend = 0, lip = 0, crest = 0, holes = [],
+} = {}) {
+  const shape = new THREE.Shape();
+  const top = width * topWidth / 2, bottom = width * bottomWidth / 2, half = height / 2;
+  shape.moveTo(-bottom + radius, -half);
+  shape.lineTo(bottom - radius, -half);
+  shape.quadraticCurveTo(bottom, -half, bottom, -half + radius);
+  shape.lineTo(top, half - radius);
+  shape.quadraticCurveTo(top, half, top - radius, half);
+  shape.lineTo(-top + radius, half);
+  shape.quadraticCurveTo(-top, half, -top, half - radius);
+  shape.lineTo(-bottom, -half + radius);
+  shape.quadraticCurveTo(-bottom, -half, -bottom + radius, -half);
+  for (const hole of holes) {
+    const path = new THREE.Path();
+    if (hole.radius) path.absarc(hole.x, hole.y, hole.radius, 0, Math.PI * 2, true);
+    else {
+      const { x, y, w, h } = hole;
+      path.moveTo(x - w / 2, y - h / 2);
+      path.lineTo(x - w / 2, y + h / 2);
+      path.lineTo(x + w / 2, y + h / 2);
+      path.lineTo(x + w / 2, y - h / 2);
+      path.closePath();
+    }
+    shape.holes.push(path);
+  }
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 5 });
+  const vertices = geometry.attributes.position;
+  const normals = geometry.attributes.normal;
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i), y = vertices.getY(i);
+    const across = (x / (width / 2)) ** 2;
+    const up = y / height + .5;
+    const waterfall = Math.max(0, (up - .78) / .22);
+    vertices.setY(i, y + crest * (1 - across) * up);
+    vertices.setZ(i, vertices.getZ(i) - thickness / 2 - bend * across - lip * waterfall ** 2);
+    const normalZ = normals.getZ(i);
+    if (Math.abs(normalZ) > .9) {
+      const slopeX = 8 * bend * x / width ** 2;
+      const slopeY = 2 * lip * waterfall / (.22 * height);
+      const scale = Math.sign(normalZ) / Math.hypot(slopeX, slopeY, 1);
+      normals.setXYZ(i, slopeX * scale, slopeY * scale, scale);
+    }
+  }
+  const panel = new THREE.Mesh(geometry, finish);
+  parent.add(panel);
+  return panel;
+}
+
+function perforations(columns, rows, pitch, holeRadius) {
+  const holes = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      holes.push({ x: (column - (columns - 1) / 2) * pitch, y: (row - (rows - 1) / 2) * pitch, radius: holeRadius });
+    }
+  }
+  return holes;
+}
+
+function fitChairSize(chair, width, height, depth) {
+  const bounds = new THREE.Box3().setFromObject(chair, true);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  center.y = bounds.min.y;
+  for (const part of chair.children) part.position.sub(center);
+  chair.scale.set(.98 * width / size.x, .98 * height / size.y, .98 * depth / size.z);
+}
+
+function diningChairModel(key, spec) {
+  const chair = new THREE.Group();
+  const [w, d, h, seat, sw, sd] = [spec.width, spec.depth, spec.height, spec.seat, spec.seatWidth, spec.seatDepth].map(unit);
+  const legX = w / 2 - .014, front = -.47 * d, rear = .47 * d, backZ = .32 * d;
+  const hingeY = seat + .11;
+  const black = material('#242426', .52, .24);
+  const graphite = material('#343537', .56);
+
+  if (key === 'living-dining-gunde' || key === 'living-dining-vihals') {
+    const green = key === 'living-dining-vihals';
+    const radius = green ? .009 : .010;
+    const frame = green ? material('#6b7458', .48, .21) : material('#afb4b5', .37, .67);
+    const plastic = green ? material('#808970', .62) : graphite;
+    bentTube(chair, [
+      [-legX, h - .076, backZ], [-legX, .051, front + .027], [-legX + .028, radius, front],
+      [legX - .028, radius, front], [legX, .051, front + .027], [legX, h - .076, backZ],
+    ], radius, frame);
+    const inner = legX - .022;
+    bentTube(chair, [
+      [-inner, seat - .026, -.27 * d], [-inner, .038, rear - .014], [-inner + .029, radius, rear],
+      [inner - .029, radius, rear], [inner, .038, rear - .014], [inner, seat - .026, -.27 * d],
+    ], radius, frame);
+    const backHeight = green ? .132 : .133;
+    const back = chairPanel(chair, w - .011, backHeight, .023, plastic, {
+      radius: green ? .047 : .007, bend: green ? .023 : .005,
+      holes: green ? [] : [{ x: 0, y: .023, w: .094, h: .023 }],
+    });
+    back.position.set(0, h - backHeight / 2, backZ);
+    back.rotation.x = .13;
+    const pan = chairPanel(chair, sw, sd, .020, plastic, {
+      radius: green ? .067 : .026, topWidth: .98, bottomWidth: .94, bend: -.010, lip: .016,
+    });
+    pan.rotation.x = -Math.PI / 2;
+    pan.position.set(0, seat - .018, -.036);
+  } else if (key === 'living-seating' || key === 'living-dining-upholstered' || key === 'living-dining-hauga') {
+    const ladder = key === 'living-dining-hauga';
+    const padded = key === 'living-dining-upholstered';
+    const wood = material(ladder || padded ? '#e8e3d5' : '#242323', .63);
+    const fabric = padded ? chairFabric('#acadb0') : wood;
+    for (const side of [-1, 1]) {
+      const x = side * legX;
+      if (ladder) {
+        timberPost(chair, [x, 0, front], [x, seat - .021, front + .032], .025, wood);
+        timberPost(chair, [x, 0, rear], [x, h - .006, backZ + .017], .028, wood);
+        timberPost(chair, [x, .144, front], [x, .144, rear], .023, wood);
+        box(chair, .022, .049, sd, x, seat - .037, -.018, wood);
+      } else {
+        timberPost(chair, [x, 0, front], [x, h - .006, backZ], .027, wood);
+        timberPost(chair, [x - side * .019, 0, rear], [x - side * .019, hingeY, d * .12], .024, wood);
+        rounded(chair, .025, .029, sd + .029, side * (sw / 2 + .003), seat - .019, -.032, wood, .006);
+        const plate = material(padded ? '#a5a2a0' : '#514c48', .45, .5);
+        box(chair, .008, .036, .048, x + side * .009, hingeY - .012, d * .13, plate);
+      }
+    }
+    if (ladder) {
+      box(chair, w - .026, .024, .024, 0, .144, .096, wood);
+      rounded(chair, sw, .023, sd, 0, seat - .0115, -.023, wood, .008);
+      const cap = chairPanel(chair, w - .029, .071, .018, wood, { radius: .014, crest: .012, bend: .012 });
+      cap.position.set(0, h - .050, backZ + .008);
+      const rung = chairPanel(chair, w - .029, .055, .016, wood, { radius: .008, bend: .008 });
+      rung.position.set(0, h - .181, backZ - .013);
+    } else {
+      for (const [y, z] of [[.112, -.33 * d], [.152, .34 * d], [seat + .027, d * .05]]) {
+        between(chair, [-legX + .012, y, z], [legX - .012, y, z], .009, wood);
+      }
+      if (padded) {
+        rounded(chair, sw, .048, sd, 0, seat - .024, -.032, fabric, .019);
+      } else {
+        const slats = 7;
+        for (let i = 0; i < slats; i++) {
+          const z = -.032 + ((i + .5) / slats - .5) * sd;
+          rounded(chair, sw, .014, sd / slats - .006, 0, seat - .007, z, wood, .004);
+        }
+      }
+      const rail = chairPanel(chair, w - .039, padded ? .077 : .076, padded ? .026 : .017, fabric, {
+        radius: padded ? .013 : .007, bend: .014, holes: padded ? [] : [{ x: 0, y: 0, radius: .014 }],
+      });
+      rail.position.set(0, h - .059, backZ - .015);
+      rail.rotation.x = .185;
+    }
+  } else if (key === 'living-dining-padded') {
+    const fabric = chairFabric('#555152');
+    const top = h - .018;
+    bentTube(chair, [
+      [-legX, .015, front], [-legX + .009, seat, -.11], [-legX + .020, top - .067, backZ],
+      [-legX + .079, top, backZ + .022], [legX - .079, top, backZ + .022],
+      [legX - .020, top - .067, backZ], [legX - .009, seat, -.11], [legX, .015, front],
+    ], .010, black);
+    for (const side of [-1, 1]) {
+      between(chair, [side * (legX - .007), .014, rear], [side * (legX - .025), seat + .020, -.12], .010, black);
+    }
+    for (const [y, z] of [[.115, -.15], [.228, -.124], [.187, .078]]) {
+      between(chair, [-legX + .013, y, z], [legX - .013, y, z], .009, black);
+    }
+    rounded(chair, sw + .019, .025, sd + .017, 0, seat - .041, -.029, black, .012);
+    rounded(chair, sw, .047, sd, 0, seat - .024, -.029, fabric, .022);
+    const back = chairPanel(chair, w - .065, .182, .033, fabric, { radius: .067, topWidth: .97, bend: .023, crest: .015 });
+    back.position.set(0, h - .108, backZ + .008);
+    back.rotation.x = .12;
+  } else {
+    const sandsberg = key === 'living-dining-sandsberg';
+    const tube = sandsberg ? .0095 : .012;
+    for (const side of [-1, 1]) {
+      const x = side * legX;
+      between(chair, [x, tube, front], [side * sw * .43, seat - .014, -.29 * d], tube, black);
+      bentTube(chair, [
+        [x, tube, rear], [side * sw * .47, seat - .014, .27 * d],
+        [side * sw * .47, h - .049, backZ],
+      ], tube, black);
+      between(chair, [side * sw * .43, seat - .03, -.29 * d], [side * sw * .47, seat - .03, .27 * d], tube, black);
+    }
+    const pan = chairPanel(chair, sw, sd, sandsberg ? .011 : .024, graphite, {
+      radius: sandsberg ? .032 : .048, topWidth: .99, bottomWidth: .95, bend: -.015, lip: .029,
+      holes: sandsberg ? perforations(13, 9, .023, .005) : [],
+    });
+    pan.position.set(0, seat - .021, -.036);
+    pan.rotation.x = -Math.PI / 2;
+    const backHeight = sandsberg ? .146 : .202;
+    const back = chairPanel(chair, sw, backHeight, sandsberg ? .012 : .026, graphite, {
+      radius: sandsberg ? .049 : .036, topWidth: .98, bottomWidth: 1, bend: sandsberg ? .027 : .036,
+      holes: sandsberg ? perforations(13, 5, .023, .0056) : [],
+    });
+    back.position.set(0, h - backHeight / 2, backZ);
+    back.rotation.x = .14;
+  }
+
+  fitChairSize(chair, w, h, d);
+  return chair;
+}
+
 export function roundTableSeating(key = 'living-seating') {
   const pair = interactiveGroup('Round-table chairs');
   const spec = DINING_CHAIRS[key];
-  const frame = material(spec.finish, .68);
-  const finish = material(spec.cushion || (spec.slats ? '#424238' : spec.padded ? '#5a5553' : spec.finish), spec.padded ? .92 : .67);
-  const { x, y } = living.round;
-  const w = unit(spec.width), d = unit(spec.depth), h = unit(spec.height);
-  const seat = unit(spec.seat);
+  const model = diningChairModel(key, spec);
+  const { x, y, diameter } = living.round;
   for (const direction of [-1, 1]) {
-    const chair = new THREE.Group();
+    const chair = direction < 0 ? model : model.clone();
     if (spec.fixed) {
-      const offset = living.round.diameter / 2 + d / 2 + .018;
+      const offset = diameter / 2 + unit(spec.depth) / 2 + .018;
       chair.position.set(...scanPlace(x + direction * offset, y, living.floorZ));
-      chair.rotation.y = direction > 0 ? 0 : Math.PI;
-      chair.scale.setScalar(.98);
-      const leg = spec.ladder ? .030 : .020;
-      for (const side of [-1, 1]) {
-        const footX = side * (w - leg) / 2;
-        const postX = side * (w / 2 - leg);
-        between(chair, [footX, leg / 2, -d * .46], [postX, seat, -d * .32], leg / 2, frame);
-        between(chair, [footX, leg / 2, d * .46], [postX, h - leg / 2, d * .37], leg / 2, frame);
-      }
-      rounded(chair, w - .02, .028, d * .77, 0, seat - .014, -d * .045, finish, .012);
-      const slatHeights = spec.ladder ? [.34, .64, .9] : [.72];
-      for (const fraction of slatHeights) {
-        const slatHeight = spec.ladder ? .043 : .118;
-        rounded(chair, w - leg * 1.5, slatHeight, .026, 0, seat + fraction * (h - seat), d * .37, finish, .009);
-      }
-      pair.add(chair);
-      continue;
-    }
-    chair.position.set(...scanPlace(x, y + direction * .685, living.floorZ));
-    chair.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
-    for (const side of [-1, 1]) {
-      const a = side * (w - .055) / 2;
-      between(chair, [a, .023, -d * .48], [a, h - .042, d * .307], .015, frame);
-      between(chair, [a, .023, d * .49], [a, seat + .032, -d * .285], .017, frame);
-    }
-    if (spec.slats) {
-      box(chair, w - .027, .029, .337, 0, seat, -.037, frame);
-      for (let i = 0; i < 6; i++) box(chair, w - .045, .018, .044, 0, seat + .016, -.165 + i * .051, finish);
+      chair.rotation.set(0, direction > 0 ? 0 : Math.PI, 0);
     } else {
-      rounded(chair, w - .037, spec.padded ? .055 : .023, d * .7, 0, seat - .012, -d * .05, finish, .01);
+      chair.position.set(...scanPlace(x, y + direction * .685, living.floorZ));
+      chair.rotation.set(0, direction > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
     }
-    rounded(chair, w, spec.slats ? .104 : .148, spec.padded ? .052 : .027, 0, h - .062, d * .271, finish, .01);
-    box(chair, w - .018, .029, .030, 0, h - .143, d * .29, frame);
     pair.add(chair);
   }
-  return enableShadows(pair, true, true);
+  return enableShadows(pair);
 }
 
 function tilePlane(root, w, h, step, raw, angles, mosaic = false, whiteTile = false) {

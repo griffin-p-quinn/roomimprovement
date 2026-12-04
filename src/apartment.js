@@ -19,7 +19,7 @@ export const products = {
   gunde: product('GUNDE folding chair, black', 'IKEA', '$14.99 each', '16⅛ × 17¾ × 30¾ in', 'The smallest footprint in the comparison. The seat is 14⅝ in wide. IKEA Family price is $11.99 each Dec 1–21, 2026, while supplies last.', ikea('gunde-folding-chair-black-00217797')),
   vihals: product('VIHALS folding chair, green', 'IKEA', '$25 each', '16⅞ × 18½ × 31½ in', 'Shaped, wipe-clean seat. Its 17¾-in seat height is about 12 in below your tabletop. IKEA Family price is $20 each Dec 1–21, 2026, while supplies last.', ikea('vihals-folding-chair-green-00592752')),
   upholsteredFrosvi: product('FRÖSVI upholstered folding chair, white/light gray', 'IKEA', '$50 each', '16⅞ × 19¼ × 30¾ in', 'Padded seat and back with a solid beech frame and an 18⅞-in seat height. IKEA Family price is $40 each Dec 1–21, 2026, while supplies last.', ikea('froesvi-folding-chair-white-knisa-light-gray-50534335')),
-  paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$54.96 per pair', '18½ × 18½ × 30.1 in each', 'Fabric-padded seats and backs with black steel frames. Walmart lists a 16-in seat height, about 13½ in below the modeled tabletop. Check that seat height in person if you prefer to sit higher.', walmart(14184670404)),
+  paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$54.96 per pair', '18½ × 18½ × 30.1 in listed overall size', 'Fabric-padded seats and backs with black steel frames. The listing gives conflicting seat widths and depths, so the cushion shape is based on the product photos. The listed 16-in seat height is about 13½ in below your tabletop.', walmart(14184670404)),
   sandsbergChair: product('SANDSBERG stackable dining chair, black', 'IKEA', '$15 each', '15⅜ × 18½ × 30⅜ in', 'Steel legs and a wipe-clean seat and back. IKEA Family price is $12 each Dec 1–21, 2026, while supplies last.', ikea('sandsberg-chair-black-30605423')),
   haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height. IKEA Family price is $36 each Dec 1–21, 2026, while supplies last.', ikea('hauga-chair-white-10576718')),
   teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame. IKEA Family price is $44 each Dec 1–21, 2026, while supplies last.', ikea('teodores-chair-black-80530623')),
@@ -433,14 +433,14 @@ const livingSeating = {
 };
 
 export const DINING_CHAIRS = {
-  'living-seating': { width: 17.375, depth: 20.125, height: 30.375, seat: 18.125, finish: '#292c25', slats: true },
-  'living-dining-gunde': { width: 16.125, depth: 17.75, height: 30.75, seat: 17.75, finish: '#252527' },
-  'living-dining-vihals': { width: 16.875, depth: 18.5, height: 31.5, seat: 17.75, finish: '#5c6c4e' },
-  'living-dining-padded': { width: 18.5, depth: 18.5, height: 30.1, seat: 16, finish: '#262728', padded: true },
-  'living-dining-upholstered': { width: 16.875, depth: 19.25, height: 30.75, seat: 18.875, finish: '#ede8df', cushion: '#b7b2a9', padded: true },
-  'living-dining-sandsberg': { width: 15.375, depth: 18.5, height: 30.375, seat: 17.75, finish: '#292a28', fixed: true },
-  'living-dining-hauga': { width: 15.75, depth: 19.25, height: 34.25, seat: 17.75, finish: '#eee9dd', fixed: true, ladder: true },
-  'living-dining-teodores': { width: 18.125, depth: 21.25, height: 31.5, seat: 17.75, finish: '#303030', fixed: true },
+  'living-seating': { width: 17.375, depth: 20.125, height: 30.375, seat: 18.125, seatWidth: 15, seatDepth: 13 },
+  'living-dining-gunde': { width: 16.125, depth: 17.75, height: 30.75, seat: 17.75, seatWidth: 14.625, seatDepth: 13.375 },
+  'living-dining-vihals': { width: 16.875, depth: 18.5, height: 31.5, seat: 17.75, seatWidth: 15.375, seatDepth: 16.125 },
+  'living-dining-padded': { width: 18.5, depth: 18.5, height: 30.1, seat: 16, seatWidth: 15.75, seatDepth: 14.75 },
+  'living-dining-upholstered': { width: 16.875, depth: 19.25, height: 30.75, seat: 18.875, seatWidth: 15, seatDepth: 14.125 },
+  'living-dining-sandsberg': { width: 15.375, depth: 18.5, height: 30.375, seat: 17.75, seatWidth: 15.375, seatDepth: 13.375, fixed: true },
+  'living-dining-hauga': { width: 15.75, depth: 19.25, height: 34.25, seat: 17.75, seatWidth: 15.75, seatDepth: 16.125, fixed: true },
+  'living-dining-teodores': { width: 18.125, depth: 21.25, height: 31.5, seat: 17.75, seatWidth: 15.75, seatDepth: 14.625, fixed: true },
 };
 
 const fixedDiningChairs = [

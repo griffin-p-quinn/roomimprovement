@@ -64,7 +64,7 @@ test('public site uses a responsive shell and contains no scan exports', async (
   for (const name of await readdir(assets)) assert.doesNotMatch(name, /scan|bath-thumb|living-thumb/i);
 });
 
-test('round-table chairs face the table and fixed chairs leave the doorway side clear', () => {
+test('round-table chairs match the listed size, face the table and leave space at the doorway', () => {
   const { x, y, diameter } = living.round;
   const center = new Vector3(...scanPlace(x, y, living.floorZ));
   const [behindTable] = scanPlace(x, y + diameter / 2, living.floorZ);
@@ -75,7 +75,14 @@ test('round-table chairs face the table and fixed chairs leave the doorway side 
       const toTable = center.clone().sub(chair.position).normalize();
       const chairFront = new Vector3(0, 0, -1).applyQuaternion(chair.quaternion);
       assert.ok(chairFront.dot(toTable) > .99, key);
-      if (spec.fixed) assert.ok(new Box3().setFromObject(chair).max.x < behindTable, key);
+      const bounds = new Box3().setFromObject(chair, true);
+      const size = bounds.getSize(new Vector3()).divideScalar(.98 * INCH);
+      const width = spec.fixed ? size.x : size.z;
+      const depth = spec.fixed ? size.z : size.x;
+      assert.ok(Math.abs(width - spec.width) < .02, `${key} width`);
+      assert.ok(Math.abs(depth - spec.depth) < .02, `${key} depth`);
+      assert.ok(Math.abs(size.y - spec.height) < .02, `${key} height`);
+      if (spec.fixed) assert.ok(bounds.max.x < behindTable, key);
     }
   }
 });
