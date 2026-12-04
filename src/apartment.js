@@ -54,12 +54,19 @@ const hamper = { name: 'Hamper', mesh: 'Laundry hamper', bounds: [31.6, 96.7, 17
 
 const pcTower = { name: 'PC tower', mesh: 'Gaming PC tower', bounds: [0.8, 3.2, 9.2, 19.2], type: 'desk' };
 
+export const BEDSIDE_DRAWER = { name: 'Existing fabric drawer tower', width: 12, depth: 13.23 };
+const bedsideDrawerBounds = (u, midV) => [u, midV - BEDSIDE_DRAWER.width / 2, BEDSIDE_DRAWER.depth, BEDSIDE_DRAWER.width];
+const currentBedsideDrawer = bedsideDrawerBounds(113.5, 38.55);
+const rightWallBedsideDrawer = bedsideDrawerBounds(113.5, 7.75);
+const windowBedsideDrawer = bedsideDrawerBounds(113.77, 39.35);
+const bedsideDrawerSweep = ([u, v, , width], travel = 14) => [u - travel, v, travel, width];
+
 const BASE_BEDROOM_OVERRIDE = {
   'Gaming PC tower': [0.8, 3.2, 9.2, 19.2],
   'Desk & monitors': [10.8, 1.0, 49.5, 24.0],
   'Desk chair': [30.1, 17.6, 26.0, 24.4],
   'Existing 8-cube shelf': [112.3, 0.5, 15.4, 30.4],
-  'Existing fabric drawer tower': [113.5, 31.8, 13.2, 13.5],
+  [BEDSIDE_DRAWER.name]: currentBedsideDrawer,
   'Laundry hamper': [31.6, 96.7, 17.0, 11.7],
 };
 
@@ -89,6 +96,7 @@ const uprightFootBounds = {
 
 export const BEDROOM_LAYOUT_OVERRIDES = {
   current: existingTvBounds,
+  'window-bed': { [BEDSIDE_DRAWER.name]: windowBedsideDrawer },
   underbed: { ...existingTvBounds, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
   'bedroom-add-cabinet': { ...existingTvBounds, [NARROW_STORAGE.name]: NARROW_STORAGE.bounds },
   'bedroom-cart': { ...existingTvBounds, [DESK_CART.name]: DESK_CART.bounds },
@@ -102,7 +110,7 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'Existing oak dresser': [1.4, 1.3, 36, 16.5],
     'TV & support': RIGHT_WALL_TV,
     'Existing 8-cube shelf': [37.6, 93.2, 30.4, 15.4],
-    'Existing fabric drawer tower': [113.5, 1, 13.2, 13.5],
+    [BEDSIDE_DRAWER.name]: rightWallBedsideDrawer,
     'Laundry hamper': [32, 46, 11.7, 17],
   },
   'bedroom-cube-media': {
@@ -163,7 +171,7 @@ const bedroomUpdates = {
     name: 'Current bedroom',
     badge: 'Baseline',
     description: 'Your headboard points roughly east, based on your reading. The wall directions in this study use that orientation.',
-    note: 'The oak drawers are estimated at 4–5.4 ft³. Treat the cube shelf, fabric drawers and existing space under the bed as storage already in use when comparing layouts.',
+    note: 'The bedside fabric drawers are modeled at about 12 in wide. The oak drawers are estimated at 4–5.4 ft³. The cube shelf and space under the bed also count toward existing storage.',
     tvType: 'existing',
     fengShui: fs(
       'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Held back by the 58" vertical cube corner and cool North-wall lack of warm light.',
@@ -181,7 +189,7 @@ const bedroomUpdates = {
   },
 };
 
-const footShelfSweeps = [[21, 51, 12.5, 58], [99.5, 31.8, 14, 13.5]];
+const footShelfSweeps = [[21, 51, 12.5, 58], bedsideDrawerSweep(currentBedsideDrawer)];
 const uprightFootSweeps = [[21, 78.5, 12.5, 30.4], footShelfSweeps[1]];
 const existingStorageSweeps = [[63.1, 17.8, 36, 12], [99.8, .5, 12.5, 30.4], footShelfSweeps[1]];
 
@@ -190,7 +198,7 @@ const bedroomProposals = [
     key: 'bedroom-right-wall', base: 'current', name: 'Headboard on the right wall', group: 'Rearrangements', badge: 'Keeps all existing storage',
     description: 'Turn the bed 90° so the headboard meets the long wall on your right as you enter. Move the oak dresser and TV together to the left end of the window wall. Slide the desk along that wall and move the cube shelf, fabric drawers and hamper.',
     stats: [['~25 in', 'Left bedside aisle beside the hamper'], ['~2 in', 'Foot of the bed to the desk where they overlap'], ['$0', 'Reuses the existing bed, storage and TV feet']],
-    sweeps: [[1.4, 17.8, 36, 14], [37.6, 80.7, 30.4, 12.5], [99.5, 1, 14, 13.5]],
+    sweeps: [[1.4, 17.8, 36, 14], [37.6, 80.7, 30.4, 12.5], bedsideDrawerSweep(rightWallBedsideDrawer)],
     note: 'Use the left side to reach the bed. Tuck the duvet at the foot and by the cube shelf. The 2-in gap to the desk is too small to pass through, and the TV sits off-center from the pillows.',
     tvType: 'existing', customTv: [18.8, 11, 49, 0], shopping: [],
     fengShui: fs(
@@ -656,7 +664,7 @@ export function reviseOptions(source) {
   if (windowStudy.pc) movedParts.push({ ...pcTower, bounds: windowStudy.pc });
   const study = {
     ...windowLayout, parts: movedParts,
-    sweeps: [[16.8, 3, 12, 36], [99.3, 1, 13, 30.4], [103, 32.6, 11, 13.5]],
+    sweeps: [[16.8, 3, 12, 36], [99.3, 1, 13, 30.4], bedsideDrawerSweep(windowBedsideDrawer, 11)],
   };
   const proposals = bedroomProposals.map((d) => {
     const seed = d.base === 'underbed' ? underbed : baseline;
@@ -701,7 +709,7 @@ export function reviseOptions(source) {
     }
     const meshMap = {
       Bed: 'Bed', Desk: 'Desk & monitors', Chair: 'Desk chair', Cubes: 'Existing 8-cube shelf',
-      'Fabric chest': 'Existing fabric drawer tower', 'Oak dresser': 'Existing oak dresser', Bin: 'Under-bed bins',
+      'Fabric chest': BEDSIDE_DRAWER.name, 'Oak dresser': 'Existing oak dresser', Bin: 'Under-bed bins',
       'Drawer chest': p.shopping[0]?.mesh,
     };
     const overrides = BEDROOM_LAYOUT_OVERRIDES[p.key];

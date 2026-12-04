@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
+import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, BEDSIDE_DRAWER, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
 import { bath, CUBE_SHELF, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -141,6 +141,13 @@ function fitGroupToBounds(group, [u, v, w, d], fixedYaw = null) {
   group.userData.yaw = yaw;
 }
 
+function fitBedsideDrawer(drawer, bounds) {
+  drawer.rotation.y = 0;
+  const size = new THREE.Box3().setFromObject(drawer, true).getSize(new THREE.Vector3());
+  drawer.scale.z *= unit(bounds[3]) / size.z;
+  fitGroupToBounds(drawer, bounds, 0);
+}
+
 export function applyBedroomLayout(root, option) {
   const overrides = BEDROOM_LAYOUT_OVERRIDES[option.key];
   const yaws = BEDROOM_LAYOUT_YAWS[option.key];
@@ -148,6 +155,10 @@ export function applyBedroomLayout(root, option) {
   for (const [name, bounds] of Object.entries(overrides || {})) {
     const item = root.getObjectByName(name);
     if (!item) continue;
+    if (name === BEDSIDE_DRAWER.name) {
+      fitBedsideDrawer(item, bounds);
+      continue;
+    }
     if (name === 'Bed' && option.key === 'bedroom-right-wall') {
       const frame = item.children.find((mesh) => mesh.userData.finish === 'Black powdercoat');
       const duvet = item.children.find((mesh) => mesh.userData.finish === 'Charcoal sage duvet');
@@ -811,7 +822,6 @@ export function windowBedroom(root, option) {
     ['Desk & monitors', [35.55,13], center(option.turn.desk), -90],
     ['Gaming PC tower', [5.4,12.8], center(option.turn.pc), -90],
     ['Existing oak dresser', [81.1,9.55], center(option.turn.oak), 90],
-    ['Existing fabric drawer tower', [118.5,39.35], [120.5,39.35], 0],
   ];
   for (const [name, source, target, degrees] of moves) {
     const item = root.getObjectByName(name);
@@ -824,6 +834,8 @@ export function windowBedroom(root, option) {
     item.userData.home.copy(item.position);
     item.userData.yaw = yaw;
   }
+  const drawer = root.getObjectByName(BEDSIDE_DRAWER.name);
+  if (drawer) fitBedsideDrawer(drawer, BEDROOM_LAYOUT_OVERRIDES[option.key][BEDSIDE_DRAWER.name]);
   const hamper = root.getObjectByName('Laundry hamper');
   if (hamper && option.turn.hamper) fitGroupToBounds(hamper, option.turn.hamper, 0);
   const chair = root.getObjectByName('Desk chair');

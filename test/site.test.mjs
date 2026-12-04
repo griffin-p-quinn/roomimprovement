@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
+import { BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { living } from '../src/common-measurements.js';
 import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
@@ -136,6 +136,12 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
     let root;
     if (p.room === 'bedroom') {
       root = await testBedroomModel(p, baseline);
+      const plannedDrawer = p.parts.find(({ mesh }) => mesh === BEDSIDE_DRAWER.name);
+      const drawer = new Box3().setFromObject(root.getObjectByName(BEDSIDE_DRAWER.name), true);
+      const footprint = [drawer.min.x, drawer.min.z, drawer.max.x - drawer.min.x, drawer.max.z - drawer.min.z];
+      assert.equal(plannedDrawer.bounds[3], 12, `${p.key} bedside drawer width`);
+      assert.ok(footprint.every((n, i) => Math.abs(n / INCH - plannedDrawer.bounds[i]) < .01),
+        `${p.key} bedside drawer differs from the floor plan`);
     } else {
       root = new Group();
       if (p.room === 'living') {
