@@ -316,8 +316,7 @@ body {
   min-width: 0;
 }
 
-.fs-badge,
-.fs-score-pill {
+.fs-badge {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -341,30 +340,6 @@ body {
 .fs-badge:hover {
   transform: translateY(-1px);
   filter: brightness(0.96);
-}
-
-.fs-badge[data-grade="mid"],
-.fs-score-pill[data-grade="mid"] {
-  background: rgba(184, 107, 39, 0.16);
-  color: #9b5214;
-  border-color: rgba(184, 107, 39, 0.42);
-}
-
-.fs-badge[data-grade="low"],
-.fs-score-pill[data-grade="low"] {
-  background: rgba(192, 57, 43, 0.14);
-  color: #b03024;
-  border-color: rgba(192, 57, 43, 0.38);
-}
-
-html[data-polarity="dark"] .fs-badge[data-grade="mid"],
-html[data-polarity="dark"] .fs-score-pill[data-grade="mid"] {
-  color: #f3b57d;
-}
-
-html[data-polarity="dark"] .fs-badge[data-grade="low"],
-html[data-polarity="dark"] .fs-score-pill[data-grade="low"] {
-  color: #f59b90;
 }
 
 .fs-verdict {
@@ -741,15 +716,63 @@ button.glass[aria-pressed="true"] {
   transform: translate(-50%, -50%);
   pointer-events: auto;
   appearance: none;
-  border: 1px solid var(--md-sys-color-primary);
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  padding: 6px 12px;
-  border-radius: 999px;
-  font: 800 11.5px/1 var(--font-sans);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 81%, transparent);
+  color: var(--md-sys-color-on-surface);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border-radius: 50%;
+  padding: 0;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.26), inset 0 1px rgba(255, 255, 255, 0.45);
   cursor: pointer;
-  white-space: nowrap;
+}
+
+.shop-pin::before {
+  content: '';
+  inline-size: 12px;
+  block-size: 12px;
+  background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+              linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+}
+
+.shop-pin-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(100% + 7px);
+  padding: 7px 10px;
+  max-inline-size: min(170px, 40vw);
+  inline-size: max-content;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 50%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 94%, transparent);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font: 750 12px/1.3 var(--font-sans);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shop-pin[data-label-side="left"] .shop-pin-label {
+  left: auto;
+  right: calc(100% + 7px);
+}
+
+.shop-pin:focus-visible,
+.shop-pin:hover {
+  z-index: 1;
+}
+
+.shop-pin:focus-visible .shop-pin-label,
+.shop-pin:hover .shop-pin-label {
+  visibility: visible;
+}
+
+.shop-markers:has(.shop-pin:hover) .shop-pin:not(:hover) .shop-pin-label {
+  visibility: hidden;
 }
 
 .shop-pin[aria-expanded="true"] {
@@ -771,7 +794,8 @@ button.glass[aria-pressed="true"] {
   width: min(320px, calc(100vw - 24px));
   padding: 16px;
   border-radius: 22px;
-  background: var(--md-sys-color-surface-container-lowest);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(1.18);
   color: var(--md-sys-color-on-surface);
   border: 1px solid var(--md-sys-color-outline);
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
@@ -784,7 +808,7 @@ button.glass[aria-pressed="true"] {
 }
 
 html[data-polarity="dark"] .product-popover {
-  background: var(--md-sys-color-surface-container-high);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent);
 }
 
 .product-top {

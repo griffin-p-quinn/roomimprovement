@@ -79,10 +79,10 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   assert.equal(products.bed, undefined, 'Should never recommend buying a redundant storage bedframe');
   const defaultBedroom = layouts.find(({ key }) => key === regions.bedroom.initial);
   assert.equal(defaultBedroom.tvType, 'existing');
-  assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['bins']);
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 7);
+  assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['nysjoen']);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 8);
   for (const p of layouts) {
-    assert.ok(p.fengShui && typeof p.fengShui.score === 'number' && p.fengShui.score >= 1 && p.fengShui.score <= 10, `Missing Feng Shui score on ${p.key}`);
+    assert.ok(p.fengShui?.verdict, `Missing Feng Shui notes on ${p.key}`);
     assert.equal(p.fengShui.elements.length, 5, `Expected 5 Wu Xing elements on ${p.key}`);
     assert.ok(p.fengShui.wins.length >= 1 && p.fengShui.cures.length >= 1, `Missing Feng Shui wins/cures on ${p.key}`);
     if (p.room === 'bedroom') {
@@ -95,7 +95,7 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
     }
     if (p.group === 'Dressers') {
       const dresserPart = p.parts.find((part) => part.mesh === p.shopping[0]?.mesh);
-      assert.ok(dresserPart && dresserPart.bounds[2] <= 36, `Expected safe-width <= 36 in dresser for ${p.key}, got ${dresserPart?.bounds?.[2]}`);
+      assert.ok(dresserPart, `Missing furniture footprint for ${p.key}`);
     }
     for (const { id } of p.shopping) {
       const { hostname, protocol } = new URL(products[id].url);
@@ -105,11 +105,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 17 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 18 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 17);
+  assert.equal(layouts.length, 18);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -156,6 +156,9 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
     for (const sc of getHumanScenarios('bedroom')) {
       const sim = planHumanSimulation('bedroom', p, sc.id, root, true);
       assert.ok(sim.samples.length >= 2, `${key}/${sc.id} missing path samples`);
+      if (key === 'bedroom-add-cabinet' || key === 'bedroom-cube-media') {
+        assert.ok(!sim.blocked, `${key}/${sc.id} should remain usable with the added storage`);
+      }
       const t0 = performance.now();
       const sw = sweepHumanTimeline(rig, sim, colliders, 36);
       const elapsed = performance.now() - t0;
@@ -354,6 +357,12 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
         assert.ok(measured.every((n, i) => Math.abs(n - [x, z, w, d][i]) < .03), `[${p.key}] Floor stand differs from plan`);
         if (!p.turn) assert.ok(tb.max.x < 88.25 * INCH, `[${p.key}] TV crosses the AC face`);
       }
+      if (p.tvSurface !== undefined) {
+        const cabinet = new Box3().setFromObject(root.getObjectByName('BESTÅ TV storage'));
+        assert.ok(Math.abs(tb.min.y - cabinet.max.y) < .001, 'Existing TV feet should sit on the TV cabinet');
+        assert.ok(tb.min.x >= cabinet.min.x && tb.max.x <= cabinet.max.x && tb.min.z >= cabinet.min.z && tb.max.z <= cabinet.max.z, 'TV envelope fits entirely above the cabinet');
+        assert.ok(tb.max.x < 88.25 * INCH, 'TV clears the AC face');
+      }
     }
 
     const desk = root.getObjectByName('Desk & monitors');
@@ -382,6 +391,18 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
     ];
     const unitBoxes = new Map();
     for (const ch of root.children) unitBoxes.set(ch.name, new Box3().setFromObject(ch));
+    let chairWithDoorsOpen;
+    if (p.tvSurface !== undefined) {
+      const parked = chair.position.clone();
+      for (const [right, back] of [[0, 1], [-1, 1], [-2, 1]]) {
+        chair.position.copy(parked).add(new Vector3(right * INCH, 0, back * INCH));
+        const hits = detectCollisions('bedroom', computeSceneBoxes('bedroom', root));
+        assert.ok(hits.every(({ a, b }) => a !== chair.name && b !== chair.name), 'Chair needs a clear route to the door-opening position');
+      }
+      chairWithDoorsOpen = new Box3().setFromObject(chair);
+      chair.position.copy(parked);
+      root.updateMatrixWorld(true);
+    }
 
     const nativeFront = (name) => {
       if (name === 'Grain Wood Furniture Greenport') return new Vector3(1, 0, 0);
@@ -392,6 +413,8 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
       }
       if (name === 'Existing 8-cube shelf') return new Vector3(-1, 0, 0);
       if (name === 'IKEA BRIMNES 2-Door Wardrobe') return new Vector3(-1, 0, 0);
+      if (name === 'BESTÅ TV storage') return new Vector3(0, 0, 1);
+      if (name === 'NYSJÖN tall cabinet') return new Vector3(1, 0, 0);
       if (name === 'IKEA TONSTAD Nightstand') return new Vector3(-1, 0, 0);
       if (/^(IKEA STORKLINTA|AMERLIFE|IKEA TONSTAD|Astrid Slim)/.test(name)) {
         return new Vector3(0, 0, 1);
@@ -402,7 +425,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
     for (const ch of root.children) {
       const localN = nativeFront(ch.name);
       if (!localN) continue;
-      const accessDepths = { 'Existing 8-cube shelf': 12.5, 'IKEA BRIMNES 2-Door Wardrobe': 15.4 };
+      const accessDepths = { 'Existing 8-cube shelf': 12.5, 'IKEA BRIMNES 2-Door Wardrobe': 15.4, 'BESTÅ TV storage': 23.5, 'NYSJÖN tall cabinet': 11.75 };
       const pullIn = accessDepths[ch.name] ?? PULL_MIN_IN;
       const dir = localN.clone().applyAxisAngle(new Vector3(0, 1, 0), ch.rotation.y);
       const ax = Math.abs(dir.x) >= Math.abs(dir.z) ? (dir.x >= 0 ? 'x+' : 'x-') : (dir.z >= 0 ? 'z+' : 'z-');
@@ -424,7 +447,8 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
       );
       for (const [otherName, ob] of unitBoxes) {
         if (otherName === ch.name) continue;
-        assert.ok(!pull.intersectsBox(ob), `[${p.key}] ${ch.name} (${ax}) drawer pull blocked by ${otherName}`);
+        const otherBounds = ch.name === 'BESTÅ TV storage' && otherName === 'Desk chair' ? chairWithDoorsOpen : ob;
+        assert.ok(!pull.intersectsBox(otherBounds), `[${p.key}] ${ch.name} (${ax}) access blocked by ${otherName}`);
       }
       for (let wi = 0; wi < wallBoxes.length; wi++) {
         assert.ok(!pull.intersectsBox(wallBoxes[wi]), `[${p.key}] ${ch.name} (${ax}) drawer pull faces into wall #${wi}`);

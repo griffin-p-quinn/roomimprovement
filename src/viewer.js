@@ -1296,7 +1296,7 @@ function roomGlyph(item) {
     'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
     'living-current': 'M4 11h16v6H4zM4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3',
     'bath-bamboo': 'M6 4h12v11H6zM12 4v11M6 12h12M8 15v5M16 15v5',
-    'bath-combo': 'M4 4h10v11H4zM9 4v11M16 8h5v11h-5zM16 12h5',
+    'bath-shelves': 'M6 4v16M18 4v16M6 5h12M6 9h12M6 13h12',
     'bath-slatted': 'M7 3h10v12H7zM10 5v8M14 5v8M8 15v5M16 15v5',
     'bath-current': 'M5 12h14v5H5zM7 7a2 2 0 1 1 4 0v5',
   };
@@ -1465,7 +1465,12 @@ function showShopping() {
     const pin = button.cloneNode(false);
     pin.className = 'shop-pin';
     pin.dataset.mesh = mesh;
-    pin.textContent = label;
+    pin.setAttribute('aria-label', label);
+    const tooltip = document.createElement('span');
+    tooltip.className = 'shop-pin-label';
+    tooltip.setAttribute('aria-hidden', 'true');
+    tooltip.textContent = label;
+    pin.append(tooltip);
     pin.hidden = true;
     pin.addEventListener('click', (e) => showProduct(id, e));
     pins.append(pin);
@@ -1476,7 +1481,9 @@ function projectMarkers() {
   const pins = $('shop-markers').children;
   if (!pins.length) return;
   const model = presented?.key === state.selected.key ? models.get(presented.key) : null;
-  const stage = $('stage');
+  const { clientWidth: width, clientHeight: height } = $('stage');
+  const placed = [];
+  const offsets = [[0, 0], [0, -38], [38, 0], [-38, 0], [0, 38]];
   for (const pin of pins) {
     const item = model?.root.children.find(({ name }) => name === pin.dataset.mesh);
     pin.hidden = !item || (state.mode !== 'layout' && !state.overlay);
@@ -1484,11 +1491,22 @@ function projectMarkers() {
     const spot = item.position.clone();
     spot.y += .10;
     spot.project(camera);
-    const x = (spot.x + 1)*stage.clientWidth/2;
-    const y = (1 - spot.y)*stage.clientHeight/2;
-    pin.hidden = Math.abs(spot.z) > 1 || x < 50 || x > stage.clientWidth - 50 || y < 72 || y > stage.clientHeight - 53;
-    pin.style.left = `${x}px`;
-    pin.style.top = `${y}px`;
+    const x = (spot.x + 1) * width / 2;
+    const y = (1 - spot.y) * height / 2;
+    if (Math.abs(spot.z) > 1 || x < 18 || x > width - 18 || y < 66 || y > height - 48) {
+      pin.hidden = true;
+      continue;
+    }
+    const position = offsets.map(([dx, dy]) => [x + dx, y + dy]).find(([px, py]) =>
+      px >= 18 && px <= width - 18 && py >= 66 && py <= height - 48 &&
+      placed.every(([qx, qy]) => Math.hypot(px - qx, py - qy) >= 37)
+    );
+    pin.hidden = !position;
+    if (!position) continue;
+    placed.push(position);
+    pin.dataset.labelSide = position[0] < width / 2 ? 'right' : 'left';
+    pin.style.left = `${position[0]}px`;
+    pin.style.top = `${position[1]}px`;
   }
 }
 
@@ -1954,15 +1972,6 @@ function showDetails() {
   if ($('fengshui-card')) $('fengshui-card').hidden = !fs;
   if ($('spec-nav-fs')) $('spec-nav-fs').hidden = !fs;
   if (fs) {
-    const grade = fs.score >= 8.0 ? 'high' : fs.score >= 6.0 ? 'mid' : 'low';
-    if ($('fs-badge')) {
-      $('fs-badge').textContent = `☯ ${fs.score.toFixed(1)}/10`;
-      $('fs-badge').dataset.grade = grade;
-    }
-    if ($('fs-card-score')) {
-      $('fs-card-score').textContent = `☯ ${fs.score.toFixed(1)} / 10`;
-      $('fs-card-score').dataset.grade = grade;
-    }
     if ($('fs-verdict')) $('fs-verdict').textContent = fs.verdict;
     if ($('fs-command')) $('fs-command').textContent = fs.command;
     if ($('fs-elements')) {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, FLOOR_STAND_SIZE, closet, scanPlace } from './apartment.js';
+import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
 import { bath, living } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -147,6 +147,13 @@ export function applyBedroomLayout(root, option) {
     if (!item) continue;
     const fixedYaw = yaws && Object.hasOwn(yaws, name) ? THREE.MathUtils.degToRad(yaws[name]) : null;
     fitGroupToBounds(item, bounds, fixedYaw);
+  }
+  if (option.tvSurface !== undefined) {
+    const tv = root.children.find(({ name }) => name === 'TV & support');
+    const bottom = new THREE.Box3().setFromObject(tv).min.y;
+    tv.position.y += unit(option.tvSurface) - bottom;
+    tv.userData.home.copy(tv.position);
+    tv.updateMatrixWorld(true);
   }
 }
 
@@ -668,6 +675,33 @@ export function makeLaundryHamper() {
 
 export function makeBedroomDresser(option) {
   const items = [];
+
+  if (option.key === 'bedroom-cube-media') {
+    const unitModel = interactiveGroup(TV_STORAGE.name);
+    const [,, w, d] = TV_STORAGE.bounds;
+    const width = unit(w), depth = unit(d), height = unit(TV_STORAGE.height);
+    const cabinet = material('#433832', .65);
+    const edge = material('#302923', .7);
+    box(unitModel, width - .008, height - .02, depth - .022, 0, (height - .02) / 2, -.009, cabinet);
+    box(unitModel, width, .022, depth - .019, 0, height - .011, -.009, cabinet);
+    box(unitModel, width - .022, .045, depth - .047, 0, .0225, -.008, edge);
+    for (const side of [-1, 1]) {
+      rounded(unitModel, width / 2 - .006, height - .046, .019, side * width / 4, (height + .038) / 2, depth / 2 - .0095, cabinet, .003);
+    }
+    items.push(enableShadows(unitModel, true, true));
+  }
+
+  if (option.key === 'bedroom-add-cabinet') {
+    const unitModel = interactiveGroup(NARROW_STORAGE.name);
+    const [,, d, w] = NARROW_STORAGE.bounds;
+    const width = unit(w), depth = unit(d), height = unit(NARROW_STORAGE.height);
+    const body = material('#e9e4da', .62);
+    box(unitModel, depth - .02, height - .04, width - .012, -.008, (height + .04) / 2, 0, body);
+    box(unitModel, depth - .02, .045, width - .025, 0, .0225, 0, body);
+    rounded(unitModel, .018, height - .052, width, depth / 2 - .009, (height + .048) / 2, 0, body, .003);
+    box(unitModel, .012, .085, .018, depth / 2 - .006, height * .55, width * .37, material('#554b44', .38));
+    items.push(enableShadows(unitModel, true, true));
+  }
 
   if (option.key === 'dresser-storklinta') {
     const chest = interactiveGroup('IKEA STORKLINTA 6-Drawer Dark');
@@ -1415,9 +1449,6 @@ export function modeledBathroom() {
 
 export function bathProducts(key) {
   const { floorZ, toilet, envelope, shower } = bath;
-  if (key === 'bath-combo') {
-    return [...bathProducts('bath-bamboo'), ...bathProducts('bath-tower')];
-  }
   if (key === 'bath-shelves' || key === 'bath-cabinet') {
     const closed = key === 'bath-cabinet';
     const item = interactiveGroup(closed ? 'Floor-standing cabinet' : 'Over-toilet shelves');
@@ -1542,23 +1573,6 @@ export function bathProducts(key) {
       if (key === 'bath-bamboo') addTerracottaPlant(frame, 0.16, shelfY + 0.011, 0, { scale: 0.72, trailing: true });
     }
     return [enableShadows(item, true, true)];
-  }
-  if (key === 'bath-tower') {
-    const tower = interactiveGroup('Dark gray skinny tower');
-    const frame = new THREE.Group();
-    frame.position.set(...scanPlace(2.35, 1.30, floorZ));
-    tower.add(frame);
-    const bodyM = material('#44484d', .62);
-    const trimM = material('#2e3135', .68);
-    const tw = unit(8.38), td = unit(14.25), th = unit(31.75);
-    box(frame, td, th, tw, 0, th / 2, 0, bodyM);
-    const rowH = (th - .04) / 4;
-    for (let r = 0; r < 4; r++) {
-      const dy = .02 + (r + 0.5) * rowH;
-      rounded(frame, td - .02, rowH - .012, .014, 0, dy, -tw / 2 - .005, bodyM, .003);
-      box(frame, .065, .014, .006, 0, dy + rowH * .24, -tw / 2 - .012, trimM);
-    }
-    return [enableShadows(tower, true, true)];
   }
   if (key === 'bath-wall') {
     const caddy = interactiveGroup('Shower basket');

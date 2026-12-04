@@ -10,10 +10,15 @@ export const products = {
   bins: product('Sterilite 28-qt under-bed bin', 'Walmart', '$5.98 each', '23 × 16⅝ × 5⅞ in', 'Buy one first. Check for at least 6⅛ in of rail clearance and a clear pull path past the support legs. Four cost $23.92.', walmart(8870703312)),
   organizer: product('PURRPINGLA hanging organizer', 'IKEA', '$21.99', '8⅝ × 13⅜ × 31½ in', 'Optional inside the closet. Use it for folded clothes if the rod has 9 in of spare width and enough depth behind the closed doors.', ikea('purrpingla-hanging-storage-6-compartments-textile-beige-90612265')),
   stand: product('FITUEYES swivel floor TV stand', 'Walmart', '$64.99', '21.7 × 15 in base · 32–65 in TVs', 'Freestanding stand with a TV bracket. Confirm your TV’s VESA pattern (100 × 100 to 600 × 400 mm) and 66 lb weight limit. Tape out the base and check the screen and AC with the TV swiveled toward the bed.', walmart(5301228788)),
+  bestaFrame: product('IKEA BESTÅ TV unit, black-brown', 'IKEA', '$90.00', '47¼ × 15¾ × 25¼ in', 'Use the 25¼-in-tall TV frame with the doors, hinges and shelves in this layout. IKEA rates the top for up to 35 lb and recommends a TV up to 45 in. Check the actual TV and its feet and follow the cabinet assembly instructions.', ikea('besta-tv-unit-black-brown-50566034')),
+  bestaDoors: product('IKEA LAPPVIKEN door, black-brown', 'IKEA', '$20.00 each', '23½ × 25⅛ in', 'Two full-height doors, one on each side. Each door needs a two-hinge pack.', ikea('lappviken-door-black-brown-80291670')),
+  bestaHinges: product('IKEA BESTÅ push-open hinges', 'IKEA', '$15.00 per pair', '2 hinges per pack', 'Use two packs for the two doors.', ikea('besta-soft-closing-push-open-hinge-80261258')),
+  bestaShelves: product('IKEA BESTÅ shelf, black-brown', 'IKEA', '$15.00 each', '22 × 14⅛ in', 'Use one shelf per side to make four compartments for folded clothes.', ikea('besta-shelf-black-brown-40295528')),
+  nysjoen: product('IKEA NYSJÖN high cabinet', 'IKEA', '$119.99', '11¾ × 10⅝ × 74¾ in', 'Shallow closed shelving for folded clothes, linens and small baskets. Confirm the entry door swing and an anchoring point on the short wall beyond the desk.', ikea('nysjoen-high-cabinet-white-20470815')),
   chairs: product('FRÖSVI folding chair, black', 'IKEA', '$35 each', '17⅜ × 20⅛ × 30⅜ in', 'Preassembled solid beech. IKEA lists $28 each for Family members through Dec 21, 2026, while supply lasts. Try one at each end of the round table so the side routes stay clear. Fold the doorway-side chair between uses.', ikea('froesvi-folding-chair-black-10534318')),
   bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$79.99', '24½ × 9 × 67 in', 'Bamboo cabinet with louvered doors and an open shelf. Check the tank lid, shutoff and anchor location against the assembly instructions.', target(87512284)),
   slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$72.99', '22.4 × 7.4 × 66.9 in', 'A shallow freestanding cabinet with slatted doors and a tip-over restraint. Measure tank height and check access to the water shutoff.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139'),
-  skinnyTower: product('Brightroom 4-Drawer Dark Gray Skinny Tower', 'Target', '$22.00', '8⅜ × 14¼ × 31¾ in', 'Waterproof matte dark-gray 4-drawer freestanding floor tower that tucks against the back tile wall beside the shower curb clear of the toilet and vanity.', 'https://www.target.com/p/4-drawer-skinny-tower-dark-gray-brightroom/-/A-83640808'),
+  froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering more storage (6.8 ft³) than the current oak dresser in 8½ in less width, staying completely clear of the AC unit and desk.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
   brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, Black', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Adds a clothes rail and shelf. Check door swing and an anchor point in the alcove before ordering.', ikea('brimnes-wardrobe-with-2-doors-black-40576137')),
   arcLamp: product('Brightech Logan Brass & Marble Arc Lamp', 'Target', '$149.99', '44 × 17 × 76 in', 'Heavy black marble base tucks beside the sectional while its antiqued brass arc suspends a 17 in drum shade overhead.', 'https://www.target.com/p/brightech-logan-mid-century-includes-led-light-bulb-marble-base-arc-floor-lamp-antiqued-brass/-/A-92357045'),
@@ -25,7 +30,7 @@ export const products = {
 };
 
 export const regions = {
-  bedroom: { label: 'Bedroom', initial: 'underbed', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
+  bedroom: { label: 'Bedroom', initial: 'bedroom-add-cabinet', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
   living: { label: 'Living room', initial: 'living-feng-shui', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead'], scan: 'living-scan' },
   bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
@@ -46,6 +51,8 @@ const BASE_BEDROOM_OVERRIDE = {
 };
 
 export const FLOOR_STAND_SIZE = [21.7, 15];
+export const TV_STORAGE = { name: 'BESTÅ TV storage', bounds: [51.3, 1.3, 47.25, 16.5], height: 25.25 };
+export const NARROW_STORAGE = { name: 'NYSJÖN tall cabinet', bounds: [0.7, 27.65, 10.625, 11.75], height: 74.75 };
 const BEDROOM_FLOOR_TV = [72.3, 8, 47, 33];
 const existingTvBounds = {
   ...BASE_BEDROOM_OVERRIDE,
@@ -67,8 +74,16 @@ const uprightFootBounds = {
 export const BEDROOM_LAYOUT_OVERRIDES = {
   current: existingTvBounds,
   underbed: { ...existingTvBounds, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
-  'bedroom-cube-media': { ...BASE_BEDROOM_OVERRIDE, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
-  'bedroom-cube-trial': footShelfBounds,
+  'bedroom-add-cabinet': { ...existingTvBounds, [NARROW_STORAGE.name]: NARROW_STORAGE.bounds },
+  'bedroom-cube-media': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Desk & monitors': [0.5, 1, 49.5, 24],
+    'Gaming PC tower': [14, 2.9, 9.34, 19.38],
+    'Desk chair': [27, 16, 26.16, 24.42],
+    'TV & support': [53.6, 5.5, 34.14, 10.98],
+    [TV_STORAGE.name]: TV_STORAGE.bounds,
+  },
+  'bedroom-cube-trial': { ...footShelfBounds, 'TV & support': existingTvBounds['TV & support'] },
   'dresser-storklinta': {
     ...uprightFootBounds,
     'IKEA STORKLINTA 6-Drawer Dark': [108.5, 1.3, 18.875, 27.5],
@@ -88,17 +103,16 @@ const bins = link('Under-bed bins', 'bins', 'Under-bed bins');
 const floorStand = link('Floor TV stand', 'stand', 'FITUEYES swivel floor TV stand');
 const previous = 'The Blender images show the earlier study. The interactive layout has the updated hamper, closet and TV details.';
 
-const fs = (score, verdict, command, elements, wins, cures) => ({ score, verdict, command, elements, wins, cures });
+const fs = (verdict, command, elements, wins, cures) => ({ verdict, command, elements, wins, cures });
 
 const windowLayout = {
-  key: 'window-bed', room: 'bedroom', base: 'current', name: 'Between the windows', group: 'Rearrangements', badge: 'Bed turn · ☯ 5.4',
+  key: 'window-bed', room: 'bedroom', base: 'current', name: 'Between the windows', group: 'Rearrangements', badge: 'Bed turn',
   description: 'Center the existing bed’s headboard between the two North windows and turn the full desk into the far window nook. Move the oak dresser to the West entry wall.',
   stats: [['3.9 in', 'Tightest wall margin during the turn'], ['19.4 in', 'Bed frame to desk edge'], ['1.8 in', 'Bed frame to tucked chair'], ['23.2 in', 'At the foot of the bed']],
   note: 'Turning the bed onto the window wall puts the AC above the pillows, leaves 1.8 in beside the tucked chair, and brings the bed into the closet’s 20 in planning reserve.',
   renderKey: null, customGlyph: true, renderNote: 'Live 3D reconstruction with a floor stand.',
   shopping: [floorStand], turn: windowStudy, tvType: 'floor', tv: [66, 99.4, 47, 180, 180],
   fengShui: fs(
-    5.4,
     'Pulls pillows off the auspicious due-East Wood wall (Zhen) onto the cool North window + AC wall (Kan) while turning the desk chair back directly toward the West doorway.',
     'Weak Command Position · Back of TITAN chair faces doorway & AC draft hangs above pillows.',
     [
@@ -116,12 +130,11 @@ const windowLayout = {
 const bedroomUpdates = {
   current: {
     name: 'Current bedroom',
-    badge: 'Baseline · ☯ 6.8',
+    badge: 'Baseline',
     description: 'Your headboard points roughly east, based on your reading. The wall directions in this study use that orientation.',
-    note: 'Keeping the headboard due East is already strong Feng Shui. Replacing the 36-in oak dresser—or flipping your 8-cube unit horizontally—unlocks cleaner flow and warm Fire light.',
+    note: 'The oak drawers are estimated at 4–5.4 ft³. Treat the cube shelf, fabric drawers and existing space under the bed as storage already in use when comparing layouts.',
     tvType: 'existing',
     fengShui: fs(
-      6.8,
       'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Held back by the 58" vertical cube corner and cool North-wall lack of warm light.',
       'Good Bed Flow · Head due East toward South/North solid flank; left monitor mirror covers West door.',
       [
@@ -132,48 +145,59 @@ const bedroomUpdates = {
         { name: 'Water', state: 'Strong North' },
       ],
       ['East-facing headboard and a diagonal view toward the entry', 'The window wall gives the desk daylight', 'Oatmeal blackout drapes + lidded bamboo hamper + pothos already cure key Qi leaks'],
-      ['Flip the 8-cube unit horizontally on its side to erase the 58" vertical corner near your pillows', 'Add warm 2700K lamp light to balance zero South windows']
+      ['Keep the opening to the closet clear', 'Use warm evening lighting near the desk']
     ),
   },
 };
 
 const footShelfSweeps = [[21, 51, 12.5, 58], [99.5, 31.8, 14, 13.5]];
 const uprightFootSweeps = [[21, 78.5, 12.5, 30.4], footShelfSweeps[1]];
+const existingStorageSweeps = [[63.1, 17.8, 36, 12], [99.8, .5, 12.5, 30.4], footShelfSweeps[1]];
 
 const bedroomProposals = [
   {
-    key: 'underbed', base: 'underbed', name: 'Keep the TV setup + under-bed bins', group: 'Creative', badge: 'Keep the TV as is · ☯ 6.8',
+    key: 'bedroom-add-cabinet', base: 'current', name: 'Keep the TV and add slim closed storage', group: 'Dressers', badge: 'Adds storage without replacing furniture',
+    description: 'Keep the oak dresser, TV, cube shelf and fabric drawers. Add a 10⅝-in-deep closed cabinet along the short wall beside the desk.',
+    stats: [['+3–3½ ft³', 'Estimated new shelf space'], ['$119.99', 'Tall cabinet'], ['10⅝ in', 'Depth off the wall']],
+    sweeps: [...existingStorageSweeps, [11.325, 27.65, 11.75, 11.75]],
+    note: 'Tape out the cabinet with the entry door wide open. Roll the chair normally and test the cabinet door. Check that there is a suitable anchoring point and that your folded items fit the shallow shelves.',
+    tvType: 'existing', shopping: [link(NARROW_STORAGE.name, 'nysjoen', 'NYSJÖN tall cabinet')],
+    fengShui: bedroomUpdates.current.fengShui,
+  },
+  {
+    key: 'underbed', base: 'underbed', name: 'Keep the TV setup + under-bed bins', group: 'Creative', badge: 'Keep the TV as is',
     description: 'Leave the TV, oak dresser and cube shelf where they are. Add up to four low bins for clothes you use less often.',
-    stats: [['$23.92', 'Four bins'], ['6⅛ in', 'Suggested rail clearance'], ['0 moves', 'TV and furniture stay put']],
-    note: 'Try one bin first to check the rail, support legs and any storage already under the bed.',
+    stats: [['+2.3–3.7 ft³', 'Estimated gain if there is room for four bins'], ['$23.92', 'Four bins'], ['6⅛ in', 'Suggested rail clearance']],
+    note: 'Try one bin first to check the rail, support legs and storage already under the bed. These are easiest to use for seasonal clothes or spare bedding.',
     tvType: 'existing', shopping: [bins],
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
-    key: 'bedroom-cube-media', base: 'underbed', name: 'Floor TV stand + under-bed bins', group: 'Creative', badge: 'Keep the cube shelf in place · ☯ 8.5',
-    description: 'Put the TV on a swivel floor stand near its current spot. Keep the cube shelf upright in its current corner and use it with low bins for folded clothes.',
-    stats: [['$88.91', 'Floor stand and four bins'], ['21.7 × 15 in', 'Stand footprint'], ['8 cubes', 'Existing organizer']],
-    sweeps: [[99.8, .5, 12.5, 30.4], footShelfSweeps[1]],
-    note: 'Roll the chair back and to the side when you tape out the stand. Test whether the cubes and bins can hold the contents of the oak dresser.',
-    tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true, shopping: [floorStand, bins],
+    key: 'bedroom-cube-media', base: 'current', name: 'TV cabinet with closed clothes storage', group: 'Dressers', badge: 'TV and folded clothes share one footprint',
+    description: 'Replace the oak dresser with a low, two-door BESTÅ TV unit. Reuse the TV’s current feet. Shift the full desk about 10 in left and tuck the PC beneath it. The cubes and fabric drawers stay in place.',
+    stats: [['+1.6–3.5 ft³', 'Estimated net closed storage if shelves hold clothes'], ['$190', 'TV frame, two doors, two hinge packs and two shelves'], ['~7 in', 'Modeled gap from cabinet top to lower AC intake']],
+    sweeps: [[51.3, 17.8, 47.25, 23.5], ...existingStorageSweeps.slice(1)],
+    note: 'Closed shelf space is estimated at 7–7½ ft³ before electronics. Roll the chair slightly back and then left to open the cabinet doors. Tape the footprints and check the TV’s weight and feet, AC airflow and PC vents.',
+    tvType: 'existing', customTv: [70.67, 10.99, 36.2, 10], tvSurface: TV_STORAGE.height, replacesOak: true,
+    shopping: [link(TV_STORAGE.name, 'bestaFrame', 'BESTÅ tall TV frame'), link(null, 'bestaDoors', '2 × LAPPVIKEN doors'), link(null, 'bestaHinges', '2 × BESTÅ hinge packs'), link(null, 'bestaShelves', '2 × BESTÅ shelves')],
     fengShui: fs(
-      8.5, 'The floor stand leaves more of the window wall open, with the tall cube shelf staying in the corner.',
-      'Keeps the bed and desk facing their current directions.',
+      'A low cabinet gives the TV and clothes one place along the window wall.',
+      'The bed and desk keep their current orientation.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Strong' }, { name: 'Water', state: 'Balanced' }],
-      ['Reuses the existing cube organizer', 'The TV swivels toward the bed'],
-      ['Tape out the stand and its swivel area', 'Roll the chair aside when you want more room to pass']
+      ['Keeps the two existing organizers', 'The TV sits on the clothes cabinet'],
+      ['Check that the TV clears the edge of your monitor and the AC']
     ),
   },
   {
-    key: 'dresser-storklinta', base: 'current', name: 'STORKLINTA 6-drawer + floor TV stand', group: 'Dressers', badge: 'Folded storage · ☯ 8.6',
+    key: 'dresser-storklinta', base: 'current', name: 'STORKLINTA 6-drawer + floor TV stand', group: 'Dressers', badge: 'Closet access needs a fit check',
     description: 'Set the TV on a floor stand where the oak dresser was. Turn the 27½-in STORKLINTA to face into the room from the corner and place the cube shelf upright at the foot of the bed.',
-    stats: [['$314.98', 'Dresser and floor stand'], ['6.8 ft³', 'Published dresser capacity'], ['10⅞ in', 'Published drawer pull-out']],
+    stats: [['+1.4–2.8 ft³', 'Estimated net drawer gain after removing oak'], ['$314.98', 'Dresser and floor stand'], ['10⅞ in', 'Published drawer pull-out']],
     sweeps: [...uprightFootSweeps, [97.6, 1.3, 10.875, 27.5]],
     note: 'The upright shelf leaves a route to the bed, but the model still flags the closet approach as blocked. Test the shelf with the closet open before committing to this layout.',
     tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true,
     shopping: [link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest'), floorStand],
     fengShui: fs(
-      8.6, 'The taller chest sits beside the window instead of between the desk and bed.',
+      'The taller chest sits beside the window instead of between the desk and bed.',
       'Drawers face the bedroom aisle.',
       [{ name: 'Wood', state: 'Strong' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
       ['Keeps the bed and standing desk in place', 'Adds six closed drawers and keeps all eight cubes'],
@@ -181,15 +205,15 @@ const bedroomProposals = [
     ),
   },
   {
-    key: 'bedroom-wardrobe', base: 'underbed', name: 'BRIMNES wardrobe + floor TV stand', group: 'Creative', badge: 'More hanging space · ☯ 8.4',
+    key: 'bedroom-wardrobe', base: 'underbed', name: 'BRIMNES wardrobe + floor TV stand', group: 'Creative', badge: 'Trades drawers for hanging space',
     description: 'Replace the oak dresser with a BRIMNES clothes rail and shelf in the corner. Move the upright cube shelf to the foot of the bed and use it with under-bed bins for folded clothes.',
-    stats: [['$288.90', 'Wardrobe, floor stand and four bins'], ['74¾ in', 'Wardrobe height'], ['30¾ in', 'Wardrobe width']],
+    stats: [['−4–5.4 ft³', 'Estimated drawer storage removed'], ['+1 rail', 'New hanging space'], ['$288.90', 'Wardrobe, floor stand and four bins']],
     sweeps: [...uprightFootSweeps, [92.6, 0.5, 15.4, 30.75]],
     note: 'The model still flags the closet approach beside the upright cube shelf as blocked. Check the closet access, wardrobe door swing and anchor point before committing to this layout.',
     tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true,
     shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe'), floorStand, bins],
     fengShui: fs(
-      8.4, 'Closed hanging storage concentrates clothing in one corner and leaves the TV freestanding.',
+      'Closed hanging storage concentrates clothing in one corner and leaves the TV freestanding.',
       'Wardrobe doors face the bedroom aisle.',
       [{ name: 'Wood', state: 'Structured' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Strong' }, { name: 'Water', state: 'Balanced' }],
       ['Adds a second clothes rail and a shelf', 'Keeps the bed, desk and existing cube organizer'],
@@ -197,12 +221,12 @@ const bedroomProposals = [
     ),
   },
   {
-    key: 'bedroom-cube-trial', base: 'underbed', name: 'Horizontal cube shelf at the foot', group: 'Rearrangements', badge: 'Tight entry route · ☯ 6.8',
+    key: 'bedroom-cube-trial', base: 'underbed', name: 'Horizontal cube shelf at the foot', group: 'Rearrangements', badge: 'Tight entry route',
     description: 'Compare the cube shelf on its side at the foot of the bed. Its 58-in length extends across the normal approach from the door.',
     stats: [['58 in', 'Shelf length'], ['30.4 in', 'Shelf height on its side']],
-    sweeps: footShelfSweeps,
+    sweeps: [existingStorageSweeps[0], ...footShelfSweeps],
     note: 'This position blocks the modeled route to the bed even after pulling the chair back. Try the upright placement in the dresser and wardrobe options to free the approach.',
-    tvType: 'floor', tv: BEDROOM_FLOOR_TV, horizontalCube: true, replacesOak: true, shopping: [floorStand, bins],
+    tvType: 'existing', horizontalCube: true, shopping: [bins],
     fengShui: bedroomUpdates.current.fengShui,
   },
 ];
@@ -212,7 +236,7 @@ const livingFengShui = {
   room: 'living',
   name: 'Complete creative lounge',
   group: 'Feng Shui',
-  badge: 'Feng Shui Pick · ☯ 9.3',
+  badge: 'Feng Shui Pick',
   description: 'Keep your sofa, coffee table, and white TV stand untouched—surround them with 5 zero-clutter additions: walnut console table behind the sofa, brass arc lamp overhead, cream barrel swivel, walnut vinyl record cabinet, STÄLL entry shoe cabinet, terracotta throw, and snake plant.',
   stats: [['$1,157.98', '5 furniture and lighting additions'], ['0 removed', 'Keeps existing furniture'], ['5 elements', 'Wood · Fire · Earth · Metal · Water']],
   note: 'Every piece slips into open dead space: behind the floating sectional back, southwest entry wall, open corner, and south alcove left of the TV stand.',
@@ -224,8 +248,7 @@ const livingFengShui = {
     link('STÄLL oak shoe cabinet', 'stallShoe', 'IKEA STÄLL oak shoe cabinet'),
   ],
   fengShui: fs(
-    9.3,
-    '#1 Living Room Design: gives the floating sectional solid waist-level walnut backing, anchors the west arm with a U-shaped conversation bowl, and cleans the entry Ming Tang.',
+    'Gives the floating sectional solid waist-level walnut backing, anchors the west arm with a U-shaped conversation bowl, and cleans the entry Ming Tang.',
     'Complete Conversation Embrace · Behind-sofa console shields exposed couch back while arc lamp brings sky-high Fire energy.',
     [
       { name: 'Wood', state: 'Strong' },
@@ -244,7 +267,7 @@ const livingReadingLounge = {
   room: 'living',
   name: 'Bookcase + console + arc lamp',
   group: 'Creative add-ons',
-  badge: '$438 · ☯ 8.9',
+  badge: '$438',
   description: 'Turn the empty South alcove and sofa back into a warm reading lounge—keeping your coffee table and TV stand in place while adding an 80-in walnut BILLY bookcase, behind-sofa console with table lamp, and overhead brass arc floor lamp.',
   stats: [['$437.99', '3-piece creative bundle'], ['79½ in', 'Tall walnut bookcase'], ['32 in', 'Flush sofa console height']],
   note: 'Uses the 42-in wall pocket between the entry door and TV stand for books and framed art while illuminating the dark lounge corner.',
@@ -254,7 +277,6 @@ const livingReadingLounge = {
     link('Brass arc floor lamp', 'arcLamp', 'Brightech Logan arc lamp'),
   ],
   fengShui: fs(
-    8.9,
     'Vertical Wood energy from the walnut BILLY bookcase lifts energy in the dark entry corner while double lighting cures the Fire deficit.',
     'Protected Couch Back + Lit Corner · Dual walnut pieces tie the green sectional to natural oak flooring.',
     [
@@ -274,7 +296,7 @@ const livingVinylNook = {
   room: 'living',
   name: 'Vinyl stand + swivel chair',
   group: 'Creative add-ons',
-  badge: '$629 · ☯ 8.7',
+  badge: '$629',
   description: 'Add a walnut record player stand beside the TV and a cream swivel chair in the lounge corner. The existing sectional and coffee table stay in place.',
   stats: [['$629.00', 'Record stand and chair'], ['120 LPs', 'Published record storage'], ['28 in', 'Record stand width']],
   note: 'Pairs rich walnut turntable warmth and a live snake plant with 360° social seating—without swapping out your current coffee table.',
@@ -283,7 +305,6 @@ const livingVinylNook = {
     link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair'),
   ],
   fengShui: fs(
-    8.7,
     'The curved swivel chair softens the lounge corner and can face the sectional or the turntable.',
     'Social Audio Hub · Turntable music + live greenery activate joyful Fire & Wood along the South wall.',
     [
@@ -303,7 +324,7 @@ const livingEntryBack = {
   room: 'living',
   name: 'Entry cabinet + sofa console',
   group: 'Creative add-ons',
-  badge: '$379 · ☯ 8.5',
+  badge: '$379',
   description: 'Targeted two-piece architecture upgrade under $380: line the bare entry wall with the 6¾-in ultra-slim STÄLL shoe cabinet and anchor the exposed back of your green sectional with the Plank+Beam walnut console table.',
   stats: [['$378.99', 'Highest ROI pair'], ['6¾ in', 'Entry cabinet depth'], ['46¼ in', 'Sofa console width']],
   note: 'Leaves the entire lounge floor untouched while hiding entry clutter and fixing the uncomfortable exposed back behind the couch.',
@@ -312,7 +333,6 @@ const livingEntryBack = {
     link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
   ],
   fengShui: fs(
-    8.5,
     'Cures the two sharpest entry & flow leaks in one move: declutters the front threshold (Ming Tang) and gives the sofa a protective wooden Tortoise backing.',
     'Strongest Low-Profile Fix · Opens hall sightlines while adding concealed shoe storage + behind-couch console lamp.',
     [
@@ -328,13 +348,12 @@ const livingEntryBack = {
 };
 
 const livingSeating = {
-  key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: '$70 · ☯ 7.0',
+  key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: '$70',
   description: 'Keep the sectional, coffee table, and TV stand untouched. Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
   stats: [['~32 in','Existing round table diameter'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']],
   note: 'Start with one chair. Keep the doorway-side chair folded in the coat closet when not dining so the north wall route stays wide open.',
   shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')],
   fengShui: fs(
-    7.0,
     'Turns an empty surface into a social Wood-element dining nook—just fold the north doorway-side chair between meals to avoid pinching hall flow.',
     'Functional Dining Activation · Needs light touch around north bedroom doors.',
     [
@@ -350,13 +369,12 @@ const livingSeating = {
 };
 
 const livingCurrent = {
-  key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', badge: 'Baseline · ☯ 5.5',
+  key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', badge: 'Baseline',
   description: 'Your baseline layout: green chaise sectional, wood coffee table, white TV stand, round hall table, and tall bar table with stools.',
   stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']],
   note: 'All creative add-on options keep your existing coffee table, sectional, and TV stand—using only open corners and wall space around them.',
   shopping: [],
   fengShui: fs(
-    5.5,
     'Good sofa orientation facing the South TV wall, but the west sofa back floats exposed in the hall and entry shoes/dark corners dampen Qi.',
     'Solid Core · Exposed Couch Back & Starved Overhead Warm Light.',
     [
@@ -372,14 +390,13 @@ const livingCurrent = {
 };
 
 const bathBamboo = {
-  key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Feng Shui Pick · ☯ 9.2',
+  key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Feng Shui Pick',
   description: 'Bamboo over-the-toilet cabinet with louvered doors and an open lower shelf.',
   stats: [['$79.99', 'Costway bamboo'], ['~32½ in', 'Modeled tank clearance'], ['24½ × 9 in', 'Footprint']],
   note: 'Natural bamboo Wood/Earth balances the blue tile’s strong Water element, louvered doors hide drain clutter, and the adjustable rear crossbar clears baseboard heat and shutoffs.',
   shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')],
   fengShui: fs(
-    9.2,
-    '#1 Bathroom Remedy: natural golden bamboo drains excessive blue-tile Water (Water feeds Wood), while louvered doors conceal clutter cleanly.',
+    'Natural golden bamboo drains excessive blue-tile Water (Water feeds Wood), while louvered doors conceal clutter cleanly.',
     'Clean Threshold Sightline · Keeps 28.5 in toilet-to-shower legroom clear.',
     [
       { name: 'Wood', state: 'Restored' },
@@ -393,36 +410,28 @@ const bathBamboo = {
   ),
 };
 
-const bathCombo = {
-  key: 'bath-combo', room: 'bath', name: 'Bamboo cabinet + skinny tower', group: 'Max storage', badge: '$102 · ☯ 8.9',
-  description: 'Pair the louvered bamboo over-toilet cabinet with the waterproof 8⅜-in 4-drawer floor tower beside the shower curb for complete closed bathroom storage.',
-  stats: [['$101.99', '2-piece bath suite'], ['4 drawers', 'Slim floor tower'], ['8⅜ in', 'Floor tower width']],
-  note: 'Combines vertical over-toilet towel storage with four slim pull drawers right beside the shower and vanity.',
-  shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet'), link('Dark gray skinny tower', 'skinnyTower', 'Brightroom 4-drawer tower')],
+const bathShelves = {
+  key: 'bath-shelves', room: 'bath', name: 'Open shelves over the toilet', group: 'Over-toilet', badge: 'Three open shelves',
+  description: 'The FRÖSJÖN rack stores towels and bathroom supplies above the toilet, leaving the shower entrance clear.',
+  stats: [['$59.99', 'IKEA FRÖSJÖN'], ['3', 'Open shelves'], ['25⅝ × 11¾ in', 'Listed outer footprint']],
+  note: 'Measure the toilet tank, shutoff and lower brace together before ordering. IKEA requires a wall anchor.',
+  shopping: [link('Over-toilet shelves', 'froesjoen', 'IKEA FRÖSJÖN shelves')],
   fengShui: fs(
-    8.9,
-    'Best maximum closed storage: bamboo overhead softens Water excess while the dark skinny tower tucks invisibly into the dead heater-to-shower pocket.',
-    'Clutter-Free Surfaces · Vanity top stays completely clear.',
-    [
-      { name: 'Wood', state: 'Strong' },
-      { name: 'Fire', state: 'Warm' },
-      { name: 'Earth', state: 'Grounded' },
-      { name: 'Metal', state: 'Balanced' },
-      { name: 'Water', state: 'Controlled' },
-    ],
-    ['Zero visible counter clutter across vanity and tank', 'Leaves full 28.5 in shower legroom & clear door swing'],
-    ['Keep top of skinny tower clear or set one warm rolled towel on top', 'Keep toilet lid closed']
+    'The slim frame keeps sightlines open. Matching baskets can keep small items together.',
+    'Towels and supplies stay within reach of the vanity.',
+    [{ name: 'Wood', state: 'Low' }, { name: 'Fire', state: 'Warm' }, { name: 'Earth', state: 'Balanced' }, { name: 'Metal', state: 'Strong' }, { name: 'Water', state: 'Balanced' }],
+    ['Leaves the shower entry and curtain clear', 'Three shelves lift supplies off the vanity'],
+    ['Use the lowest shelf for items you reach for daily']
   ),
 };
 
 const bathSlatted = {
-  key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Over-toilet', badge: 'Slim 7⅜" · ☯ 8.1',
+  key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Over-toilet', badge: 'Slim 7⅜"',
   description: 'The white slatted Doniphan is 7.4 in deep. The model leaves about 36¼ in below the lower shelf.',
   stats: [['$72.99', 'Doniphan slatted'], ['~36¼ in', 'Modeled tank clearance'], ['22.4 × 7.4 in', 'Listed outer footprint']],
   note: 'Measure the tank lid, shutoff and heater against the cabinet footprint and follow the included restraint instructions.',
   shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')],
   fengShui: fs(
-    8.1,
     'Best spatial ease: ultra-slim 7⅜" depth minimizes overhead overhang while concealing bottles cleanly behind slatted doors.',
     'Airy Over-Tank Clearance · Generous 36¼" lift clears tall tank lids effortlessly.',
     [
@@ -438,13 +447,12 @@ const bathSlatted = {
 };
 
 const bathCurrent = {
-  key: 'bath-current', room: 'bath', name: 'Current bathroom', group: 'Reference', badge: 'Baseline · ☯ 4.0',
+  key: 'bath-current', room: 'bath', name: 'Current bathroom', group: 'Reference', badge: 'Baseline',
   description: 'Blue tile walls & mosaic floor, white shaker vanity beside the door, closed toilet, and shower pocket.',
   stats: [['28.5 in', 'Toilet-to-shower clearance'], ['0 in', 'Over-toilet storage']],
   note: 'Dimensions beyond the threshold are estimates from photos. Over-the-toilet vertical storage adds essential capacity with zero floor footprint.',
   shopping: [],
   fengShui: fs(
-    4.0,
     'Extreme Water + Metal dominance: blue wall and floor tiles + drains + zero closed tall storage overloads Yin water energy.',
     'Adequate Legroom (28.5") · Cramped vanity ledge attracts daily bottle clutter.',
     [
@@ -455,7 +463,7 @@ const bathCurrent = {
       { name: 'Water', state: 'Extreme' },
     ],
     ['28.5" aisle gives comfortable knee room and clean shower curtain line'],
-    ['Add cost-effective Costway Bamboo Cabinet (+5.2 Feng Shui boost!) to feed Water → Wood', 'Use warm 2700K vanity bulbs & closed toilet lid']
+    ['Add cost-effective Costway Bamboo Cabinet to feed Water → Wood', 'Use warm 2700K vanity bulbs & closed toilet lid']
   ),
 };
 
@@ -510,7 +518,7 @@ export function reviseOptions(source) {
     const update = bedroomUpdates[raw.key];
     const p = { room: 'bedroom', renderKey: raw.key, renderNote: previous, shopping: [], ...raw, ...update };
     p.parts = [...p.parts, ...(p.turn ? [] : [hamper, pcTower])].map((part) => ({ ...part }));
-    if (p.tvType === 'existing') p.tv = baseline.tv;
+    if (p.tvType === 'existing') p.tv = p.customTv || baseline.tv;
     if (p.tvType === 'floor') {
       const [x, z, , , baseYaw = 0] = p.tv;
       const [width, depth] = FLOOR_STAND_SIZE;
@@ -535,7 +543,7 @@ export function reviseOptions(source) {
       : [];
     return p;
   }), livingFengShui, livingReadingLounge, livingVinylNook, livingEntryBack, livingSeating, livingCurrent,
-  bathBamboo, bathCombo, bathSlatted, bathCurrent];
+  bathBamboo, bathShelves, bathSlatted, bathCurrent];
 }
 
 export const scanPlace = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
