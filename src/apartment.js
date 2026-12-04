@@ -47,8 +47,8 @@ export const products = {
 
 export const regions = {
   bedroom: { label: 'Bedroom', initial: 'window-bed', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
-  living: { label: 'Living room', initial: 'living-seating', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead'], scan: 'living-scan' },
-  bath: { label: 'Bathroom', initial: 'bath-shelves', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
+  living: { label: 'Living room', initial: 'living-feng-shui', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead'], scan: 'living-scan' },
+  bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
 
 export const closet = { u: 16, v: 77, width: 28, height: 78, reserve: [16, 76, 20, 30] };
@@ -271,6 +271,23 @@ const proposedDressers = [
 ];
 
 const livingCurrent = { key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', description: 'The sectional faces the solid TV wall, with the windows on the adjacent long wall. The common area also includes the round table by the hall.', stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']], note: 'Footprints are approximate from the scan. Use the TV wall and Round table views to check the corrected orientation.', shopping: [] };
+const livingFengShui = {
+  key: 'living-feng-shui',
+  room: 'living',
+  name: 'Feng Shui balanced lounge',
+  group: 'Feng Shui',
+  badge: 'Feng Shui Pick',
+  description: 'Combine the 5 highest-scoring Feng Shui upgrades—brass arc lamp (Fire), cream swivel chair (Social embrace), walnut lift-top table (+5 in clearance), fluted walnut TV console (Wood), and slim oak shoe cabinet (clean Ming Tang)—with warm terracotta accents and a snake plant.',
+  stats: [['$1,087.96', '5-piece Feng Shui combo'], ['25 in', 'Entry lane past STÄLL'], ['5 elements', 'Wood · Fire · Earth · Metal · Water']],
+  note: 'Replacing the 49-in coffee table with the 39-in walnut lift-top table lets the brass swivel chair tuck 5 in east (widening the entry lane past STÄLL to ~25 in), while shifting the rug 7 in west anchors the lounge island.',
+  shopping: [
+    link('Brass arc floor lamp', 'arcLamp', 'Brightech Logan arc lamp'),
+    link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair'),
+    link('Lift-top coffee table', 'liftTable', 'Walnut lift-top coffee table'),
+    link('Walnut TV console', 'flutedConsole', '55" fluted walnut TV stand'),
+    link('STÄLL oak shoe cabinet', 'stallShoe', 'IKEA STÄLL oak shoe cabinet'),
+  ],
+};
 const livingSeating = { key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', description: 'Keep the sectional and TV where they are. Add two folding chairs at opposite ends of the existing round table, along the long axis of the hall.', stats: [['~32 in','Existing round table diameter'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']], note: 'Start with one chair. Keep the doorway-side chair folded when it isn’t needed, and tape out the pullback space before setting up both.', shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')] };
 const livingReset = { key: 'living-reset', room: 'living', name: 'Coffee table tray + throw', group: 'Small upgrades', badge: 'Start here', description: 'Keep the sectional, table and rug. Give remotes and small items one place to land. Add a throw if you want a change in texture.', stats: [['$30', 'First purchase'], ['$50.09', 'Tray and optional throw'], ['0 in', 'Added floor footprint']], note: 'The tray and folded throw are approximate placements on the captured furniture. Clear the table and the route beside the sectional before adding anything.', shopping: [link('Wood tray', 'tray', 'Coffee-table tray'), link('Knit throw', 'throw', 'Optional knit throw')] };
 const livingOttoman = { key: 'living-ottoman', room: 'living', name: 'Storage ottoman', group: 'Furniture swap', badge: 'Replaces coffee table', description: 'Put a compact, hinged ottoman on the rug in the coffee table’s spot. It stores blankets and doubles as a footrest.', stats: [['$62', 'Ottoman list price'], ['30 × 14.7 in', 'Ottoman footprint']], note: 'Test lid access from the sofa. The padded top is best for feet and a removable tray.', shopping: [link('Storage ottoman','ottoman','Hinged ottoman'), link('Wood tray','tray','Optional removable tray')] };
@@ -281,9 +298,9 @@ const livingShoeCab = { key: 'living-shoe-cab', room: 'living', name: 'STÄLL oa
 const livingSwivel = { key: 'living-swivel', room: 'living', name: 'Cream & brass swivel chair', group: 'Seating', badge: 'Conversation corner', description: 'Add a compact 29¼-in cream barrel swivel chair with an antique brass plinth in the open lounge corner.', stats: [['$380.00', 'Chair price'], ['29¼ × 27¼ in', 'Compact footprint'], ['360°', 'Swivel base']], note: 'Pivots cleanly between sectional conversation and the TV wall with generous clearance around the coffee table.', shopping: [link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair')] };
 
 const bathCurrent = { key: 'bath-current', room: 'bath', name: 'Current bathroom', group: 'Reference', description: 'Blue tile, vanity beside the door, toilet on the same wall, and a curtained shower opposite.', stats: [], note: 'The scan supplies the threshold. The photos establish fixture order and finishes. Interior dimensions are estimates.', shopping: [] };
-const bathShelves = { key: 'bath-shelves', room: 'bath', name: 'Open shelves over the toilet', group: 'Over-toilet', badge: 'Recommended', description: 'A freestanding matte-black steel shelf stands on the floor and starts its shelves above the tank—zero drilling into the blue tile.', stats: [['$59.99', 'FRÖSJÖN floor rack'], ['25⅝ in', 'Frame width'], ['61⅜ in', 'Total height']], note: 'Fixture locations follow the photos. Verify floor leg width between the vanity and baseboard heater, water shutoff access, and tank-lid lift before buying.', shopping: [link('Over-toilet shelves','shelves','FRÖSJÖN floor shelf')] };
+const bathShelves = { key: 'bath-shelves', room: 'bath', name: 'Open shelves over the toilet', group: 'Over-toilet', badge: 'Open metal frame', description: 'A freestanding matte-black steel shelf stands on the floor and starts its shelves above the tank—zero drilling into the blue tile.', stats: [['$59.99', 'FRÖSJÖN floor rack'], ['25⅝ in', 'Frame width'], ['61⅜ in', 'Total height']], note: 'Fixture locations follow the photos. Verify floor leg width between the vanity and baseboard heater, water shutoff access, and tank-lid lift before buying.', shopping: [link('Over-toilet shelves','shelves','FRÖSJÖN floor shelf')] };
 const bathCabinet = { key: 'bath-cabinet', room: 'bath', name: 'Closed storage above the toilet', group: 'Over-toilet', description: 'A freestanding floor-standing etagere hides toiletries behind two doors above the toilet tank, with an open lower shelf and no tile drilling.', stats: [['$120','Threshold etagere'],['34 in','Floor-to-shelf height'],['24½ in','Frame width']], note: 'Verify leg clearance around the toilet base, baseboard heater, and water line. Doors open above the tank without touching the vanity mirror.', shopping: [link('Floor-standing cabinet','bathCabinet','Threshold space saver')] };
-const bathBamboo = { key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Warm wood + slats', description: 'Warm varnished bamboo over-the-toilet cabinet with louvered double doors and open lower shelf, zero tile drilling.', stats: [['$79.99', 'Costway bamboo'], ['32½ in', 'Tank clearance'], ['24½ × 9 in', 'Footprint']], note: 'Adjustable rear crossbar (2.4 / 6.7 / 10.6 in) clears baseboard heat and plumbing shutoffs.', shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')] };
+const bathBamboo = { key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Feng Shui Pick', description: 'Warm varnished bamboo over-the-toilet cabinet with louvered double doors and open lower shelf, zero tile drilling.', stats: [['$79.99', 'Costway bamboo'], ['32½ in', 'Tank clearance'], ['24½ × 9 in', 'Footprint']], note: 'Natural bamboo Wood/Earth balances the blue tile’s strong Water element, louvered doors hide drain clutter, and the adjustable rear crossbar clears baseboard heat and shutoffs.', shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')] };
 const bathSlatted = { key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Over-toilet', badge: 'Ultra-slim 7⅜ in', description: 'Beachcrest Doniphan painted white slatted cabinet hugs the back wall at just 7⅜ in deep with 36¼ in tank clearance.', stats: [['$73.99', 'Doniphan slatted'], ['36¼ in', 'Tank clearance'], ['21⅝ × 7⅜ in', 'Slim footprint']], note: 'Compact 21⅝ in width leaves generous elbow room beside both the vanity and baseboard heater.', shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')] };
 const bathIndustrial = { key: 'bath-industrial', room: 'bath', name: 'Black steel + rustic wood rack', group: 'Over-toilet', badge: 'Airy open frame', description: '17 Stories black tubular steel over-the-toilet rack with warm rustic wood shelves and wire drying basket.', stats: [['$69.99', 'Agassiz rack'], ['35 in', 'Tank clearance'], ['23¾ × 9⅜ in', 'Footprint']], note: 'Open steel uprights keep the blue wall tile visible so the small bath feels larger.', shopping: [link('Industrial wood & metal rack', 'industrialOtt', '17 Stories Agassiz rack')] };
 const bathEspresso = { key: 'bath-espresso', room: 'bath', name: 'Espresso shaker cabinet + cubby', group: 'Over-toilet', badge: 'Rich contrast', description: 'Yaheetech dark espresso shaker cabinet with double doors above a full-width open lower cubby.', stats: [['$71.99', 'Yaheetech espresso'], ['33 in', 'Tank clearance'], ['25 × 9 in', 'Footprint']], note: 'Freestanding floor frame contrasts with blue tile while keeping extra towels hidden behind shaker doors.', shopping: [link('Espresso over-toilet cabinet', 'espressoOtt', 'Yaheetech espresso cabinet')] };
@@ -358,8 +375,8 @@ export function reviseOptions(source) {
       ? p.parts.filter((part) => !['hamper', 'bin'].includes(part.type) && part !== activeHamper && intersects(part.bounds, activeHamper.bounds)).map(({ name }) => name)
       : [];
     return p;
-  }), livingCurrent, livingSeating, livingReset, livingOttoman, livingConsole, livingLiftTable, livingArcLamp, livingShoeCab, livingSwivel,
-  bathCurrent, bathShelves, bathCabinet, bathBamboo, bathSlatted, bathIndustrial, bathEspresso, bathTower, bathWall, bathCart];
+  }), livingCurrent, livingFengShui, livingSeating, livingReset, livingOttoman, livingConsole, livingLiftTable, livingArcLamp, livingShoeCab, livingSwivel,
+  bathCurrent, bathBamboo, bathShelves, bathCabinet, bathSlatted, bathIndustrial, bathEspresso, bathTower, bathWall, bathCart];
 }
 
 export const scanPlace = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
@@ -377,11 +394,11 @@ export function commonViewpoints(room, aspect) {
     pose([.39,-.43,6.55*fit], [.39,-.427,-.84], 52),
   ];
   return [
-    pose([1.74 - 2.65*fit, 1.05 + 2.95*fit, -.15 + 3.60*fit], [1.78, .92, -.40], 46),
-    pose([.58, .84, .12], [2.12, .68, -.38], 63),
-    pose([.96, .88, .12], [2.02, .26, -.12], 64),
-    pose([1.84, .56, .12], [2.08, 1.62, -.26], 64),
-    pose([1.76, 1.02, 2.95*fit], [1.76, 1.021, -1.08], 44),
+    pose([1.74 - 2.85*fit, 1.15 + 3.15*fit, -.15 + 3.80*fit], [1.78, 1.15, -.40], 46),
+    pose([.58, 1.12, .12], [2.12, .85, -.38], 63),
+    pose([.96, 1.15, .12], [2.02, .26, -.12], 64),
+    pose([1.84, .82, .12], [2.08, 1.92, -.26], 64),
+    pose([1.76, 1.22, 3.25*fit], [1.76, 1.221, -1.08], 44),
   ];
 }
 

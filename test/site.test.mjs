@@ -83,11 +83,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 36 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 37 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 36);
+  assert.equal(layouts.length, 37);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -175,21 +175,24 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
     }
   }
 
-  const bathOpt = layouts.find((l) => l.key === 'bath-shelves');
+  const bathOpt = layouts.find((l) => l.key === 'bath-bamboo');
   const bathRoot = new Group();
-  bathRoot.add(...bathProducts('bath-shelves'));
+  bathRoot.add(...bathProducts('bath-bamboo'));
   const bathColliders = buildSceneColliders('bath', bathRoot, { closetOpen: true });
   assert.ok(bathColliders.some((c) => c.name === 'Vanity' && !c.box.isEmpty()));
-  const bathWalkSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true, 'none');
-  assert.ok(bathWalkSim.blocked, 'Expected Walk (no shimmy) mode to flag narrow bathroom pocket as blocked');
-  assert.equal(bathWalkSim.shimmyPct, 0);
-  const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true, 'normal');
-  assert.ok(!bathSim.blocked, `Expected passable bathroom ergonomics with Shimmy, got ${bathSim.summary}`);
-  assert.equal(bathSim.shimmyPct, 100);
-  const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 36);
-  assert.equal(sweep.timeline.length, 36);
-  assert.equal(sweep.clipFrames, 0, `bath-shelves clips: ${sweep.worstZone} vs ${sweep.worstObstacle}`);
-  assert.ok(Number.isFinite(sweep.minClearIn));
+  const bathBoxes = computeSceneBoxes('bath', bathRoot, { closetOpen: true });
+  const toiletPed = bathBoxes.find((b) => b.name === 'Toilet pedestal').box;
+  const showerBox = bathBoxes.find((b) => b.name === 'Shower enclosure').box;
+  const legroomIn = (showerBox.min.x - toiletPed.max.x) / INCH;
+  assert.ok(legroomIn >= 26, `Expected >= 26 in toilet-to-shower legroom so 6'0" knees clear shower, got ${legroomIn.toFixed(1)} in`);
+  for (const shimmyKey of ['none', 'normal']) {
+    const bathSim = planHumanSimulation('bath', bathOpt, 'bath-routine', bathRoot, true, shimmyKey);
+    assert.ok(!bathSim.blocked, `Expected widened bathroom to pass in ${shimmyKey} mode, got ${bathSim.summary}`);
+    const sweep = sweepHumanTimeline(rig, bathSim, bathColliders, 36);
+    assert.equal(sweep.timeline.length, 36);
+    assert.equal(sweep.clipFrames, 0, `bath-bamboo (${shimmyKey}) clips: ${sweep.worstZone} vs ${sweep.worstObstacle}`);
+    assert.ok(Number.isFinite(sweep.minClearIn));
+  }
 
   const winBed = layouts.find((l) => l.key === 'window-bed');
   const winRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Desk & monitors'));

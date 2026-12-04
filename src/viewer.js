@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
-import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeBedroomFengShuiDrapes, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
@@ -884,6 +884,7 @@ async function syncScene() {
           shell = makeModel(d.parts, true);
           closetModel = makeCloset();
           shell.add(closetModel.root);
+          shellWalls.get('head-wall')?.add(makeBedroomFengShuiDrapes());
           scene.add(shell);
         }
       }));
@@ -955,6 +956,7 @@ async function syncScene() {
         shell = makeModel(d.parts, true);
         closetModel = makeCloset();
         shell.add(closetModel.root);
+        shellWalls.get('head-wall')?.add(makeBedroomFengShuiDrapes());
         scene.add(shell);
       }
     }));
@@ -989,8 +991,8 @@ async function syncScene() {
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
-      livingRoom.table.visible = key !== 'living-ottoman' && key !== 'living-lift-table';
-      if (livingRoom.tvStand) livingRoom.tvStand.visible = key !== 'living-console';
+      livingRoom.table.visible = key !== 'living-ottoman' && key !== 'living-lift-table' && key !== 'living-feng-shui';
+      if (livingRoom.tvStand) livingRoom.tvStand.visible = key !== 'living-console' && key !== 'living-feng-shui';
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     updateLightingForRoom(room());
@@ -1285,6 +1287,7 @@ function roomGlyph(item) {
     'dresser-tonstad': 'M4 6h16v12H4zM4 10h16M12 6v4M4 14h16',
     'dresser-black': 'M7 4h10v16H7zM7 8h10M7 12h10M7 16h10',
     'dresser-slim': 'M8 3h8v18H8zM8 7h8M8 11h8M8 15h8',
+    'living-feng-shui': 'M4 10h16v6H4zM8 10V7h8v3M5 18h14',
     'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
     'living-reset': 'M4 13h16v3H4zM6 16v3M18 16v3M8 10h8v3H8z',
     'living-ottoman': 'M5 10h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2zM6 16v3M18 16v3',

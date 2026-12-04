@@ -111,7 +111,7 @@ function roomPolygonWorld(room) {
 function doorwayWorld(room) {
   if (room === 'bedroom') return { x: 10 * INCH, z: 58 * INCH, yaw: Math.PI / 2 };
   if (room === 'bath') {
-    const p = scanPlace(bath.envelope.entry + 0.24, 0.88, bath.floorZ);
+    const p = scanPlace(bath.envelope.entry + 0.24, 1.12, bath.floorZ);
     return { x: p[0], z: p[2], yaw: -Math.PI / 2 };
   }
   const p = scanPlace(0.52, 2.05, living.floorZ);
@@ -614,10 +614,10 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
   if (room === 'bath') {
     const obs = collectObstacles('bath', sceneRoot, closetOpen, floorY, modeKey);
     const start = doorway;
-    const pVanity = scanPlace(bath.vanity.x + 0.04, 0.85, bath.floorZ);
-    const pPastDoor = scanPlace(bath.shower.xStart + 0.08, 0.89, bath.floorZ);
-    const pToilet = scanPlace(bath.toilet.x - 0.05, 0.97, bath.floorZ);
-    const pShower = scanPlace(bath.toilet.x + 0.02, 0.97, bath.floorZ);
+    const pVanity = scanPlace(bath.vanity.x + 0.04, 1.05, bath.floorZ);
+    const pPastDoor = scanPlace(bath.shower.xStart + 0.08, 1.14, bath.floorZ);
+    const pToilet = scanPlace(bath.toilet.x - 0.05, 1.18, bath.floorZ);
+    const pShower = scanPlace(bath.toilet.x + 0.04, 1.18, bath.floorZ);
     const waypoints = [
       { x: start.x, z: start.z },
       { x: pVanity[0], z: pVanity[2] },
