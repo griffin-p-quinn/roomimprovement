@@ -3,8 +3,9 @@ import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { reviseOptions, products, regions } from '../src/apartment.js';
+import { reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
+import { living } from '../src/common-measurements.js';
 import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
 import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
@@ -114,6 +115,11 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
   assert.equal(layouts.length, 29);
 
   const baseline = await loadPayload('current');
+  const { floor, floorZ } = living;
+  const [south, , west] = scanPlace(floor.west, floor.south, floorZ);
+  const [north, , east] = scanPlace(floor.east, floor.north, floorZ);
+  const [jog, , hallEast] = scanPlace(floor.hallEast, floor.jogY, floorZ);
+  const tolerance = 1e-5;
   for (const p of layouts) {
     let root;
     if (p.room === 'bedroom') {
@@ -127,6 +133,19 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
       if (p.room === 'bath') {
         const bathItems = bathProducts(p.key);
         if (bathItems.length) root.add(...bathItems);
+      }
+      for (const item of root.children) {
+        const before = new Box3().setFromObject(item, true);
+        placePivot(item);
+        const { min, max } = new Box3().setFromObject(item, true);
+        assert.ok(min.distanceTo(before.min) < tolerance && max.distanceTo(before.max) < tolerance,
+          `[${p.key}] Centering the pivot moved ${item.name}`);
+        if (p.room === 'living') {
+          assert.ok(min.x >= south - tolerance && max.x <= north + tolerance &&
+            min.z >= west - tolerance && max.z <= east + tolerance &&
+            (max.x <= jog + tolerance || max.z <= hallEast + tolerance),
+          `[${p.key}] ${item.name} crosses the living room outline`);
+        }
       }
     }
 

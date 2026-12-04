@@ -108,11 +108,14 @@ function between(parent, start, end, radius, mat) {
 }
 
 export function placePivot(group) {
+  group.updateWorldMatrix(true, false);
   const center = new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3());
-  for (const mesh of group.children) mesh.position.sub(center);
+  const localCenter = group.worldToLocal(center.clone());
+  for (const child of group.children) child.position.sub(localCenter);
+  if (group.parent) group.parent.worldToLocal(center);
   group.position.copy(center);
   group.userData.home = center.clone();
-  group.userData.yaw = 0;
+  group.userData.yaw = group.rotation.y;
   group.traverse((o) => { if (o.isMesh) o.userData.item = group.name; });
 }
 
@@ -895,7 +898,7 @@ export function livingObjects(key) {
   const buildShoeCab = () => {
     const cabGrp = interactiveGroup('STÄLL oak shoe cabinet');
     const body = new THREE.Group();
-    body.position.set(...scanPlace(living.floor.west + .088, -1.75, living.floorZ));
+    body.position.set(...scanPlace(living.floor.west + .103, -1.75, living.floorZ));
     body.rotation.y = Math.PI;
     cabGrp.add(body);
     const oak = material('#b88958', .60);
