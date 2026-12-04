@@ -763,98 +763,34 @@ export function windowBedroom(root, option) {
 }
 
 export function livingObjects(key) {
-  const tray = interactiveGroup('Wood tray');
-  const trayBody = new THREE.Group();
-  trayBody.position.set(...scanPlace(.69, -2.25, -.822));
-  trayBody.rotation.y = -.12;
-  tray.add(trayBody);
-  const wood = material('#92613d');
-  const edge = material('#a97a51');
-  const w = unit(12), d = unit(18), h = unit(1.5), lip = unit(.42);
-  box(trayBody, w, unit(.34), d, 0, unit(.17), 0, wood);
-  for (const side of [-1, 1]) {
-    box(trayBody, w, h, lip, 0, h/2, side*(d-lip)/2, edge);
-    box(trayBody, lip, h, d-2*lip, side*(w-lip)/2, h/2, 0, edge);
-  }
-
-  if (key === 'living-console') {
-    const consoleGrp = interactiveGroup('Walnut TV console');
-    const body = new THREE.Group();
-    body.position.set(...scanPlace(living.tv.x, -3.22, living.floorZ));
-    consoleGrp.add(body);
-    const walnut = material('#8d5d38', .60);
-    const darkBay = material('#5d3b22', .68);
-    const fluted = material('#73492a', .65);
-    const cw = unit(55.0), cd = unit(15.8), ch = unit(23.2), legH = unit(6.3);
-    const cabH = ch - legH;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      between(body, [sx * (cd / 2 - .03), 0, sz * (cw / 2 - .06)], [sx * (cd / 2 - .02), legH, sz * (cw / 2 - .05)], .015, walnut);
-    }
-    box(body, cd, .022, cw, 0, legH + .011, 0, walnut);
-    box(body, cd, .022, cw, 0, ch - .011, 0, walnut);
-    box(body, .018, cabH - .04, cw - .02, -cd / 2 + .009, legH + cabH / 2, 0, darkBay);
-    box(body, cd - .02, .018, cw * .36, 0, legH + cabH / 2, 0, walnut);
-    for (const side of [-1, 1]) {
-      const secW = cw * .30;
-      const sz = side * (cw / 2 - secW / 2 - .01);
-      box(body, cd, cabH - .02, .018, 0, legH + cabH / 2, side * (cw / 2 - .009), walnut);
-      box(body, cd - .02, cabH - .02, .016, 0, legH + cabH / 2, side * (cw * .18), darkBay);
-      box(body, .018, cabH - .036, secW, cd / 2 - .012, legH + cabH / 2, sz, walnut);
-      for (let r = 0; r < 10; r++) {
-        box(body, .008, cabH - .05, .010, cd / 2 - .001, legH + cabH / 2, sz - secW * .42 + r * (secW * .093), fluted);
-      }
-    }
-    return [enableShadows(consoleGrp, true, true)];
-  }
-
-  if (key === 'living-lift-table') {
-    const tableGrp = interactiveGroup('Lift-top coffee table');
-    const frame = new THREE.Group();
-    frame.position.set(...scanPlace(living.coffee.x, living.coffee.y, living.floorZ));
-    tableGrp.add(frame);
-    const walnut = material('#7d4e2d', .58);
-    const inside = material('#54331d', .68);
-    const iron = material('#222427', .42, .45);
-    const tw = unit(39.37), td = unit(18.9), th = unit(14.96), legH = unit(5.0);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      box(frame, .036, legH, .036, sx * (td / 2 - .04), legH / 2, sz * (tw / 2 - .05), walnut);
-    }
-    box(frame, td - .02, .022, tw - .02, 0, legH + .011, 0, walnut);
-    box(frame, td - .01, th - legH - .05, tw - .01, 0, legH + (th - legH) / 2, 0, inside);
-    box(frame, td, .026, tw, 0, th - .013, 0, walnut);
-    box(frame, .02, .018, tw * .65, td / 2 - .02, th - .035, 0, iron);
-    return [enableShadows(tableGrp, true, true)];
-  }
-
-  if (key === 'living-arc-lamp') {
+  const buildArcLamp = () => {
     const lampGrp = interactiveGroup('Brass arc floor lamp');
     const marble = material('#1f2124', .32, .12);
     const brass = material('#c89d54', .24, .78);
     const shadeMat = new THREE.MeshStandardMaterial({ color: '#f3ead8', emissive: '#ffbe6b', emissiveIntensity: 0.35, roughness: 0.92, side: THREE.DoubleSide });
     const { floorZ } = living;
-    const bx = -0.68, by = -0.85;
-    // Marble slab base beside sectional arm (clear of sofa & bar table)
+    const bx = -0.62, by = -0.74;
     commonPart(lampGrp, .28, .038, .356, [bx, by, floorZ + .019], marble, .005);
     const pts = [
       scanPlace(bx, by, floorZ + .038),
-      scanPlace(bx, by - .02, floorZ + .88),
-      scanPlace(bx + .14, by - .08, floorZ + 1.56),
-      scanPlace(bx + .44, by - .15, floorZ + 1.88),
-      scanPlace(bx + .76, by - .20, floorZ + 1.86),
-      scanPlace(bx + .82, by - .22, floorZ + 1.72),
+      scanPlace(bx, by - .02, floorZ + 1.08),
+      scanPlace(bx + .16, by - .16, floorZ + 1.76),
+      scanPlace(bx + .48, by - .42, floorZ + 2.04),
+      scanPlace(bx + .86, by - .78, floorZ + 2.02),
+      scanPlace(bx + .98, by - .92, floorZ + 1.90),
     ];
     for (let i = 0; i < pts.length - 1; i++) between(lampGrp, pts[i], pts[i + 1], .012, brass);
     const shade = new THREE.Mesh(new THREE.CylinderGeometry(.215, .225, .254, 32), shadeMat);
-    shade.position.set(...scanPlace(bx + .82, by - .22, floorZ + 1.59));
+    shade.position.set(...scanPlace(bx + .98, by - .92, floorZ + 1.78));
     lampGrp.add(shade);
-    return [enableShadows(lampGrp, true, true)];
-  }
+    return enableShadows(lampGrp, true, true);
+  };
 
-  if (key === 'living-shoe-cab') {
+  const buildShoeCab = () => {
     const cabGrp = interactiveGroup('STÄLL oak shoe cabinet');
     const body = new THREE.Group();
     body.position.set(...scanPlace(living.floor.west + .088, -1.75, living.floorZ));
-    body.rotation.y = Math.PI / 2;
+    body.rotation.y = Math.PI;
     cabGrp.add(body);
     const oak = material('#b88958', .60);
     const trim = material('#936a40', .66);
@@ -869,23 +805,21 @@ export function livingObjects(key) {
       rounded(body, cw * .46, (ch - legH) * .45, .016, dx, dy, -cd / 2 - .004, trim, .003);
       box(body, .10, .012, .006, dx, dy + (ch - legH) * .17, -cd / 2 - .012, steel);
     }
-    return [enableShadows(cabGrp, true, true)];
-  }
+    return enableShadows(cabGrp, true, true);
+  };
 
-  if (key === 'living-swivel') {
+  const buildSwivelChair = () => {
     const chairGrp = interactiveGroup('Cream swivel chair');
     const body = new THREE.Group();
-    body.position.set(...scanPlace(-0.88, -2.18, living.floorZ));
+    body.position.set(...scanPlace(-0.82, -2.42, living.floorZ));
     body.rotation.y = -0.58;
     chairGrp.add(body);
     const cream = material('#ebe5d8', .92);
     const cushionMat = material('#e0d8c8', .94);
     const brass = material('#b38c4e', .28, .72);
-    // Brass circular swivel base
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(.29, .30, .048, 36), brass);
     plinth.position.y = .024;
     body.add(plinth);
-    // Lower upholstered tub + seat cushion + curved barrel backrest
     const lower = new THREE.Mesh(new THREE.CylinderGeometry(.35, .34, .32, 36), cream);
     lower.position.y = .208;
     body.add(lower);
@@ -895,28 +829,129 @@ export function livingObjects(key) {
     const backArc = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .36, 36, 1, false, Math.PI * .35, Math.PI * 1.3), cream);
     backArc.position.y = .56;
     body.add(backArc);
-    return [enableShadows(chairGrp, true, true)];
-  }
+    return enableShadows(chairGrp, true, true);
+  };
 
-  if (key === 'living-ottoman') {
-    const ottoman = interactiveGroup('Storage ottoman');
-    const frame = new THREE.Group();
-    frame.position.set(...scanPlace(.67, -2.18, -1.245));
-    ottoman.add(frame);
-    const textile = material('#77766e', .93);
-    const padded = material('#8d8a80', .96);
-    const woodFoot = material('#674a39');
-    box(frame, unit(14.7), unit(11.6), unit(30), 0, unit(8.7), 0, textile);
-    box(frame, unit(14.7), unit(1.95), unit(30), 0, unit(15.52), 0, padded);
-    for (const x of [-1, 1]) for (const z of [-1, 1]) {
-      box(frame, unit(1.9), unit(3), unit(1.9), unit(5.25*x), unit(1.5), unit(12.3*z), woodFoot);
+  const buildSofaConsole = () => {
+    const grp = interactiveGroup('Walnut sofa console table');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(0.26, -0.36, living.floorZ));
+    grp.add(body);
+    const walnut = material('#70482b', .58);
+    const trim = material('#57351e', .66);
+    const cw = unit(46.25), cd = unit(12.0), ch = unit(32.0);
+    rounded(body, cd, .034, cw, 0, ch - .017, 0, walnut, .009);
+    rounded(body, cd - .028, .052, cw - .08, 0, ch - .058, 0, trim, .004);
+    for (const sz of [-1, 1]) {
+      box(body, cd - .022, ch - .034, .036, 0, (ch - .034) / 2, sz * (cw / 2 - .042), walnut);
     }
-    trayBody.position.copy(frame.position);
-    trayBody.position.y += unit(16.5);
-    trayBody.position.z += unit(1.3);
-    trayBody.rotation.y = 0;
-    return [ottoman, tray];
-  }
+    box(body, .026, .042, cw - .09, 0, .16, 0, trim);
+    // Warm stoneware table lamp + glowing linen shade on east end
+    const ceram = material('#d6c5af', .70);
+    const warmShade = new THREE.MeshStandardMaterial({ color: '#f5ebd6', emissive: '#ffba66', emissiveIntensity: 0.45, roughness: 0.88, side: THREE.DoubleSide });
+    const lBase = new THREE.Mesh(new THREE.CylinderGeometry(.042, .058, .13, 16), ceram);
+    lBase.position.set(0, ch + .065, cw * .36);
+    const lShade = new THREE.Mesh(new THREE.CylinderGeometry(.072, .105, .15, 22), warmShade);
+    lShade.position.set(0, ch + .19, cw * .36);
+    body.add(lBase, lShade);
+    // Stacked books in center + trailing pothos on west end
+    for (const [bh, bw, bl, dy, col] of [[.024, .21, .28, .012, '#3d5446'], [.022, .19, .26, .035, '#a86744']]) {
+      box(body, bw, bh, bl, 0, ch + dy, -cw * .06, material(col, .78));
+    }
+    addTerracottaPlant(body, 0, ch, -cw * .36, { scale: 0.65, trailing: true });
+    return enableShadows(grp, true, true);
+  };
+
+  const buildBillyWalnut = () => {
+    const grp = interactiveGroup('BILLY walnut bookcase');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(-0.44, -3.29, living.floorZ));
+    grp.add(body);
+    const walnut = material('#67432a', .62);
+    const backM = material('#53341f', .70);
+    const cw = unit(31.5), cd = unit(11.0), ch = unit(79.5);
+    box(body, .014, ch, cw, -cd / 2 + .007, ch / 2, 0, backM);
+    for (const sz of [-1, 1]) box(body, cd, ch, .022, 0, ch / 2, sz * (cw / 2 - .011), walnut);
+    for (const sy of [.06, .39, .73, 1.07, 1.40, 1.72, ch - .011]) {
+      box(body, cd - .012, .020, cw - .044, .004, sy, 0, walnut);
+    }
+    const bookColors = ['#8c4b37', '#2f4d43', '#d6c8b0', '#485b6e', '#a36e3b', '#3a3029'];
+    for (const [shelfY, count, startZ] of [[.40, 8, -0.26], [.74, 7, -0.18], [1.08, 6, -0.24], [1.41, 7, -0.16]]) {
+      for (let i = 0; i < count; i++) {
+        const bh = .19 + (i % 3) * .026;
+        box(body, .16, bh, .024, .01, shelfY + bh / 2 + .010, startZ + i * .030, material(bookColors[(i + Math.round(shelfY * 5)) % bookColors.length], .74));
+      }
+    }
+    addTerracottaPlant(body, .01, 1.42, 0.22, { scale: 0.68, trailing: true });
+    return enableShadows(grp, true, true);
+  };
+
+  const buildCrosleyLiam = () => {
+    const grp = interactiveGroup('Walnut vinyl record stand');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(-0.44, -3.23, living.floorZ));
+    grp.add(body);
+    const walnut = material('#784c2e', .56);
+    const darkWalnut = material('#583620', .66);
+    const vinylMat = material('#181a1d', .32, .25);
+    const brass = material('#c89d54', .25, .78);
+    const cw = unit(28.5), cd = unit(15.75), ch = unit(35.88), legH = unit(6.2);
+    const cabH = ch - legH;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      between(body, [sx * (cd / 2 - .032), 0, sz * (cw / 2 - .045)], [sx * (cd / 2 - .022), legH, sz * (cw / 2 - .038)], .014, darkWalnut);
+    }
+    box(body, cd, .022, cw, 0, legH + .011, 0, walnut);
+    box(body, cd, .022, cw, 0, ch - .011, 0, walnut);
+    box(body, .016, cabH - .03, cw - .02, -cd / 2 + .008, legH + cabH / 2, 0, darkWalnut);
+    for (const sz of [-1, 1]) box(body, cd, cabH - .02, .020, 0, legH + cabH / 2, sz * (cw / 2 - .010), walnut);
+    box(body, cd - .02, .018, cw - .04, 0, legH + cabH * .50, 0, walnut);
+    for (const cz of [-cw * .18, cw * .18]) box(body, cd - .02, cabH - .03, .014, 0, legH + cabH / 2, cz, walnut);
+    // Colorful vertical LP sleeves packed into the lower bays
+    const sleeveColors = ['#b85838', '#e0b25c', '#3c6352', '#263849', '#c9804c', '#d8cfbe', '#694032'];
+    for (const bayY of [legH + .022, legH + cabH * .50 + .010]) {
+      for (let i = 0; i < 16; i++) {
+        const lz = -cw * .44 + i * (cw * .054);
+        if (Math.abs(Math.abs(lz) - cw * .18) < .014) continue;
+        box(body, .29, .30, .009, .02, bayY + .15, lz, material(sleeveColors[i % sleeveColors.length], .72));
+      }
+    }
+    // Turntable plinth, black vinyl platter, & brass tonearm on top
+    box(body, .30, .052, .38, .01, ch + .026, 0, darkWalnut);
+    const platter = new THREE.Mesh(new THREE.CylinderGeometry(.125, .125, .010, 28), vinylMat);
+    platter.position.set(0, ch + .057, -.03);
+    const label = new THREE.Mesh(new THREE.CylinderGeometry(.042, .042, .012, 18), material('#c97a49', .6));
+    label.position.set(0, ch + .058, -.03);
+    const arm = box(body, .18, .008, .010, -.02, ch + .072, .12, brass);
+    arm.rotation.y = .35;
+    body.add(platter, label);
+    return enableShadows(grp, true, true);
+  };
+
+  const buildLovbacken = () => {
+    const grp = interactiveGroup('LÖVBACKEN side table');
+    const body = new THREE.Group();
+    body.position.set(...scanPlace(-1.30, -1.00, living.floorZ));
+    grp.add(body);
+    const wood = material('#8c5b37', .54);
+    const brass = material('#c89d54', .22, .80);
+    const tw = unit(15.375), tl = unit(30.375), th = unit(20.1);
+    const topGeo = new THREE.CylinderGeometry(.5, .5, .026, 36);
+    const topMesh = new THREE.Mesh(topGeo, wood);
+    topMesh.scale.set(tw, 1, tl);
+    topMesh.position.y = th - .013;
+    body.add(topMesh);
+    for (const [lx, lz] of [[.10, .23], [-.10, .18], [.02, -.24]]) {
+      const topPt = [lx * .65, th - .02, lz * .65];
+      const footPt = [lx, 0.04, lz];
+      const floorPt = [lx * 1.04, 0, lz * 1.04];
+      between(body, footPt, topPt, .013, wood);
+      between(body, floorPt, footPt, .013, brass);
+    }
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(.038, .035, .085, 14), material('#e6dfd2', .65));
+    mug.position.set(0, th + .042, .05);
+    body.add(mug);
+    return enableShadows(grp, true, true);
+  };
 
   const buildThrow = (clothColor, fringeColor) => {
     const throwBlanket = interactiveGroup('Knit throw');
@@ -942,46 +977,51 @@ export function livingObjects(key) {
     return throwBlanket;
   };
 
-  if (key === 'living-essential') {
-    const ott = livingObjects('living-ottoman').filter((g) => g.name === 'Storage ottoman');
+  const buildSnakePlant = () => {
+    const plantGrp = interactiveGroup('Snake plant');
+    const [px, py, pz] = scanPlace(1.68, -3.18, living.floorZ);
+    addTerracottaPlant(plantGrp, px, py, pz, { scale: 1.45, trailing: false });
+    return enableShadows(plantGrp, true, true);
+  };
+
+  if (key === 'living-feng-shui') {
     return [
-      ...ott,
-      ...livingObjects('living-arc-lamp'),
-      ...livingObjects('living-shoe-cab'),
+      buildSofaConsole(),
+      buildArcLamp(),
+      buildSwivelChair(),
+      buildCrosleyLiam(),
+      buildShoeCab(),
+      buildThrow('#b85c3a', '#d6896b'),
+      buildSnakePlant(),
+    ];
+  }
+
+  if (key === 'living-reading-lounge') {
+    return [
+      buildBillyWalnut(),
+      buildSofaConsole(),
+      buildArcLamp(),
       buildThrow('#b85c3a', '#d6896b'),
     ];
   }
 
-  if (key === 'living-media-combo') {
-    const items = [
-      ...livingObjects('living-console'),
-      ...livingObjects('living-lift-table'),
+  if (key === 'living-vinyl-nook') {
+    return [
+      buildCrosleyLiam(),
+      buildSwivelChair(),
+      buildLovbacken(),
+      buildSnakePlant(),
     ];
-    const plantGrp = interactiveGroup('Snake plant');
-    const [px, py, pz] = scanPlace(1.68, -3.18, living.floorZ);
-    addTerracottaPlant(plantGrp, px, py, pz, { scale: 1.45, trailing: false });
-    enableShadows(plantGrp, true, true);
-    return [...items, plantGrp];
   }
 
-  if (key === 'living-feng-shui') {
-    const items = [
-      ...livingObjects('living-console'),
-      ...livingObjects('living-lift-table'),
-      ...livingObjects('living-arc-lamp'),
-      ...livingObjects('living-shoe-cab'),
-      ...livingObjects('living-swivel'),
+  if (key === 'living-entry-back') {
+    return [
+      buildShoeCab(),
+      buildSofaConsole(),
     ];
-    const swivelBody = items.find((g) => g.name === 'Cream swivel chair')?.children?.[0];
-    if (swivelBody) swivelBody.position.set(...scanPlace(-0.75, -2.18, living.floorZ));
-    const plantGrp = interactiveGroup('Snake plant');
-    const [px, py, pz] = scanPlace(1.68, -3.18, living.floorZ);
-    addTerracottaPlant(plantGrp, px, py, pz, { scale: 1.45, trailing: false });
-    enableShadows(plantGrp, true, true);
-    return [...items, buildThrow('#b85c3a', '#d6896b'), plantGrp];
   }
 
-  return [tray, buildThrow('#3f7b65', '#64937e')];
+  return [];
 }
 
 export function modeledLiving() {

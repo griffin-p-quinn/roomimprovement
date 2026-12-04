@@ -62,10 +62,13 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
   assert.equal(products.bed, undefined, 'Should never recommend buying a redundant storage bedframe');
-  const turnBed = layouts.find((l) => l.key === 'storage-bed');
-  assert.ok(turnBed.shopping.some((s) => s.id === 'bins'), 'Repurposed Turn bed option must use under-bed bins');
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 10);
+  const flutedFinal = layouts.find((l) => l.key === 'dresser-fluted');
+  assert.ok(flutedFinal.shopping.some((s) => s.id === 'bins'), 'Bedroom #1 finalist must include under-bed bins');
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 6);
   for (const p of layouts) {
+    assert.ok(p.fengShui && typeof p.fengShui.score === 'number' && p.fengShui.score >= 1 && p.fengShui.score <= 10, `Missing Feng Shui score on ${p.key}`);
+    assert.equal(p.fengShui.elements.length, 5, `Expected 5 Wu Xing elements on ${p.key}`);
+    assert.ok(p.fengShui.wins.length >= 1 && p.fengShui.cures.length >= 1, `Missing Feng Shui wins/cures on ${p.key}`);
     if (p.room === 'bedroom') {
       const payload = await loadPayload(p.base || p.key);
       assert.ok(payload.parts.length > 10);
@@ -83,11 +86,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 24 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 16 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 24);
+  assert.equal(layouts.length, 16);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -223,13 +226,14 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
     assert.ok(shinMinY >= -0.02, `Expected floor-pinned bed sit/swing shin minY >= -0.02m, got ${shinMinY.toFixed(3)}m`);
   }
 
-  const livOpt = layouts.find((l) => l.key === 'living-seating');
-  const liv = livingObjects('living-seating');
-  const livCols = buildSceneColliders('living', liv.root, { closetOpen: true }, liv.root);
-  const livSim = planHumanSimulation('living', livOpt, 'living-lounge', liv.root, true, 'normal');
-  assert.ok(!livSim.blocked && livSim.mode === 'walk-to-sit', 'Expected passable Living room sofa path');
+  const livOpt = layouts.find((l) => l.key === 'living-feng-shui');
+  const livRoot = new Group();
+  livRoot.add(...livingObjects('living-feng-shui'));
+  const livCols = buildSceneColliders('living', livRoot, { closetOpen: true });
+  const livSim = planHumanSimulation('living', livOpt, 'living-lounge', livRoot, true, 'normal');
+  assert.ok(!livSim.blocked && livSim.mode === 'walk-to-sit', 'Expected passable Living room creative lounge path');
   const livSweep = sweepHumanTimeline(rig, livSim, livCols, 36);
-  assert.equal(livSweep.clipFrames, 0, `Living room sofa clips: ${livSweep.worstZone} vs ${livSweep.worstObstacle}`);
+  assert.equal(livSweep.clipFrames, 0, `Living room creative lounge clips: ${livSweep.worstZone} vs ${livSweep.worstObstacle}`);
 
   for (const [yawDeg, expectedDirZ] of [[0, 1], [180, -1]]) {
     const ffRoot = new Group();
@@ -292,7 +296,7 @@ test('freeform editor creates accurate custom-dimension furniture, detects overl
   assert.ok(Math.abs(restored[0].position.x - 2.0) < 0.002);
 });
 
-test('all 10 bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
+test('all 6 bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);

@@ -68,9 +68,8 @@
             </div>
             <md-chip-set id="filters" class="filters" aria-label="Filter layouts">
               <md-filter-chip label="All" data-filter="All" selected></md-filter-chip>
-              <md-filter-chip label="Rearrange" data-filter="Rearrangements"></md-filter-chip>
               <md-filter-chip label="Dressers" data-filter="Dressers"></md-filter-chip>
-              <md-filter-chip label="Storage" data-filter="Storage"></md-filter-chip>
+              <md-filter-chip label="Rearrange" data-filter="Rearrangements"></md-filter-chip>
             </md-chip-set>
           </div>
           <div id="layout-list" class="layout-list"></div>
@@ -166,9 +165,12 @@
             <div class="stage-headline-copy">
               <div class="eyebrow-row">
                 <span class="eyebrow-dot" aria-hidden="true"></span>
-                <p id="layout-group" class="group-label">Bed rotated 90°</p>
+                <p id="layout-group" class="group-label">#1 Finalist</p>
               </div>
-              <h1 id="layout-title">Between the windows</h1>
+              <div class="stage-title-row">
+                <h1 id="layout-title">Fluted walnut + under-bed bins</h1>
+                <button type="button" id="fs-badge" class="fs-badge" data-grade="high" title="Jump to Feng Shui audit">☯ 8.9/10</button>
+              </div>
             </div>
             <div class="stage-headline-actions">
               <md-filled-button id="turn-shortcut" class="turn-shortcut" hidden>
@@ -317,6 +319,7 @@
     <aside class="side" id="spec-side" aria-label="Layout details and viewpoints">
       <nav id="spec-nav" class="spec-nav" aria-label="Jump to section">
         <button type="button" data-spec-target="details-card" aria-pressed="true">Clearances</button>
+        <button type="button" data-spec-target="fengshui-card" id="spec-nav-fs">Feng Shui</button>
         <button type="button" data-spec-target="shopping" id="spec-nav-shop">Shop</button>
         <button type="button" data-spec-target="walkthrough-card">Walkthrough</button>
       </nav>
@@ -398,6 +401,28 @@
           <p id="description"></p>
           <dl id="stats"></dl>
           <p id="fit-note" class="fit-note"></p>
+        </div>
+      </md-outlined-card>
+
+      <md-outlined-card id="fengshui-card" class="panel fengshui" aria-labelledby="fengshui-title">
+        <div class="panel-pad">
+          <div class="details-top">
+            <h2 id="fengshui-title">Feng Shui</h2>
+            <span id="fs-card-score" class="fs-score-pill" data-grade="high">☯ 8.9 / 10</span>
+          </div>
+          <p id="fs-verdict" class="fs-verdict"></p>
+          <p id="fs-command" class="fit-note"></p>
+          <div id="fs-elements" class="fs-elements" aria-label="Five-element balance"></div>
+          <div class="fs-lists">
+            <div class="fs-col">
+              <h3>What works</h3>
+              <ul id="fs-wins"></ul>
+            </div>
+            <div class="fs-col">
+              <h3>Quick cures</h3>
+              <ul id="fs-cures"></ul>
+            </div>
+          </div>
         </div>
       </md-outlined-card>
 

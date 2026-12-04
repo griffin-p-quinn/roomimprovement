@@ -128,7 +128,7 @@ function collectObstacles(room, sceneRoot, closetOpen, floorY, shimmyMode = 'nor
     if (entry.name === 'Under-bed bins') continue;
     if (entry.name === 'Left entry wall' || entry.name === 'Back wall' || entry.name === 'North wall') continue;
 
-    const boxes = entry.meshBoxes?.length && (entry.name === 'Round-table chairs' || entry.name === 'Over-toilet shelves' || entry.name === 'Floor-standing cabinet' || entry.name.includes('over-toilet') || entry.name.includes('slatted') || entry.name.includes('rack'))
+    const boxes = entry.meshBoxes?.length && (entry.name === 'Round-table chairs' || entry.name === 'Brass arc floor lamp' || entry.name === 'Over-toilet shelves' || entry.name === 'Floor-standing cabinet' || entry.name.includes('over-toilet') || entry.name.includes('slatted') || entry.name.includes('rack'))
       ? entry.meshBoxes
       : [entry.box];
     const softInset = squeeze && entry.name === 'Laundry hamper'
@@ -662,7 +662,7 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
 
   if (room === 'living') {
     const obs = collectObstacles('living', sceneRoot, closetOpen, floorY, modeKey);
-    const pGoal = scanPlace(-0.38, -1.95, living.floorZ);
+    const pGoal = scanPlace(-0.24, -1.82, living.floorZ);
     const seg = findPath(doorway, { x: pGoal[0], z: pGoal[2] }, poly, obs, doorway, modeKey);
     const smoothed = smoothPath(seg.points);
     const { shimmyPct, shimmyLabel } = computeShimmyMeta(smoothed, room, modeKey);

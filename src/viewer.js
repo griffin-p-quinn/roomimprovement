@@ -992,8 +992,8 @@ async function syncScene() {
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
-      livingRoom.table.visible = !['living-ottoman', 'living-lift-table', 'living-feng-shui', 'living-essential', 'living-media-combo'].includes(key);
-      if (livingRoom.tvStand) livingRoom.tvStand.visible = !['living-console', 'living-feng-shui', 'living-media-combo'].includes(key);
+      livingRoom.table.visible = true;
+      if (livingRoom.tvStand) livingRoom.tvStand.visible = true;
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     updateLightingForRoom(room());
@@ -1287,20 +1287,15 @@ function roomGlyph(item) {
     'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
     'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
     'dresser-tonstad': 'M4 6h16v12H4zM4 10h16M12 6v4M4 14h16',
-    'dresser-slim': 'M8 3h8v18H8zM8 7h8M8 11h8M8 15h8',
     'living-feng-shui': 'M4 10h16v6H4zM8 10V7h8v3M5 18h14',
-    'living-essential': 'M4 11h12v6H4zM14 20h5M16.5 20V8a4 4 0 0 1 4-4',
-    'living-media-combo': 'M3 13h18v5H3zM6 7h12v4H6zM9 18v2M15 18v2',
+    'living-reading-lounge': 'M4 3h7v18H4zM4 8h7M4 13h7M14 14a5 5 0 0 1 5-5M16 21v-7',
+    'living-vinyl-nook': 'M12 12a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 15h16v5H4z',
+    'living-entry-back': 'M4 6h8v12H4zM4 12h8M14 9h6v9h-6z',
     'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
-    'living-ottoman': 'M5 10h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2zM6 16v3M18 16v3',
-    'living-shoe-cab': 'M5 5h14v14H5zM12 5v14M5 12h14',
-    'living-swivel': 'M7 10a5 5 0 0 1 10 0v4H7zM9 18h6M12 14v4',
     'living-current': 'M4 11h16v6H4zM4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3',
-    'bath-cabinet': 'M7 4h10v11H7zM12 4v11M8 18h8v2H8z',
     'bath-bamboo': 'M6 4h12v11H6zM12 4v11M6 12h12M8 15v5M16 15v5',
     'bath-combo': 'M4 4h10v11H4zM9 4v11M16 8h5v11h-5zM16 12h5',
     'bath-slatted': 'M7 3h10v12H7zM10 5v8M14 5v8M8 15v5M16 15v5',
-    'bath-tower': 'M8 4h8v16H8zM8 8h8M8 12h8M8 16h8',
     'bath-current': 'M5 12h14v5H5zM7 7a2 2 0 1 1 4 0v5',
   };
   const d = paths[item.key] || 'M4 6h16v12H4z';
@@ -1934,6 +1929,9 @@ function showDetails() {
     $('turn-shortcut').hidden = true;
     all('[data-tab="renders"]')[0].hidden = true;
     $('shopping').hidden = true;
+    if ($('fs-badge')) $('fs-badge').hidden = true;
+    if ($('fengshui-card')) $('fengshui-card').hidden = true;
+    if ($('spec-nav-fs')) $('spec-nav-fs').hidden = true;
     if ($('spec-nav-shop')) $('spec-nav-shop').hidden = true;
     replayAnim($('layout-title'));
     updateEditorStats([]);
@@ -1949,6 +1947,44 @@ function showDetails() {
     !p.turn && p.closetConflicts?.length ? `Closet reserve overlaps: ${p.closetConflicts.join(', ')}.` : '',
     p.hamperConflicts?.length ? `Current hamper spot overlaps: ${p.hamperConflicts.join(', ')}.` : '',
   ].filter(Boolean).join(' ');
+  const fs = p.fengShui;
+  if ($('fs-badge')) $('fs-badge').hidden = !fs;
+  if ($('fengshui-card')) $('fengshui-card').hidden = !fs;
+  if ($('spec-nav-fs')) $('spec-nav-fs').hidden = !fs;
+  if (fs) {
+    const grade = fs.score >= 8.0 ? 'high' : fs.score >= 6.0 ? 'mid' : 'low';
+    if ($('fs-badge')) {
+      $('fs-badge').textContent = `☯ ${fs.score.toFixed(1)}/10`;
+      $('fs-badge').dataset.grade = grade;
+    }
+    if ($('fs-card-score')) {
+      $('fs-card-score').textContent = `☯ ${fs.score.toFixed(1)} / 10`;
+      $('fs-card-score').dataset.grade = grade;
+    }
+    if ($('fs-verdict')) $('fs-verdict').textContent = fs.verdict;
+    if ($('fs-command')) $('fs-command').textContent = fs.command;
+    if ($('fs-elements')) {
+      $('fs-elements').replaceChildren(...fs.elements.map(({ name, state: st }) => {
+        const chip = document.createElement('span');
+        chip.className = 'fs-el-chip';
+        chip.dataset.tone = /excess|extreme|absent|starved|low/i.test(st) ? 'warn' : /moderate|calmed|tamed|controlled/i.test(st) ? 'ok' : 'good';
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        const val = document.createElement('span');
+        val.textContent = st;
+        chip.append(strong, val);
+        return chip;
+      }));
+    }
+    for (const [id, items] of [['fs-wins', fs.wins], ['fs-cures', fs.cures]]) {
+      const ul = $(id);
+      if (ul) ul.replaceChildren(...items.map((txt) => {
+        const li = document.createElement('li');
+        li.textContent = txt;
+        return li;
+      }));
+    }
+  }
   $('stats').hidden = !p.stats.length;
   $('stats').replaceChildren(...p.stats.map(([value, name]) => {
     const row = document.createElement('div');
@@ -2450,6 +2486,20 @@ for (const btn of all('[data-spec-target]')) {
     $(btn.dataset.specTarget)?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
   });
 }
+$('fs-badge')?.addEventListener('click', () => {
+  const ws = $('workspace');
+  if (ws?.classList.contains('specs-collapsed')) {
+    ws.classList.remove('specs-collapsed');
+    $('specs-toggle')?.setAttribute('aria-expanded', 'true');
+    if ($('specs-toggle-label')) $('specs-toggle-label').textContent = 'Hide specs';
+    requestAnimationFrame(resize);
+  }
+  const fsBtn = $('spec-nav-fs');
+  if (fsBtn) {
+    for (const b of all('[data-spec-target]')) b.setAttribute('aria-pressed', String(b === fsBtn));
+  }
+  $('fengshui-card')?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+});
 mobileMedia.addEventListener?.('change', () => {
   popoverPos = null;
   if (activeProduct) closeProduct(false);

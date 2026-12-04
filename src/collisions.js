@@ -116,26 +116,18 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
   }
 
   // Living room
-  const { floor, floorZ, sofa, round, coffee, northDoors, closet: hallCloset } = living;
+  const { floor, floorZ, sofa, round, coffee, tv, closet: hallCloset } = living;
   const fixtures = [
     ['Sofa main', 'fixture', rawBox(sofa.west, sofa.east, sofa.seatFront, sofa.north, floorZ, floorZ + 0.90)],
     ['Sofa chaise', 'fixture', rawBox(sofa.inside, sofa.east, sofa.south, sofa.seatFront, floorZ, floorZ + 0.55)],
     ['Round table', 'fixture', rawBox(round.x - round.diameter / 2, round.x + round.diameter / 2, round.y - round.diameter / 2, round.y + round.diameter / 2, floorZ, floorZ + round.height)],
+    ['Coffee table', 'fixture', rawBox(coffee.x - coffee.width / 2, coffee.x + coffee.width / 2, coffee.y - coffee.depth / 2, coffee.y + coffee.depth / 2, floorZ, -0.84)],
+    ['TV stand', 'fixture', rawBox(tv.x - 0.685, tv.x + 0.685, -3.415, -3.025, floorZ, floorZ + 0.59)],
     ['Bar table', 'fixture', rawBox(floor.west, floor.west + 0.50, -0.20, 0.84, floorZ, floorZ + 0.92)],
     ['North wall', 'fixture', rawBox(floor.west, floor.hallEast, floor.north, floor.north + 0.10, floorZ, floorZ + 2.38)],
     ['Hall closet', 'fixture', rawBox(floor.hallEast - 0.04, floor.hallEast + 0.04, hallCloset.y1, hallCloset.y2, floorZ, floorZ + 2.06)],
   ];
   for (const [name, kind, box] of fixtures) boxes.push({ name, kind, box });
-
-  // Coffee table is removed when ottoman or lift-top table swaps into its spot
-  const hasCoffeeSwap = root.children.some((c) => c.name === 'Storage ottoman' || c.name === 'Lift-top coffee table');
-  if (!hasCoffeeSwap) {
-    boxes.push({
-      name: 'Coffee table',
-      kind: 'fixture',
-      box: rawBox(coffee.x - coffee.width / 2, coffee.x + coffee.width / 2, coffee.y - coffee.depth / 2, coffee.y + coffee.depth / 2, floorZ, -0.84),
-    });
-  }
 
   for (const child of root.children) {
     if (child.name === 'Round-table chairs' || child.name === 'Brass arc floor lamp') {
@@ -220,24 +212,34 @@ export function detectCollisions(room, boxes) {
   const allowed = room === 'bath' ? BATH_ALLOWED_PAIRS : LIVING_ALLOWED_PAIRS;
   const furniture = boxes.filter((b) => b.kind === 'furniture');
   const others = boxes.filter((b) => b.kind !== 'furniture');
+  const worstPartPair = (aParts, bParts, eps = 0.008) => {
+    let worst = null;
+    for (const pa of aParts) {
+      for (const pb of bParts) {
+        const ov = overlap3D(pa, pb, eps);
+        if (ov && (!worst || ov[0] * ov[1] * ov[2] > worst[0] * worst[1] * worst[2])) {
+          worst = ov;
+        }
+      }
+    }
+    return worst;
+  };
   for (let i = 0; i < furniture.length; i++) {
     const item = furniture[i];
     const parts = item.meshBoxes?.length ? item.meshBoxes : [item.box];
     for (let j = i + 1; j < furniture.length; j++) {
       const sibling = furniture[j];
       if (allowed.has(pairKey(item.name, sibling.name))) continue;
-      const ov = overlap3D(item.box, sibling.box, 0.008);
+      if (!overlap3D(item.box, sibling.box, 0.008)) continue;
+      const sibParts = sibling.meshBoxes?.length ? sibling.meshBoxes : [sibling.box];
+      const ov = (item.meshBoxes?.length || sibling.meshBoxes?.length)
+        ? worstPartPair(parts, sibParts, 0.008)
+        : overlap3D(item.box, sibling.box, 0.008);
       if (ov) collisions.push({ a: item.name, b: sibling.name, overlapIn: ov });
     }
     for (const target of others) {
       if (allowed.has(pairKey(item.name, target.name))) continue;
-      let worst = null;
-      for (const part of parts) {
-        const ov = overlap3D(part, target.box, 0.006);
-        if (ov && (!worst || ov[0] * ov[1] * ov[2] > worst[0] * worst[1] * worst[2])) {
-          worst = ov;
-        }
-      }
+      const worst = worstPartPair(parts, [target.box], 0.006);
       if (worst) collisions.push({ a: item.name, b: target.name, overlapIn: worst });
     }
   }
