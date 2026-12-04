@@ -58,17 +58,23 @@ const footShelfBounds = {
   'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
   'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
 };
+const uprightFootBounds = {
+  ...footShelfBounds,
+  'Desk chair': [30.1, 15.0, 26.0, 24.4],
+  'Existing 8-cube shelf': [33.5, 78.5, 15.4, 30.4],
+};
 
 export const BEDROOM_LAYOUT_OVERRIDES = {
   current: existingTvBounds,
   underbed: { ...existingTvBounds, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
-  'bedroom-cube-media': footShelfBounds,
+  'bedroom-cube-media': { ...BASE_BEDROOM_OVERRIDE, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
+  'bedroom-cube-trial': footShelfBounds,
   'dresser-storklinta': {
-    ...footShelfBounds,
+    ...uprightFootBounds,
     'IKEA STORKLINTA 6-Drawer Dark': [108.5, 1.3, 18.875, 27.5],
   },
   'bedroom-wardrobe': {
-    ...footShelfBounds,
+    ...uprightFootBounds,
     'IKEA BRIMNES 2-Door Wardrobe': [108.0, 0.5, 19.625, 30.75],
   },
 };
@@ -132,6 +138,7 @@ const bedroomUpdates = {
 };
 
 const footShelfSweeps = [[21, 51, 12.5, 58], [99.5, 31.8, 14, 13.5]];
+const uprightFootSweeps = [[21, 78.5, 12.5, 30.4], footShelfSweeps[1]];
 
 const bedroomProposals = [
   {
@@ -143,27 +150,27 @@ const bedroomProposals = [
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
-    key: 'bedroom-cube-media', base: 'underbed', name: 'Horizontal 8-cube shelf + floor TV stand', group: 'Creative', badge: 'Reuse the cubes · ☯ 8.5',
-    description: 'Put the TV on a swivel floor stand near its current spot. Turn the 8-cube organizer on its side at the foot of the bed and use the cubes and low bins for folded clothes.',
+    key: 'bedroom-cube-media', base: 'underbed', name: 'Floor TV stand + under-bed bins', group: 'Creative', badge: 'Keep the cube shelf in place · ☯ 8.5',
+    description: 'Put the TV on a swivel floor stand near its current spot. Keep the cube shelf upright in its current corner and use it with low bins for folded clothes.',
     stats: [['$88.91', 'Floor stand and four bins'], ['21.7 × 15 in', 'Stand footprint'], ['8 cubes', 'Existing organizer']],
-    sweeps: footShelfSweeps,
-    note: 'Try the shelf placement and check the closet before buying. Transfer the contents of the oak dresser before deciding whether the cubes and bins are enough.',
-    tvType: 'floor', tv: BEDROOM_FLOOR_TV, horizontalCube: true, replacesOak: true, shopping: [floorStand, bins],
+    sweeps: [[99.8, .5, 12.5, 30.4], footShelfSweeps[1]],
+    note: 'Roll the chair back and to the side when you tape out the stand. Test whether the cubes and bins can hold the contents of the oak dresser.',
+    tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true, shopping: [floorStand, bins],
     fengShui: fs(
-      8.5, 'Low storage softens the view from the bed and keeps the tall furniture away from the pillows.',
+      8.5, 'The floor stand leaves more of the window wall open, with the tall cube shelf staying in the corner.',
       'Keeps the bed and desk facing their current directions.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Strong' }, { name: 'Water', state: 'Balanced' }],
       ['Reuses the existing cube organizer', 'The TV swivels toward the bed'],
-      ['Tape out the stand and its swivel area', 'Check access to the closet and the cube bins together']
+      ['Tape out the stand and its swivel area', 'Roll the chair aside when you want more room to pass']
     ),
   },
   {
     key: 'dresser-storklinta', base: 'current', name: 'STORKLINTA 6-drawer + floor TV stand', group: 'Dressers', badge: 'Folded storage · ☯ 8.6',
-    description: 'Set the TV on a floor stand where the oak dresser was. Turn the 27½-in STORKLINTA to face into the room from the corner, and reuse the cube shelf at the foot of the bed.',
+    description: 'Set the TV on a floor stand where the oak dresser was. Turn the 27½-in STORKLINTA to face into the room from the corner and place the cube shelf upright at the foot of the bed.',
     stats: [['$314.98', 'Dresser and floor stand'], ['6.8 ft³', 'Published dresser capacity'], ['10⅞ in', 'Published drawer pull-out']],
-    sweeps: [...footShelfSweeps, [97.6, 1.3, 10.875, 27.5]],
-    note: 'Tape out the stand, the dresser and a fully open drawer. Try the cube shelf at the foot of the bed and verify the closet swing before ordering.',
-    tvType: 'floor', tv: BEDROOM_FLOOR_TV, horizontalCube: true, replacesOak: true,
+    sweeps: [...uprightFootSweeps, [97.6, 1.3, 10.875, 27.5]],
+    note: 'The upright shelf leaves a route to the bed, but the model still flags the closet approach as blocked. Test the shelf with the closet open before committing to this layout.',
+    tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true,
     shopping: [link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest'), floorStand],
     fengShui: fs(
       8.6, 'The taller chest sits beside the window instead of between the desk and bed.',
@@ -175,11 +182,11 @@ const bedroomProposals = [
   },
   {
     key: 'bedroom-wardrobe', base: 'underbed', name: 'BRIMNES wardrobe + floor TV stand', group: 'Creative', badge: 'More hanging space · ☯ 8.4',
-    description: 'Replace the oak dresser with a BRIMNES clothes rail and shelf in the corner. Reuse the horizontal cube shelf and under-bed bins for folded clothes.',
+    description: 'Replace the oak dresser with a BRIMNES clothes rail and shelf in the corner. Move the upright cube shelf to the foot of the bed and use it with under-bed bins for folded clothes.',
     stats: [['$288.90', 'Wardrobe, floor stand and four bins'], ['74¾ in', 'Wardrobe height'], ['30¾ in', 'Wardrobe width']],
-    sweeps: [...footShelfSweeps, [92.6, 0.5, 15.4, 30.75]],
-    note: 'Check the wardrobe anchor and door swing, the closet access beside the cube shelf, and whether the bins can hold the folded clothes you need to store.',
-    tvType: 'floor', tv: BEDROOM_FLOOR_TV, horizontalCube: true, replacesOak: true,
+    sweeps: [...uprightFootSweeps, [92.6, 0.5, 15.4, 30.75]],
+    note: 'The model still flags the closet approach beside the upright cube shelf as blocked. Check the closet access, wardrobe door swing and anchor point before committing to this layout.',
+    tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true,
     shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe'), floorStand, bins],
     fengShui: fs(
       8.4, 'Closed hanging storage concentrates clothing in one corner and leaves the TV freestanding.',
@@ -188,6 +195,15 @@ const bedroomProposals = [
       ['Adds a second clothes rail and a shelf', 'Keeps the bed, desk and existing cube organizer'],
       ['Check how much folded storage you need', 'Leave room to stand in front of the wardrobe doors']
     ),
+  },
+  {
+    key: 'bedroom-cube-trial', base: 'underbed', name: 'Horizontal cube shelf at the foot', group: 'Rearrangements', badge: 'Tight entry route · ☯ 6.8',
+    description: 'Compare the cube shelf on its side at the foot of the bed. Its 58-in length extends across the normal approach from the door.',
+    stats: [['58 in', 'Shelf length'], ['30.4 in', 'Shelf height on its side']],
+    sweeps: footShelfSweeps,
+    note: 'This position blocks the modeled route to the bed even after pulling the chair back. Try the upright placement in the dresser and wardrobe options to free the approach.',
+    tvType: 'floor', tv: BEDROOM_FLOOR_TV, horizontalCube: true, replacesOak: true, shopping: [floorStand, bins],
+    fengShui: bedroomUpdates.current.fengShui,
   },
 ];
 

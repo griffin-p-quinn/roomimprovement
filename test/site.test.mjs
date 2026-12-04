@@ -80,7 +80,7 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   const defaultBedroom = layouts.find(({ key }) => key === regions.bedroom.initial);
   assert.equal(defaultBedroom.tvType, 'existing');
   assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['bins']);
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 6);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 7);
   for (const p of layouts) {
     assert.ok(p.fengShui && typeof p.fengShui.score === 'number' && p.fengShui.score >= 1 && p.fengShui.score <= 10, `Missing Feng Shui score on ${p.key}`);
     assert.equal(p.fengShui.elements.length, 5, `Expected 5 Wu Xing elements on ${p.key}`);
@@ -105,11 +105,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 16 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 17 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 16);
+  assert.equal(layouts.length, 17);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -166,11 +166,21 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
       assert.deepEqual(Object.keys(ev.zones).sort(), ['Arms', 'Head', 'Legs', 'Pelvis', 'Shoulders']);
       assert.ok(Number.isFinite(ev.minClearIn));
       if (sc.id === 'entry-to-bed') {
+        assert.equal(sim.blocked, key === 'bedroom-cube-trial', `${key} unexpected bed access result`);
         assert.deepEqual(ev.collisions, [], `${key} 6'0" bed recline should not clip wall/bed: ${JSON.stringify(ev.collisions)}`);
       }
       if (key === 'current' && sc.id === 'entry-to-desk') {
         assert.deepEqual(ev.collisions, [], `current 6'0" desk sitting should not clip desk: ${JSON.stringify(ev.collisions)}`);
       }
+    }
+    if (!p.turn) {
+      const chair = root.getObjectByName('Desk chair');
+      chair.position.x += 4 * INCH;
+      chair.position.z += 4 * INCH;
+      const hits = detectCollisions('bedroom', computeSceneBoxes('bedroom', root));
+      assert.ok(hits.every(({ a, b }) => a !== chair.name && b !== chair.name), `${key} chair clips when pulled back and rolled right`);
+      const moved = planHumanSimulation('bedroom', p, 'entry-to-bed', root, true);
+      assert.equal(moved.blocked, key === 'bedroom-cube-trial', `${key} unexpected bed access with chair moved`);
     }
   }
 

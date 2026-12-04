@@ -1284,7 +1284,8 @@ function roomGlyph(item) {
   const paths = {
     'underbed': 'M3 11v7m18-7v7M3 15h18M5 11V8h5l2 3h9v4M8 19h8v3H8z',
     'window-bed': 'M4 5h16M7 9v11m10-11v11M7 11h10m-10 7h10M9 13h6',
-    'bedroom-cube-media': 'M3 10h14v7H3zM6.5 10v7M10 10v7M13.5 10v7M19 11h3v6h-3z',
+    'bedroom-cube-media': 'M5 4h14v10H5zM12 14v6m-5 0h10',
+    'bedroom-cube-trial': 'M3 8h18v10H3zM3 13h18M7.5 8v10M12 8v10M16.5 8v10',
     'bedroom-wardrobe': 'M4 3h7v18H4zM7.5 3v18M13 8h7v13h-7zM13 12h7M13 16h7',
     'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
     'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
