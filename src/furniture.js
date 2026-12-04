@@ -232,12 +232,79 @@ export function makeBedroomFengShuiDrapes() {
   return enableShadows(drapes, true, true);
 }
 
-export function makeCubeShelf() {
+export function makeCubeShelf(option = null) {
   const shelf = interactiveGroup('Existing 8-cube shelf');
   const frameMat = material('#dad5cc', .64);
   const darkBinMat = material('#222428', .90);
   const taupeBinMat = material('#8f8778', .88);
   const rimMat = material('#16171a', .40, .55);
+  const horiz = option?.horizontalCube;
+
+  if (horiz === 'north-wall' || horiz === 'foot-bench') {
+    const isNorth = horiz === 'north-wall';
+    const uMin = isNorth ? 64.5 : 33.5;
+    const vMin = isNorth ? 1.0 : 51.0;
+    const spanXIn = isNorth ? 58.0 : 15.4;
+    const spanZIn = isNorth ? 15.4 : 58.0;
+    const heightIn = 30.4;
+    const outerT = 1.45, innerT = 0.65;
+    const longIn = 58.0, depthIn = 15.4;
+    const cellH = (heightIn - 2 * outerT - innerT) / 2;
+    const cellW = (longIn - 2 * outerT - 3 * innerT) / 4;
+    const uMid = unit(uMin + spanXIn / 2);
+    const vMid = unit(vMin + spanZIn / 2);
+
+    // Outer perimeter (open pass-through front & back)
+    const addBoard = (lx, ly, lz, cx, cy, cz, m = frameMat) => {
+      const [bx, bz] = isNorth ? [lx, lz] : [lz, lx];
+      const [px, pz] = isNorth ? [uMid + unit(cx), vMid + unit(cz)] : [uMid + unit(cz), vMid + unit(cx)];
+      return box(shelf, unit(bx), unit(ly), unit(bz), px, unit(cy), pz, m);
+    };
+    addBoard(longIn, outerT, depthIn, 0, outerT / 2, 0);
+    addBoard(longIn, outerT, depthIn, 0, heightIn - outerT / 2, 0);
+    addBoard(outerT, heightIn - 2 * outerT, depthIn, -longIn / 2 + outerT / 2, heightIn / 2, 0);
+    addBoard(outerT, heightIn - 2 * outerT, depthIn, longIn / 2 - outerT / 2, heightIn / 2, 0);
+    // Horizontal middle shelf + 3 vertical dividers forming 2x4 horizontal cubbies
+    addBoard(longIn - 2 * outerT, innerT, depthIn, 0, heightIn / 2, 0);
+    for (let c = 1; c <= 3; c++) {
+      const lx = -longIn / 2 + outerT + c * cellW + (c - 0.5) * innerT;
+      addBoard(innerT, heightIn - 2 * outerT, depthIn, lx, heightIn / 2, 0);
+    }
+
+    // 6 fabric cube bins arranged across the 2x4 grid, grommets facing open side (+z for north-wall, -x for foot-bench)
+    const slots = new Map([
+      ['0-0', darkBinMat],
+      ['0-1', taupeBinMat],
+      ['0-2', darkBinMat],
+      ['0-3', darkBinMat],
+      ['1-0', taupeBinMat],
+      ['1-3', darkBinMat],
+    ]);
+    const binD = 12.2, binW = 12.4, binH = 12.1;
+    for (let r = 0; r < 2; r++) {
+      const cellBot = outerT + r * (cellH + innerT);
+      for (let c = 0; c < 4; c++) {
+        const m = slots.get(`${r}-${c}`);
+        if (!m) continue;
+        const cx = -longIn / 2 + outerT + c * (cellW + innerT) + cellW / 2;
+        const cy = cellBot + binH / 2 + 0.08;
+        addBoard(binW, binH, binD, cx, cy, 0, m);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.003, 8, 16), rimMat);
+        if (isNorth) {
+          ring.position.set(uMid + unit(cx), unit(cy + 0.4), vMid + unit(binD / 2 + 0.06));
+        } else {
+          ring.rotation.y = Math.PI / 2;
+          ring.position.set(uMid - unit(binD / 2 + 0.06), unit(cy + 0.4), vMid + unit(cx));
+        }
+        shelf.add(ring);
+      }
+    }
+
+    if (!isNorth) {
+      addTerracottaPlant(shelf, uMid, unit(heightIn), vMid + unit(22.5), { scale: 0.78, trailing: true });
+    }
+    return enableShadows(shelf, true, true);
+  }
 
   const uMin = 112.3, vMin = 1.0;
   const depthIn = 15.4, widthIn = 30.4, heightIn = 58.0;
@@ -606,121 +673,166 @@ export function makeLaundryHamper() {
   return enableShadows(hamper, true, true);
 }
 
+function makeTonstadNightstand(uMin, vMin) {
+  const ns = interactiveGroup('IKEA TONSTAD Nightstand');
+  const bodyMat = material('#5e422e', .62);
+  const trimMat = material('#473020', .68);
+  const nw = unit(15.75), nd = unit(15.75), nh = unit(23.25), nLegH = unit(4.0);
+  const nuC = unit(uMin + 15.75 / 2), nvC = unit(vMin + 15.75 / 2);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    between(ns, [nuC + sx * (nw / 2 - .028), 0, nvC + sz * (nd / 2 - .028)], [nuC + sx * (nw / 2 - .024), nLegH, nvC + sz * (nd / 2 - .024)], .012, trimMat);
+  }
+  box(ns, nw - .01, .018, nd - .01, nuC, nLegH + .009, nvC, bodyMat);
+  const cabBot = unit(14.5);
+  const cabH = nh - cabBot - .012;
+  box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC - nd / 2 + .009, bodyMat);
+  box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC + nd / 2 - .009, bodyMat);
+  box(ns, .018, cabH, nd - .012, nuC + nw / 2 - .009, cabBot + cabH / 2, nvC, trimMat);
+  box(ns, nw, .022, nd, nuC, nh - .011, nvC, bodyMat);
+  rounded(ns, .018, cabH - .024, nd - .026, nuC - nw / 2 + .008, cabBot + cabH / 2, nvC, bodyMat, .003);
+  const nsKnob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
+  nsKnob.position.set(nuC - nw / 2 - .010, cabBot + cabH / 2, nvC);
+  ns.add(nsKnob);
+  const ceram = material('#d4c4b0', .72);
+  const shade = new THREE.MeshStandardMaterial({ color: '#f6ead6', emissive: '#ffba66', emissiveIntensity: 0.42, roughness: 0.85, side: THREE.DoubleSide });
+  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(.045, .062, .12, 16), ceram);
+  lBase.position.set(nuC, nh + .06, nvC);
+  const lShade = new THREE.Mesh(new THREE.CylinderGeometry(.065, .095, .14, 20), shade);
+  lShade.position.set(nuC, nh + .18, nvC);
+  ns.add(lBase, lShade);
+  return enableShadows(ns, true, true);
+}
+
 export function makeBedroomDresser(option) {
   const specs = {
+    'bedroom-cube-foot-wide': { name: 'IKEA TONSTAD 6-Drawer Wide', w: 47.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 2, rows: 3, pull: 'knob' },
+    'bedroom-wardrobe': { name: 'IKEA STORKLINTA 6-Drawer Dark', w: 27.5, d: 18.9, h: 47.25, u: 62.5, v: 1.3, color: '#3b2b22', trim: '#291d16', legH: 1.8, cols: 1, rows: 6, pull: 'cutout' },
     'bedroom-suite': { name: 'IKEA TONSTAD 4-Drawer', w: 32.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 1, rows: 4, pull: 'tonstad4' },
     'dresser-fluted': { name: 'AMERLIFE Fluted 5-Drawer', w: 33.1, d: 15.7, h: 48.0, u: 64.5, v: 1.3, color: '#6b4227', trim: '#52301b', legH: 4.7, cols: 1, rows: 5, pull: 'fluted' },
-    'dresser-tonstad': { name: 'IKEA TONSTAD 4-Drawer', w: 32.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 1, rows: 4, pull: 'tonstad4' },
     'dresser-storklinta': { name: 'IKEA STORKLINTA 6-Drawer Dark', w: 27.5, d: 18.9, h: 47.25, u: 65.0, v: 1.3, color: '#3b2b22', trim: '#291d16', legH: 1.8, cols: 1, rows: 6, pull: 'cutout' },
-    'dresser-slim': { name: 'Astrid Slim 6-Drawer', w: 19.75, d: 16.5, h: 50.0, u: 102.5, v: 1.3, color: '#35231a', trim: '#261811', legH: 2.2, cols: 1, rows: 6, pull: 'knob' },
   };
   const cfg = specs[option.key];
-  if (!cfg) return [];
+  const items = [];
 
-  const group = interactiveGroup(cfg.name);
-  const bodyMat = material(cfg.color, .62);
-  const trimMat = material(cfg.trim, .68);
-  const metalMat = material('#b49260', .3, .65);
-  const w = unit(cfg.w), d = unit(cfg.d), h = unit(cfg.h), legH = unit(cfg.legH);
-  const uC = unit(cfg.u + cfg.w / 2), vC = unit(cfg.v + cfg.d / 2);
-  const bodyH = h - legH;
+  if (cfg) {
+    const group = interactiveGroup(cfg.name);
+    const bodyMat = material(cfg.color, .62);
+    const trimMat = material(cfg.trim, .68);
+    const metalMat = material('#b49260', .3, .65);
+    const w = unit(cfg.w), d = unit(cfg.d), h = unit(cfg.h), legH = unit(cfg.legH);
+    const uC = unit(cfg.u + cfg.w / 2), vC = unit(cfg.v + cfg.d / 2);
+    const bodyH = h - legH;
 
-  // Plinth or raised legs
-  if (cfg.pull === 'fluted') {
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      between(group, [uC + sx * (w / 2 - .05), 0, vC + sz * (d / 2 - .05)], [uC + sx * (w / 2 - .04), legH, vC + sz * (d / 2 - .04)], .014, trimMat);
-    }
-  } else {
-    box(group, w - .02, legH, d - .02, uC, legH / 2, vC, trimMat);
-  }
-  // Top plate & cabinet box
-  box(group, w - .004, bodyH - .02, d - .01, uC, legH + (bodyH - .02) / 2, vC, bodyMat);
-  box(group, w, .022, d, uC, h - .011, vC, bodyMat);
-
-  // Drawer grid on +v (bedroom-facing) face
-  const faceZ = vC + d / 2 - .004;
-  if (cfg.pull === 'tonstad4') {
-    const rowH = (bodyH - .045) / 4;
-    for (let r = 0; r < 4; r++) {
-      const topSlim = r === 3;
-      const rh = topSlim ? rowH * .76 : rowH * 1.04 - .012;
-      const dy = legH + (r + 0.5) * rowH + .012;
-      rounded(group, w - .032, rh, .016, uC, dy, faceZ + .008, bodyMat, .003);
-      for (const sx of [-1, 1]) {
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), trimMat);
-        knob.position.set(uC + sx * w * .24, dy, faceZ + .022);
-        group.add(knob);
+    if (cfg.pull === 'fluted') {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        between(group, [uC + sx * (w / 2 - .05), 0, vC + sz * (d / 2 - .05)], [uC + sx * (w / 2 - .04), legH, vC + sz * (d / 2 - .04)], .014, trimMat);
       }
+    } else {
+      box(group, w - .02, legH, d - .02, uC, legH / 2, vC, trimMat);
     }
-  } else {
-    const rowH = (bodyH - .045) / cfg.rows;
-    const colW = (w - .032 - (cfg.cols - 1) * .012) / cfg.cols;
-    for (let r = 0; r < cfg.rows; r++) {
-      const topSlim = cfg.rows === 6 && r === cfg.rows - 1;
-      const dy = legH + (r + 0.5) * rowH + .012;
-      for (let c = 0; c < cfg.cols; c++) {
-        const dx = cfg.cols === 1 ? uC : uC + (c === 0 ? -colW / 2 - .006 : colW / 2 + .006);
-        const rh = topSlim ? rowH * .82 : rowH - .012;
-        rounded(group, colW, rh, .016, dx, dy, faceZ + .008, bodyMat, .003);
-        if (cfg.pull === 'fluted') {
-          const ribCount = 16;
-          for (let k = 0; k < ribCount; k++) {
-            const rx = dx - colW * .45 + (k / (ribCount - 1)) * colW * .90;
-            box(group, .009, rh - .016, .008, rx, dy, faceZ + .017, trimMat);
-          }
-          box(group, .072, .014, .012, dx, dy + rh * .22, faceZ + .021, material('#b48d62', .55));
-        } else if (cfg.pull === 'cutout') {
-          box(group, .085, .014, .006, dx, dy + rh * .26, faceZ + .016, trimMat);
-        } else {
-          const kMat = cfg.color === '#242628' ? metalMat : trimMat;
-          const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), kMat);
-          knob.position.set(dx, dy, faceZ + .022);
+    box(group, w - .004, bodyH - .02, d - .01, uC, legH + (bodyH - .02) / 2, vC, bodyMat);
+    box(group, w, .022, d, uC, h - .011, vC, bodyMat);
+
+    const faceZ = vC + d / 2 - .004;
+    if (cfg.pull === 'tonstad4') {
+      const rowH = (bodyH - .045) / 4;
+      for (let r = 0; r < 4; r++) {
+        const topSlim = r === 3;
+        const rh = topSlim ? rowH * .76 : rowH * 1.04 - .012;
+        const dy = legH + (r + 0.5) * rowH + .012;
+        rounded(group, w - .032, rh, .016, uC, dy, faceZ + .008, bodyMat, .003);
+        for (const sx of [-1, 1]) {
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), trimMat);
+          knob.position.set(uC + sx * w * .24, dy, faceZ + .022);
           group.add(knob);
         }
       }
+    } else {
+      const rowH = (bodyH - .045) / cfg.rows;
+      const colW = (w - .032 - (cfg.cols - 1) * .012) / cfg.cols;
+      for (let r = 0; r < cfg.rows; r++) {
+        const topSlim = (cfg.rows === 6 || (cfg.rows === 3 && cfg.cols === 2)) && r === cfg.rows - 1;
+        const dy = legH + (r + 0.5) * rowH + .012;
+        for (let c = 0; c < cfg.cols; c++) {
+          const dx = cfg.cols === 1 ? uC : uC + (c === 0 ? -colW / 2 - .006 : colW / 2 + .006);
+          const rh = topSlim ? rowH * .82 : rowH - .012;
+          rounded(group, colW, rh, .016, dx, dy, faceZ + .008, bodyMat, .003);
+          if (cfg.pull === 'fluted') {
+            const ribCount = 16;
+            for (let k = 0; k < ribCount; k++) {
+              const rx = dx - colW * .45 + (k / (ribCount - 1)) * colW * .90;
+              box(group, .009, rh - .016, .008, rx, dy, faceZ + .017, trimMat);
+            }
+            box(group, .072, .014, .012, dx, dy + rh * .22, faceZ + .021, material('#b48d62', .55));
+          } else if (cfg.pull === 'cutout') {
+            box(group, .085, .014, .006, dx, dy + rh * .26, faceZ + .016, trimMat);
+          } else {
+            const kMat = cfg.color === '#242628' ? metalMat : trimMat;
+            const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), kMat);
+            knob.position.set(dx, dy, faceZ + .022);
+            group.add(knob);
+          }
+        }
+      }
     }
+    items.push(enableShadows(group, true, true));
   }
-  const items = [enableShadows(group, true, true)];
+
+  if (option.key === 'bedroom-cube-foot-wide') {
+    const lamp = interactiveGroup('IKEA ÅRSTID Brass Floor Lamp');
+    const brass = material('#c89d54', .26, .76);
+    const shadeMat = new THREE.MeshStandardMaterial({ color: '#f6eedf', emissive: '#ffbe6b', emissiveIntensity: 0.45, roughness: 0.88, side: THREE.DoubleSide });
+    const lu = unit(115.5 + 5.5), lv = unit(4.0 + 5.5);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(unit(5.2), unit(5.4), unit(1.2), 24), brass);
+    base.position.set(lu, unit(0.6), lv);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(unit(0.45), unit(0.45), unit(48.0), 16), brass);
+    pole.position.set(lu, unit(25.2), lv);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(unit(5.8), unit(7), unit(12.2), 26), shadeMat);
+    shade.position.set(lu, unit(54.9), lv);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(unit(0.42), 10, 8), brass);
+    finial.position.set(lu, unit(61.1), lv);
+    lamp.add(base, pole, shade, finial);
+    items.push(enableShadows(lamp, true, true));
+  }
 
   if (option.key === 'bedroom-suite') {
-    const ns = interactiveGroup('IKEA TONSTAD Nightstand');
-    const nw = unit(15.75), nd = unit(15.75), nh = unit(23.25), nLegH = unit(4.0);
-    const nuC = unit(112.0 + 15.75 / 2), nvC = unit(29.0 + 15.75 / 2);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      between(ns, [nuC + sx * (nw / 2 - .028), 0, nvC + sz * (nd / 2 - .028)], [nuC + sx * (nw / 2 - .024), nLegH, nvC + sz * (nd / 2 - .024)], .012, trimMat);
+    items.push(makeTonstadNightstand(112.0, 29.0));
+  } else if (option.key === 'bedroom-cube-media') {
+    items.push(makeTonstadNightstand(112.0, 29.5));
+  }
+
+  if (option.key === 'bedroom-wardrobe') {
+    const ward = interactiveGroup('IKEA BRIMNES 2-Door Wardrobe');
+    const charMat = material('#25272b', .64);
+    const recessMat = material('#1a1c1f', .74);
+    const metalPull = material('#b49260', .30, .68);
+    const wd = unit(19.6), ww = unit(30.75), wh = unit(74.75), legH = unit(2.8);
+    const wuC = unit(108.0 + 19.6 / 2), wvC = unit(0.5 + 30.75 / 2);
+    // Plinth & main tall cabinet body (doors face -x into bedroom center)
+    box(ward, wd - .02, legH, ww - .02, wuC, legH / 2, wvC, recessMat);
+    box(ward, wd - .016, wh - legH, ww, wuC + .008, legH + (wh - legH) / 2, wvC, charMat);
+    const doorH = wh - legH - .018;
+    const doorW = (ww - .018) / 2;
+    for (let i = 0; i < 2; i++) {
+      const dz = wvC + (i === 0 ? -doorW / 2 - .003 : doorW / 2 + .003);
+      rounded(ward, .018, doorH, doorW, wuC - wd / 2 + .009, legH + doorH / 2 + .006, dz, charMat, .002);
+      const pullZ = wvC + (i === 0 ? -.034 : .034);
+      box(ward, .012, .16, .012, wuC - wd / 2 - .008, unit(38.0), pullZ, metalPull);
     }
-    box(ns, nw - .01, .018, nd - .01, nuC, nLegH + .009, nvC, bodyMat);
-    const cabBot = unit(14.5);
-    const cabH = nh - cabBot - .012;
-    box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC - nd / 2 + .009, bodyMat);
-    box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC + nd / 2 - .009, bodyMat);
-    box(ns, .018, cabH, nd - .012, nuC + nw / 2 - .009, cabBot + cabH / 2, nvC, trimMat);
-    box(ns, nw, .022, nd, nuC, nh - .011, nvC, bodyMat);
-    // Drawer front faces -x (open bedroom center) with brushed oak knob
-    rounded(ns, .018, cabH - .024, nd - .026, nuC - nw / 2 + .008, cabBot + cabH / 2, nvC, bodyMat, .003);
-    const nsKnob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
-    nsKnob.position.set(nuC - nw / 2 - .010, cabBot + cabH / 2, nvC);
-    ns.add(nsKnob);
-    // Warm ceramic bedside lamp centered atop nightstand
-    const ceram = material('#d4c4b0', .72);
-    const shade = new THREE.MeshStandardMaterial({ color: '#f6ead6', emissive: '#ffba66', emissiveIntensity: 0.42, roughness: 0.85, side: THREE.DoubleSide });
-    const lBase = new THREE.Mesh(new THREE.CylinderGeometry(.045, .062, .12, 16), ceram);
-    lBase.position.set(nuC, nh + .06, nvC);
-    const lShade = new THREE.Mesh(new THREE.CylinderGeometry(.065, .095, .14, 20), shade);
-    lShade.position.set(nuC, nh + .18, nvC);
-    ns.add(lBase, lShade);
-    items.push(enableShadows(ns, true, true));
+    items.push(enableShadows(ward, true, true));
   }
 
   if (option.tvType === 'wall-window') {
     const tv = interactiveGroup('TV & support');
     const dark = material('#242b29', .52);
-    const tvY = unit(cfg.h + 4.5 + 10.05);
-    const tvZ = unit(4.0);
-    box(tv, unit(34.5), unit(20.1), unit(1.45), uC, tvY, tvZ, dark);
-    box(tv, unit(33.4), unit(19), unit(.18), uC, tvY, tvZ + .020, material('#202728', .24));
-    box(tv, unit(7.5), unit(5.5), unit(.5), uC, tvY, unit(1.3), dark);
-    box(tv, unit(2.1), unit(1.8), unit(2.8), uC, tvY, unit(2.5), dark);
+    const [u, , width] = BEDROOM_LAYOUT_OVERRIDES[option.key]['TV & support'];
+    const tvU = unit(u + width / 2);
+    const tvY = unit(62.05);
+    const bracket = box(tv, unit(7.5), unit(5.5), unit(.5), tvU, tvY, unit(.35), dark);
+    bracket.name = 'Wall plate';
+    box(tv, unit(2.1), unit(1.8), unit(2.8), tvU, tvY, unit(1.95), dark);
+    box(tv, unit(width), unit(20.1), unit(1.45), tvU, tvY, unit(4.0), dark);
+    box(tv, unit(33.4), unit(19), unit(.18), tvU, tvY, unit(4.8), material('#202728', .24));
     items.push(enableShadows(tv, true, true));
   }
   return items;
@@ -895,25 +1007,24 @@ export function livingObjects(key) {
     const darkWalnut = material('#583620', .66);
     const vinylMat = material('#181a1d', .32, .25);
     const brass = material('#c89d54', .25, .78);
-    const cw = unit(28.5), cd = unit(15.75), ch = unit(35.88), legH = unit(6.2);
+    const cw = unit(28), cd = unit(15.75), ch = unit(36.25), legH = unit(5.25);
     const cabH = ch - legH;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       between(body, [sx * (cd / 2 - .032), 0, sz * (cw / 2 - .045)], [sx * (cd / 2 - .022), legH, sz * (cw / 2 - .038)], .014, darkWalnut);
     }
     box(body, cd, .022, cw, 0, legH + .011, 0, walnut);
     box(body, cd, .022, cw, 0, ch - .011, 0, walnut);
-    box(body, .016, cabH - .03, cw - .02, -cd / 2 + .008, legH + cabH / 2, 0, darkWalnut);
     for (const sz of [-1, 1]) box(body, cd, cabH - .02, .020, 0, legH + cabH / 2, sz * (cw / 2 - .010), walnut);
-    box(body, cd - .02, .018, cw - .04, 0, legH + cabH * .50, 0, walnut);
-    for (const cz of [-cw * .18, cw * .18]) box(body, cd - .02, cabH - .03, .014, 0, legH + cabH / 2, cz, walnut);
-    // Colorful vertical LP sleeves packed into the lower bays
+    const recordBayH = unit(17);
+    box(body, cd - .02, .018, cw - .04, 0, legH + recordBayH, 0, walnut);
+    box(body, cd - .02, recordBayH, .014, 0, legH + recordBayH / 2, 0, walnut);
+    box(body, .016, recordBayH, cw - .02, -cd / 2 + .008, legH + recordBayH / 2, 0, darkWalnut);
+    // The component shelf above the record bays has an open back for cables.
     const sleeveColors = ['#b85838', '#e0b25c', '#3c6352', '#263849', '#c9804c', '#d8cfbe', '#694032'];
-    for (const bayY of [legH + .022, legH + cabH * .50 + .010]) {
-      for (let i = 0; i < 16; i++) {
-        const lz = -cw * .44 + i * (cw * .054);
-        if (Math.abs(Math.abs(lz) - cw * .18) < .014) continue;
-        box(body, .29, .30, .009, .02, bayY + .15, lz, material(sleeveColors[i % sleeveColors.length], .72));
-      }
+    for (let i = 0; i < 16; i++) {
+      const lz = -cw * .44 + i * (cw * .054);
+      if (Math.abs(lz) < .014) continue;
+      box(body, .29, .30, .009, .02, legH + .172, lz, material(sleeveColors[i % sleeveColors.length], .72));
     }
     // Turntable plinth, black vinyl platter, & brass tonearm on top
     box(body, .30, .052, .38, .01, ch + .026, 0, darkWalnut);
@@ -924,32 +1035,6 @@ export function livingObjects(key) {
     const arm = box(body, .18, .008, .010, -.02, ch + .072, .12, brass);
     arm.rotation.y = .35;
     body.add(platter, label);
-    return enableShadows(grp, true, true);
-  };
-
-  const buildLovbacken = () => {
-    const grp = interactiveGroup('LÖVBACKEN side table');
-    const body = new THREE.Group();
-    body.position.set(...scanPlace(-1.30, -1.00, living.floorZ));
-    grp.add(body);
-    const wood = material('#8c5b37', .54);
-    const brass = material('#c89d54', .22, .80);
-    const tw = unit(15.375), tl = unit(30.375), th = unit(20.1);
-    const topGeo = new THREE.CylinderGeometry(.5, .5, .026, 36);
-    const topMesh = new THREE.Mesh(topGeo, wood);
-    topMesh.scale.set(tw, 1, tl);
-    topMesh.position.y = th - .013;
-    body.add(topMesh);
-    for (const [lx, lz] of [[.10, .23], [-.10, .18], [.02, -.24]]) {
-      const topPt = [lx * .65, th - .02, lz * .65];
-      const footPt = [lx, 0.04, lz];
-      const floorPt = [lx * 1.04, 0, lz * 1.04];
-      between(body, footPt, topPt, .013, wood);
-      between(body, floorPt, footPt, .013, brass);
-    }
-    const mug = new THREE.Mesh(new THREE.CylinderGeometry(.038, .035, .085, 14), material('#e6dfd2', .65));
-    mug.position.set(0, th + .042, .05);
-    body.add(mug);
     return enableShadows(grp, true, true);
   };
 
@@ -1009,7 +1094,6 @@ export function livingObjects(key) {
     return [
       buildCrosleyLiam(),
       buildSwivelChair(),
-      buildLovbacken(),
       buildSnakePlant(),
     ];
   }
@@ -1546,7 +1630,7 @@ export function bathProducts(key) {
   if (['bath-bamboo', 'bath-slatted', 'bath-industrial', 'bath-espresso'].includes(key)) {
     const specs = {
       'bath-bamboo': { name: 'Bamboo over-toilet cabinet', w: 24.5, d: 9.0, h: 67.0, clear: 32.5, main: '#c49a5b', trim: '#a37b40', metal: '#5a4324', style: 'louver' },
-      'bath-slatted': { name: 'White slatted cabinet', w: 21.6, d: 7.4, h: 67.0, clear: 36.2, main: '#f2efe8', trim: '#dfdad0', metal: '#8d9496', style: 'slat' },
+      'bath-slatted': { name: 'White slatted cabinet', w: 22.4, d: 7.4, h: 66.9, clear: 36.2, main: '#f2efe8', trim: '#dfdad0', metal: '#8d9496', style: 'slat' },
       'bath-industrial': { name: 'Industrial wood & metal rack', w: 23.75, d: 9.4, h: 68.0, clear: 35.0, main: '#232628', trim: '#8c5a37', metal: '#3c4044', style: 'open' },
       'bath-espresso': { name: 'Espresso over-toilet cabinet', w: 25.0, d: 9.0, h: 65.7, clear: 33.0, main: '#38261d', trim: '#291a13', metal: '#b4bac0', style: 'shaker' },
     }[key];

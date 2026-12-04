@@ -9,26 +9,28 @@ const product = (name, store, price, size, detail, url) => ({ name, store, price
 export const products = {
   bins: product('Sterilite 28-qt under-bed bin', 'Walmart', '$5.98 each', '23 × 16⅝ × 5⅞ in', 'Buy one first. Check for at least 6⅛ in of rail clearance and a clear pull path past the support legs. Four cost $23.92.', walmart(8870703312)),
   organizer: product('PURRPINGLA hanging organizer', 'IKEA', '$21.99', '8⅝ × 13⅜ × 31½ in', 'Optional inside the closet. Use it for folded clothes if the rod has 9 in of spare width and enough depth behind the closed doors.', ikea('purrpingla-hanging-storage-6-compartments-textile-beige-90612265')),
-  mount: product('Insignia full-motion TV wall mount', 'Best Buy', '$39.99', '19–55 in TVs · up to 65 lb', 'Proposed for this layout. Confirm VESA 75 × 75 to 400 × 400 mm, TV weight, and a verified wood stud or solid concrete location. Check swivel space and AC airflow.', 'https://www.bestbuy.com/product/insignia-full-motion-tv-wall-mount-for-most-19-55-tvs-up-to-65-lbs-extends-16-black/J2FPJK9WF6'),
+  mount: product('Insignia full-motion TV wall mount', 'Best Buy', '$39.99', '19–55 in TVs · up to 65 lb', 'Proposed for this layout. Confirm VESA 75 × 75 to 400 × 400 mm, TV weight, and a verified wood stud or solid concrete location. Check swivel space and AC airflow.', 'https://www.bestbuy.com/product/insignia-full-motion-tv-wall-mount-for-most-19-55-tvs-up-to-65-lbs-extends-16-black/J2FPJK9WF6/sku/6671017'),
   chairs: product('FRÖSVI folding chair, black', 'IKEA', '$35 each', '17⅜ × 20⅛ × 30⅜ in', 'Preassembled solid beech. IKEA lists $28 each for Family members through Dec 21, 2026, while supply lasts. Try one at each end of the round table so the side routes stay clear. Fold the doorway-side chair between uses.', ikea('froesvi-folding-chair-black-10534318')),
-  bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$79.99', '24½ × 9 × 67 in · 32½ in tank clearance', 'Freestanding natural bamboo frame with louvered double doors, open lower shelf, and adjustable rear crossbar—zero drilling into blue tile.', target(87512284)),
-  slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$73.99', '21⅝ × 7⅜ × 67 in · 36¼ in tank clearance', 'Ultra-slim 7⅜ in white slatted double-door freestanding space saver with crown molding and generous 36¼ in tank clearance.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-freestanding-over-the-toilet-storage-w003072642.html'),
+  bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$79.99', '24½ × 9 × 67 in', 'Bamboo cabinet with louvered doors and an open shelf. Check the tank lid, shutoff and anchor location against the assembly instructions.', target(87512284)),
+  slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$72.99', '22.4 × 7.4 × 66.9 in', 'A shallow freestanding cabinet with slatted doors and a tip-over restraint. Measure tank height and check access to the water shutoff.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139'),
   skinnyTower: product('Brightroom 4-Drawer Dark Gray Skinny Tower', 'Target', '$22.00', '8⅜ × 14¼ × 31¾ in', 'Waterproof matte dark-gray 4-drawer freestanding floor tower that tucks against the back tile wall beside the shower curb clear of the toilet and vanity.', 'https://www.target.com/p/4-drawer-skinny-tower-dark-gray-brightroom/-/A-83640808'),
   amerlifeFluted: product('AMERLIFE Fluted 5-Drawer Walnut Chest', 'Target', '$219.99', '33⅛ × 15¾ × 48 in', 'Tall 5-drawer fluted dark walnut chest—3 in narrower than your oak dresser so you keep generous breathing room beside the standing desk and 8-cube shelf.', 'https://www.target.com/p/amerlife-fluted-5-drawer-modern-chest-dresser-with-pine-handles-rounded-corners-anti-tip-48-tall-wood-storage-organizer-dark-walnut/-/A-1007578351'),
+  tonstad6Wide: product('IKEA TONSTAD 6-Drawer Wide Dresser, Brown Oak', 'IKEA', '$499.99', '47¼ × 18½ × 35⅜ in · 6.8 ft³', 'Brown-stained oak veneer with six soft-close drawers. IKEA lists 9⅝ in of drawer pull-out. Check the wall anchor location and room to stand in front of an open drawer.', ikea('tonstad-6-drawer-dresser-brown-stained-oak-veneer-10614621')),
   tonstad4: product('IKEA TONSTAD 4-Drawer Dresser', 'IKEA', '$379.99', '32¼ × 18½ × 35⅜ in · 4.0 ft³', 'Brushed brown-stained oak veneer with soft-closing drawers and solid oak knobs—3¾ in narrower than your oak dresser with comfortable low height for wall-mounted TV viewing.', ikea('tonstad-4-drawer-dresser-brown-stained-oak-veneer-00614612')),
-  tonstadNightstand: product('IKEA TONSTAD Nightstand, Brown Oak', 'IKEA', '$149.99', '15¾ × 15¾ × 23¼ in', 'Brushed brown-stained oak veneer bedside table with smooth-running drawer and open shelf—matches the TONSTAD 4-drawer dresser beside your headboard.', ikea('tonstad-nightstand-brown-stained-oak-veneer-40489319')),
+  tonstadNightstand: product('IKEA TONSTAD Nightstand, Brown Oak', 'IKEA', '$149.99', '15¾ × 15¾ × 23¼ in', 'Brushed brown-stained oak veneer bedside table with smooth-running drawer and open shelf—matches the TONSTAD series beside your headboard.', ikea('tonstad-nightstand-brown-stained-oak-veneer-40489319')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering more storage (6.8 ft³) than the current oak dresser in 8½ in less width, staying completely clear of the AC unit and desk.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
+  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, Black', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Adds a clothes rail and shelf. Check door swing and an anchor point in the alcove before ordering.', ikea('brimnes-wardrobe-with-2-doors-black-40576137')),
+  arstidLamp: product('IKEA ÅRSTID Brass & White Floor Lamp', 'IKEA', '$89.99', '11 in base · 14 in shade · 61 in tall', 'Brass floor lamp with a fabric shade. Add a warm E26 bulb for evening light by the dresser.', ikea('arstid-floor-lamp-brass-white-60321324')),
   arcLamp: product('Brightech Logan Brass & Marble Arc Lamp', 'Target', '$149.99', '44 × 17 × 76 in', 'Heavy black marble base tucks beside the sectional while its antiqued brass arc suspends a 17 in drum shade overhead.', 'https://www.target.com/p/brightech-logan-mid-century-includes-led-light-bulb-marble-base-arc-floor-lamp-antiqued-brass/-/A-92357045'),
   stallShoe: product('IKEA STÄLL 4-Compartment Oak Shoe Cabinet', 'IKEA', '$179.99', '37¾ × 6¾ × 35⅜ in', 'Ultra-shallow 6¾ in oak veneer cabinet hugs the entry wall and conceals shoes behind grain-matched tilt drawers.', ikea('stall-shoe-cabinet-with-4-compartments-oak-veneer-40530229')),
   swivelChair: product('Studio McGee Cream & Brass Swivel Chair', 'Target', '$380.00', '29¼ × 27¼ × 29½ in', 'Compact 360° barrel swivel chair in textured cream upholstery with an antique brass plinth base.', 'https://www.target.com/p/upholstered-swivel-accent-chair-with-antique-brass-base-cream-threshold-designed-with-studio-mcgee/-/A-94921713'),
-  sofaConsole: product('Plank+Beam Contour 46" Walnut Sofa Console', 'Target', '$199.00', '46¼ × 12 × 32 in', 'Solid knot-free pine in walnut stain with curved corners—tucks flush behind the floating west half of your sectional for Feng Shui backing, warm lamp light, and drink space.', 'https://www.target.com/p/plank-beam-contour-solid-wood-console-table-46-walnut/-/A-90184428'),
+  sofaConsole: product('Plank+Beam Contour 46" Walnut Sofa Console', 'Plank+Beam', '$199.00', '46¼ × 12 × 32 in', 'Walnut-stained solid pine with curved corners. Fits behind the exposed side of the sectional in the model.', 'https://plankandbeam.com/products/contour-console-table-46?variant=43977084436642'),
   billyWalnut: product('IKEA BILLY Bookcase, Brown Walnut', 'IKEA', '$89.00', '31½ × 11 × 79½ in', 'Tall walnut-effect bookcase slips cleanly into the open alcove between the entry door and TV stand for books, decor, and greenery while keeping your coffee table untouched.', ikea('billy-bookcase-brown-walnut-effect-50508652')),
-  crosleyLiam: product('Crosley Liam Walnut Vinyl Record Stand', 'Target', '$199.99', '28½ × 15¾ × 35⅞ in', 'Mid-century walnut turntable cabinet with four LP partitions (holds up to 240 records) that anchors the open South alcove beside the existing TV stand.', 'https://www.target.com/p/crosley-liam-medium-vinyl-record-storage-stand-walnut/-/A-89736852'),
-  lovbacken: product('IKEA LÖVBACKEN Mid-Century Side Table', 'IKEA', '$69.99', '30⅜ × 15⅜ × 20⅛ in', 'Iconic leaf-shaped warm brown veneer accent table with brass-tipped splayed legs—gives the swivel chair and west sectional arm a dedicated drink surface.', ikea('loevbacken-side-table-medium-brown-80270125')),
+  crosleyLiam: product('Crosley Liam Walnut Record Player Stand', 'Crosley', '$249.00', '28 × 15¾ × 36¼ in', 'Walnut-finish stand with a turntable surface, an open component shelf and storage for up to 120 records.', 'https://www.crosleyradio.com/products/liam-record-player-stand-cf1125'),
 };
 
 export const regions = {
-  bedroom: { label: 'Bedroom', initial: 'dresser-fluted', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
+  bedroom: { label: 'Bedroom', initial: 'bedroom-cube-foot-wide', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
   living: { label: 'Living room', initial: 'living-feng-shui', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead'], scan: 'living-scan' },
   bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
@@ -49,36 +51,63 @@ const BASE_BEDROOM_OVERRIDE = {
   'Laundry hamper': [31.6, 96.7, 17.0, 11.7],
 };
 
+// The bracket sits on the modeled solid pier (u = 46–79.5 in), left of the AC.
+const BEDROOM_WALL_TV = [53.5, 0.1, 34.5, 4.8];
+
 export const BEDROOM_LAYOUT_OVERRIDES = {
   current: {
     ...BASE_BEDROOM_OVERRIDE,
     'TV & support': [63.4, 6.8, 34.2, 11.0],
   },
+  'bedroom-cube-foot-wide': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Desk chair': [30.1, 14.0, 26.0, 24.4],
+    'Existing 8-cube shelf': [33.5, 51.0, 15.4, 58.0],
+    'IKEA TONSTAD 6-Drawer Wide': [64.5, 1.3, 47.25, 18.5],
+    'IKEA ÅRSTID Brass Floor Lamp': [115.5, 4.0, 11.0, 11.0],
+    'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
+    'TV & support': BEDROOM_WALL_TV,
+    'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
+  },
+  'bedroom-cube-media': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Existing 8-cube shelf': [64.5, 1.0, 58.0, 15.4],
+    'IKEA TONSTAD Nightstand': [112.0, 29.5, 15.75, 15.75],
+    'Existing fabric drawer tower': [31.8, 62.0, 13.2, 13.5],
+    'Laundry hamper': [31.6, 96.7, 17.0, 11.7],
+    'TV & support': BEDROOM_WALL_TV,
+    'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
+  },
+  'bedroom-wardrobe': {
+    ...BASE_BEDROOM_OVERRIDE,
+    'Desk chair': [30.1, 14.0, 26.0, 24.4],
+    'Existing 8-cube shelf': [33.5, 51.0, 15.4, 58.0],
+    'IKEA BRIMNES 2-Door Wardrobe': [108.0, 0.5, 19.6, 30.75],
+    'IKEA STORKLINTA 6-Drawer Dark': [62.5, 1.3, 27.5, 18.9],
+    'Existing fabric drawer tower': [113.5, 31.8, 13.2, 13.5],
+    'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
+    'TV & support': BEDROOM_WALL_TV,
+  },
   'bedroom-suite': {
     ...BASE_BEDROOM_OVERRIDE,
     'IKEA TONSTAD 4-Drawer': [64.5, 1.3, 32.25, 18.5],
     'IKEA TONSTAD Nightstand': [112.0, 29.0, 15.75, 15.75],
-    'Existing fabric drawer tower': [31.8, 63.0, 13.2, 13.5],
+    'Existing fabric drawer tower': [31.8, 62.0, 13.2, 13.5],
     'Existing 8-cube shelf': [31.8, 77.5, 15.4, 30.4],
     'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
-    'TV & support': [63.5, 1.5, 34.2, 11.0],
+    'TV & support': BEDROOM_WALL_TV,
     'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
   },
   'dresser-fluted': {
     ...BASE_BEDROOM_OVERRIDE,
     'AMERLIFE Fluted 5-Drawer': [64.5, 1.3, 33.1, 15.7],
-    'TV & support': [63.9, 1.5, 34.2, 11.0],
+    'TV & support': BEDROOM_WALL_TV,
     'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
-  },
-  'dresser-tonstad': {
-    ...BASE_BEDROOM_OVERRIDE,
-    'IKEA TONSTAD 4-Drawer': [64.5, 1.3, 32.25, 18.5],
-    'TV & support': [63.5, 1.5, 34.2, 11.0],
   },
   'dresser-storklinta': {
     ...BASE_BEDROOM_OVERRIDE,
     'IKEA STORKLINTA 6-Drawer Dark': [65.0, 1.3, 27.5, 18.9],
-    'TV & support': [61.7, 1.5, 34.2, 11.0],
+    'TV & support': BEDROOM_WALL_TV,
   },
 };
 
@@ -93,14 +122,14 @@ const fs = (score, verdict, command, elements, wins, cures) => ({ score, verdict
 
 const windowLayout = {
   key: 'window-bed', room: 'bedroom', base: 'current', name: 'Between the windows', group: 'Rearrangements', badge: 'Bed turn · ☯ 5.4',
-  description: 'Center the existing bed’s headboard between the two windows and turn the full desk into the far window nook. Move the oak dresser to the entry-side wall.',
+  description: 'Center the existing bed’s headboard between the two North windows and turn the full desk into the far window nook. Move the oak dresser to the West entry wall.',
   stats: [['3.9 in', 'Tightest wall margin during the turn'], ['19.4 in', 'Bed frame to desk edge'], ['1.8 in', 'Bed frame to tucked chair'], ['23.2 in', 'At the foot of the bed']],
-  note: 'The frame can turn in the cleared model. The chair blocks through-passage on the desk side and can hit the bed when pulled back. The bed enters the closet’s 20 in planning reserve. Test both in place, plus AC airflow and the entry door near the moved dresser.',
+  note: 'Turning the bed onto the window wall puts the AC above the pillows, leaves 1.8 in beside the tucked chair, and brings the bed into the closet’s 20 in planning reserve.',
   renderKey: 'window-bed', renderNote: 'Blender views of the scan-aligned reconstruction. TV mounting and the remodeled closet-door swing are estimates.',
   shopping: [mount], turn: windowStudy, tvType: 'opposite-wall', tv: windowStudy.tv,
   fengShui: fs(
     5.4,
-    'Headboard straddles two North windows and the AC sleeve while the desk turns your back directly toward the entry door.',
+    'Pulls pillows off the auspicious due-East Wood wall (Zhen) onto the cool North window + AC wall (Kan) while turning the desk chair back directly toward the West doorway.',
     'Weak Command Position · Back of TITAN chair faces doorway & AC draft hangs above pillows.',
     [
       { name: 'Wood', state: 'Balanced' },
@@ -109,7 +138,7 @@ const windowLayout = {
       { name: 'Metal', state: 'Strong' },
       { name: 'Water', state: 'Excess' },
     ],
-    ['Clean entry wall line with relocated oak dresser', 'Direct center sightline to wall-mounted TV'],
+    ['Clean West entry wall line with relocated oak dresser', 'Direct center sightline to South-wall TV'],
     ['Draw blackout curtains behind headboard every night', 'Add a small convex monitor mirror to see the entry door']
   ),
 };
@@ -118,38 +147,121 @@ const bedroomUpdates = {
   current: {
     name: 'Current bedroom',
     badge: 'Baseline · ☯ 6.8',
-    description: 'Baseline room with your existing oak dresser, standing desk, Gaming PC tower, 8-cube shelf, and fabric drawer tower.',
-    note: 'Use Closet to inspect the two-panel swing. Upgrading just the 36-in oak dresser unlocks wall-gap breathing room, warm Wood/Fire balance, and wall-mounted TV alignment.',
+    description: 'Your headboard points roughly east, based on your reading. The wall directions in this study use that orientation.',
+    note: 'Keeping the headboard due East is already strong Feng Shui. Replacing the 36-in oak dresser—or flipping your 8-cube unit horizontally—unlocks cleaner flow and warm Fire light.',
     tvType: 'existing',
     fengShui: fs(
       6.8,
-      'Strong Yin/Yang desk-sleep split and open central lane, held back slightly by wide oak dresser pinch and cool matte-black tech dominance.',
-      'Good Bed Flow · Desk faces North window with 52" TITAN shield; left monitor mirror fixes door blind spot.',
+      'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Held back by the 58" vertical cube corner and cool North-wall lack of warm light.',
+      'Good Bed Flow · Head due East toward South/North solid flank; left monitor mirror covers West door.',
       [
-        { name: 'Wood', state: 'Moderate' },
-        { name: 'Fire', state: 'Warm lamp' },
+        { name: 'Wood', state: 'Strong East' },
+        { name: 'Fire', state: 'Low South' },
         { name: 'Earth', state: 'Low' },
         { name: 'Metal', state: 'Strong' },
-        { name: 'Water', state: 'Strong' },
+        { name: 'Water', state: 'Strong North' },
       ],
-      ['Zero closet or entry conflicts & 31.7 in walkway', 'Oatmeal blackout drapes + lidded bamboo hamper + pothos already cure main Qi leaks'],
-      ['Swap the 36" oak dresser for a 27.5–33.1" fluted walnut or TONSTAD chest', 'Keep lidded hamper parked at [31.6, 96.7] clear of AC']
+      ['East-facing headboard and a diagonal view toward the entry', 'The window wall gives the desk daylight', 'Oatmeal blackout drapes + lidded bamboo hamper + pothos already cure key Qi leaks'],
+      ['Flip the 8-cube unit horizontally on its side to erase the 58" vertical corner near your pillows', 'Add warm 2700K lamp light to balance zero South windows']
     ),
   },
 };
 
 const proposedDressers = [
   {
-    key: 'dresser-fluted', base: 'underbed', name: 'Fluted walnut + under-bed bins', group: 'Dressers', badge: '#1 Finalist · ☯ 8.9',
-    description: 'Only replaces your current oak dresser: swap in a 33⅛-in rounded-corner fluted dark walnut 5-drawer chest, wall-mount the TV above it, and tuck 4 low rolling bins in the clearance already under your bedframe.',
+    key: 'bedroom-cube-foot-wide', base: 'underbed', name: 'Horizontal 8-cube shelf + 47" dresser', group: 'Creative', badge: 'Wide Dresser · ☯ 9.2',
+    description: 'Try the existing 8-cube organizer on its side at the foot of the bed. The dresser wall then has room in the model for a 47¼-in TONSTAD, a wall-mounted TV, and a floor lamp.',
+    stats: [['$653.89', 'Dresser, lamp, mount and bins at regular prices'], ['9⅝ in', 'Published TONSTAD drawer pull-out'], ['6.8 ft³', 'Published TONSTAD drawer capacity']],
+    sweeps: [[64.5, 19.8, 47.25, 14.0], [21.0, 51.0, 12.5, 58.0], [99.5, 31.8, 14.0, 13.5]],
+    note: 'Try the cube shelf at the foot of the bed first. Tape out the dresser and a fully open drawer, then pull back the desk chair and walk from the door to the bed and closet. Check the TV anchor point and AC access before ordering.',
+    tvType: 'wall-window', horizontalCube: 'foot-bench', replacesOak: true, dresserH: 35.38, dresserId: 'tonstad6Wide',
+    shopping: [
+      link('IKEA TONSTAD 6-Drawer Wide', 'tonstad6Wide', 'TONSTAD 6-drawer wide oak'),
+      link('IKEA ÅRSTID Brass Floor Lamp', 'arstidLamp', 'ÅRSTID brass floor lamp'),
+      mount,
+      bins,
+    ],
+    fengShui: fs(
+      9.2,
+      '#1 True-Compass Layout: removes the towering 58" cube corner from beside your pillows, creates a grounded 30⅜" foot-of-bed anchor facing East, and brings tall warm Fire light to the windowless NE bedroom corner.',
+      'Textbook East-Headboard Sanctuary · Footboard credenza separates West entry threshold from restful East sleep zone.',
+      [
+        { name: 'Wood', state: 'East Thrive' },
+        { name: 'Fire', state: 'ÅRSTID 2700K' },
+        { name: 'Earth', state: 'Grounded' },
+        { name: 'Metal', state: 'Brass Warm' },
+        { name: 'Water', state: 'North Calmed' },
+      ],
+      ['Reuses the 8-cube organizer at the foot of the bed', 'Six drawers provide 6.8 ft³ of published storage', 'The floor lamp adds warm evening light'],
+      ['Use felt pads under the horizontal cube panel to protect the floor', 'Check clearance around the installed AC before choosing the dresser position']
+    ),
+  },
+  {
+    key: 'bedroom-cube-media', base: 'underbed', name: 'Horizontal 8-cube TV console + nightstand', group: 'Creative', badge: '$236 Budget · ☯ 9.1',
+    description: 'Turn the 8-cube organizer into a low TV console. Move the fabric tower by the entry and test whether cubes, four under-bed bins, and a closet organizer can hold everything from the oak dresser.',
+    stats: [['$235.89', 'Nightstand, mount, four bins and closet organizer'], ['30⅜ in tall', 'Cube shelf directly on the floor'], ['2¼ in', 'Estimated gap below the AC sleeve']],
+    sweeps: [[64.5, 16.4, 58.0, 12.5], [98.0, 29.5, 14.0, 15.75], [17.8, 62.0, 14.0, 13.5]],
+    note: 'Keep the cube shelf at floor height and check the AC’s intake and service access in place. Try one under-bed bin for rail clearance, then test the complete clothing transfer before removing the dresser.',
+    tvType: 'wall-window', horizontalCube: 'north-wall', replacesOak: true, dresserH: 30.4, dresserId: 'tonstadNightstand',
+    shopping: [
+      link('IKEA TONSTAD Nightstand', 'tonstadNightstand', 'TONSTAD oak nightstand'),
+      mount,
+      bins,
+      link('PURRPINGLA hanging organizer', 'organizer', 'PURRPINGLA closet organizer'),
+    ],
+    fengShui: fs(
+      9.1,
+      'Highest open airiness score: dropping the North-wall storage line from 58" to a crisp 30⅜" horizontal credenza floods the due-East bed with open space while a glowing TONSTAD bedside lamp warms the headboard flank.',
+      'The low shelf keeps the view from the bed open. The gap below the AC sleeve is estimated.',
+      [
+        { name: 'Wood', state: 'East Flow' },
+        { name: 'Fire', state: 'Bedside Lamp' },
+        { name: 'Earth', state: 'Low Console' },
+        { name: 'Metal', state: 'Balanced' },
+        { name: 'Water', state: 'AC Cleared' },
+      ],
+      ['The console reuses all eight cubes', 'Low storage leaves the upper wall open', 'The nightstand makes room for a bedside light'],
+      ['Use the fabric bins for frequently worn clothes', 'Check the closet rod space and bin capacity before choosing this layout']
+    ),
+  },
+  {
+    key: 'bedroom-wardrobe', base: 'current', name: '2-door hanging wardrobe + foot-of-bed shelf', group: 'Creative', badge: 'More Hanging Space · ☯ 8.6',
+    description: 'Add a second clothes rail in the 30¾-in BRIMNES wardrobe. Pair it with a 27½-in STORKLINTA chest under the wall TV and reuse the cube shelf at the foot of the bed.',
+    stats: [['$489.97', 'Wardrobe, chest and mount'], ['74¾ in tall', 'Second hanging clothes rail'], ['~2⅝ in', 'Modeled gap between open door and chest']],
+    sweeps: [[62.5, 20.2, 27.5, 14.0], [92.6, 0.5, 15.4, 30.75], [21.0, 51.0, 12.5, 58.0], [99.5, 31.8, 14.0, 13.5]],
+    note: 'Tape out the wardrobe and its full door swing next to the new chest. Verify wall anchoring for both pieces, plus clearance to open the chest drawers and reach the window and AC.',
+    tvType: 'wall-window', horizontalCube: 'foot-bench', replacesOak: true, dresserH: 47.25, dresserId: 'brimnesWardrobe',
+    shopping: [
+      link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe'),
+      link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest'),
+      mount,
+    ],
+    fengShui: fs(
+      8.6,
+      'Maximizes closed vertical clothing containment: turning the wardrobe doors West keeps mirror-free dark wood facing the center rather than loomed head-on toward pillows, while the footboard bench anchors East bed Qi.',
+      'Full Double-Closet Zoning · Keeps AC completely unblocked and keeps every piece of clothing behind solid doors.',
+      [
+        { name: 'Wood', state: 'Structured' },
+        { name: 'Fire', state: 'Low' },
+        { name: 'Earth', state: 'Grounded' },
+        { name: 'Metal', state: 'Strong' },
+        { name: 'Water', state: 'Controlled' },
+      ],
+      ['Adds a second full hanging wardrobe bar + shelves for coats & button-downs', 'Horizontal 8-cube footboard + STORKLINTA 6-drawer cover all folded storage', 'Wardrobe sits on solid wall clear of North AC & East window'],
+      ['Add a warm plug-in fabric lamp or salt lamp atop STORKLINTA to soften black BRIMNES Water/Metal weight', 'Anchor tall 74¾" BRIMNES cleanly to studs at the top rail']
+    ),
+  },
+  {
+    key: 'dresser-fluted', base: 'underbed', name: 'Fluted walnut + under-bed bins', group: 'Dressers', badge: 'Zero-Shuffle · ☯ 8.9',
+    description: 'Least-effort single swap: only replace the oak dresser with a 33⅛-in rounded-corner fluted dark walnut 5-drawer chest, wall-mount the TV above it, and tuck 4 low rolling bins in the clearance already under your bedframe.',
     stats: [['$283.90', 'Chest + mount + bins'], ['33⅛ × 15¾ in', '3 in narrower footprint'], ['14.7 in', 'Open gap to cube shelf']],
-    note: 'Keeps your bed, desk, PC, chair, 8-cube shelf, fabric tower, and hamper exactly where they work best—zero extra shuffling.',
+    note: 'Swap the dresser, test one bin under the bed, and verify the TV mount’s anchor point on the pier between the windows.',
     tvType: 'wall-window', replacesOak: true, dresserH: 48.0, dresserId: 'amerlifeFluted',
     shopping: [link('AMERLIFE Fluted 5-Drawer', 'amerlifeFluted', 'AMERLIFE fluted 5-drawer chest'), mount, bins],
     fengShui: fs(
       8.9,
-      '#1 Bedroom Finalist: vertical fluted walnut feeds Wood, reddish timber warms Fire, rounded corners soften bedside corners, and matte pulls echo TITAN stealth gold.',
-      'Restorative NW/SE Zoning · Keeps full open center aisle, 0° centered TV, and closed under-bed linen storage.',
+      'Best single-swap upgrade: vertical fluted walnut strengthens East/SE Wood growth, warm walnut tone supplies needed Fire against the cool North wall, and rounded corners cure bedside Sha Qi.',
+      'Restorative East-West Zoning · Keeps full open center aisle, 0° centered TV, and closed under-bed linen storage.',
       [
         { name: 'Wood', state: 'Strong' },
         { name: 'Fire', state: 'Balanced' },
@@ -157,15 +269,15 @@ const proposedDressers = [
         { name: 'Metal', state: 'Balanced' },
         { name: 'Water', state: 'Calmed' },
       ],
-      ['Only replaces the oak dresser—nothing else discarded or cramped', 'Rounded corners eliminate Sha Qi pointing toward the bed', 'Warm walnut + blackout drapes + pothos balance matte-black TITAN & PC'],
-      ['Keep under-bed bins limited to soft linens/seasonal clothes (no heavy metal clutter)', 'Close blackout drapes at dusk over the East window behind headboard']
+      ['Only replaces the oak dresser—nothing else moved or discarded', 'Rounded corners eliminate sharp Sha Qi aimed toward the East headboard', 'Warm walnut + oatmeal blackout drapes + pothos balance matte-black TITAN & PC'],
+      ['Keep under-bed bins limited to soft linens/seasonal clothes (no heavy metal clutter)', 'Close East blackout drapes at dusk before sunrise heat']
     ),
   },
   {
-    key: 'bedroom-suite', base: 'underbed', name: 'TONSTAD dresser + nightstand', group: 'Dressers', badge: 'Full suite · ☯ 8.7',
-    description: 'Replaces only the oak dresser while upgrading bedside grounding: matched brown-oak TONSTAD 4-drawer dresser + wall-mounted TV + matching TONSTAD bedside nightstand beside your pillows + 4 under-bed bins.',
+    key: 'bedroom-suite', base: 'underbed', name: 'TONSTAD dresser + nightstand', group: 'Dressers', badge: 'Oak Suite · ☯ 8.7',
+    description: 'Matched brown-oak IKEA suite: replace the oak dresser with TONSTAD 4-drawer + wall-mounted TV + matching TONSTAD bedside nightstand beside your East pillows + 4 under-bed bins.',
     stats: [['$593.89', '4-part brown oak suite'], ['32¼ in', 'Narrower main dresser'], ['15¾ in', 'Matched nightstand + drawer']],
-    note: 'Keeps your bed, desk, PC, chair, 8-cube shelf, fabric tower, and hamper—shifts the cubes/tower gently clear of the new bedside table with zero collisions.',
+    note: 'How to do it: Remove the 36" oak dresser, tuck the fabric tower cleanly at [31.8, 62.0] and cubes at [31.8, 77.5], then set the matched TONSTAD dresser + bedside nightstand.',
     tvType: 'wall-window', replacesOak: true, replacesFabric: false, dresserH: 35.38, dresserId: 'tonstad4',
     shopping: [
       link('IKEA TONSTAD 4-Drawer', 'tonstad4', 'IKEA TONSTAD 4-drawer oak'),
@@ -175,8 +287,8 @@ const proposedDressers = [
     ],
     fengShui: fs(
       8.7,
-      'Strong bedside Earth grounding: a waist-high brown oak nightstand + warm ceramic bedside lamp anchor sleep Qi on the right pillow flank.',
-      'Grounded Bedside Sanctuary · Bedside drawer conceals charging cords; low 35⅜" dresser preserves breathable window-wall openness.',
+      'Strong bedside Earth grounding: a waist-high brown oak nightstand + warm 2700K lamp anchor the due-East sleep corner while keeping all existing storage in use.',
+      'Grounded Bedside Sanctuary · Bedside drawer conceals charging cords; low 35⅜" dresser preserves breathable North window openness.',
       [
         { name: 'Wood', state: 'Strong' },
         { name: 'Fire', state: 'Warm lamp' },
@@ -184,43 +296,21 @@ const proposedDressers = [
         { name: 'Metal', state: 'Balanced' },
         { name: 'Water', state: 'Balanced' },
       ],
-      ['Dedicated bedside lamp brings comforting 2700K Fire right by the bed', 'Low 35⅜" dresser eliminates tall visual looming opposite pillows', 'All existing storage pieces stay in use'],
-      ['Coil phone charger inside nightstand cubby overnight', 'Latch bifold closet doors when working at the desk']
+      ['Dedicated bedside lamp brings comforting 2700K Fire right by the East headboard', 'Low 35⅜" dresser eliminates tall visual looming opposite pillows', 'All existing storage pieces stay in use'],
+      ['Coil phone charger inside nightstand cubby overnight', 'Latch bifold closet doors when working at the North desk']
     ),
   },
   {
-    key: 'dresser-tonstad', base: 'current', name: 'TONSTAD oak 4-drawer', group: 'Dressers', badge: 'Low TV · ☯ 8.6',
-    description: 'Clean single swap of the 36-in oak dresser for IKEA’s brushed brown-stained oak TONSTAD 4-drawer chest (3¾ in narrower) at an easy eye-level 35⅜ in height beneath a wall-mounted TV.',
-    stats: [['$419.98', 'TONSTAD + wall mount'], ['32¼ × 18½ in', '3¾ in narrower'], ['15.5 in', 'Gap to 8-cube shelf']],
-    note: 'Easiest one-for-one replacement if you love low sightlines and want zero shuffling anywhere else in the room.',
-    tvType: 'wall-window', replacesOak: true, dresserH: 35.38, dresserId: 'tonstad4',
-    shopping: [link('IKEA TONSTAD 4-Drawer', 'tonstad4', 'IKEA TONSTAD 4-drawer oak'), mount],
-    fengShui: fs(
-      8.6,
-      'Best low-profile Earth grounding: brushed brown oak matches floor & desk timber while opening 15.5 in of calm breathing space beside the cube shelf.',
-      'Zero Lofty Pressure · Eye-level TV centers comfortably opposite the bed without towering over the AC wall.',
-      [
-        { name: 'Wood', state: 'Strong' },
-        { name: 'Fire', state: 'Balanced' },
-        { name: 'Earth', state: 'Strong' },
-        { name: 'Metal', state: 'Balanced' },
-        { name: 'Water', state: 'Calmed' },
-      ],
-      ['Natural oak grain harmonizes desk, floor, and dresser', '15.5 in clear wall pier before cube shelf prevents crowded Qi'],
-      ['Add 4 low under-bed bins later if seasonal drawer volume is needed', 'Set a small amber lamp or ceramic dish on top']
-    ),
-  },
-  {
-    key: 'dresser-storklinta', base: 'current', name: 'STORKLINTA dark 6-drawer', group: 'Dressers', badge: 'Max 6.8 ft³ · ☯ 8.4',
-    description: 'Replaces the oak dresser with IKEA’s narrower 27½-in dark oak 6-drawer STORKLINTA—jumping to 6.8 ft³ of clothing storage while opening nearly 20 in of wall breathing room.',
+    key: 'dresser-storklinta', base: 'current', name: 'STORKLINTA dark 6-drawer', group: 'Dressers', badge: 'Compact 27½" · ☯ 8.4',
+    description: 'Compact max-capacity single swap: replace the oak dresser with IKEA’s narrower 27½-in dark oak 6-drawer STORKLINTA—jumping to 6.8 ft³ of clothing storage while opening nearly 20 in of North-wall breathing room.',
     stats: [['$289.98', 'Chest + wall mount'], ['27½ × 18⅞ in', '8½ in narrower'], ['19.8 in', 'Gap to 8-cube shelf']],
-    note: 'Best storage-per-square-foot swap if you want maximum drawer volume without touching your desk, bed, cube shelf, or fabric tower.',
+    note: 'How to do it: Direct 1-for-1 swap in the North-wall pier if you want maximum drawer volume (6.8 ft³) without touching your bed, desk, cube shelf, or fabric tower.',
     tvType: 'wall-window', replacesOak: true, dresserH: 47.25, dresserId: 'storklintaDark',
     shopping: [link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest'), mount],
     fengShui: fs(
       8.4,
-      'Highest storage-to-footprint ratio: frees 19.8 in next to the 8-cube shelf so window-wall Qi circulates effortlessly around the AC.',
-      'Uncluttered Channel · Dark brown wood tones anchor the central pier cleanly without jet-black Water glare.',
+      'Highest single-chest storage-to-width ratio: frees 19.8 in on the North wall so Air & Light flow cleanly past the AC sleeve without touching desk or cubes.',
+      'Uncluttered North Pier · Dark brown oak anchors the central pier cleanly without harsh jet-black Water glare.',
       [
         { name: 'Wood', state: 'Strong' },
         { name: 'Fire', state: 'Low' },
@@ -228,8 +318,8 @@ const proposedDressers = [
         { name: 'Metal', state: 'Balanced' },
         { name: 'Water', state: 'Balanced' },
       ],
-      ['Largest drawer capacity (6.8 ft³) at the smallest wall width (27½ in)', 'Generous 5.7 in clearance to desk leg and 19.8 in to cubes'],
-      ['Place a round terracotta bowl or trailing plant on top to soften the 47¼" upper edge', 'Mount 80° hinge doorstop behind entry door']
+      ['Largest drawer capacity (6.8 ft³) in just 27½ in of width', 'Generous 5.7 in clearance to desk leg and 19.8 in to cubes'],
+      ['Place a round terracotta bowl or trailing plant on top to soften the 47¼" upper edge', 'Mount 80° hinge doorstop behind West entry door']
     ),
   },
 ];
@@ -241,7 +331,7 @@ const livingFengShui = {
   group: 'Feng Shui',
   badge: 'Feng Shui Pick · ☯ 9.3',
   description: 'Keep your sofa, coffee table, and white TV stand untouched—surround them with 5 zero-clutter additions: walnut console table behind the sofa, brass arc lamp overhead, cream barrel swivel, walnut vinyl record cabinet, STÄLL entry shoe cabinet, terracotta throw, and snake plant.',
-  stats: [['$1,107.97', '5 creative add-ons'], ['0 removed', 'Keeps existing furniture'], ['5 elements', 'Wood · Fire · Earth · Metal · Water']],
+  stats: [['$1,157.98', '5 furniture and lighting additions'], ['0 removed', 'Keeps existing furniture'], ['5 elements', 'Wood · Fire · Earth · Metal · Water']],
   note: 'Every piece slips into open dead space: behind the floating sectional back, southwest entry wall, open corner, and south alcove left of the TV stand.',
   shopping: [
     link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
@@ -299,20 +389,19 @@ const livingReadingLounge = {
 const livingVinylNook = {
   key: 'living-vinyl-nook',
   room: 'living',
-  name: 'Vinyl stand + swivel + side table',
+  name: 'Vinyl stand + swivel chair',
   group: 'Creative add-ons',
-  badge: '$650 · ☯ 8.7',
-  description: 'Music-and-conversation upgrade keeping every existing piece untouched: slip a Crosley walnut vinyl cabinet beside the TV stand, add the cream barrel swivel in the lounge corner, and pair an iconic leaf-shaped LÖVBACKEN side table beside the west sofa arm.',
-  stats: [['$649.98', '3-piece vinyl lounge'], ['240 LPs', 'Crosley LP storage'], ['30⅜ in', 'Leaf side table']],
+  badge: '$629 · ☯ 8.7',
+  description: 'Add a walnut record player stand beside the TV and a cream swivel chair in the lounge corner. The existing sectional and coffee table stay in place.',
+  stats: [['$629.00', 'Record stand and chair'], ['120 LPs', 'Published record storage'], ['28 in', 'Record stand width']],
   note: 'Pairs rich walnut turntable warmth and a live snake plant with 360° social seating—without swapping out your current coffee table.',
   shopping: [
     link('Walnut vinyl record stand', 'crosleyLiam', 'Crosley Liam record stand'),
     link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair'),
-    link('LÖVBACKEN side table', 'lovbacken', 'IKEA LÖVBACKEN side table'),
   ],
   fengShui: fs(
     8.7,
-    'Curved silhouettes everywhere: barrel swivel + rounded-leaf LÖVBACKEN table soften rigid architectural angles and encourage smooth Chi circulation.',
+    'The curved swivel chair softens the lounge corner and can face the sectional or the turntable.',
     'Social Audio Hub · Turntable music + live greenery activate joyful Fire & Wood along the South wall.',
     [
       { name: 'Wood', state: 'Strong' },
@@ -321,7 +410,7 @@ const livingVinylNook = {
       { name: 'Metal', state: 'Balanced' },
       { name: 'Water', state: 'Balanced' },
     ],
-    ['28.5" turntable stand fills an unused 42" South alcove cleanly', 'Brass-tipped LÖVBACKEN table adds convenient drink space beside both swivel & sofa'],
+    ['A 28 in turntable stand fits in the modeled 42 in alcove', 'The swivel chair gives the listening area a seat without moving the sectional'],
     ['Add a warm plug-in sconce or salt lamp on the record cabinet for extra Fire', 'Keep walkway clear past the west sofa arm']
   ),
 };
@@ -401,8 +490,8 @@ const livingCurrent = {
 
 const bathBamboo = {
   key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Feng Shui Pick · ☯ 9.2',
-  description: 'Warm varnished bamboo over-the-toilet cabinet with louvered double doors and open lower shelf, zero tile drilling.',
-  stats: [['$79.99', 'Costway bamboo'], ['32½ in', 'Tank clearance'], ['24½ × 9 in', 'Footprint']],
+  description: 'Bamboo over-the-toilet cabinet with louvered doors and an open lower shelf.',
+  stats: [['$79.99', 'Costway bamboo'], ['~32½ in', 'Modeled tank clearance'], ['24½ × 9 in', 'Footprint']],
   note: 'Natural bamboo Wood/Earth balances the blue tile’s strong Water element, louvered doors hide drain clutter, and the adjustable rear crossbar clears baseboard heat and shutoffs.',
   shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')],
   fengShui: fs(
@@ -416,7 +505,7 @@ const bathBamboo = {
       { name: 'Metal', state: 'Balanced' },
       { name: 'Water', state: 'Tamed' },
     ],
-    ['Warm Wood & golden Earth neutralize cold blue ceramic glare', 'Louvered doors conceal bottles while letting shower steam breathe', 'Zero tile drilling & adjustable crossbar clears baseboard heat'],
+    ['Natural bamboo warms up the blue tile', 'Louvered doors conceal bottles', 'The storage sits above the tank and preserves the floor aisle'],
     ['Always keep the toilet lid closed and bathroom door latched', 'Use oatmeal/terracotta cotton bath mat & small terracotta pothos']
   ),
 };
@@ -424,7 +513,7 @@ const bathBamboo = {
 const bathCombo = {
   key: 'bath-combo', room: 'bath', name: 'Bamboo cabinet + skinny tower', group: 'Max storage', badge: '$102 · ☯ 8.9',
   description: 'Pair the louvered bamboo over-toilet cabinet with the waterproof 8⅜-in 4-drawer floor tower beside the shower curb for complete closed bathroom storage.',
-  stats: [['$101.99', '2-piece bath suite'], ['6 closed', 'Drawers + cabinet doors'], ['0 drilling', 'Freestanding install']],
+  stats: [['$101.99', '2-piece bath suite'], ['4 drawers', 'Slim floor tower'], ['8⅜ in', 'Floor tower width']],
   note: 'Combines vertical over-toilet towel storage with four slim pull drawers right beside the shower and vanity.',
   shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet'), link('Dark gray skinny tower', 'skinnyTower', 'Brightroom 4-drawer tower')],
   fengShui: fs(
@@ -445,9 +534,9 @@ const bathCombo = {
 
 const bathSlatted = {
   key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Over-toilet', badge: 'Slim 7⅜" · ☯ 8.1',
-  description: 'Beachcrest Doniphan painted white slatted cabinet hugs the back wall at just 7⅜ in deep with 36¼ in tank clearance.',
-  stats: [['$73.99', 'Doniphan slatted'], ['36¼ in', 'Tank clearance'], ['21⅝ × 7⅜ in', 'Slim footprint']],
-  note: 'Compact 21⅝ in width leaves generous elbow room beside both the vanity and baseboard heater.',
+  description: 'The white slatted Doniphan is 7.4 in deep. The model leaves about 36¼ in below the lower shelf.',
+  stats: [['$72.99', 'Doniphan slatted'], ['~36¼ in', 'Modeled tank clearance'], ['22.4 × 7.4 in', 'Listed outer footprint']],
+  note: 'Measure the tank lid, shutoff and heater against the cabinet footprint and follow the included restraint instructions.',
   shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')],
   fengShui: fs(
     8.1,
@@ -506,20 +595,16 @@ export function reviseOptions(source) {
   };
   const dresserSeeds = proposedDressers.map((d) => {
     const seed = d.base === 'underbed' ? underbed : baseline;
-    const added = [{
-      name: d.shopping[0].mesh.split(' ').slice(0, 2).join(' '),
-      mesh: d.shopping[0].mesh,
-      bounds: BEDROOM_LAYOUT_OVERRIDES[d.key][d.shopping[0].mesh],
-      type: 'storage',
-      product: d.dresserId,
-    }];
-    if (d.key === 'bedroom-suite') {
+    const overrides = BEDROOM_LAYOUT_OVERRIDES[d.key] || {};
+    const added = [];
+    for (const s of d.shopping) {
+      if (!overrides[s.mesh] || s.mesh === 'TV & support' || s.mesh === 'Under-bed bins') continue;
       added.push({
-        name: 'Nightstand',
-        mesh: 'IKEA TONSTAD Nightstand',
-        bounds: BEDROOM_LAYOUT_OVERRIDES['bedroom-suite']['IKEA TONSTAD Nightstand'],
+        name: s.mesh.replace(/^IKEA\s+/, '').split(' ').slice(0, 2).join(' '),
+        mesh: s.mesh,
+        bounds: overrides[s.mesh],
         type: 'storage',
-        product: 'tonstadNightstand',
+        product: s.id,
       });
     }
     return {

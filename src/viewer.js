@@ -163,7 +163,7 @@ async function layoutModel(key) {
       parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
       root = makeModel(parts);
       if (!useCompactDesk) root.add(makeStandingDesk());
-      root.add(makeGamingPC(), makeCubeShelf(), makeSecretlabTitanChair(), makeLaundryHamper());
+      root.add(makeGamingPC(), makeCubeShelf(option), makeSecretlabTitanChair(), makeLaundryHamper());
       const dressers = makeBedroomDresser(option);
       if (dressers.length) root.add(...dressers);
       bed = model.bed;
@@ -1283,10 +1283,12 @@ function roomGlyph(item) {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   const paths = {
+    'bedroom-cube-foot-wide': 'M3 8h11v7H3zM8 8v7M16 11h5v7h-5zM19 4v7',
+    'bedroom-cube-media': 'M3 10h14v7H3zM6.5 10v7M10 10v7M13.5 10v7M19 11h3v6h-3z',
+    'bedroom-wardrobe': 'M4 3h7v18H4zM7.5 3v18M13 8h7v13h-7zM13 12h7M13 16h7',
     'bedroom-suite': 'M3 7h11v12H3zM3 11h11M3 15h11M16 11h5v8h-5zM16 14h5',
     'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
     'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
-    'dresser-tonstad': 'M4 6h16v12H4zM4 10h16M12 6v4M4 14h16',
     'living-feng-shui': 'M4 10h16v6H4zM8 10V7h8v3M5 18h14',
     'living-reading-lounge': 'M4 3h7v18H4zM4 8h7M4 13h7M14 14a5 5 0 0 1 5-5M16 21v-7',
     'living-vinyl-nook': 'M12 12a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 15h16v5H4z',
