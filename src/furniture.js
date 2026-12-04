@@ -608,10 +608,10 @@ export function makeLaundryHamper() {
 
 export function makeBedroomDresser(option) {
   const specs = {
+    'bedroom-suite': { name: 'IKEA TONSTAD 4-Drawer', w: 32.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 1, rows: 4, pull: 'tonstad4' },
     'dresser-fluted': { name: 'AMERLIFE Fluted 5-Drawer', w: 33.1, d: 15.7, h: 48.0, u: 64.5, v: 1.3, color: '#6b4227', trim: '#52301b', legH: 4.7, cols: 1, rows: 5, pull: 'fluted' },
     'dresser-tonstad': { name: 'IKEA TONSTAD 4-Drawer', w: 32.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 1, rows: 4, pull: 'tonstad4' },
     'dresser-storklinta': { name: 'IKEA STORKLINTA 6-Drawer Dark', w: 27.5, d: 18.9, h: 47.25, u: 65.0, v: 1.3, color: '#3b2b22', trim: '#291d16', legH: 1.8, cols: 1, rows: 6, pull: 'cutout' },
-    'dresser-black': { name: 'Wade Logan Darin 5-Drawer', w: 31.3, d: 15.6, h: 47.2, u: 64.5, v: 1.3, color: '#242628', trim: '#191b1d', legH: 1.8, cols: 1, rows: 5, pull: 'knob' },
     'dresser-slim': { name: 'Astrid Slim 6-Drawer', w: 19.75, d: 16.5, h: 50.0, u: 102.5, v: 1.3, color: '#35231a', trim: '#261811', legH: 2.2, cols: 1, rows: 6, pull: 'knob' },
   };
   const cfg = specs[option.key];
@@ -681,6 +681,36 @@ export function makeBedroomDresser(option) {
     }
   }
   const items = [enableShadows(group, true, true)];
+
+  if (option.key === 'bedroom-suite') {
+    const ns = interactiveGroup('IKEA TONSTAD Nightstand');
+    const nw = unit(15.75), nd = unit(15.75), nh = unit(23.25), nLegH = unit(4.0);
+    const nuC = unit(112.0 + 15.75 / 2), nvC = unit(29.0 + 15.75 / 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      between(ns, [nuC + sx * (nw / 2 - .028), 0, nvC + sz * (nd / 2 - .028)], [nuC + sx * (nw / 2 - .024), nLegH, nvC + sz * (nd / 2 - .024)], .012, trimMat);
+    }
+    box(ns, nw - .01, .018, nd - .01, nuC, nLegH + .009, nvC, bodyMat);
+    const cabBot = unit(14.5);
+    const cabH = nh - cabBot - .012;
+    box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC - nd / 2 + .009, bodyMat);
+    box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC + nd / 2 - .009, bodyMat);
+    box(ns, .018, cabH, nd - .012, nuC + nw / 2 - .009, cabBot + cabH / 2, nvC, trimMat);
+    box(ns, nw, .022, nd, nuC, nh - .011, nvC, bodyMat);
+    // Drawer front faces -x (open bedroom center) with brushed oak knob
+    rounded(ns, .018, cabH - .024, nd - .026, nuC - nw / 2 + .008, cabBot + cabH / 2, nvC, bodyMat, .003);
+    const nsKnob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
+    nsKnob.position.set(nuC - nw / 2 - .010, cabBot + cabH / 2, nvC);
+    ns.add(nsKnob);
+    // Warm ceramic bedside lamp centered atop nightstand
+    const ceram = material('#d4c4b0', .72);
+    const shade = new THREE.MeshStandardMaterial({ color: '#f6ead6', emissive: '#ffba66', emissiveIntensity: 0.42, roughness: 0.85, side: THREE.DoubleSide });
+    const lBase = new THREE.Mesh(new THREE.CylinderGeometry(.045, .062, .12, 16), ceram);
+    lBase.position.set(nuC, nh + .06, nvC);
+    const lShade = new THREE.Mesh(new THREE.CylinderGeometry(.065, .095, .14, 20), shade);
+    lShade.position.set(nuC, nh + .18, nvC);
+    ns.add(lBase, lShade);
+    items.push(enableShadows(ns, true, true));
+  }
 
   if (option.tvType === 'wall-window') {
     const tv = interactiveGroup('TV & support');
@@ -911,6 +941,28 @@ export function livingObjects(key) {
     throwBlanket.add(folded);
     return throwBlanket;
   };
+
+  if (key === 'living-essential') {
+    const ott = livingObjects('living-ottoman').filter((g) => g.name === 'Storage ottoman');
+    return [
+      ...ott,
+      ...livingObjects('living-arc-lamp'),
+      ...livingObjects('living-shoe-cab'),
+      buildThrow('#b85c3a', '#d6896b'),
+    ];
+  }
+
+  if (key === 'living-media-combo') {
+    const items = [
+      ...livingObjects('living-console'),
+      ...livingObjects('living-lift-table'),
+    ];
+    const plantGrp = interactiveGroup('Snake plant');
+    const [px, py, pz] = scanPlace(1.68, -3.18, living.floorZ);
+    addTerracottaPlant(plantGrp, px, py, pz, { scale: 1.45, trailing: false });
+    enableShadows(plantGrp, true, true);
+    return [...items, plantGrp];
+  }
 
   if (key === 'living-feng-shui') {
     const items = [
@@ -1375,6 +1427,9 @@ export function modeledBathroom() {
 
 export function bathProducts(key) {
   const { floorZ, toilet, envelope, shower } = bath;
+  if (key === 'bath-combo') {
+    return [...bathProducts('bath-bamboo'), ...bathProducts('bath-tower')];
+  }
   if (key === 'bath-shelves' || key === 'bath-cabinet') {
     const closed = key === 'bath-cabinet';
     const item = interactiveGroup(closed ? 'Floor-standing cabinet' : 'Over-toilet shelves');

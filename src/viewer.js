@@ -157,8 +157,9 @@ async function layoutModel(key) {
       const useOriginalTv = option.tvType === 'existing';
       const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(option.tvType);
       const omitOak = key === 'remove-oak' || option.replacesOak;
+      const omitFabric = Boolean(option.replacesFabric);
       const useCompactDesk = key === 'desk-in-back';
-      const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser'));
+      const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower'));
       parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
       root = makeModel(parts);
       if (!useCompactDesk) root.add(makeStandingDesk());
@@ -991,8 +992,8 @@ async function syncScene() {
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
-      livingRoom.table.visible = key !== 'living-ottoman' && key !== 'living-lift-table' && key !== 'living-feng-shui';
-      if (livingRoom.tvStand) livingRoom.tvStand.visible = key !== 'living-console' && key !== 'living-feng-shui';
+      livingRoom.table.visible = !['living-ottoman', 'living-lift-table', 'living-feng-shui', 'living-essential', 'living-media-combo'].includes(key);
+      if (livingRoom.tvStand) livingRoom.tvStand.visible = !['living-console', 'living-feng-shui', 'living-media-combo'].includes(key);
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     updateLightingForRoom(room());
@@ -1282,30 +1283,24 @@ function roomGlyph(item) {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   const paths = {
+    'bedroom-suite': 'M3 7h11v12H3zM3 11h11M3 15h11M16 11h5v8h-5zM16 14h5',
     'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
     'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
     'dresser-tonstad': 'M4 6h16v12H4zM4 10h16M12 6v4M4 14h16',
-    'dresser-black': 'M7 4h10v16H7zM7 8h10M7 12h10M7 16h10',
     'dresser-slim': 'M8 3h8v18H8zM8 7h8M8 11h8M8 15h8',
     'living-feng-shui': 'M4 10h16v6H4zM8 10V7h8v3M5 18h14',
+    'living-essential': 'M4 11h12v6H4zM14 20h5M16.5 20V8a4 4 0 0 1 4-4',
+    'living-media-combo': 'M3 13h18v5H3zM6 7h12v4H6zM9 18v2M15 18v2',
     'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
-    'living-reset': 'M4 13h16v3H4zM6 16v3M18 16v3M8 10h8v3H8z',
     'living-ottoman': 'M5 10h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2zM6 16v3M18 16v3',
-    'living-console': 'M3 10h18v7H3zM9 10v7M15 10v7M5 17v3M19 17v3',
-    'living-lift-table': 'M4 12h16v4H4zM7 9h10M7 16v4M17 16v4',
-    'living-arc-lamp': 'M7 20h6M10 20V11a6 6 0 0 1 6-6h2M15 8h5v4h-5z',
     'living-shoe-cab': 'M5 5h14v14H5zM12 5v14M5 12h14',
     'living-swivel': 'M7 10a5 5 0 0 1 10 0v4H7zM9 18h6M12 14v4',
     'living-current': 'M4 11h16v6H4zM4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3',
-    'bath-shelves': 'M6 4h12v10H6zM6 9h12M8 17h8v3H8z',
     'bath-cabinet': 'M7 4h10v11H7zM12 4v11M8 18h8v2H8z',
     'bath-bamboo': 'M6 4h12v11H6zM12 4v11M6 12h12M8 15v5M16 15v5',
+    'bath-combo': 'M4 4h10v11H4zM9 4v11M16 8h5v11h-5zM16 12h5',
     'bath-slatted': 'M7 3h10v12H7zM10 5v8M14 5v8M8 15v5M16 15v5',
-    'bath-industrial': 'M6 4v16M18 4v16M6 6h12M6 11h12M6 15h12',
-    'bath-espresso': 'M6 4h12v10H6zM12 4v7M6 11h12M8 14v6M16 14v6',
     'bath-tower': 'M8 4h8v16H8zM8 8h8M8 12h8M8 16h8',
-    'bath-wall': 'M6 7h12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7zM9 4v3M15 4v3',
-    'bath-cart': 'M6 6h12M6 11h12M6 16h12M8 4v15M16 4v15',
     'bath-current': 'M5 12h14v5H5zM7 7a2 2 0 1 1 4 0v5',
   };
   const d = paths[item.key] || 'M4 6h16v12H4z';
@@ -1336,10 +1331,21 @@ function replayAnim(el) {
   el.classList.add('is-updating');
 }
 
+function visibleLayouts() {
+  return options.filter((p) => p.room === room() && (state.filter === 'All' || p.group === state.filter));
+}
+
+function cycleLayout(delta) {
+  const list = visibleLayouts();
+  if (list.length < 2) return;
+  const idx = Math.max(0, list.findIndex((p) => p.key === state.selected.key));
+  select(list[(idx + delta + list.length) % list.length]);
+}
+
 function layoutList() {
   const list = $('layout-list');
   list.replaceChildren();
-  const visible = options.filter((p) => p.room === room() && (state.filter === 'All' || p.group === state.filter));
+  const visible = visibleLayouts();
   if ($('options-count')) $('options-count').textContent = `${visible.length}`;
   for (const item of visible) {
     const button = document.createElement('button');
@@ -1901,11 +1907,12 @@ function select(item, force = false) {
   } else {
     for (const button of all('[data-layout]')) button.setAttribute('aria-current', String(button.dataset.layout === item.key));
     if (mobileMedia.matches) {
-      $('layout-list')?.querySelector('[aria-current="true"]')?.scrollIntoView({
-        behavior: reducedMotion.matches ? 'auto' : 'smooth',
-        inline: 'center',
-        block: 'nearest',
-      });
+      const list = $('layout-list');
+      const activeBtn = list?.querySelector('[aria-current="true"]');
+      if (list && activeBtn) {
+        const targetLeft = activeBtn.offsetLeft - (list.clientWidth - activeBtn.offsetWidth) / 2;
+        list.scrollTo({ left: Math.max(0, targetLeft), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      }
     }
   }
   const params = new URLSearchParams(location.hash.slice(1));
@@ -2287,6 +2294,8 @@ for (const button of all('[data-render]')) button.addEventListener('click', () =
 });
 $('previous').addEventListener('click', () => changeStep(state.step - 1));
 $('next').addEventListener('click', () => changeStep((state.step + 1) % steps().length));
+$('prev-layout')?.addEventListener('click', () => cycleLayout(-1));
+$('next-layout')?.addEventListener('click', () => cycleLayout(1));
 $('reset').addEventListener('click', () => changeStep(0));
 $('overlay').addEventListener('change', (e) => { state.overlay = e.target.checked; syncScene(); });
 $('point-size').addEventListener('input', (e) => {

@@ -64,7 +64,7 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   assert.equal(products.bed, undefined, 'Should never recommend buying a redundant storage bedframe');
   const turnBed = layouts.find((l) => l.key === 'storage-bed');
   assert.ok(turnBed.shopping.some((s) => s.id === 'bins'), 'Repurposed Turn bed option must use under-bed bins');
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 17);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 10);
   for (const p of layouts) {
     if (p.room === 'bedroom') {
       const payload = await loadPayload(p.base || p.key);
@@ -83,11 +83,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 37 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 24 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 37);
+  assert.equal(layouts.length, 24);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -97,9 +97,10 @@ test('all 37 room scenes have zero 3D bounding-box collisions with furniture, ha
       const useOriginalTv = p.tvType === 'existing';
       const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
       const omitOak = p.key === 'remove-oak' || p.replacesOak;
+      const omitFabric = Boolean(p.replacesFabric);
       const useCompactDesk = p.key === 'desk-in-back';
     const parts = model.parts.filter(
-      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
+      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower')
     );
     parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
     root = makeModelGroup(parts);
@@ -291,7 +292,7 @@ test('freeform editor creates accurate custom-dimension furniture, detects overl
   assert.ok(Math.abs(restored[0].position.x - 2.0) < 0.002);
 });
 
-test('all 17 bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
+test('all 10 bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
@@ -317,9 +318,10 @@ test('all 17 bedroom layouts pass functional orientation audit (TV sightline, de
     const useOriginalTv = p.tvType === 'existing';
     const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
     const omitOak = p.key === 'remove-oak' || p.replacesOak;
+    const omitFabric = Boolean(p.replacesFabric);
     const useCompactDesk = p.key === 'desk-in-back';
     const parts = model.parts.filter(
-      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser')
+      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower')
     );
     parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
     const root = makeModelGroup(parts);
@@ -390,7 +392,8 @@ test('all 17 bedroom layouts pass functional orientation audit (TV sightline, de
         return (p.key === 'swap-walls' || p.key === 'desk-in-back') ? new Vector3(0, 0, -1) : new Vector3(-1, 0, 0);
       }
       if (name === 'Existing 8-cube shelf') return new Vector3(-1, 0, 0);
-      if (/^(IKEA STORKLINTA|Costway|Sauder River Ranch|AMERLIFE|IKEA TONSTAD|Wade Logan Darin|Astrid Slim)/.test(name)) {
+      if (name === 'IKEA TONSTAD Nightstand') return new Vector3(-1, 0, 0);
+      if (/^(IKEA STORKLINTA|AMERLIFE|IKEA TONSTAD|Astrid Slim)/.test(name)) {
         return new Vector3(0, 0, 1);
       }
       return null;

@@ -846,9 +846,38 @@ html[data-polarity="dark"] .product-popover {
 }
 
 .scenarios-title-row {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.layout-cycle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.layout-cycle-btn {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font: 700 17px/1 var(--font-sans);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.layout-cycle-btn:hover {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .scenarios-title-row h2 {
@@ -1342,16 +1371,27 @@ md-outlined-card.panel,
     padding-top: env(safe-area-inset-top);
   }
   md-outlined-card.panel {
-    scroll-margin-top: 106px;
+    scroll-margin-top: 84px;
   }
   .header-inner {
     flex-wrap: wrap;
-    padding: 6px 12px 0;
-    gap: 4px;
+    padding: 4px 10px 0;
+    gap: 2px;
+  }
+  .brand {
+    gap: 7px;
   }
   .brand-mark {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .brand-copy strong {
+    font-size: 13px;
+  }
+  #theme-toggle {
+    --md-outlined-icon-button-container-width: 34px;
+    --md-outlined-icon-button-container-height: 34px;
   }
   .room-switch {
     order: 3;
@@ -1359,7 +1399,7 @@ md-outlined-card.panel,
     max-width: none;
   }
   #room-tabs {
-    --md-primary-tab-container-height: 40px;
+    --md-primary-tab-container-height: 34px;
     --md-primary-tab-label-text-size: 11.5px;
   }
   #room-tabs md-primary-tab {
@@ -1371,22 +1411,40 @@ md-outlined-card.panel,
     display: none;
   }
   .workspace {
-    padding: 10px 12px 28px;
-    gap: 12px;
+    padding: 6px 8px 24px;
+    gap: 6px;
   }
   .popover-grip {
     display: none;
   }
   .stage-headline {
-    gap: 8px;
+    gap: 6px;
+  }
+  .eyebrow-row,
+  .viewer-title-wrap {
+    display: none;
+  }
+  .stage-headline-copy {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .stage-headline-actions {
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  #turn-shortcut {
+    --md-filled-button-container-height: 30px;
+    --md-filled-button-leading-space: 10px;
+    --md-filled-button-trailing-space: 11px;
+    font-size: 11px;
   }
   #layout-title {
-    font-size: clamp(28px, 7.8vw, 36px);
-    line-height: 1.02;
+    font-size: clamp(18px, 4.8vw, 22px);
+    line-height: 1.08;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   #description {
     font-size: 13px;
@@ -1397,8 +1455,8 @@ md-outlined-card.panel,
     overflow: hidden;
   }
   .viewer-inner {
-    padding: 12px;
-    gap: 10px;
+    padding: 8px 10px;
+    gap: 6px;
   }
   .viewer-heading {
     gap: 8px;
@@ -1409,18 +1467,18 @@ md-outlined-card.panel,
     white-space: nowrap;
   }
   .seg.main-tabs button {
-    padding: 8px 10px;
-    min-height: 36px;
-    font-size: 11.5px;
+    padding: 5px 8px;
+    min-height: 28px;
+    font-size: 11px;
   }
   .stage {
-    height: clamp(295px, 41dvh, 365px);
-    border-radius: 20px;
+    height: clamp(248px, 41dvh, 336px);
+    border-radius: 16px;
   }
   .scene-tools {
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: 8px;
+    left: 8px;
+    right: 8px;
     gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
@@ -1436,8 +1494,8 @@ md-outlined-card.panel,
   }
   button.glass {
     position: relative;
-    padding: 7px 11px;
-    min-height: 34px;
+    padding: 6px 10px;
+    min-height: 30px;
     font-size: 11px;
     white-space: nowrap;
     flex-shrink: 0;
@@ -1448,11 +1506,11 @@ md-outlined-card.panel,
     inset: -7px -4px;
   }
   .orbit-tip {
-    bottom: 10px;
-    left: 10px;
-    right: 10px;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
     gap: 8px;
-    padding: 4px 4px 4px 12px;
+    padding: 3px 3px 3px 10px;
     flex-wrap: nowrap;
   }
   #source-label {
@@ -1461,14 +1519,14 @@ md-outlined-card.panel,
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11.5px;
+    font-size: 11px;
   }
   .tip-hint {
     display: none;
   }
   .viewer-footer {
     flex-wrap: nowrap;
-    gap: 8px;
+    gap: 6px;
   }
   .step-readout {
     min-width: 0;
@@ -1477,44 +1535,52 @@ md-outlined-card.panel,
   }
   .step-count {
     flex-shrink: 0;
-    font-size: 11px;
-    padding: 4px 8px;
+    font-size: 10.5px;
+    padding: 3px 7px;
   }
   #step-title {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .step-buttons {
     flex-shrink: 0;
-    gap: 6px;
+    gap: 5px;
   }
   #previous,
   #next {
-    --md-outlined-button-container-height: 44px;
-    --md-filled-tonal-button-container-height: 44px;
-    --md-outlined-button-leading-space: 11px;
-    --md-outlined-button-trailing-space: 11px;
-    --md-filled-tonal-button-leading-space: 11px;
-    --md-filled-tonal-button-trailing-space: 11px;
+    --md-outlined-button-container-height: 34px;
+    --md-filled-tonal-button-container-height: 34px;
+    --md-outlined-button-leading-space: 10px;
+    --md-outlined-button-trailing-space: 10px;
+    --md-filled-tonal-button-leading-space: 10px;
+    --md-filled-tonal-button-trailing-space: 10px;
   }
 
-  /* Horizontal snap-scroll layout filmstrip carousel */
+  /* Zero-scroll horizontal snap-scroll option switcher bar below 3D stage */
   .scenarios-inner {
-    padding: 14px 0;
-    gap: 10px;
+    padding: 7px 0;
+    gap: 5px;
   }
   .scenarios-head {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    padding-inline: 14px;
-    gap: 8px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .scenarios-title-row {
+    gap: 6px;
   }
   .scenarios-title-row h2 {
-    font-size: 22px;
+    font-size: 16px;
+    line-height: 1.1;
+  }
+  .layout-cycle-btn {
+    width: 32px;
+    height: 32px;
   }
   #filters {
     display: flex;
@@ -1525,25 +1591,27 @@ md-outlined-card.panel,
     overflow-x: auto;
     scrollbar-width: none;
     max-width: 100%;
-    padding-bottom: 4px;
+    padding-bottom: 0;
   }
   #filters::-webkit-scrollbar {
     display: none;
   }
   #filters md-filter-chip {
     flex-shrink: 0;
+    --md-filter-chip-container-height: 28px;
+    --md-filter-chip-label-text-size: 11px;
   }
   .layout-list {
     display: grid;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: clamp(148px, 43vw, 176px);
-    gap: 10px;
+    grid-auto-columns: clamp(166px, 47vw, 198px);
+    gap: 8px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 14px;
-    padding: 2px 14px 6px;
+    scroll-padding-inline: 10px;
+    padding: 2px 10px 4px;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -1552,25 +1620,34 @@ md-outlined-card.panel,
     display: none;
   }
   .layout-button {
-    grid-template-columns: 1fr;
-    align-content: start;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
     gap: 8px;
-    padding: 9px;
-    min-height: 132px;
+    padding: 6px 8px;
+    min-height: 54px;
+    border-radius: 14px;
     scroll-snap-align: start;
   }
   .layout-button img,
   .layout-glyph {
-    width: 100%;
-    height: 68px;
-    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
   }
   .layout-button strong {
-    font-size: 12.5px;
+    font-size: 11.5px;
+    line-height: 1.16;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .layout-button small {
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .side {
@@ -1687,10 +1764,6 @@ md-outlined-card.panel,
 }
 
 @media (max-width: 400px) {
-  #turn-shortcut {
-    width: 100%;
-    --md-filled-button-container-height: 46px;
-  }
   #step-title {
     max-width: 78px;
   }
