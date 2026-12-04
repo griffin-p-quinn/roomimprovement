@@ -11,8 +11,8 @@ import '@material/web/switch/switch.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
-import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeBedroomFengShuiDrapes, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, roundTableSeating, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, RIGHT_WALL_BED, scanPlace } from './apartment.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeBedroomFengShuiDrapes, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
@@ -138,6 +138,7 @@ function makeModel(parts, isShell = false) {
     const mesh = new THREE.Mesh(geometry(pos, indices, normal), materials.get(material));
     mesh.name = name;
     mesh.userData.item = name;
+    mesh.userData.finish = material;
     mesh.castShadow = !isShell;
     mesh.receiveShadow = true;
     groups.get(groupKey).add(mesh);
@@ -169,11 +170,10 @@ async function layoutModel(key) {
       if (option.tvType === 'floor') root.add(tvPedestal(option.tv));
     } else {
       root = new THREE.Group();
-      if (key.startsWith('living-') && key !== 'living-current' && key !== 'living-seating') {
+      if (option.room === 'living') {
         const items = livingObjects(key);
         if (items.length) root.add(...items);
       }
-      if (key === 'living-seating') root.add(roundTableSeating());
       if (option.room === 'bath') {
         const bathItems = bathProducts(key);
         if (bathItems.length) root.add(...bathItems);
@@ -185,6 +185,10 @@ async function layoutModel(key) {
       bed = [world(64.75,15,42),world(66,104,46)];
     } else if (bedroom) {
       applyBedroomLayout(root, option);
+      if (key === 'bedroom-right-wall') {
+        const [u, v, w, d] = RIGHT_WALL_BED;
+        bed = [world(u + w / 2, v + d - 12, 43), world(option.tv[0], option.tv[1], 46)];
+      }
     }
     root.visible = false;
     scene.add(root);
@@ -1202,6 +1206,10 @@ function drawPlan() {
     };
     fillRect(p.bounds, colors[p.type] || pal.storageFill, borders[p.type] || pal.wall);
     const [u, v, w, h] = p.bounds;
+    if (l.key === 'bedroom-right-wall' && p.type === 'bed') {
+      ctx.fillStyle = pal.bronze;
+      ctx.fillRect(x(u + 1), y(v + h - 2.5), (w - 2) * s, 1.5 * s);
+    }
     ctx.font = `600 ${Math.max(9, Math.min(12.5, s * 3.2))}px Manrope, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

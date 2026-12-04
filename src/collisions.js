@@ -162,11 +162,13 @@ const LIVING_ALLOWED_PAIRS = new Set([
   'Lift-top coffee table|Wood tray',
   'Storage ottoman|Wood tray',
   'Knit throw|Sofa chaise',
+  `${LIVING_TV_SHELF_NAME}|TV cubby boxes`,
 ]);
 
 const BATH_ALLOWED_PAIRS = new Set([
   'Shower basket|Shower enclosure',
   'Back wall|Suction hooks',
+  'Bathroom door swing|Over-door towel rack',
 ]);
 
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);

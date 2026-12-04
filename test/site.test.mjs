@@ -24,7 +24,7 @@ function makeModelGroup(parts) {
   const root = new Group();
   const groups = new Map();
   const mat = new MeshBasicMaterial();
-  for (const [, name, , , , pos, , indices] of parts) {
+  for (const [, name, finish, , , pos, , indices] of parts) {
     if (!groups.has(name)) {
       const g = new Group();
       g.name = name;
@@ -34,7 +34,9 @@ function makeModelGroup(parts) {
     const geom = new BufferGeometry();
     geom.setAttribute('position', new BufferAttribute(meters(pos), 3));
     if (indices) geom.setIndex(new BufferAttribute(array(indices, Uint32Array), 1));
-    groups.get(name).add(new Mesh(geom, mat));
+    const mesh = new Mesh(geom, mat);
+    mesh.userData.finish = finish;
+    groups.get(name).add(mesh);
   }
   return root;
 }
@@ -80,7 +82,7 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   const defaultBedroom = layouts.find(({ key }) => key === regions.bedroom.initial);
   assert.equal(defaultBedroom.tvType, 'existing');
   assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['nysjoen']);
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 8);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 11);
   for (const p of layouts) {
     assert.ok(p.fengShui?.verdict, `Missing Feng Shui notes on ${p.key}`);
     assert.equal(p.fengShui.elements.length, 5, `Expected 5 Wu Xing elements on ${p.key}`);
@@ -105,11 +107,11 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 18 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 18);
+  assert.equal(layouts.length, 29);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
@@ -118,11 +120,10 @@ test('all 18 room scenes have zero 3D bounding-box collisions with furniture, ha
       root = await testBedroomModel(p, baseline);
     } else {
       root = new Group();
-      if (p.key.startsWith('living-') && p.key !== 'living-current' && p.key !== 'living-seating') {
+      if (p.room === 'living') {
         const items = livingObjects(p.key);
         if (items.length) root.add(...items);
       }
-      if (p.key === 'living-seating') root.add(roundTableSeating());
       if (p.room === 'bath') {
         const bathItems = bathProducts(p.key);
         if (bathItems.length) root.add(...bathItems);
@@ -156,7 +157,7 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
     for (const sc of getHumanScenarios('bedroom')) {
       const sim = planHumanSimulation('bedroom', p, sc.id, root, true);
       assert.ok(sim.samples.length >= 2, `${key}/${sc.id} missing path samples`);
-      if (key === 'bedroom-add-cabinet' || key === 'bedroom-cube-media') {
+      if (['bedroom-add-cabinet', 'bedroom-cube-media', 'bedroom-right-wall', 'bedroom-cart'].includes(key)) {
         assert.ok(!sim.blocked, `${key}/${sc.id} should remain usable with the added storage`);
       }
       const t0 = performance.now();

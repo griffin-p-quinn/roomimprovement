@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
+import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
 import { bath, CUBE_SHELF, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -145,6 +145,24 @@ export function applyBedroomLayout(root, option) {
   for (const [name, bounds] of Object.entries(overrides || {})) {
     const item = root.getObjectByName(name);
     if (!item) continue;
+    if (name === 'Bed' && option.key === 'bedroom-right-wall') {
+      const frame = item.children.find((mesh) => mesh.userData.finish === 'Black powdercoat');
+      const duvet = item.children.find((mesh) => mesh.userData.finish === 'Charcoal sage duvet');
+      if (frame && duvet) {
+        // Model the blanket tucked inside the rails so it clears the desk and cube shelf.
+        item.updateMatrixWorld(true);
+        const frameBox = new THREE.Box3().setFromObject(frame);
+        const duvetBox = new THREE.Box3().setFromObject(duvet);
+        for (const axis of ['x', 'z']) {
+          const low = Math.max(frameBox.min[axis], duvetBox.min[axis]);
+          const high = Math.min(frameBox.max[axis], duvetBox.max[axis]);
+          const scale = (high - low) / (duvetBox.max[axis] - duvetBox.min[axis]);
+          const origin = item.position[axis] + duvet.position[axis];
+          duvet.position[axis] += low - origin - (duvetBox.min[axis] - origin) * scale;
+          duvet.scale[axis] *= scale;
+        }
+      }
+    }
     const fixedYaw = yaws && Object.hasOwn(yaws, name) ? THREE.MathUtils.degToRad(yaws[name]) : null;
     fitGroupToBounds(item, bounds, fixedYaw);
   }
@@ -269,6 +287,15 @@ function addCubeShelfFrame(addBoard, width, height, columns, rows) {
 
 const cubeShelfFinish = () => material('#dad5cc', .64);
 
+function liddedCubeBox() {
+  const item = new THREE.Group();
+  const white = material('#ece9df', .66);
+  const bamboo = material('#bc935b', .58);
+  rounded(item, unit(10.25), unit(5.75), unit(13.75), 0, unit(2.875), 0, white, .005);
+  rounded(item, unit(10.25), unit(.25), unit(13.75), 0, unit(5.875), 0, bamboo, .002);
+  return item;
+}
+
 export function makeCubeShelf(option = null) {
   const shelf = interactiveGroup('Existing 8-cube shelf');
   const frameMat = cubeShelfFinish();
@@ -347,6 +374,14 @@ export function makeCubeShelf(option = null) {
       ring.rotation.y = Math.PI / 2;
       ring.position.set(uMid - binD / 2 - 0.001, by + 0.01, bv);
       shelf.add(ring);
+    }
+  }
+  if (option?.key === 'bedroom-cube-lids') {
+    for (const [row, col] of [[1, 1], [3, 0]]) {
+      const bin = liddedCubeBox();
+      bin.rotation.y = Math.PI / 2;
+      bin.position.set(uMid, unit(outerT + row * (cellH + innerT)), unit(vMin + outerT + col * (cellW + innerT) + cellW / 2));
+      shelf.add(bin);
     }
   }
   // Trailing terracotta-potted pothos plant on SW top corner to soften 58 in vertical Sha Qi angle
@@ -671,6 +706,31 @@ export function makeLaundryHamper() {
 export function makeBedroomDresser(option) {
   const items = [];
 
+  if (option.key === 'bedroom-cart') {
+    const cart = interactiveGroup(DESK_CART.name);
+    const [,, w, d] = DESK_CART.bounds;
+    const width = unit(w), depth = unit(d), height = unit(DESK_CART.height);
+    const steel = material('#ede9e0', .5, .18);
+    const rubber = material('#383539', .9);
+    for (const row of [.23, .56, .92]) {
+      const y = height * row;
+      box(cart, width, .009, depth, 0, y, 0, steel);
+      for (const side of [-1, 1]) {
+        box(cart, width, .05, .008, 0, y + .024, side * (depth / 2 - .004), steel);
+        box(cart, .008, .05, depth - .016, side * (width / 2 - .004), y + .024, 0, steel);
+      }
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * (width / 2 - .015), z = sz * (depth / 2 - .016);
+      box(cart, .018, height - .04, .018, x, (height + .04) / 2, z, steel);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .018, 16), rubber);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(x, .02, z);
+      cart.add(wheel);
+    }
+    items.push(enableShadows(cart));
+  }
+
   if (option.key === 'bedroom-cube-media') {
     const unitModel = interactiveGroup(TV_STORAGE.name);
     const [,, w, d] = TV_STORAGE.bounds;
@@ -768,6 +828,47 @@ export function windowBedroom(root, option) {
 }
 
 export function livingObjects(key) {
+  if (DINING_CHAIRS[key]) return [roundTableSeating(key)];
+
+  if (key === 'living-storage-pouf') {
+    const pouf = interactiveGroup('Storage pouf');
+    pouf.position.set(...scanPlace(-.82, -2.42, living.floorZ));
+    const radius = unit(19.625 / 2) * .98, height = unit(16.125) * .98;
+    const wicker = material('#aa8051', .93);
+    const darkWicker = material('#785636', .96);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(radius - .014, radius - .035, height - .034, 48), wicker);
+    body.position.y = (height - .034) / 2;
+    pouf.add(body);
+    for (let i = 0; i < 17; i++) {
+      const y = (i + 1) * (height - .036) / 19;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius - .035 + .021 * y / height, .006, 8, 48), i % 2 ? wicker : darkWicker);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y;
+      pouf.add(ring);
+    }
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(radius - .004, radius, .036, 48), wicker);
+    lid.position.y = height - .018;
+    pouf.add(lid);
+    return [enableShadows(pouf)];
+  }
+
+  if (key === 'living-media-boxes') {
+    const boxes = interactiveGroup('TV cubby boxes');
+    const tx = living.tv.x, ty = living.tvShelf.y;
+    const { floorZ } = living;
+    const { longIn, outerIn, dividerIn } = CUBE_SHELF;
+    const cell = (longIn - 2 * outerIn - 3 * dividerIn) / 4;
+    for (const col of [0, 1]) {
+      const x = tx + unit(-longIn / 2 + outerIn + (col + .5) * cell + col * dividerIn);
+      const bin = liddedCubeBox();
+      bin.scale.setScalar(.98);
+      bin.rotation.y = Math.PI / 2;
+      bin.position.set(...scanPlace(x, ty + unit(.4), floorZ + unit(outerIn)));
+      boxes.add(bin);
+    }
+    return [enableShadows(boxes)];
+  }
+
   const buildArcLamp = () => {
     const lampGrp = interactiveGroup('Brass arc floor lamp');
     const marble = material('#1f2124', .32, .12);
@@ -1195,25 +1296,30 @@ export function modeledLiving() {
   return { root, westWall, eastWall, tvWall, northWall, table, tvStand };
 }
 
-export function roundTableSeating() {
+export function roundTableSeating(key = 'living-seating') {
   const pair = interactiveGroup('Round-table chairs');
-  const frame = material('#292c25', .68);
-  const slats = material('#424238', .74);
+  const spec = DINING_CHAIRS[key];
+  const frame = material(spec.finish, .68);
+  const finish = material(spec.cushion || (spec.slats ? '#424238' : spec.padded ? '#5a5553' : spec.finish), spec.padded ? .92 : .67);
   const { x, y } = living.round;
+  const w = unit(spec.width), d = unit(spec.depth), h = unit(spec.height);
+  const seat = unit(spec.seat);
   for (const direction of [-1, 1]) {
     const chair = new THREE.Group();
     chair.position.set(...scanPlace(x, y + direction * .685, living.floorZ));
     chair.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
-    const w = unit(17.375), d = unit(20.125), h = unit(30.375);
-    const seat = unit(18.125);
     for (const side of [-1, 1]) {
       const a = side * (w - .055) / 2;
       between(chair, [a, .023, -d * .48], [a, h - .042, d * .307], .015, frame);
       between(chair, [a, .023, d * .49], [a, seat + .032, -d * .285], .017, frame);
     }
-    box(chair, w - .027, .029, .337, 0, seat, -.037, frame);
-    for (let i = 0; i < 6; i++) box(chair, w - .045, .018, .044, 0, seat + .016, -.165 + i * .051, slats);
-    rounded(chair, w, .104, .027, 0, h - .062, d * .271, slats, .01);
+    if (spec.slats) {
+      box(chair, w - .027, .029, .337, 0, seat, -.037, frame);
+      for (let i = 0; i < 6; i++) box(chair, w - .045, .018, .044, 0, seat + .016, -.165 + i * .051, finish);
+    } else {
+      rounded(chair, w - .037, spec.padded ? .055 : .023, d * .7, 0, seat - .012, -d * .05, finish, .01);
+    }
+    rounded(chair, w, spec.slats ? .104 : .148, spec.padded ? .052 : .027, 0, h - .062, d * .271, finish, .01);
     box(chair, w - .018, .029, .030, 0, h - .143, d * .29, frame);
     pair.add(chair);
   }
@@ -1451,7 +1557,26 @@ export function modeledBathroom() {
 }
 
 export function bathProducts(key) {
-  const { floorZ, toilet, envelope, shower } = bath;
+  const { floorZ, toilet, envelope, shower, door } = bath;
+  if (key === 'bath-door-hooks') {
+    const rack = interactiveGroup('Over-door towel rack');
+    rack.position.set(...scanPlace(door.x, door.y, floorZ));
+    rack.rotation.y = door.inwardYaw;
+    const white = material('#f1ede4', .5);
+    const width = unit(13.75), x = -door.width * .49, top = door.height * .98;
+    box(rack, width, .029, .015, x, top - .102, -.03, white);
+    for (const side of [-1, 1]) {
+      const hookX = x + side * (width / 2 - .032);
+      box(rack, .015, .108, .012, hookX, top - .054, -.022, white);
+      box(rack, .015, .009, .048, hookX, top + .003, -.006, white);
+    }
+    for (let n = 0; n < 6; n++) {
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(.01, 12, 8), white);
+      knob.position.set(x + (n - 2.5) * width / 6, top - .102, -.05);
+      rack.add(knob);
+    }
+    return [enableShadows(rack)];
+  }
   if (key === 'bath-shelves' || key === 'bath-cabinet') {
     const closed = key === 'bath-cabinet';
     const item = interactiveGroup(closed ? 'Floor-standing cabinet' : 'Over-toilet shelves');
@@ -1581,11 +1706,16 @@ export function bathProducts(key) {
     const caddy = interactiveGroup('Shower basket');
     const hooks = interactiveGroup('Suction hooks');
     const polymer = material('#eae9e1', .42);
-    const inside = shower.xStart + .09;
+    const halfDepth = unit(6.75) / 2;
+    const inside = shower.xEnd - .04 - halfDepth;
     const showerY = (shower.yStart + shower.yEnd) / 2;
-    commonPart(caddy, .286, .018, .124, [inside, showerY, floorZ + 1.09], polymer);
-    for (const x of [inside - .055, inside + .057]) commonPart(caddy, .286, .058, .012, [x, showerY, floorZ + 1.12], polymer);
-    for (const y of [showerY - .137, showerY + .137]) commonPart(caddy, .012, .058, .115, [inside, y, floorZ + 1.12], polymer);
+    const basketWidth = unit(11);
+    commonPart(caddy, basketWidth, .015, halfDepth * 2, [inside, showerY, floorZ + 1.49], polymer);
+    for (const side of [-1, 1]) {
+      commonPart(caddy, basketWidth, .105, .01, [inside + side * (halfDepth - .005), showerY, floorZ + 1.55], polymer);
+      commonPart(caddy, .01, .105, halfDepth * 2, [inside, showerY + side * (basketWidth / 2 - .005), floorZ + 1.55], polymer);
+      commonPart(caddy, .04, .053, .008, [inside + halfDepth, showerY + side * .08, floorZ + 1.63], polymer);
+    }
     for (const y of [.44, .56]) {
       const disk = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .014, 18), polymer);
       disk.rotation.x = Math.PI / 2;

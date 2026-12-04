@@ -16,6 +16,16 @@ export const products = {
   bestaShelves: product('IKEA BESTÅ shelf, black-brown', 'IKEA', '$15.00 each', '22 × 14⅛ in', 'Use one shelf per side to make four compartments for folded clothes.', ikea('besta-shelf-black-brown-40295528')),
   nysjoen: product('IKEA NYSJÖN high cabinet', 'IKEA', '$119.99', '11¾ × 10⅝ × 74¾ in', 'Shallow closed shelving for folded clothes, linens and small baskets. Confirm the entry door swing and an anchoring point on the short wall beyond the desk.', ikea('nysjoen-high-cabinet-white-20470815')),
   chairs: product('FRÖSVI folding chair, black', 'IKEA', '$35 each', '17⅜ × 20⅛ × 30⅜ in', 'Preassembled solid beech. IKEA lists $28 each for Family members through Dec 21, 2026, while supply lasts. Try one at each end of the round table so the side routes stay clear. Fold the doorway-side chair between uses.', ikea('froesvi-folding-chair-black-10534318')),
+  gunde: product('GUNDE folding chair, black', 'IKEA', '$14.99 each', '16⅛ × 17¾ × 30¾ in', 'The smallest footprint in the comparison. The seat is 14⅝ in wide. IKEA Family price is $11.99 each Dec 1–21, 2026, while supplies last.', ikea('gunde-folding-chair-black-00217797')),
+  vihals: product('VIHALS folding chair, green', 'IKEA', '$25 each', '16⅞ × 18½ × 31½ in', 'Shaped, wipe-clean seat. Its 17¾-in seat height is about 12 in below your tabletop. IKEA Family price is $20 each Dec 1–21, 2026, while supplies last.', ikea('vihals-folding-chair-green-00592752')),
+  upholsteredFrosvi: product('FRÖSVI upholstered folding chair, white/light gray', 'IKEA', '$50 each', '16⅞ × 19¼ × 30¾ in', 'Padded seat and back with a solid beech frame and an 18⅞-in seat height. IKEA Family price is $40 each Dec 1–21, 2026, while supplies last.', ikea('froesvi-folding-chair-white-knisa-light-gray-50534335')),
+  paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$54.96 per pair', '18½ × 18½ × 30.1 in each', 'Fabric-padded seats and backs with black steel frames. Walmart lists a 16-in seat height, about 13½ in below the modeled tabletop. Check that seat height in person if you prefer to sit higher.', walmart(14184670404)),
+  raskog: product('RÅSKOG small utility cart, white', 'IKEA', '$29.99', '15 × 11 × 24 in', 'Use the small size. Three steel trays for cables, headphones and desk supplies. Lock the casters when it is parked.', ikea('raskog-utility-cart-white-00586789')),
+  tolkning: product('TOLKNING rattan storage pouf', 'IKEA', '$99.99', '19⅝ in diameter × 16⅛ in high', 'Lift the lid for blankets, a spare cushion or board games. Set it at the window end of the coffee table.', ikea('tolkning-pouf-with-storage-handmade-rattan-90512666')),
+  kuggis: product('KUGGIS box with bamboo lid', 'IKEA', '$19.99 each', '10¼ × 13¾ × 6 in', 'Measure one cubby’s clear opening and depth. Use the boxes for cables, controllers and remotes, and leave ventilated space for powered electronics.', ikea('kuggis-box-with-lid-white-bamboo-s39561288')),
+  tiskenBasket: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11 × 6¾ × 6¾ in', 'Mount inside the shower on flat, smooth tile. Keep suction cups off grout lines and follow IKEA’s load limit.', ikea('tisken-basket-with-suction-cup-white-40381253')),
+  tiskenHooks: product('TISKEN suction hooks', 'IKEA', '$4.99 per pair', '2 hooks', 'For a light washcloth or hand towel on smooth wall tile near the vanity.', ikea('tisken-hook-with-suction-cup-white-70381275')),
+  enudden: product('ENUDDEN over-door towel hooks', 'IKEA', '$9.99', '13¾ × 5⅛ in · 1½-in door thickness', 'Slip the rack over the bathroom door for hand towels and a robe. Confirm the thickness and top gap, then check the door fully closes and opens with towels on the hooks.', ikea('enudden-hanger-for-door-white-60251665')),
   bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$79.99', '24½ × 9 × 67 in', 'Bamboo cabinet with louvered doors and an open shelf. Check the tank lid, shutoff and anchor location against the assembly instructions.', target(87512284)),
   slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$72.99', '22.4 × 7.4 × 66.9 in', 'A shallow freestanding cabinet with slatted doors and a tip-over restraint. Measure tank height and check access to the water shutoff.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139'),
   froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
@@ -53,6 +63,9 @@ const BASE_BEDROOM_OVERRIDE = {
 export const FLOOR_STAND_SIZE = [21.7, 15];
 export const TV_STORAGE = { name: 'BESTÅ TV storage', bounds: [51.3, 1.3, 47.25, 16.5], height: 25.25 };
 export const NARROW_STORAGE = { name: 'NYSJÖN tall cabinet', bounds: [0.7, 27.65, 10.625, 11.75], height: 74.75 };
+export const DESK_CART = { name: 'RÅSKOG small cart', bounds: [.7, 26.2, 11, 15], height: 24 };
+export const RIGHT_WALL_BED = [68.5, 27, 59, 82.4];
+const RIGHT_WALL_TV = [1.7, 6.8, 34.2, 11];
 const BEDROOM_FLOOR_TV = [72.3, 8, 47, 33];
 const existingTvBounds = {
   ...BASE_BEDROOM_OVERRIDE,
@@ -75,6 +88,20 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
   current: existingTvBounds,
   underbed: { ...existingTvBounds, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
   'bedroom-add-cabinet': { ...existingTvBounds, [NARROW_STORAGE.name]: NARROW_STORAGE.bounds },
+  'bedroom-cart': { ...existingTvBounds, [DESK_CART.name]: DESK_CART.bounds },
+  'bedroom-cube-lids': existingTvBounds,
+  'bedroom-right-wall': {
+    ...existingTvBounds,
+    Bed: RIGHT_WALL_BED,
+    'Desk & monitors': [39, 1, 49.5, 24],
+    'Desk chair': [38.2, 17.6, 26, 24.4],
+    'Gaming PC tower': [90, 2.9, 9.34, 19.38],
+    'Existing oak dresser': [1.4, 1.3, 36, 16.5],
+    'TV & support': RIGHT_WALL_TV,
+    'Existing 8-cube shelf': [37.6, 93.2, 30.4, 15.4],
+    'Existing fabric drawer tower': [113.5, 1, 13.2, 13.5],
+    'Laundry hamper': [32, 46, 11.7, 17],
+  },
   'bedroom-cube-media': {
     ...BASE_BEDROOM_OVERRIDE,
     'Desk & monitors': [0.5, 1, 49.5, 24],
@@ -96,6 +123,7 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
 
 export const BEDROOM_LAYOUT_YAWS = {
   'dresser-storklinta': { 'IKEA STORKLINTA 6-Drawer Dark': -90 },
+  'bedroom-right-wall': { Bed: -90, 'Existing 8-cube shelf': -90 },
 };
 
 const link = (mesh, id, label) => ({ mesh, id, label });
@@ -156,6 +184,21 @@ const existingStorageSweeps = [[63.1, 17.8, 36, 12], [99.8, .5, 12.5, 30.4], foo
 
 const bedroomProposals = [
   {
+    key: 'bedroom-right-wall', base: 'current', name: 'Headboard on the right wall', group: 'Rearrangements', badge: 'Keeps all existing storage',
+    description: 'Turn the bed 90° so the headboard meets the long wall on your right as you enter. Move the oak dresser and TV together to the left end of the window wall. Slide the desk along that wall and move the cube shelf, fabric drawers and hamper.',
+    stats: [['~25 in', 'Left bedside aisle beside the hamper'], ['~2 in', 'Foot of the bed to the desk where they overlap'], ['$0', 'Reuses the existing bed, storage and TV feet']],
+    sweeps: [[1.4, 17.8, 36, 14], [37.6, 80.7, 30.4, 12.5], [99.5, 1, 14, 13.5]],
+    note: 'Use the left side to reach the bed. Tuck the duvet at the foot and by the cube shelf. The 2-in gap to the desk is too small to pass through, and the TV sits off-center from the pillows.',
+    tvType: 'existing', customTv: [18.8, 11, 49, 0], shopping: [],
+    fengShui: fs(
+      'The headboard rests against the solid wall, roughly south. The entry stays visible from the open side of the bed.',
+      'The left bedside aisle links the door, closet and desk.',
+      [{ name: 'Wood', state: 'Oak storage' }, { name: 'Fire', state: 'South headboard' }, { name: 'Earth', state: 'Solid wall' }, { name: 'Metal', state: 'Desk frame' }, { name: 'Water', state: 'Window side' }],
+      ['Keeps the bed clear of the air conditioner above the windows', 'Keeps the oak dresser, eight cubes and fabric drawers'],
+      ['Keep the closet approach and the left side of the bed clear']
+    ),
+  },
+  {
     key: 'bedroom-add-cabinet', base: 'current', name: 'Keep the TV and add slim closed storage', group: 'Dressers', badge: 'Adds storage without replacing furniture',
     description: 'Keep the oak dresser, TV, cube shelf and fabric drawers. Add a 10⅝-in-deep closed cabinet along the short wall beside the desk.',
     stats: [['+3–3½ ft³', 'Estimated new shelf space'], ['$119.99', 'Tall cabinet'], ['10⅝ in', 'Depth off the wall']],
@@ -170,6 +213,24 @@ const bedroomProposals = [
     stats: [['+2.3–3.7 ft³', 'Estimated gain if there is room for four bins'], ['$23.92', 'Four bins'], ['6⅛ in', 'Suggested rail clearance']],
     note: 'Try one bin first to check the rail, support legs and storage already under the bed. These are easiest to use for seasonal clothes or spare bedding.',
     tvType: 'existing', shopping: [bins],
+    fengShui: bedroomUpdates.current.fengShui,
+  },
+  {
+    key: 'bedroom-cart', base: 'current', name: 'Rolling storage beside the desk', group: 'Creative', badge: 'Three trays in an 11-in depth',
+    description: 'Park the small RÅSKOG against the short wall between the desk and the doorway. Use it for headphones, cables and desk supplies so the dresser stays available for clothes.',
+    stats: [['$29.99', 'Small RÅSKOG'], ['11 × 15 in', 'Parked footprint'], ['3', 'Open trays']],
+    sweeps: existingStorageSweeps,
+    note: 'The cart parks just above the door swing in the plan. Check where your door stop and trim actually land, then roll the cart out to reach the lower trays.',
+    tvType: 'existing', shopping: [link(DESK_CART.name, 'raskog', 'Small RÅSKOG utility cart')],
+    fengShui: bedroomUpdates.current.fengShui,
+  },
+  {
+    key: 'bedroom-cube-lids', base: 'current', name: 'Lidded storage in the bedroom cubes', group: 'Creative', badge: 'Uses two open cubes',
+    description: 'Fill the two open cubbies in your organizer with shallow white boxes and bamboo lids. Use them for belts, small folded items and accessories you want to keep out of sight.',
+    stats: [['$39.98', 'Two KUGGIS boxes with lids'], ['10¼ × 13¾ × 6 in', 'Each box'], ['0 in', 'Added floor depth']],
+    sweeps: existingStorageSweeps,
+    note: 'Measure the inside of one cubby. Pull the box forward to lift the lid. The six existing fabric bins stay in use.',
+    tvType: 'existing', shopping: [link(null, 'kuggis', 'KUGGIS lidded boxes')],
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
@@ -350,8 +411,8 @@ const livingEntryBack = {
 const livingSeating = {
   key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: '$70',
   description: 'Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
-  stats: [['~32 in','Existing round table diameter'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']],
-  note: 'Start with one chair. Keep the doorway-side chair folded in the coat closet when not dining so the north wall route stays wide open.',
+  stats: [['$56','IKEA Family pair, Dec 1–21, 2026'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']],
+  note: 'Use the sofa-side chair for everyday seating. Unfold the doorway-side chair for meals, then put it away to free up the hall near the bedrooms.',
   shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')],
   fengShui: fs(
     'Turns an empty surface into a social Wood-element dining nook—just fold the north doorway-side chair between meals to avoid pinching hall flow.',
@@ -366,6 +427,63 @@ const livingSeating = {
     ['Affordable $70 upgrade makes the round table usable for two', 'Solid beech warms white table and hall trim'],
     ['Fold the north chair into the hall closet when not eating (clears 3.1" pinch)', 'Upgrade round table bulb to 2700K warm white']
   ),
+};
+
+export const DINING_CHAIRS = {
+  'living-seating': { width: 17.375, depth: 20.125, height: 30.375, seat: 18.125, finish: '#292c25', slats: true },
+  'living-dining-gunde': { width: 16.125, depth: 17.75, height: 30.75, seat: 17.75, finish: '#252527' },
+  'living-dining-vihals': { width: 16.875, depth: 18.5, height: 31.5, seat: 17.75, finish: '#5c6c4e' },
+  'living-dining-padded': { width: 18.5, depth: 18.5, height: 30.1, seat: 16, finish: '#262728', padded: true },
+  'living-dining-upholstered': { width: 16.875, depth: 19.25, height: 30.75, seat: 18.875, finish: '#ede8df', cushion: '#b7b2a9', padded: true },
+};
+
+const diningAlternatives = [
+  {
+    key: 'living-dining-gunde', name: 'GUNDE folding chairs', badge: 'Smallest and cheapest',
+    description: 'Two compact black folding chairs for the round table. GUNDE is the easiest pair to carry and store, with a 14⅝ in seat.',
+    stats: [['$23.98', 'IKEA Family pair, Dec 1–21, 2026'], ['$29.98', 'Pair at regular price'], ['16⅛ × 17¾ in', 'Open footprint per chair']],
+    shopping: [link('Round-table chairs', 'gunde', 'GUNDE folding chairs')],
+  },
+  {
+    key: 'living-dining-vihals', name: 'VIHALS folding chairs', badge: 'Shaped seat',
+    description: 'Shaped, wipe-clean chairs in muted green to pick up the sectional color. The seats are ¾ in wider and 2¾ in deeper than GUNDE’s.',
+    stats: [['$40', 'IKEA Family pair, Dec 1–21, 2026'], ['$50', 'Pair at regular price'], ['16⅞ × 18½ in', 'Open footprint per chair']],
+    shopping: [link('Round-table chairs', 'vihals', 'VIHALS folding chairs')],
+  },
+  {
+    key: 'living-dining-padded', name: 'Mainstays padded folding chairs', badge: 'Padded seat and back',
+    description: 'Two padded steel folding chairs for longer dinners. The manufacturer’s listed 16 in seat height gives a lower seat at your round table.',
+    stats: [['$54.96', 'Walmart listing for two'], ['18½ × 18½ in', 'Published open footprint per chair'], ['~13½ in', 'Seat to tabletop']],
+    shopping: [link('Round-table chairs', 'paddedChairs', 'Mainstays padded pair')],
+  },
+  {
+    key: 'living-dining-upholstered', name: 'Upholstered FRÖSVI folding chairs', badge: 'Higher padded seat',
+    description: 'Light-gray padded seats and backs on white beech frames. The 18⅞ in seat height gives a more upright dining position at your round table.',
+    stats: [['$80', 'IKEA Family pair, Dec 1–21, 2026'], ['$100', 'Pair at regular price'], ['16⅞ × 19¼ in', 'Open footprint per chair']],
+    shopping: [link('Round-table chairs', 'upholsteredFrosvi', 'FRÖSVI upholstered pair')],
+  },
+].map((option) => ({ ...livingSeating, ...option }));
+
+const livingPouf = {
+  key: 'living-storage-pouf', room: 'living', name: 'Rattan storage pouf', group: 'Creative add-ons', badge: 'Blankets and a footrest',
+  description: 'Place a lidded rattan pouf at the window end of the coffee table for blankets, board games or a spare cushion. Keep the sectional, coffee table and TV organizer.',
+  stats: [['$99.99', 'IKEA TOLKNING'], ['19⅝ in', 'Diameter'], ['16⅛ in', 'Height']],
+  note: 'Lift the lid from above. Move it toward the sofa when you want a footrest.',
+  shopping: [link('Storage pouf', 'tolkning', 'TOLKNING storage pouf')],
+  fengShui: fs('Round woven storage softens the edge of the seating area.', 'Parked beside the coffee table.',
+    [{ name: 'Wood', state: 'Woven rattan' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Woven texture' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
+    ['Blankets stay within reach of the sofa'], ['Keep the path from the entry to the hall open']),
+};
+
+const livingMediaBoxes = {
+  key: 'living-media-boxes', room: 'living', name: 'Lidded storage in the TV cubes', group: 'Creative add-ons', badge: 'Uses the eight cubes',
+  description: 'Use two white KUGGIS boxes with bamboo lids in the bottom row of your existing TV organizer. Store controllers, remotes and cables. Leave other cubes open for electronics or display.',
+  stats: [['$39.98', 'Two boxes with lids'], ['10¼ × 13¾ × 6 in', 'Each box'], ['0 in', 'Added floor depth']],
+  note: 'Measure the clear opening and usable depth in one of your actual cubes before ordering.',
+  shopping: [link('TV cubby boxes', 'kuggis', 'KUGGIS lidded boxes')],
+  fengShui: fs('The bamboo lids pick up the warm tones in the coffee table.', 'Small items live below the TV.',
+    [{ name: 'Wood', state: 'Bamboo lids' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Concealed storage' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
+    ['Keeps small items together in furniture you already own'], ['Keep powered devices in ventilated cubes']),
 };
 
 const livingCurrent = {
@@ -444,6 +562,28 @@ const bathSlatted = {
     ['Slimmest projection off back wall (only 7⅜ in deep)', 'Wide side clearance from both vanity & heater'],
     ['Add a small bamboo tray or woven basket on the open shelf since white leans Metal']
   ),
+};
+
+const bathWall = {
+  key: 'bath-wall', room: 'bath', name: 'Shower basket + towel hooks', group: 'Wall & door', badge: 'No floor furniture',
+  description: 'Put a suction basket inside the shower and two light-duty hooks on the dry wall by the vanity. This uses wall space and keeps the curtain and floor aisle free.',
+  stats: [['$13.98', 'Basket and two hooks'], ['11 × 6¾ in', 'Basket footprint']],
+  note: 'Test suction on a flat section of your actual shower wall and keep the basket and hooks off any grout lines.',
+  shopping: [link('Shower basket', 'tiskenBasket', 'TISKEN shower basket'), link('Suction hooks', 'tiskenHooks', 'TISKEN hooks')],
+  fengShui: fs('Daily products are stored inside the shower.', 'The open aisle leads directly from the door.',
+    [{ name: 'Wood', state: 'Low' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Clear aisle' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Shower storage' }],
+    ['Separates wet shower bottles and dry towels'], ['Use the hooks for light items within their listed load limit']),
+};
+
+const bathDoorHooks = {
+  key: 'bath-door-hooks', room: 'bath', name: 'Towels behind the bathroom door', group: 'Wall & door', badge: 'No floor furniture',
+  description: 'A slim over-door hook rack gives a towel and robe a place away from the shower curtain. The toilet, vanity and shower entry stay clear.',
+  stats: [['$9.99', 'IKEA ENUDDEN'], ['13¾ in', 'Rack width'], ['1½ in', 'Listed door thickness']],
+  note: 'Check the gap above the door when it shuts and how far it opens with a towel hanging.',
+  shopping: [link('Over-door towel rack', 'enudden', 'ENUDDEN towel hooks')],
+  fengShui: fs('The door carries bulky textiles out of the aisle.', 'Towels are within reach on the dry side.',
+    [{ name: 'Wood', state: 'Low' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Clear floor' }, { name: 'Metal', state: 'White steel' }, { name: 'Water', state: 'Balanced' }],
+    ['Leaves the shower threshold open'], ['Hang only what fits comfortably behind the open door']),
 };
 
 const bathCurrent = {
@@ -542,8 +682,9 @@ export function reviseOptions(source) {
       ? p.parts.filter((part) => !['hamper', 'bin'].includes(part.type) && part !== activeHamper && intersects(part.bounds, activeHamper.bounds)).map(({ name }) => name)
       : [];
     return p;
-  }), livingFengShui, livingReadingLounge, livingVinylNook, livingEntryBack, livingSeating, livingCurrent,
-  bathBamboo, bathShelves, bathSlatted, bathCurrent];
+  }), livingFengShui, livingReadingLounge, livingVinylNook, livingEntryBack, livingPouf, livingMediaBoxes,
+  ...diningAlternatives, livingSeating, livingCurrent,
+  bathBamboo, bathShelves, bathSlatted, bathWall, bathDoorHooks, bathCurrent];
 }
 
 export const scanPlace = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
