@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { reviseOptions, products } from '../src/apartment.js';
+import { reviseOptions, products, regions } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
@@ -39,6 +39,21 @@ function makeModelGroup(parts) {
   return root;
 }
 
+async function testBedroomModel(option, baseline) {
+  const model = await loadPayload(option.base || option.key);
+  const replaced = ['Desk chair', 'Laundry hamper', 'Existing 8-cube shelf', 'Desk & monitors', 'TV & support'];
+  const parts = model.parts.filter(([, name]) => !replaced.includes(name) && (!option.replacesOak || name !== 'Existing oak dresser'));
+  if (option.tvType === 'existing') parts.push(...baseline.parts.filter(([, name]) => name === 'TV & support'));
+  const root = makeModelGroup(parts);
+  root.add(makeStandingDesk(), makeGamingPC(), makeCubeShelf(option), makeSecretlabTitanChair(), makeLaundryHamper(), ...makeBedroomDresser(option));
+  if (option.tvType === 'floor') root.add(tvPedestal(option.tv));
+  root.children.forEach(placePivot);
+  if (option.turn) windowBedroom(root, option);
+  else applyBedroomLayout(root, option);
+  root.updateMatrixWorld(true);
+  return root;
+}
+
 test('public site uses a responsive shell and contains no scan exports', async () => {
   const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
   assert.match(html, /name="viewport" content="width=device-width/);
@@ -62,12 +77,10 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
   assert.equal(products.bed, undefined, 'Should never recommend buying a redundant storage bedframe');
-  const creativeBest = layouts.find((l) => l.key === 'bedroom-cube-foot-wide');
-  assert.ok(creativeBest?.horizontalCube === 'foot-bench', 'Default creative layout must flip 8-cube horizontally at foot of bed');
-  assert.ok(creativeBest.shopping.some((s) => s.id === 'bins'), 'Default finalist must include under-bed bins');
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 8);
-  const cubeMedia = layouts.find((l) => l.key === 'bedroom-cube-media');
-  assert.equal(cubeMedia?.closetConflicts?.length, 0, 'Horizontal 8-cube media layout should have 0 closet conflicts');
+  const defaultBedroom = layouts.find(({ key }) => key === regions.bedroom.initial);
+  assert.equal(defaultBedroom.tvType, 'existing');
+  assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['bins']);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 6);
   for (const p of layouts) {
     assert.ok(p.fengShui && typeof p.fengShui.score === 'number' && p.fengShui.score >= 1 && p.fengShui.score <= 10, `Missing Feng Shui score on ${p.key}`);
     assert.equal(p.fengShui.elements.length, 5, `Expected 5 Wu Xing elements on ${p.key}`);
@@ -76,6 +89,9 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
       const payload = await loadPayload(p.base || p.key);
       assert.ok(payload.parts.length > 10);
       assert.ok(payload.parts.every(([category]) => category === 'furniture'));
+      assert.ok(['existing', 'floor'].includes(p.tvType), `Unexpected TV setup in ${p.key}`);
+      assert.equal(p.shopping.some(({ id }) => id === 'stand'), p.tvType === 'floor');
+      assert.equal(p.parts.some(({ type }) => type === 'stand'), p.tvType === 'floor');
     }
     if (p.group === 'Dressers') {
       const dresserPart = p.parts.find((part) => part.mesh === p.shopping[0]?.mesh);
@@ -89,35 +105,17 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   }
 });
 
-test('all 18 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
+test('all 16 room scenes have zero 3D bounding-box collisions with furniture, hampers, or open doors', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 18);
+  assert.equal(layouts.length, 16);
 
   const baseline = await loadPayload('current');
   for (const p of layouts) {
     let root;
     if (p.room === 'bedroom') {
-      const model = await loadPayload(p.base || p.key);
-      const useOriginalTv = p.tvType === 'existing';
-      const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
-      const omitOak = p.key === 'remove-oak' || p.replacesOak;
-      const omitFabric = Boolean(p.replacesFabric);
-      const useCompactDesk = p.key === 'desk-in-back';
-      const parts = model.parts.filter(
-        ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower')
-      );
-      parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
-      root = makeModelGroup(parts);
-      if (!useCompactDesk) root.add(makeStandingDesk());
-      root.add(makeGamingPC(), makeCubeShelf(p), makeSecretlabTitanChair(), makeLaundryHamper());
-      const dressers = makeBedroomDresser(p);
-      if (dressers.length) root.add(...dressers);
-      if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
-      root.children.forEach(placePivot);
-      if (p.turn) windowBedroom(root, p);
-      else applyBedroomLayout(root, p);
+      root = await testBedroomModel(p, baseline);
     } else {
       root = new Group();
       if (p.key.startsWith('living-') && p.key !== 'living-current' && p.key !== 'living-seating') {
@@ -150,19 +148,9 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   const furnitureSrc = await readFile(new URL('../src/furniture.js', import.meta.url), 'utf8');
   assert.match(furnitureSrc, /sink\.name = 'Vanity'/);
 
-  for (const key of ['current', 'window-bed', 'bedroom-cube-foot-wide', 'bedroom-cube-media', 'bedroom-wardrobe']) {
+  for (const key of layouts.filter(({ room }) => room === 'bedroom').map(({ key }) => key)) {
     const p = layouts.find((l) => l.key === key);
-    const omitTv = ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
-    const omitOak = p.key === 'remove-oak' || p.replacesOak;
-    const omitFabric = Boolean(p.replacesFabric);
-    const parts = baseline.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Desk & monitors' && name !== 'Existing 8-cube shelf' && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower'));
-    const root = makeModelGroup(parts);
-    root.add(makeStandingDesk(), makeGamingPC(), makeCubeShelf(p), makeSecretlabTitanChair(), makeLaundryHamper());
-    const dressers = makeBedroomDresser(p);
-    if (dressers.length) root.add(...dressers);
-    root.children.forEach(placePivot);
-    if (p.turn) windowBedroom(root, p);
-    else applyBedroomLayout(root, p);
+    const root = await testBedroomModel(p, baseline);
     const colliders = buildSceneColliders('bedroom', root, { closetOpen: true });
     assert.ok(colliders.some((c) => c.name === 'Gaming PC tower'));
     for (const sc of getHumanScenarios('bedroom')) {
@@ -303,7 +291,7 @@ test('freeform editor creates accurate custom-dimension furniture, detects overl
   assert.ok(Math.abs(restored[0].position.x - 2.0) < 0.002);
 });
 
-test('all 8 bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
+test('all bedroom layouts pass functional orientation audit (TV sightline, desk/chair facing, drawer clearance)', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
@@ -325,26 +313,7 @@ test('all 8 bedroom layouts pass functional orientation audit (TV sightline, des
   };
 
   for (const p of layouts.filter((l) => l.room === 'bedroom')) {
-    const model = await loadPayload(p.base || p.key);
-    const useOriginalTv = p.tvType === 'existing';
-    const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(p.tvType);
-    const omitOak = p.key === 'remove-oak' || p.replacesOak;
-    const omitFabric = Boolean(p.replacesFabric);
-    const useCompactDesk = p.key === 'desk-in-back';
-    const parts = model.parts.filter(
-      ([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower')
-    );
-    parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
-    const root = makeModelGroup(parts);
-    if (!useCompactDesk) root.add(makeStandingDesk());
-    root.add(makeGamingPC(), makeCubeShelf(p), makeSecretlabTitanChair(), makeLaundryHamper());
-    const dressers = makeBedroomDresser(p);
-    if (dressers.length) root.add(...dressers);
-    if (p.tvType === 'floor') root.add(...tvPedestal(p.tv));
-    root.children.forEach(placePivot);
-    if (p.turn) windowBedroom(root, p);
-    else applyBedroomLayout(root, p);
-    root.updateMatrixWorld(true);
+    const root = await testBedroomModel(p, baseline);
 
     if (p.key === 'current') {
       const chairSz = new Box3().setFromObject(root.getObjectByName('Desk chair')).getSize(new Vector3());
@@ -366,10 +335,14 @@ test('all 8 bedroom layouts pass functional orientation audit (TV sightline, des
       const gaze = new Vector3(bCx - hc[0], 0, bCz - hc[1]).normalize();
       const sightDot = new Vector3(tCx - hc[0], 0, tCz - hc[1]).normalize().dot(gaze);
       assert.ok(sightDot >= 0.35, `[${p.key}] TV behind/beside headboard (sightDot=${sightDot.toFixed(2)})`);
-      if (p.tvType === 'wall-window') {
-        const plate = new Box3().setFromObject(tv.getObjectByName('Wall plate'));
-        assert.ok(plate.min.x >= 46 * INCH && plate.max.x <= 79.5 * INCH, `[${p.key}] TV wall plate leaves the solid pier`);
-        assert.ok(tb.max.x < 88.25 * INCH, `[${p.key}] TV crosses the AC face`);
+      if (p.tvType === 'floor') {
+        const stand = root.getObjectByName('Floor TV stand');
+        assert.equal(tv.parent, stand);
+        const foot = new Box3().setFromObject(stand.children[0].children[0]);
+        const [x, z, w, d] = p.parts.find(({ type }) => type === 'stand').bounds;
+        const measured = [foot.min.x / INCH, foot.min.z / INCH, (foot.max.x - foot.min.x) / INCH, (foot.max.z - foot.min.z) / INCH];
+        assert.ok(measured.every((n, i) => Math.abs(n - [x, z, w, d][i]) < .03), `[${p.key}] Floor stand differs from plan`);
+        if (!p.turn) assert.ok(tb.max.x < 88.25 * INCH, `[${p.key}] TV crosses the AC face`);
       }
     }
 
@@ -407,7 +380,7 @@ test('all 8 bedroom layouts pass functional orientation audit (TV sightline, des
       if (name === 'Existing fabric drawer tower') {
         return (p.key === 'swap-walls' || p.key === 'desk-in-back') ? new Vector3(0, 0, -1) : new Vector3(-1, 0, 0);
       }
-      if (name === 'Existing 8-cube shelf') return p.horizontalCube === 'north-wall' ? new Vector3(0, 0, 1) : new Vector3(-1, 0, 0);
+      if (name === 'Existing 8-cube shelf') return new Vector3(-1, 0, 0);
       if (name === 'IKEA BRIMNES 2-Door Wardrobe') return new Vector3(-1, 0, 0);
       if (name === 'IKEA TONSTAD Nightstand') return new Vector3(-1, 0, 0);
       if (/^(IKEA STORKLINTA|AMERLIFE|IKEA TONSTAD|Astrid Slim)/.test(name)) {

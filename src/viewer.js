@@ -155,11 +155,10 @@ async function layoutModel(key) {
     if (bedroom) {
       const [model, baseline] = await Promise.all([payload(option.base || key), payload('current')]);
       const useOriginalTv = option.tvType === 'existing';
-      const omitTv = useOriginalTv || ['floor', 'opposite-wall', 'wall-window'].includes(option.tvType);
       const omitOak = key === 'remove-oak' || option.replacesOak;
       const omitFabric = Boolean(option.replacesFabric);
       const useCompactDesk = key === 'desk-in-back';
-      const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && (useCompactDesk || name !== 'Desk & monitors') && (!omitTv || name !== 'TV & support') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower'));
+      const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && name !== 'TV & support' && (useCompactDesk || name !== 'Desk & monitors') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower'));
       parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
       root = makeModel(parts);
       if (!useCompactDesk) root.add(makeStandingDesk());
@@ -167,7 +166,7 @@ async function layoutModel(key) {
       const dressers = makeBedroomDresser(option);
       if (dressers.length) root.add(...dressers);
       bed = model.bed;
-      if (option.tvType === 'floor') root.add(...tvPedestal(option.tv));
+      if (option.tvType === 'floor') root.add(tvPedestal(option.tv));
     } else {
       root = new THREE.Group();
       if (key.startsWith('living-') && key !== 'living-current' && key !== 'living-seating') {
@@ -1283,10 +1282,10 @@ function roomGlyph(item) {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   const paths = {
-    'bedroom-cube-foot-wide': 'M3 8h11v7H3zM8 8v7M16 11h5v7h-5zM19 4v7',
+    'underbed': 'M3 11v7m18-7v7M3 15h18M5 11V8h5l2 3h9v4M8 19h8v3H8z',
+    'window-bed': 'M4 5h16M7 9v11m10-11v11M7 11h10m-10 7h10M9 13h6',
     'bedroom-cube-media': 'M3 10h14v7H3zM6.5 10v7M10 10v7M13.5 10v7M19 11h3v6h-3z',
     'bedroom-wardrobe': 'M4 3h7v18H4zM7.5 3v18M13 8h7v13h-7zM13 12h7M13 16h7',
-    'bedroom-suite': 'M3 7h11v12H3zM3 11h11M3 15h11M16 11h5v8h-5zM16 14h5',
     'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
     'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
     'living-feng-shui': 'M4 10h16v6H4zM8 10V7h8v3M5 18h14',

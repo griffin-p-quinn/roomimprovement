@@ -35,7 +35,7 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
   if (room === 'bedroom') {
     for (const child of root.children) {
       const box = new THREE.Box3().setFromObject(child);
-      if (child.name === 'Desk chair') {
+      if (child.name === 'Desk chair' || child.name === 'Floor TV stand' || child.name === 'TV & support') {
         const meshBoxes = [];
         child.traverse((o) => { if (o.isMesh) meshBoxes.push(new THREE.Box3().setFromObject(o)); });
         boxes.push({ name: child.name, kind: 'furniture', box, meshBoxes });

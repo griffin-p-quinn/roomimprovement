@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, closet, scanPlace } from './apartment.js';
+import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, FLOOR_STAND_SIZE, closet, scanPlace } from './apartment.js';
 import { bath, living } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -150,13 +150,19 @@ export function applyBedroomLayout(root, option) {
   }
 }
 
-export function tvPedestal([u,v,h,yaw]) {
+export function tvPedestal([u, v, h, yaw, baseYaw = 0]) {
   const stand = interactiveGroup('Floor TV stand');
   const carbon = material('#303332', .38);
   const pole = material('#292c2b', .57);
-  box(stand, unit(21.7), unit(.45), unit(15), unit(u), unit(.24), unit(8.8), carbon);
-  box(stand, unit(3.2), unit(h + 1.6), unit(1.75), unit(u), unit((h+1.6)/2), unit(6.7), pole);
-  box(stand, unit(16), unit(2.2), unit(.7), unit(u), unit(h), unit(v-1.4), pole).rotation.y = THREE.MathUtils.degToRad(yaw);
+  const base = new THREE.Group();
+  base.position.set(unit(u), 0, unit(v));
+  base.rotation.y = THREE.MathUtils.degToRad(baseYaw);
+  stand.add(base);
+  const [width, depth] = FLOOR_STAND_SIZE;
+  box(base, unit(width), unit(.45), unit(depth), 0, unit(.24), unit(2.5), carbon);
+  box(base, unit(3.2), unit(h + 1.6), unit(1.75), 0, unit((h + 1.6) / 2), unit(-1.6), pole);
+  box(base, unit(16), unit(2.2), unit(1.5), 0, unit(h), unit(-.75), pole)
+    .rotation.y = THREE.MathUtils.degToRad(yaw - baseYaw);
   const screen = interactiveGroup('TV & support');
   const cabinet = new THREE.Group();
   cabinet.position.set(unit(u), unit(h), unit(v));
@@ -164,7 +170,8 @@ export function tvPedestal([u,v,h,yaw]) {
   box(cabinet, unit(34.5), unit(20.1), unit(1.45), 0, 0, 0, carbon);
   box(cabinet, unit(33.4), unit(19), unit(.17), 0, 0, unit(.8), material('#202a2a', .23));
   screen.add(cabinet);
-  return [stand, screen];
+  stand.add(screen);
+  return enableShadows(stand, true, true);
 }
 
 function addTerracottaPlant(parent, x, y, z, { scale = 1, trailing = false } = {}) {
@@ -238,14 +245,8 @@ export function makeCubeShelf(option = null) {
   const darkBinMat = material('#222428', .90);
   const taupeBinMat = material('#8f8778', .88);
   const rimMat = material('#16171a', .40, .55);
-  const horiz = option?.horizontalCube;
-
-  if (horiz === 'north-wall' || horiz === 'foot-bench') {
-    const isNorth = horiz === 'north-wall';
-    const uMin = isNorth ? 64.5 : 33.5;
-    const vMin = isNorth ? 1.0 : 51.0;
-    const spanXIn = isNorth ? 58.0 : 15.4;
-    const spanZIn = isNorth ? 15.4 : 58.0;
+  if (option?.horizontalCube) {
+    const [uMin, vMin, spanXIn, spanZIn] = BEDROOM_LAYOUT_OVERRIDES[option.key]['Existing 8-cube shelf'];
     const heightIn = 30.4;
     const outerT = 1.45, innerT = 0.65;
     const longIn = 58.0, depthIn = 15.4;
@@ -256,9 +257,7 @@ export function makeCubeShelf(option = null) {
 
     // Outer perimeter (open pass-through front & back)
     const addBoard = (lx, ly, lz, cx, cy, cz, m = frameMat) => {
-      const [bx, bz] = isNorth ? [lx, lz] : [lz, lx];
-      const [px, pz] = isNorth ? [uMid + unit(cx), vMid + unit(cz)] : [uMid + unit(cz), vMid + unit(cx)];
-      return box(shelf, unit(bx), unit(ly), unit(bz), px, unit(cy), pz, m);
+      return box(shelf, unit(lz), unit(ly), unit(lx), uMid + unit(cz), unit(cy), vMid + unit(cx), m);
     };
     addBoard(longIn, outerT, depthIn, 0, outerT / 2, 0);
     addBoard(longIn, outerT, depthIn, 0, heightIn - outerT / 2, 0);
@@ -271,7 +270,7 @@ export function makeCubeShelf(option = null) {
       addBoard(innerT, heightIn - 2 * outerT, depthIn, lx, heightIn / 2, 0);
     }
 
-    // 6 fabric cube bins arranged across the 2x4 grid, grommets facing open side (+z for north-wall, -x for foot-bench)
+    // Six fabric bins face the aisle at the foot of the bed.
     const slots = new Map([
       ['0-0', darkBinMat],
       ['0-1', taupeBinMat],
@@ -290,19 +289,13 @@ export function makeCubeShelf(option = null) {
         const cy = cellBot + binH / 2 + 0.08;
         addBoard(binW, binH, binD, cx, cy, 0, m);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.003, 8, 16), rimMat);
-        if (isNorth) {
-          ring.position.set(uMid + unit(cx), unit(cy + 0.4), vMid + unit(binD / 2 + 0.06));
-        } else {
-          ring.rotation.y = Math.PI / 2;
-          ring.position.set(uMid - unit(binD / 2 + 0.06), unit(cy + 0.4), vMid + unit(cx));
-        }
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(uMid - unit(binD / 2 + 0.06), unit(cy + 0.4), vMid + unit(cx));
         shelf.add(ring);
       }
     }
 
-    if (!isNorth) {
-      addTerracottaPlant(shelf, uMid, unit(heightIn), vMid + unit(22.5), { scale: 0.78, trailing: true });
-    }
+    addTerracottaPlant(shelf, uMid, unit(heightIn), vMid + unit(22.5), { scale: 0.78, trailing: true });
     return enableShadows(shelf, true, true);
   }
 
@@ -673,132 +666,25 @@ export function makeLaundryHamper() {
   return enableShadows(hamper, true, true);
 }
 
-function makeTonstadNightstand(uMin, vMin) {
-  const ns = interactiveGroup('IKEA TONSTAD Nightstand');
-  const bodyMat = material('#5e422e', .62);
-  const trimMat = material('#473020', .68);
-  const nw = unit(15.75), nd = unit(15.75), nh = unit(23.25), nLegH = unit(4.0);
-  const nuC = unit(uMin + 15.75 / 2), nvC = unit(vMin + 15.75 / 2);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    between(ns, [nuC + sx * (nw / 2 - .028), 0, nvC + sz * (nd / 2 - .028)], [nuC + sx * (nw / 2 - .024), nLegH, nvC + sz * (nd / 2 - .024)], .012, trimMat);
-  }
-  box(ns, nw - .01, .018, nd - .01, nuC, nLegH + .009, nvC, bodyMat);
-  const cabBot = unit(14.5);
-  const cabH = nh - cabBot - .012;
-  box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC - nd / 2 + .009, bodyMat);
-  box(ns, nw - .012, cabH, .018, nuC, cabBot + cabH / 2, nvC + nd / 2 - .009, bodyMat);
-  box(ns, .018, cabH, nd - .012, nuC + nw / 2 - .009, cabBot + cabH / 2, nvC, trimMat);
-  box(ns, nw, .022, nd, nuC, nh - .011, nvC, bodyMat);
-  rounded(ns, .018, cabH - .024, nd - .026, nuC - nw / 2 + .008, cabBot + cabH / 2, nvC, bodyMat, .003);
-  const nsKnob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), trimMat);
-  nsKnob.position.set(nuC - nw / 2 - .010, cabBot + cabH / 2, nvC);
-  ns.add(nsKnob);
-  const ceram = material('#d4c4b0', .72);
-  const shade = new THREE.MeshStandardMaterial({ color: '#f6ead6', emissive: '#ffba66', emissiveIntensity: 0.42, roughness: 0.85, side: THREE.DoubleSide });
-  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(.045, .062, .12, 16), ceram);
-  lBase.position.set(nuC, nh + .06, nvC);
-  const lShade = new THREE.Mesh(new THREE.CylinderGeometry(.065, .095, .14, 20), shade);
-  lShade.position.set(nuC, nh + .18, nvC);
-  ns.add(lBase, lShade);
-  return enableShadows(ns, true, true);
-}
-
 export function makeBedroomDresser(option) {
-  const specs = {
-    'bedroom-cube-foot-wide': { name: 'IKEA TONSTAD 6-Drawer Wide', w: 47.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 2, rows: 3, pull: 'knob' },
-    'bedroom-wardrobe': { name: 'IKEA STORKLINTA 6-Drawer Dark', w: 27.5, d: 18.9, h: 47.25, u: 62.5, v: 1.3, color: '#3b2b22', trim: '#291d16', legH: 1.8, cols: 1, rows: 6, pull: 'cutout' },
-    'bedroom-suite': { name: 'IKEA TONSTAD 4-Drawer', w: 32.25, d: 18.5, h: 35.38, u: 64.5, v: 1.3, color: '#5e422e', trim: '#473020', legH: 2.2, cols: 1, rows: 4, pull: 'tonstad4' },
-    'dresser-fluted': { name: 'AMERLIFE Fluted 5-Drawer', w: 33.1, d: 15.7, h: 48.0, u: 64.5, v: 1.3, color: '#6b4227', trim: '#52301b', legH: 4.7, cols: 1, rows: 5, pull: 'fluted' },
-    'dresser-storklinta': { name: 'IKEA STORKLINTA 6-Drawer Dark', w: 27.5, d: 18.9, h: 47.25, u: 65.0, v: 1.3, color: '#3b2b22', trim: '#291d16', legH: 1.8, cols: 1, rows: 6, pull: 'cutout' },
-  };
-  const cfg = specs[option.key];
   const items = [];
 
-  if (cfg) {
-    const group = interactiveGroup(cfg.name);
-    const bodyMat = material(cfg.color, .62);
-    const trimMat = material(cfg.trim, .68);
-    const metalMat = material('#b49260', .3, .65);
-    const w = unit(cfg.w), d = unit(cfg.d), h = unit(cfg.h), legH = unit(cfg.legH);
-    const uC = unit(cfg.u + cfg.w / 2), vC = unit(cfg.v + cfg.d / 2);
-    const bodyH = h - legH;
-
-    if (cfg.pull === 'fluted') {
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        between(group, [uC + sx * (w / 2 - .05), 0, vC + sz * (d / 2 - .05)], [uC + sx * (w / 2 - .04), legH, vC + sz * (d / 2 - .04)], .014, trimMat);
-      }
-    } else {
-      box(group, w - .02, legH, d - .02, uC, legH / 2, vC, trimMat);
+  if (option.key === 'dresser-storklinta') {
+    const chest = interactiveGroup('IKEA STORKLINTA 6-Drawer Dark');
+    const oak = material('#3b2b22', .62);
+    const trim = material('#291d16', .68);
+    const width = unit(27.5), depth = unit(18.875), height = unit(47.25), plinth = unit(1.8);
+    const face = depth / 2;
+    box(chest, width - .02, plinth, depth - .02, 0, plinth / 2, 0, trim);
+    box(chest, width - .004, height - plinth - .02, depth - .012, 0, (height + plinth - .02) / 2, 0, oak);
+    box(chest, width, .022, depth, 0, height - .011, 0, oak);
+    const rowHeight = (height - plinth - .04) / 6;
+    for (let row = 0; row < 6; row++) {
+      const y = plinth + (row + .5) * rowHeight + .007;
+      rounded(chest, width - .032, rowHeight - .012, .016, 0, y, face + .004, oak, .003);
+      box(chest, .085, .014, .006, 0, y + rowHeight * .26, face + .013, trim);
     }
-    box(group, w - .004, bodyH - .02, d - .01, uC, legH + (bodyH - .02) / 2, vC, bodyMat);
-    box(group, w, .022, d, uC, h - .011, vC, bodyMat);
-
-    const faceZ = vC + d / 2 - .004;
-    if (cfg.pull === 'tonstad4') {
-      const rowH = (bodyH - .045) / 4;
-      for (let r = 0; r < 4; r++) {
-        const topSlim = r === 3;
-        const rh = topSlim ? rowH * .76 : rowH * 1.04 - .012;
-        const dy = legH + (r + 0.5) * rowH + .012;
-        rounded(group, w - .032, rh, .016, uC, dy, faceZ + .008, bodyMat, .003);
-        for (const sx of [-1, 1]) {
-          const knob = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), trimMat);
-          knob.position.set(uC + sx * w * .24, dy, faceZ + .022);
-          group.add(knob);
-        }
-      }
-    } else {
-      const rowH = (bodyH - .045) / cfg.rows;
-      const colW = (w - .032 - (cfg.cols - 1) * .012) / cfg.cols;
-      for (let r = 0; r < cfg.rows; r++) {
-        const topSlim = (cfg.rows === 6 || (cfg.rows === 3 && cfg.cols === 2)) && r === cfg.rows - 1;
-        const dy = legH + (r + 0.5) * rowH + .012;
-        for (let c = 0; c < cfg.cols; c++) {
-          const dx = cfg.cols === 1 ? uC : uC + (c === 0 ? -colW / 2 - .006 : colW / 2 + .006);
-          const rh = topSlim ? rowH * .82 : rowH - .012;
-          rounded(group, colW, rh, .016, dx, dy, faceZ + .008, bodyMat, .003);
-          if (cfg.pull === 'fluted') {
-            const ribCount = 16;
-            for (let k = 0; k < ribCount; k++) {
-              const rx = dx - colW * .45 + (k / (ribCount - 1)) * colW * .90;
-              box(group, .009, rh - .016, .008, rx, dy, faceZ + .017, trimMat);
-            }
-            box(group, .072, .014, .012, dx, dy + rh * .22, faceZ + .021, material('#b48d62', .55));
-          } else if (cfg.pull === 'cutout') {
-            box(group, .085, .014, .006, dx, dy + rh * .26, faceZ + .016, trimMat);
-          } else {
-            const kMat = cfg.color === '#242628' ? metalMat : trimMat;
-            const knob = new THREE.Mesh(new THREE.SphereGeometry(.010, 10, 8), kMat);
-            knob.position.set(dx, dy, faceZ + .022);
-            group.add(knob);
-          }
-        }
-      }
-    }
-    items.push(enableShadows(group, true, true));
-  }
-
-  if (option.key === 'bedroom-cube-foot-wide') {
-    const lamp = interactiveGroup('IKEA ÅRSTID Brass Floor Lamp');
-    const brass = material('#c89d54', .26, .76);
-    const shadeMat = new THREE.MeshStandardMaterial({ color: '#f6eedf', emissive: '#ffbe6b', emissiveIntensity: 0.45, roughness: 0.88, side: THREE.DoubleSide });
-    const lu = unit(115.5 + 5.5), lv = unit(4.0 + 5.5);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(unit(5.2), unit(5.4), unit(1.2), 24), brass);
-    base.position.set(lu, unit(0.6), lv);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(unit(0.45), unit(0.45), unit(48.0), 16), brass);
-    pole.position.set(lu, unit(25.2), lv);
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(unit(5.8), unit(7), unit(12.2), 26), shadeMat);
-    shade.position.set(lu, unit(54.9), lv);
-    const finial = new THREE.Mesh(new THREE.SphereGeometry(unit(0.42), 10, 8), brass);
-    finial.position.set(lu, unit(61.1), lv);
-    lamp.add(base, pole, shade, finial);
-    items.push(enableShadows(lamp, true, true));
-  }
-
-  if (option.key === 'bedroom-suite') {
-    items.push(makeTonstadNightstand(112.0, 29.0));
-  } else if (option.key === 'bedroom-cube-media') {
-    items.push(makeTonstadNightstand(112.0, 29.5));
+    items.push(enableShadows(chest, true, true));
   }
 
   if (option.key === 'bedroom-wardrobe') {
@@ -822,19 +708,6 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(ward, true, true));
   }
 
-  if (option.tvType === 'wall-window') {
-    const tv = interactiveGroup('TV & support');
-    const dark = material('#242b29', .52);
-    const [u, , width] = BEDROOM_LAYOUT_OVERRIDES[option.key]['TV & support'];
-    const tvU = unit(u + width / 2);
-    const tvY = unit(62.05);
-    const bracket = box(tv, unit(7.5), unit(5.5), unit(.5), tvU, tvY, unit(.35), dark);
-    bracket.name = 'Wall plate';
-    box(tv, unit(2.1), unit(1.8), unit(2.8), tvU, tvY, unit(1.95), dark);
-    box(tv, unit(width), unit(20.1), unit(1.45), tvU, tvY, unit(4.0), dark);
-    box(tv, unit(33.4), unit(19), unit(.18), tvU, tvY, unit(4.8), material('#202728', .24));
-    items.push(enableShadows(tv, true, true));
-  }
   return items;
 }
 
@@ -863,15 +736,6 @@ export function windowBedroom(root, option) {
   if (hamper && option.turn.hamper) fitGroupToBounds(hamper, option.turn.hamper, 0);
   const chair = root.getObjectByName('Desk chair');
   if (chair && option.turn.chair) fitGroupToBounds(chair, option.turn.chair, -Math.PI / 2);
-  const [x,z,h] = option.tv;
-  const tv = interactiveGroup('TV & support');
-  const dark = material('#242b29', .52);
-  box(tv, unit(34.5), unit(20.1), unit(1.45), unit(x), unit(h), unit(z), dark);
-  box(tv, unit(33.4), unit(19), unit(.18), unit(x), unit(h), unit(z-.8), material('#202728', .24));
-  box(tv, unit(8), unit(6), unit(.5), unit(x), unit(h), unit(108.95), dark);
-  box(tv, unit(2.1), unit(1.8), unit(3.5), unit(x), unit(h), unit(107.15), dark);
-  placePivot(tv);
-  root.add(tv);
 }
 
 export function livingObjects(key) {
