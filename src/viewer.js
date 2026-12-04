@@ -2068,6 +2068,7 @@ function setTab(name) {
   const spatial = name === '3d';
   $('viewport').hidden = !spatial;
   $('shop-markers').hidden = !spatial;
+  $('collision-badge').hidden = !spatial;
   $('orbit-tip').hidden = $('viewer-footer').hidden = !spatial;
   $('plan-canvas').hidden = name !== 'plan';
   $('render-panel').hidden = name !== 'renders';
