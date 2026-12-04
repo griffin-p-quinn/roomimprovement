@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
+import { DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { living } from '../src/common-measurements.js';
 import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
@@ -64,14 +64,19 @@ test('public site uses a responsive shell and contains no scan exports', async (
   for (const name of await readdir(assets)) assert.doesNotMatch(name, /scan|bath-thumb|living-thumb/i);
 });
 
-test('both round-table chairs face the table in the staged layout', () => {
-  const pair = roundTableSeating();
-  assert.equal(pair.children.length, 2);
-  const center = pair.children[0].position.clone().lerp(pair.children[1].position, .5);
-  for (const chair of pair.children) {
-    const toTable = center.clone().sub(chair.position).normalize();
-    const chairFront = new Vector3(0,0,-1).applyQuaternion(chair.quaternion);
-    assert.ok(chairFront.dot(toTable) > .99);
+test('round-table chairs face the table and fixed chairs leave the doorway side clear', () => {
+  const { x, y, diameter } = living.round;
+  const center = new Vector3(...scanPlace(x, y, living.floorZ));
+  const [behindTable] = scanPlace(x, y + diameter / 2, living.floorZ);
+  for (const [key, spec] of Object.entries(DINING_CHAIRS)) {
+    const pair = roundTableSeating(key);
+    assert.equal(pair.children.length, 2);
+    for (const chair of pair.children) {
+      const toTable = center.clone().sub(chair.position).normalize();
+      const chairFront = new Vector3(0, 0, -1).applyQuaternion(chair.quaternion);
+      assert.ok(chairFront.dot(toTable) > .99, key);
+      if (spec.fixed) assert.ok(new Box3().setFromObject(chair).max.x < behindTable, key);
+    }
   }
 });
 
@@ -112,7 +117,7 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 29);
+  assert.equal(layouts.length, 32);
 
   const baseline = await loadPayload('current');
   const { floor, floorZ } = living;

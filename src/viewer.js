@@ -2680,7 +2680,8 @@ function initCursor() {
   requestAnimationFrame(tickCursor);
 }
 
-const startLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
+const requestedLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
+const startLayout = requestedLayout === 'living-storage-pouf' ? 'living-storage-chair' : requestedLayout;
 state.selected = options.find((item) => item.key === startLayout) || state.selected;
 if (published) $('source-status').textContent = 'Reconstructed views';
 initEditorUI();

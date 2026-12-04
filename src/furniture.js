@@ -833,26 +833,40 @@ export function windowBedroom(root, option) {
 export function livingObjects(key) {
   if (DINING_CHAIRS[key]) return [roundTableSeating(key)];
 
-  if (key === 'living-storage-pouf') {
-    const pouf = interactiveGroup('Storage pouf');
-    pouf.position.set(...scanPlace(-.82, -2.42, living.floorZ));
-    const radius = unit(19.625 / 2) * .98, height = unit(16.125) * .98;
-    const wicker = material('#aa8051', .93);
-    const darkWicker = material('#785636', .96);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(radius - .014, radius - .035, height - .034, 48), wicker);
-    body.position.y = (height - .034) / 2;
-    pouf.add(body);
-    for (let i = 0; i < 17; i++) {
-      const y = (i + 1) * (height - .036) / 19;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius - .035 + .021 * y / height, .006, 8, 48), i % 2 ? wicker : darkWicker);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = y;
-      pouf.add(ring);
+  if (key === 'living-storage-chair') {
+    const chair = interactiveGroup('Joule storage accent chair');
+    chair.position.set(...scanPlace(-.87, -2.38, living.floorZ));
+    chair.rotation.y = Math.PI + .14;
+    chair.scale.setScalar(.98);
+    const wood = material('#60432f', .59);
+    const upholstery = material('#e9e0d2', .94);
+    const cushion = material('#f1e9df', .95);
+    const width = unit(26.6), depth = unit(31.9), height = unit(28.3);
+    const seatWidth = unit(24), seatDepth = unit(23.6), seatHeight = unit(15);
+    const pad = unit(3.55), storageHeight = unit(4.33), wall = .024;
+    const seatZ = (-depth + seatDepth) / 2 + .01;
+    const storageY = seatHeight - pad - .004 - storageHeight / 2;
+    const armHeight = unit(22.8);
+
+    for (const side of [-1, 1]) {
+      const x = side * (width / 2 - .018);
+      between(chair, [x, .014, -.34], [x, armHeight, -.30], .016, wood);
+      between(chair, [x, .014, .31], [x, armHeight, .25], .016, wood);
+      between(chair, [x, armHeight, -.34], [x, armHeight, .26], .018, wood);
+      between(chair, [x, unit(7.5), -.32], [x, unit(7.5), .29], .014, wood);
+      rounded(chair, wall, storageHeight, seatDepth - wall * 2,
+        side * (seatWidth - wall) / 2, storageY, seatZ, upholstery, .008);
+      rounded(chair, seatWidth, storageHeight, wall,
+        0, storageY, seatZ + side * (seatDepth - wall) / 2, upholstery, .008);
     }
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(radius - .004, radius, .036, 48), wicker);
-    lid.position.y = height - .018;
-    pouf.add(lid);
-    return [enableShadows(pouf)];
+    box(chair, seatWidth - wall, wall, seatDepth - wall, 0, storageY - storageHeight / 2 + wall / 2, seatZ, upholstery);
+    rounded(chair, seatWidth, pad, seatDepth, 0, seatHeight - pad / 2, seatZ, cushion, .025);
+    const backHeight = unit(17);
+    const back = rounded(chair, seatWidth, backHeight, .073, 0, height - backHeight / 2 - .004, .327, upholstery, .031);
+    back.rotation.x = .15;
+    const pillow = rounded(chair, unit(16.5), unit(10), .080, 0, .472, .237, cushion, .035);
+    pillow.rotation.x = .22;
+    return [enableShadows(chair)];
   }
 
   if (key === 'living-media-boxes') {
@@ -1309,6 +1323,27 @@ export function roundTableSeating(key = 'living-seating') {
   const seat = unit(spec.seat);
   for (const direction of [-1, 1]) {
     const chair = new THREE.Group();
+    if (spec.fixed) {
+      const offset = living.round.diameter / 2 + d / 2 + .018;
+      chair.position.set(...scanPlace(x + direction * offset, y, living.floorZ));
+      chair.rotation.y = direction > 0 ? 0 : Math.PI;
+      chair.scale.setScalar(.98);
+      const leg = spec.ladder ? .030 : .020;
+      for (const side of [-1, 1]) {
+        const footX = side * (w - leg) / 2;
+        const postX = side * (w / 2 - leg);
+        between(chair, [footX, leg / 2, -d * .46], [postX, seat, -d * .32], leg / 2, frame);
+        between(chair, [footX, leg / 2, d * .46], [postX, h - leg / 2, d * .37], leg / 2, frame);
+      }
+      rounded(chair, w - .02, .028, d * .77, 0, seat - .014, -d * .045, finish, .012);
+      const slatHeights = spec.ladder ? [.34, .64, .9] : [.72];
+      for (const fraction of slatHeights) {
+        const slatHeight = spec.ladder ? .043 : .118;
+        rounded(chair, w - leg * 1.5, slatHeight, .026, 0, seat + fraction * (h - seat), d * .37, finish, .009);
+      }
+      pair.add(chair);
+      continue;
+    }
     chair.position.set(...scanPlace(x, y + direction * .685, living.floorZ));
     chair.rotation.y = direction > 0 ? Math.PI / 2 : -Math.PI / 2;
     for (const side of [-1, 1]) {

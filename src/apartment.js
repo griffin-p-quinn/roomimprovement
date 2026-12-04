@@ -20,8 +20,11 @@ export const products = {
   vihals: product('VIHALS folding chair, green', 'IKEA', '$25 each', '16⅞ × 18½ × 31½ in', 'Shaped, wipe-clean seat. Its 17¾-in seat height is about 12 in below your tabletop. IKEA Family price is $20 each Dec 1–21, 2026, while supplies last.', ikea('vihals-folding-chair-green-00592752')),
   upholsteredFrosvi: product('FRÖSVI upholstered folding chair, white/light gray', 'IKEA', '$50 each', '16⅞ × 19¼ × 30¾ in', 'Padded seat and back with a solid beech frame and an 18⅞-in seat height. IKEA Family price is $40 each Dec 1–21, 2026, while supplies last.', ikea('froesvi-folding-chair-white-knisa-light-gray-50534335')),
   paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$54.96 per pair', '18½ × 18½ × 30.1 in each', 'Fabric-padded seats and backs with black steel frames. Walmart lists a 16-in seat height, about 13½ in below the modeled tabletop. Check that seat height in person if you prefer to sit higher.', walmart(14184670404)),
+  sandsbergChair: product('SANDSBERG stackable dining chair, black', 'IKEA', '$15 each', '15⅜ × 18½ × 30⅜ in', 'Steel legs and a wipe-clean seat and back. IKEA Family price is $12 each Dec 1–21, 2026, while supplies last.', ikea('sandsberg-chair-black-30605423')),
+  haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height. IKEA Family price is $36 each Dec 1–21, 2026, while supplies last.', ikea('hauga-chair-white-10576718')),
+  teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame. IKEA Family price is $44 each Dec 1–21, 2026, while supplies last.', ikea('teodores-chair-black-80530623')),
   raskog: product('RÅSKOG small utility cart, white', 'IKEA', '$29.99', '15 × 11 × 24 in', 'Use the small size. Three steel trays for cables, headphones and desk supplies. Lock the casters when it is parked.', ikea('raskog-utility-cart-white-00586789')),
-  tolkning: product('TOLKNING rattan storage pouf', 'IKEA', '$99.99', '19⅝ in diameter × 16⅛ in high', 'Lift the lid for blankets, a spare cushion or board games. Set it at the window end of the coffee table.', ikea('tolkning-pouf-with-storage-handmade-rattan-90512666')),
+  joule: product('GDFStudio Joule storage accent chair, white/walnut', 'Target', '$139.99', '26.6 × 31.9 × 28.3 in', 'White corduroy seat and back, solid wood arms, and a hidden compartment beneath the 15-in-high seat. Target lists a 250 lb capacity.', target(1010831116)),
   kuggis: product('KUGGIS box with bamboo lid', 'IKEA', '$19.99 each', '10¼ × 13¾ × 6 in', 'Measure one cubby’s clear opening and depth. Use the boxes for cables, controllers and remotes, and leave ventilated space for powered electronics.', ikea('kuggis-box-with-lid-white-bamboo-s39561288')),
   tiskenBasket: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11 × 6¾ × 6¾ in', 'Mount inside the shower on flat, smooth tile. Keep suction cups off grout lines and follow IKEA’s load limit.', ikea('tisken-basket-with-suction-cup-white-40381253')),
   tiskenHooks: product('TISKEN suction hooks', 'IKEA', '$4.99 per pair', '2 hooks', 'For a light washcloth or hand towel on smooth wall tile near the vanity.', ikea('tisken-hook-with-suction-cup-white-70381275')),
@@ -435,7 +438,38 @@ export const DINING_CHAIRS = {
   'living-dining-vihals': { width: 16.875, depth: 18.5, height: 31.5, seat: 17.75, finish: '#5c6c4e' },
   'living-dining-padded': { width: 18.5, depth: 18.5, height: 30.1, seat: 16, finish: '#262728', padded: true },
   'living-dining-upholstered': { width: 16.875, depth: 19.25, height: 30.75, seat: 18.875, finish: '#ede8df', cushion: '#b7b2a9', padded: true },
+  'living-dining-sandsberg': { width: 15.375, depth: 18.5, height: 30.375, seat: 17.75, finish: '#292a28', fixed: true },
+  'living-dining-hauga': { width: 15.75, depth: 19.25, height: 34.25, seat: 17.75, finish: '#eee9dd', fixed: true, ladder: true },
+  'living-dining-teodores': { width: 18.125, depth: 21.25, height: 31.5, seat: 17.75, finish: '#303030', fixed: true },
 };
+
+const fixedDiningChairs = [
+  {
+    key: 'living-dining-sandsberg', name: 'SANDSBERG dining chairs', badge: 'Lowest-cost fixed chair',
+    description: 'Two black steel-and-plastic dining chairs with permanent legs. The narrow footprint fits the round table, and the pair stacks if you ever want the floor space back.',
+    stats: [['$24', 'IKEA Family pair, Dec 1–21, 2026'], ['$30', 'Pair at regular price'], ['15⅜ × 18½ in', 'Footprint per chair']],
+    shopping: [link('Round-table chairs', 'sandsbergChair', 'SANDSBERG dining chairs')],
+  },
+  {
+    key: 'living-dining-hauga', name: 'HAUGA solid pine dining chairs', badge: 'Wood ladder backs',
+    description: 'Two white pine chairs with ladder backs. The 15¾-in width suits the small table, and the white finish picks up the tabletop.',
+    stats: [['$72', 'IKEA Family pair, Dec 1–21, 2026'], ['$90', 'Pair at regular price'], ['15¾ × 19¼ in', 'Footprint per chair']],
+    shopping: [link('Round-table chairs', 'haugaChair', 'HAUGA dining chairs')],
+  },
+  {
+    key: 'living-dining-teodores', name: 'TEODORES dining chairs', badge: 'Shaped seat',
+    description: 'Two fixed-frame chairs with curved seats and backs. The chairs are wider and deeper than SANDSBERG and stack when you need extra floor space.',
+    stats: [['$88', 'IKEA Family pair, Dec 1–21, 2026'], ['$110', 'Pair at regular price'], ['18⅛ × 21¼ in', 'Footprint per chair']],
+    shopping: [link('Round-table chairs', 'teodoresChair', 'TEODORES dining chairs')],
+  },
+].map((option) => ({
+  room: 'living', group: 'Dining nook',
+  note: 'Leave both chairs set up across the sides of the table. This leaves the two bedroom doorways clear behind it.',
+  fengShui: fs('The round table becomes an everyday place to sit.', 'Both chairs face the table across its sides.',
+    [{ name: 'Wood', state: 'Dining nook' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Stable seating' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
+    ['Leaves the doorway side of the table clear'], ['Tuck chairs up to the table between meals']),
+  ...option,
+}));
 
 const diningAlternatives = [
   {
@@ -464,15 +498,15 @@ const diningAlternatives = [
   },
 ].map((option) => ({ ...livingSeating, ...option }));
 
-const livingPouf = {
-  key: 'living-storage-pouf', room: 'living', name: 'Rattan storage pouf', group: 'Creative add-ons', badge: 'Blankets and a footrest',
-  description: 'Place a lidded rattan pouf at the window end of the coffee table for blankets, board games or a spare cushion. Keep the sectional, coffee table and TV organizer.',
-  stats: [['$99.99', 'IKEA TOLKNING'], ['19⅝ in', 'Diameter'], ['16⅛ in', 'Height']],
-  note: 'Lift the lid from above. Move it toward the sofa when you want a footrest.',
-  shopping: [link('Storage pouf', 'tolkning', 'TOLKNING storage pouf')],
-  fengShui: fs('Round woven storage softens the edge of the seating area.', 'Parked beside the coffee table.',
-    [{ name: 'Wood', state: 'Woven rattan' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Woven texture' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
-    ['Blankets stay within reach of the sofa'], ['Keep the path from the entry to the hall open']),
+const livingStorageChair = {
+  key: 'living-storage-chair', room: 'living', name: 'Accent chair with hidden storage', group: 'Creative add-ons', badge: 'Storage under the seat',
+  description: 'A white corduroy armchair with walnut-finish wood arms sits at the window end of the coffee table. Lift the seat to store a throw, magazines or small essentials.',
+  stats: [['$139.99', 'Target listed price'], ['26.6 × 31.9 in', 'Chair footprint'], ['15 in', 'Seat height']],
+  note: 'The chair faces the seating area and leaves a route along the window wall.',
+  shopping: [link('Joule storage accent chair', 'joule', 'GDFStudio Joule storage chair')],
+  fengShui: fs('The extra seat faces the conversation area.', 'Storage sits below the cushion.',
+    [{ name: 'Wood', state: 'Walnut finish' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Textured fabric' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
+    ['Provides a backed seat and keeps throws nearby'], ['Keep the window-side passage clear']),
 };
 
 const livingMediaBoxes = {
@@ -682,8 +716,8 @@ export function reviseOptions(source) {
       ? p.parts.filter((part) => !['hamper', 'bin'].includes(part.type) && part !== activeHamper && intersects(part.bounds, activeHamper.bounds)).map(({ name }) => name)
       : [];
     return p;
-  }), livingFengShui, livingReadingLounge, livingVinylNook, livingEntryBack, livingPouf, livingMediaBoxes,
-  ...diningAlternatives, livingSeating, livingCurrent,
+  }), livingFengShui, livingReadingLounge, livingVinylNook, livingEntryBack, livingStorageChair, livingMediaBoxes,
+  ...fixedDiningChairs, ...diningAlternatives, livingSeating, livingCurrent,
   bathBamboo, bathShelves, bathSlatted, bathWall, bathDoorHooks, bathCurrent];
 }
 
