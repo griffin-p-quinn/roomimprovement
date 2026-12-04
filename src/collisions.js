@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { closet, scanPlace } from './apartment.js';
-import { bath, living } from './common-measurements.js';
+import { bath, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const INCH = 0.0254;
 
@@ -116,13 +116,14 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
   }
 
   // Living room
-  const { floor, floorZ, sofa, round, coffee, tv, closet: hallCloset } = living;
+  const { floor, floorZ, sofa, round, coffee, tv, tvShelf, closet: hallCloset } = living;
   const fixtures = [
     ['Sofa main', 'fixture', rawBox(sofa.west, sofa.east, sofa.seatFront, sofa.north, floorZ, floorZ + 0.90)],
     ['Sofa chaise', 'fixture', rawBox(sofa.inside, sofa.east, sofa.south, sofa.seatFront, floorZ, floorZ + 0.55)],
     ['Round table', 'fixture', rawBox(round.x - round.diameter / 2, round.x + round.diameter / 2, round.y - round.diameter / 2, round.y + round.diameter / 2, floorZ, floorZ + round.height)],
     ['Coffee table', 'fixture', rawBox(coffee.x - coffee.width / 2, coffee.x + coffee.width / 2, coffee.y - coffee.depth / 2, coffee.y + coffee.depth / 2, floorZ, -0.84)],
-    ['TV stand', 'fixture', rawBox(tv.x - 0.685, tv.x + 0.685, -3.415, -3.025, floorZ, floorZ + 0.59)],
+    [LIVING_TV_SHELF_NAME, 'fixture', rawBox(tv.x - tvShelf.width / 2, tv.x + tvShelf.width / 2,
+      tvShelf.y - tvShelf.depth / 2, tvShelf.y + tvShelf.depth / 2, floorZ, floorZ + tvShelf.height)],
     ['Bar table', 'fixture', rawBox(floor.west, floor.west + 0.50, -0.20, 0.84, floorZ, floorZ + 0.92)],
     ['North wall', 'fixture', rawBox(floor.west, floor.hallEast, floor.north, floor.north + 0.10, floorZ, floorZ + 2.38)],
     ['Hall closet', 'fixture', rawBox(floor.hallEast - 0.04, floor.hallEast + 0.04, hallCloset.y1, hallCloset.y2, floorZ, floorZ + 2.06)],

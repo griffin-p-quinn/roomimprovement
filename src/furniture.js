@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
-import { bath, living } from './common-measurements.js';
+import { bath, CUBE_SHELF, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const inch = 0.0254;
 const unit = (n) => n * inch;
@@ -246,36 +246,46 @@ export function makeBedroomFengShuiDrapes() {
   return enableShadows(drapes, true, true);
 }
 
+function addCubeShelfFrame(addBoard, width, height, columns, rows) {
+  const { depthIn: depth, outerIn: outer, dividerIn: divider } = CUBE_SHELF;
+  const insideWidth = width - 2 * outer;
+  const insideHeight = height - 2 * outer;
+  const cellWidth = (insideWidth - (columns - 1) * divider) / columns;
+  const cellHeight = (insideHeight - (rows - 1) * divider) / rows;
+  addBoard(width, outer, depth, 0, outer / 2, 0);
+  addBoard(width, outer, depth, 0, height - outer / 2, 0);
+  addBoard(outer, insideHeight, depth, -(width - outer) / 2, height / 2, 0);
+  addBoard(outer, insideHeight, depth, (width - outer) / 2, height / 2, 0);
+  for (let column = 1; column < columns; column++) {
+    const x = -insideWidth / 2 + column * cellWidth + (column - .5) * divider;
+    addBoard(divider, insideHeight, depth, x, height / 2, 0);
+  }
+  for (let row = 1; row < rows; row++) {
+    const y = outer + row * cellHeight + (row - .5) * divider;
+    addBoard(insideWidth, divider, depth, 0, y, 0);
+  }
+  return { cellWidth, cellHeight };
+}
+
+const cubeShelfFinish = () => material('#dad5cc', .64);
+
 export function makeCubeShelf(option = null) {
   const shelf = interactiveGroup('Existing 8-cube shelf');
-  const frameMat = material('#dad5cc', .64);
+  const frameMat = cubeShelfFinish();
   const darkBinMat = material('#222428', .90);
   const taupeBinMat = material('#8f8778', .88);
   const rimMat = material('#16171a', .40, .55);
+  const { longIn, shortIn, depthIn, outerIn: outerT, dividerIn: innerT } = CUBE_SHELF;
   if (option?.horizontalCube) {
     const [uMin, vMin, spanXIn, spanZIn] = BEDROOM_LAYOUT_OVERRIDES[option.key]['Existing 8-cube shelf'];
-    const heightIn = 30.4;
-    const outerT = 1.45, innerT = 0.65;
-    const longIn = 58.0, depthIn = 15.4;
-    const cellH = (heightIn - 2 * outerT - innerT) / 2;
-    const cellW = (longIn - 2 * outerT - 3 * innerT) / 4;
+    const heightIn = shortIn;
     const uMid = unit(uMin + spanXIn / 2);
     const vMid = unit(vMin + spanZIn / 2);
 
-    // Outer perimeter (open pass-through front & back)
     const addBoard = (lx, ly, lz, cx, cy, cz, m = frameMat) => {
       return box(shelf, unit(lz), unit(ly), unit(lx), uMid + unit(cz), unit(cy), vMid + unit(cx), m);
     };
-    addBoard(longIn, outerT, depthIn, 0, outerT / 2, 0);
-    addBoard(longIn, outerT, depthIn, 0, heightIn - outerT / 2, 0);
-    addBoard(outerT, heightIn - 2 * outerT, depthIn, -longIn / 2 + outerT / 2, heightIn / 2, 0);
-    addBoard(outerT, heightIn - 2 * outerT, depthIn, longIn / 2 - outerT / 2, heightIn / 2, 0);
-    // Horizontal middle shelf + 3 vertical dividers forming 2x4 horizontal cubbies
-    addBoard(longIn - 2 * outerT, innerT, depthIn, 0, heightIn / 2, 0);
-    for (let c = 1; c <= 3; c++) {
-      const lx = -longIn / 2 + outerT + c * cellW + (c - 0.5) * innerT;
-      addBoard(innerT, heightIn - 2 * outerT, depthIn, lx, heightIn / 2, 0);
-    }
+    const { cellWidth: cellW, cellHeight: cellH } = addCubeShelfFrame(addBoard, longIn, heightIn, 4, 2);
 
     // Six fabric bins face the aisle at the foot of the bed.
     const slots = new Map([
@@ -307,26 +317,11 @@ export function makeCubeShelf(option = null) {
   }
 
   const uMin = 112.3, vMin = 1.0;
-  const depthIn = 15.4, widthIn = 30.4, heightIn = 58.0;
-  const outerT = 1.45, innerT = 0.65;
+  const widthIn = shortIn, heightIn = longIn;
   const uMid = unit(uMin + depthIn / 2);
   const vMid = unit(vMin + widthIn / 2);
-  const depthM = unit(depthIn);
-  const cellH = (heightIn - 2 * outerT - 3 * innerT) / 4;
-  const cellW = (widthIn - 2 * outerT - innerT) / 2;
-
-  // Outer perimeter boards (no back panel — completely open pass-through on both sides)
-  box(shelf, depthM, unit(outerT), unit(widthIn), uMid, unit(outerT / 2), vMid, frameMat);
-  box(shelf, depthM, unit(outerT), unit(widthIn), uMid, unit(heightIn - outerT / 2), vMid, frameMat);
-  box(shelf, depthM, unit(heightIn - 2 * outerT), unit(outerT), uMid, unit(heightIn / 2), unit(vMin + outerT / 2), frameMat);
-  box(shelf, depthM, unit(heightIn - 2 * outerT), unit(outerT), uMid, unit(heightIn / 2), unit(vMin + widthIn - outerT / 2), frameMat);
-
-  // Center vertical divider + 3 horizontal dividers forming 8 open pass-through cubbies
-  box(shelf, depthM, unit(heightIn - 2 * outerT), unit(innerT), uMid, unit(heightIn / 2), vMid, frameMat);
-  for (let r = 1; r <= 3; r++) {
-    const sy = outerT + r * cellH + (r - 0.5) * innerT;
-    box(shelf, depthM, unit(innerT), unit(widthIn - 2 * outerT), uMid, unit(sy), vMid, frameMat);
-  }
+  const addBoard = (w, h, d, x, y, z) => box(shelf, unit(d), unit(h), unit(w), uMid + unit(z), unit(y), vMid + unit(x), frameMat);
+  const { cellWidth: cellW, cellHeight: cellH } = addCubeShelfFrame(addBoard, widthIn, heightIn, 2, 4);
 
   // 6 fabric cube bins (centered in depth with top gap so shelf depth & open holes show from both sides)
   const slots = new Map([
@@ -1019,7 +1014,7 @@ export function modeledLiving() {
   const plaster = material('#e4ded0', .86);
   const trim = material('#f2ede2', .58);
   const darkWood = material('#5d473a', .68);
-  const { floor, floorZ, sofa, round, coffee, tv, northDoors, closet: hallCloset } = living;
+  const { floor, floorZ, sofa, round, coffee, tv, tvShelf, northDoors, closet: hallCloset } = living;
   const { west, north, east, south, jogY, hallEast } = floor;
 
   const floorGroup = new THREE.Group();
@@ -1100,13 +1095,21 @@ export function modeledLiving() {
   const knob = new THREE.Mesh(new THREE.SphereGeometry(.022, 12, 8), brass);
   knob.position.set(...scanPlace(-1.065, south + .09, floorZ + .92));
   tvWall.add(knob);
-  const tvStand = new THREE.Group();
-  tvStand.name = 'TV stand';
+  const tvStand = interactiveGroup(LIVING_TV_SHELF_NAME);
   root.add(tvStand);
-  part(tvStand, .39, .59, 1.37, [tv.x, -3.22, floorZ + .295], trim, .015);
-  part(root, .055, tv.height, tv.width, [tv.x, tv.y, tv.z], material('#1f2220', .32, .12), .013);
-  part(root, .008, tv.height - .038, tv.width - .038, [tv.x, tv.y + .03, tv.z], material('#192226', .22, .25));
-  for (const x of [tv.x - .37, tv.x + .37]) part(root, .21, .036, .066, [x, tv.y - .012, floorZ + .611], material('#2c2f2d', .45), .005);
+  const shelfFinish = cubeShelfFinish();
+  const addShelfBoard = (w, h, d, x, y, z) => part(tvStand, unit(d), unit(h), unit(w),
+    [tv.x + unit(x), tvShelf.y + unit(z), floorZ + unit(y)], shelfFinish);
+  addCubeShelfFrame(addShelfBoard, CUBE_SHELF.longIn, CUBE_SHELF.shortIn, 4, 2);
+  const shelfTop = floorZ + tvShelf.height;
+  const screenZ = shelfTop + .07 + tv.height / 2;
+  part(root, .055, tv.height, tv.width, [tv.x, tv.y, screenZ], material('#1f2220', .32, .12), .013);
+  part(root, .008, tv.height - .038, tv.width - .038, [tv.x, tv.y + .03, screenZ], material('#192226', .22, .25));
+  const feetFinish = material('#2c2f2d', .45);
+  for (const x of [tv.x - .37, tv.x + .37]) {
+    part(root, .21, .036, .066, [x, tv.y - .012, shelfTop + .018], feetFinish, .005);
+    part(root, .035, .05, .048, [x, tv.y, shelfTop + .05], feetFinish, .004);
+  }
 
   const rugMat = new THREE.MeshStandardMaterial({ map: wovenRugTexture(), roughness: .94, side: THREE.DoubleSide });
   part(floorGroup, 1.77, .012, 3.05, [.78, -2.42, floorZ + .009], rugMat).userData.nonObstacle = true;

@@ -25,7 +25,7 @@ export const products = {
   stallShoe: product('IKEA STÄLL 4-Compartment Oak Shoe Cabinet', 'IKEA', '$179.99', '37¾ × 6¾ × 35⅜ in', 'Ultra-shallow 6¾ in oak veneer cabinet hugs the entry wall and conceals shoes behind grain-matched tilt drawers.', ikea('stall-shoe-cabinet-with-4-compartments-oak-veneer-40530229')),
   swivelChair: product('Studio McGee Cream & Brass Swivel Chair', 'Target', '$380.00', '29¼ × 27¼ × 29½ in', 'Compact 360° barrel swivel chair in textured cream upholstery with an antique brass plinth base.', 'https://www.target.com/p/upholstered-swivel-accent-chair-with-antique-brass-base-cream-threshold-designed-with-studio-mcgee/-/A-94921713'),
   sofaConsole: product('Plank+Beam Contour 46" Walnut Sofa Console', 'Plank+Beam', '$199.00', '46¼ × 12 × 32 in', 'Walnut-stained solid pine with curved corners. Fits behind the exposed side of the sectional in the model.', 'https://plankandbeam.com/products/contour-console-table-46?variant=43977084436642'),
-  billyWalnut: product('IKEA BILLY Bookcase, Brown Walnut', 'IKEA', '$89.00', '31½ × 11 × 79½ in', 'Tall walnut-effect bookcase slips cleanly into the open alcove between the entry door and TV stand for books, decor, and greenery while keeping your coffee table untouched.', ikea('billy-bookcase-brown-walnut-effect-50508652')),
+  billyWalnut: product('IKEA BILLY Bookcase, Brown Walnut', 'IKEA', '$89.00', '31½ × 11 × 79½ in', 'A tall walnut-effect bookcase for books, decor, and greenery in the alcove between the entry door and the cube organizer.', ikea('billy-bookcase-brown-walnut-effect-50508652')),
   crosleyLiam: product('Crosley Liam Walnut Record Player Stand', 'Crosley', '$249.00', '28 × 15¾ × 36¼ in', 'Walnut-finish stand with a turntable surface, an open component shelf and storage for up to 120 records.', 'https://www.crosleyradio.com/products/liam-record-player-stand-cf1125'),
 };
 
@@ -237,9 +237,9 @@ const livingFengShui = {
   name: 'Complete creative lounge',
   group: 'Feng Shui',
   badge: 'Feng Shui Pick',
-  description: 'Keep your sofa, coffee table, and white TV stand untouched—surround them with 5 zero-clutter additions: walnut console table behind the sofa, brass arc lamp overhead, cream barrel swivel, walnut vinyl record cabinet, STÄLL entry shoe cabinet, terracotta throw, and snake plant.',
+  description: 'Keep the sectional, coffee table, and TV on its cube organizer. Add a walnut console behind the sofa, an overhead brass arc lamp, a cream swivel chair, a walnut record stand, and a STÄLL shoe cabinet.',
   stats: [['$1,157.98', '5 furniture and lighting additions'], ['0 removed', 'Keeps existing furniture'], ['5 elements', 'Wood · Fire · Earth · Metal · Water']],
-  note: 'Every piece slips into open dead space: behind the floating sectional back, southwest entry wall, open corner, and south alcove left of the TV stand.',
+  note: 'The record stand goes in the alcove to the left of the TV organizer.',
   shopping: [
     link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
     link('Brass arc floor lamp', 'arcLamp', 'Brightech Logan arc lamp'),
@@ -268,9 +268,9 @@ const livingReadingLounge = {
   name: 'Bookcase + console + arc lamp',
   group: 'Creative add-ons',
   badge: '$438',
-  description: 'Turn the empty South alcove and sofa back into a warm reading lounge—keeping your coffee table and TV stand in place while adding an 80-in walnut BILLY bookcase, behind-sofa console with table lamp, and overhead brass arc floor lamp.',
+  description: 'Keep the coffee table and TV on its cube organizer. Add a tall walnut BILLY bookcase in the alcove, a console with a table lamp behind the sofa, and a brass arc floor lamp.',
   stats: [['$437.99', '3-piece creative bundle'], ['79½ in', 'Tall walnut bookcase'], ['32 in', 'Flush sofa console height']],
-  note: 'Uses the 42-in wall pocket between the entry door and TV stand for books and framed art while illuminating the dark lounge corner.',
+  note: 'The bookcase uses the wall pocket between the entry door and the TV organizer.',
   shopping: [
     link('BILLY walnut bookcase', 'billyWalnut', 'IKEA BILLY brown walnut'),
     link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
@@ -286,7 +286,7 @@ const livingReadingLounge = {
       { name: 'Metal', state: 'Balanced' },
       { name: 'Water', state: 'Calmed' },
     ],
-    ['Zero disruption to coffee table, TV stand, or main sectional layout', 'Behind-sofa console adds surface space for drinks without crowding legroom'],
+    ['Keeps the coffee table, TV organizer, and sectional in place', 'Behind-sofa console adds surface space for drinks without crowding legroom'],
     ['Leave bottom shelf light and airy; anchor BILLY cleanly to drywall studs', 'Drape warm terracotta throw across chaise end']
   ),
 };
@@ -349,7 +349,7 @@ const livingEntryBack = {
 
 const livingSeating = {
   key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: '$70',
-  description: 'Keep the sectional, coffee table, and TV stand untouched. Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
+  description: 'Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
   stats: [['~32 in','Existing round table diameter'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']],
   note: 'Start with one chair. Keep the doorway-side chair folded in the coat closet when not dining so the north wall route stays wide open.',
   shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')],
@@ -370,9 +370,9 @@ const livingSeating = {
 
 const livingCurrent = {
   key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', badge: 'Baseline',
-  description: 'Your baseline layout: green chaise sectional, wood coffee table, white TV stand, round hall table, and tall bar table with stools.',
+  description: 'The TV rests on the same 8-cube organizer as the bedroom, turned horizontally. The room also has a green chaise sectional, wood coffee table, round hall table, and tall bar table with stools.',
   stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']],
-  note: 'All creative add-on options keep your existing coffee table, sectional, and TV stand—using only open corners and wall space around them.',
+  note: 'All creative add-ons keep the TV and its eight storage cubes in place.',
   shopping: [],
   fengShui: fs(
     'Good sofa orientation facing the South TV wall, but the west sofa back floats exposed in the hall and entry shoes/dark corners dampen Qi.',

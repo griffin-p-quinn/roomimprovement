@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { OBB } from 'three/addons/math/OBB.js';
 import { scanPlace } from './apartment.js';
 import { computeSceneBoxes } from './collisions.js';
-import { bath, living } from './common-measurements.js';
+import { bath, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const INCH = 0.0254;
 const CLEAR_RADIUS_IN = 9.0;     // Half of 18-in human shoulder width
@@ -896,7 +896,7 @@ export function buildSceneColliders(room, sceneRoot, { envRoot = null, closetMod
     envRoot.updateMatrixWorld(true);
     for (const child of envRoot.children) {
       if (child.name === '__floor__') continue;
-      if (child.name === 'Coffee table' || child.name === 'TV stand') {
+      if (child.name === 'Coffee table' || child.name === LIVING_TV_SHELF_NAME) {
         if (child.visible) addGroupCollider(child.name, child, true);
       } else if (child.name === 'Sectional sofa') {
         addGroupCollider('Sectional sofa', child, true);
