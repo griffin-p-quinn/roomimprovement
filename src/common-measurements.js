@@ -15,6 +15,13 @@ export const living = {
   closet: { y1: .96, y2: 2.02 },
 };
 
+export const livingEntry = {
+  swingWest: -1.86,
+  swingEast: -.99,
+  swingDepth: .87,
+  dockX: -.23,
+};
+
 export const bath = {
   floorZ: -1.28,
   threshold: [[1.04,.095],[1.77,.045],[1.85,.135],[1.73,.31],[1.04,.65]],

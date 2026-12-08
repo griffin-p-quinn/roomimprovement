@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { OBB } from 'three/addons/math/OBB.js';
 import { scanPlace } from './apartment.js';
 import { computeSceneBoxes } from './collisions.js';
-import { bath, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
+import { bath, living } from './common-measurements.js';
 
 const INCH = 0.0254;
 const CLEAR_RADIUS_IN = 9.0;     // Half of 18-in human shoulder width
@@ -30,6 +30,7 @@ const SCENARIOS = {
   ],
   living: [
     { id: 'living-lounge', label: 'Hall → Sectional sofa' },
+    { id: 'living-entry-hall', label: 'Front door → Hall' },
   ],
 };
 
@@ -128,7 +129,7 @@ function collectObstacles(room, sceneRoot, closetOpen, floorY, shimmyMode = 'nor
     if (entry.name === 'Under-bed bins') continue;
     if (entry.name === 'Left entry wall' || entry.name === 'Back wall' || entry.name === 'North wall') continue;
 
-    const boxes = entry.meshBoxes?.length && (entry.name === 'Round-table chairs' || entry.name === 'Brass arc floor lamp' || entry.name === 'Over-toilet shelves' || entry.name === 'Floor-standing cabinet' || entry.name.includes('over-toilet') || entry.name.includes('slatted') || entry.name.includes('rack'))
+    const boxes = entry.meshBoxes?.length && (entry.name === 'Sectional sofa' || entry.name === 'Racing wheel and pedals' || entry.name === 'Round-table chairs' || entry.name === 'Brass arc floor lamp' || entry.name === 'Over-toilet shelves' || entry.name === 'Floor-standing cabinet' || entry.name.includes('over-toilet') || entry.name.includes('slatted') || entry.name.includes('rack'))
       ? entry.meshBoxes
       : [entry.box];
     const softInset = squeeze && entry.name === 'Laundry hamper'
@@ -662,8 +663,12 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
 
   if (room === 'living') {
     const obs = collectObstacles('living', sceneRoot, closetOpen, floorY, modeKey);
+    const walkOnly = chosen.id === 'living-entry-hall';
+    const pEntry = scanPlace(-1.42, living.floor.south + .46, living.floorZ);
+    const start = walkOnly ? { x: pEntry[0], z: pEntry[2], yaw: Math.PI / 2 } : doorway;
     const pGoal = scanPlace(-0.24, -1.82, living.floorZ);
-    const seg = findPath(doorway, { x: pGoal[0], z: pGoal[2] }, poly, obs, doorway, modeKey);
+    const to = walkOnly ? doorway : { x: pGoal[0], z: pGoal[2] };
+    const seg = findPath(start, to, poly, obs, start, modeKey);
     const smoothed = smoothPath(seg.points);
     const { shimmyPct, shimmyLabel } = computeShimmyMeta(smoothed, room, modeKey);
     const pSeat = scanPlace(-0.15, -1.25, living.floorZ);
@@ -681,9 +686,11 @@ export function planHumanSimulation(room, option, scenarioId, sceneRoot, closetO
       blocked: seg.blocked,
       tight: seg.minClearIn < COMFORT_CLEAR_IN,
       samples: smoothed,
-      mode: seg.blocked ? 'walk' : 'walk-to-sit',
-      startPose: { type: 'stand', x: doorway.x, z: doorway.z, yaw: doorway.yaw },
-      endPose: { type: 'sit', x: pSeat[0], z: pSeat[2], yaw: -Math.PI / 2, seatY: floorY + 0.46 },
+      mode: walkOnly || seg.blocked ? 'walk' : 'walk-to-sit',
+      startPose: { type: 'stand', ...start },
+      endPose: walkOnly ? { type: 'stand', ...to } : {
+        type: 'sit', x: pSeat[0], z: pSeat[2], yaw: -Math.PI / 2, seatY: floorY + 0.46,
+      },
       summary: `Path ${seg.minClearIn.toFixed(1)} in`,
     };
   }
@@ -814,7 +821,7 @@ export function buildSceneColliders(room, sceneRoot, { envRoot = null, closetMod
   if (sceneRoot) {
     sceneRoot.updateMatrixWorld(true);
     for (const child of sceneRoot.children) {
-      if (child.name === 'Under-bed bins' || child.name === 'Suction hooks') continue;
+      if (child.userData.walkThrough || child.name === 'Under-bed bins' || child.name === 'Suction hooks') continue;
       addGroupCollider(child.name, child, true);
     }
   }
@@ -892,17 +899,6 @@ export function buildSceneColliders(room, sceneRoot, { envRoot = null, closetMod
   }
 
   // Living room
-  if (envRoot) {
-    envRoot.updateMatrixWorld(true);
-    for (const child of envRoot.children) {
-      if (child.name === '__floor__') continue;
-      if (child.name === 'Coffee table' || child.name === LIVING_TV_SHELF_NAME) {
-        if (child.visible) addGroupCollider(child.name, child, true);
-      } else if (child.name === 'Sectional sofa') {
-        addGroupCollider('Sectional sofa', child, true);
-      }
-    }
-  }
   const { west, east, north, south, hallEast, jogY } = living.floor;
   const pt = (rx, ry) => { const p = scanPlace(rx, ry, living.floorZ); return [p[0], p[2]]; };
   const segs = [

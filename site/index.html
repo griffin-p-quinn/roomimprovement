@@ -106,7 +106,7 @@
                 <span>Label</span>
                 <input id="ed-name" type="text" maxlength="48" placeholder="e.g. Walnut Credenza" required>
               </label>
-              <label class="ed-field">
+              <label class="ed-field ed-field-wide">
                 <span>Style</span>
                 <select id="ed-style">
                   <option value="dresser">Dresser / Chest</option>
@@ -402,6 +402,7 @@
           <p id="description"></p>
           <dl id="stats"></dl>
           <p id="fit-note" class="fit-note"></p>
+          <button type="button" id="edit-layout" class="human-pill-btn" hidden>Edit this layout in 3D</button>
         </div>
       </md-outlined-card>
 
@@ -438,6 +439,7 @@
         <div class="panel-pad">
           <h2 id="shopping-title">Shop this option</h2>
           <div id="shop-list" class="shop-list"></div>
+          <p id="shop-total" class="fit-note" hidden></p>
         </div>
       </md-outlined-card>
 
@@ -468,7 +470,8 @@
     </div>
     <p id="product-note"></p>
     <a id="product-buy" class="m3-buy-btn" target="_blank" rel="noopener noreferrer">View listing ↗</a>
-    <small>Price snapshot · Dec 2, 2026. Confirm stock and delivery.</small>
+    <small id="product-sku" hidden></small>
+    <small id="product-date"></small>
   </section>
 
   <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>

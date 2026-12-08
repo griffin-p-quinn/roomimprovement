@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, RIGHT_WALL_BED, scanPlace } from './apartment.js';
-import { animateSwitch, applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeBedroomFengShuiDrapes, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
+import { livingRefreshPriceDate, usd } from './living-refresh.js';
+import { animateSwitch, applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeBedroomFengShuiDrapes, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
@@ -171,8 +172,7 @@ async function layoutModel(key) {
     } else {
       root = new THREE.Group();
       if (option.room === 'living') {
-        const items = livingObjects(key);
-        if (items.length) root.add(...items);
+        root.add(...livingFurnishings(key), ...livingObjects(key));
       }
       if (option.room === 'bath') {
         const bathItems = bathProducts(key);
@@ -391,7 +391,7 @@ function inspect(event) {
   const bounds = renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2), camera);
-  const candidates = ray.intersectObject(model.root, true);
+  const candidates = ray.intersectObject(model.root, true).filter(({ object }) => object.parent.visible);
   clearHighlight();
   closeProduct();
   if (!candidates.length) return;
@@ -435,7 +435,7 @@ function sourceLabel() {
   }
   const layout = {
     bedroom: 'Reconstructed layout · Click a new item',
-    living: 'Scan-based living room · Click a new item',
+    living: 'Reconstructed living room · Click a piece to inspect',
     bath: state.step === 4 ? 'Dotted outline shows scan-covered floor' : 'Photo-based bathroom · Dimensions estimated',
   }[room()];
   $('source-label').textContent = selectedMesh || ({ layout, scan: 'Textured Polycam scan', points: scans ? `${scans.count.toLocaleString()} scan-derived points` : 'Scan-derived points' })[state.mode];
@@ -464,6 +464,10 @@ function applyCutaway() {
     livingRoom.eastWall.visible = !state.cutaway || p.z < scanPlace(living.floor.east,0,0)[2];
     livingRoom.tvWall.visible = !state.cutaway || p.x > scanPlace(0,living.floor.south,0)[0];
     livingRoom.northWall.visible = !state.cutaway || p.x < scanPlace(0,living.floor.north,0)[0];
+    if (!state.editorActive) {
+      const frame = activeRoot()?.getObjectByName('RÖDALM wall frame');
+      if (frame) frame.visible = livingRoom.eastWall.visible;
+    }
   }
   if (bathroom?.root.visible) {
     const { entry, back, vanityWall, showerWall } = bath.envelope;
@@ -917,8 +921,7 @@ async function syncScene() {
       if (shell) shell.visible = isBedroom;
       if (livingRoom) {
         livingRoom.root.visible = edRoom === 'living';
-        livingRoom.table.visible = true;
-        if (livingRoom.tvStand) livingRoom.tvStand.visible = true;
+        livingRoom.entryGuide.visible = edRoom === 'living';
       }
       if (bathroom) bathroom.root.visible = edRoom === 'bath';
       updateLightingForRoom(edRoom);
@@ -995,8 +998,7 @@ async function syncScene() {
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
-      livingRoom.table.visible = true;
-      if (livingRoom.tvStand) livingRoom.tvStand.visible = true;
+      livingRoom.entryGuide.visible = key === 'living-entry-rack';
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     updateLightingForRoom(room());
@@ -1297,10 +1299,10 @@ function roomGlyph(item) {
     'bedroom-wardrobe': 'M4 3h7v18H4zM7.5 3v18M13 8h7v13h-7zM13 12h7M13 16h7',
     'dresser-storklinta': 'M6 3h12v18H6zM6 7h12M6 10h12M6 13h12M6 17h12',
     'dresser-fluted': 'M6 4h12v16H6zM9 6v12M12 6v12M15 6v12',
-    'living-feng-shui': 'M4 10h16v6H4zM8 10V7h8v3M5 18h14',
-    'living-reading-lounge': 'M4 3h7v18H4zM4 8h7M4 13h7M14 14a5 5 0 0 1 5-5M16 21v-7',
-    'living-vinyl-nook': 'M12 12a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 15h16v5H4z',
-    'living-entry-back': 'M4 6h8v12H4zM4 12h8M14 9h6v9h-6z',
+    'living-warm-reset': 'M3 13h18v5H3zM5 13V9h14v4M5 18v2m14-2v2M8 13v5',
+    'living-evening-glow': 'M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11zM9 20h6',
+    'living-open-center': 'M3 8a9 3 0 1 0 18 0 9 3 0 0 0-18 0zM6 11v8m12-8v8M9 16h6',
+    'living-entry-rack': 'M4 20h16M6 20v-5h12v5M7 4v4a2 2 0 0 0 4 0M15 4v4a2 2 0 0 0 4 0',
     'living-seating': 'M12 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM6 19h12M8 15l-2 4M16 15l2 4',
     'living-current': 'M4 11h16v6H4zM4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3',
     'bath-bamboo': 'M6 4h12v11H6zM12 4v11M6 12h12M8 15v5M16 15v5',
@@ -1418,6 +1420,9 @@ function showProduct(id, event) {
   $('product-price').textContent = p.price;
   $('product-size').textContent = p.size;
   $('product-note').textContent = p.detail;
+  $('product-date').textContent = `Price snapshot · ${p.priceDate || 'Dec 2, 2026'}. Confirm stock and delivery.`;
+  $('product-sku').textContent = p.sku ? `Item ${p.sku}` : '';
+  $('product-sku').hidden = !p.sku;
   $('product-buy').href = p.url;
   const popup = $('product-popover');
   popup.hidden = false;
@@ -1456,16 +1461,21 @@ function showShopping() {
   const offers = state.selected.shopping;
   $('shopping').hidden = !offers.length;
   if ($('spec-nav-shop')) $('spec-nav-shop').hidden = !offers.length;
-  for (const { id, label, mesh } of offers) {
+  const bom = state.selected.bomTotal;
+  $('shop-total').hidden = !bom;
+  $('shop-total').textContent = bom
+    ? `${usd(bom)} estimated subtotal · ${livingRefreshPriceDate} · before tax and shipping`
+    : '';
+  for (const { id, label, mesh, quantity } of offers) {
     const button = document.createElement('button');
     button.className = 'shop-button';
     button.type = 'button';
     button.dataset.product = id;
     button.setAttribute('aria-expanded', 'false');
     const title = document.createElement('span');
-    title.textContent = label;
+    title.textContent = quantity ? `${quantity} × ${label}` : label;
     const price = document.createElement('span');
-    price.textContent = products[id].price;
+    price.textContent = quantity ? usd(products[id].cents * quantity) : products[id].price;
     button.append(title, price);
     button.addEventListener('click', (e) => showProduct(id, e));
     list.append(button);
@@ -1494,7 +1504,7 @@ function projectMarkers() {
   const offsets = [[0, 0], [0, -38], [38, 0], [-38, 0], [0, 38]];
   for (const pin of pins) {
     const item = model?.root.children.find(({ name }) => name === pin.dataset.mesh);
-    pin.hidden = !item || (state.mode !== 'layout' && !state.overlay);
+    pin.hidden = !item?.visible || (state.mode !== 'layout' && !state.overlay);
     if (pin.hidden) continue;
     const spot = item.position.clone();
     spot.y += .10;
@@ -1684,6 +1694,12 @@ function updateEditorStats(hits = []) {
     : 'Zero bounding-box collisions across current Freeform items and room fixtures.';
 }
 
+function editorTemplateKey(snapshot, edRoom) {
+  const source = snapshot?.items?.find((item) => item.style === 'imported' && item.sourceKey)?.sourceKey;
+  return options.some((option) => option.room === edRoom && option.key === source)
+    ? source : getRoomSpace(edRoom).baselineKey;
+}
+
 async function applyEditorSnapshot(snapshot, recordUndo = false) {
   const edRoom = state.editorRoom;
   const edRoot = editorRoots.get(edRoom);
@@ -1692,8 +1708,7 @@ async function applyEditorSnapshot(snapshot, recordUndo = false) {
   if (recordUndo) {
     pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
   }
-  const baseKey = getRoomSpace(edRoom).baselineKey;
-  const templateModel = await layoutModel(baseKey);
+  const templateModel = await layoutModel(editorTemplateKey(snapshot, edRoom));
   while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
   const rebuilt = deserializeFreeformItems(snapshot, edRoom, templateModel.root);
   if (rebuilt.length) edRoot.add(...rebuilt);
@@ -1711,12 +1726,13 @@ async function ensureEditorRoomLoaded(edRoom, baseKey) {
   scene.add(edRoot);
   editorRoots.set(edRoom, edRoot);
 
-  const baseline = await layoutModel(baseKey);
   const saved = readStoredEditorState()[edRoom];
   if (saved && Array.isArray(saved.items)) {
-    const restored = deserializeFreeformItems(saved, edRoom, baseline.root);
+    const template = await layoutModel(editorTemplateKey(saved, edRoom));
+    const restored = deserializeFreeformItems(saved, edRoom, template.root);
     if (restored.length) edRoot.add(...restored);
   } else {
+    const baseline = await layoutModel(baseKey);
     const cloned = cloneRoomToFreeform(baseline.root, edRoom, baseKey);
     if (cloned.length) edRoot.add(...cloned);
     saveEditorState();
@@ -1783,7 +1799,7 @@ function duplicateSelectedEditorItem() {
         x: obj.position.x + 8 * INCH,
         z: obj.position.z + 8 * INCH,
       }],
-    }, state.editorRoom, models.get(getRoomSpace(state.editorRoom).baselineKey)?.root);
+    }, state.editorRoom, models.get(spec.sourceKey || getRoomSpace(state.editorRoom).baselineKey)?.root);
     copy = rawItems[0];
   } else {
     copy = createFreeformFurniture({
@@ -1880,9 +1896,9 @@ function initEditorUI() {
   }
 }
 
-function enterFreeform() {
+function enterFreeform(initialRoom = null) {
   state.editorActive = true;
-  state.editorRoom = state.selected?.room || state.editorRoom;
+  state.editorRoom = initialRoom || state.selected?.room || state.editorRoom;
   state.mode = 'layout';
   state.step = 0;
   stopTurn();
@@ -1890,13 +1906,14 @@ function enterFreeform() {
   clearHighlight();
   const params = new URLSearchParams(location.hash.slice(1));
   params.set('layout', 'freeform');
+  params.set('room', state.editorRoom);
   history.replaceState(null, '', `#${params}`);
   showRoomNav();
   press('[data-ed-room]', 'edRoom', state.editorRoom);
   showDetails();
   showStep();
   updateHistoryButtons();
-  setTab('3d');
+  return setTab('3d');
 }
 
 function exitFreeform() {
@@ -1940,6 +1957,7 @@ function select(item, force = false) {
   }
   const params = new URLSearchParams(location.hash.slice(1));
   params.set('layout', item.key);
+  params.delete('room');
   history.replaceState(null, '', `#${params}`);
   showDetails();
   showStep();
@@ -1947,6 +1965,7 @@ function select(item, force = false) {
 }
 
 function showDetails() {
+  $('edit-layout').hidden = state.editorActive || room() !== 'living';
   if (state.editorActive) {
     $('layout-title').textContent = 'Design your own layout';
     $('layout-group').textContent = 'Freeform Room Editor · 3D Studio';
@@ -2094,8 +2113,9 @@ function setTab(name) {
   $('view-caption').textContent = name === 'plan' ? (state.turn ? 'The animation models the rigid bed frame in the cleared room. It includes the room outline and jogs. Confirm your frame and trim dimensions before trying it.' : 'Amber marks a 20 in planning reserve for the closet. Measure the actual swing and leave room to stand while opening it.') : state.selected.renderNote;
   press('[data-tab]', 'tab', name);
   modeControls();
-  if (spatial) syncScene();
-  else { ++requested; showStatus(); }
+  if (spatial) return syncScene();
+  ++requested;
+  showStatus();
   if (name === 'plan') drawPlan();
   if (name === 'renders') renderImage();
 }
@@ -2192,6 +2212,9 @@ for (const btn of all('[data-ed-room]')) btn.addEventListener('click', () => {
   const targetRoom = btn.dataset.edRoom;
   if (!targetRoom || targetRoom === state.editorRoom) return;
   state.editorRoom = targetRoom;
+  const params = new URLSearchParams(location.hash.slice(1));
+  params.set('room', targetRoom);
+  history.replaceState(null, '', `#${params}`);
   state.editorSelectedId = null;
   state.step = 0;
   clearHighlight();
@@ -2253,20 +2276,29 @@ for (const id of ['ed-sel-name', 'ed-sel-style', 'ed-sel-w', 'ed-sel-d', 'ed-sel
   $(id)?.addEventListener(id === 'ed-sel-style' || id === 'ed-sel-color' ? 'change' : 'input', applyInspectorChange);
 }
 
-$('ed-load-room')?.addEventListener('click', async () => {
+async function loadEditorPreset(key) {
   const edRoom = state.editorRoom;
   const edRoot = editorRoots.get(edRoom);
   if (!edRoot) return;
+  const preset = await layoutModel(key);
+  if (!state.editorActive || state.editorRoom !== edRoom) return;
   pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
-  const baseKey = getRoomSpace(edRoom).baselineKey;
-  const baseline = await layoutModel(baseKey);
   while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
-  const cloned = cloneRoomToFreeform(baseline.root, edRoom, baseKey);
+  const cloned = cloneRoomToFreeform(preset.root, edRoom, key);
   if (cloned.length) edRoot.add(...cloned);
   saveEditorState();
   selectEditorItem(cloned[0]?.userData?.spec?.id || null);
   updateBoundsOverlay();
   if (state.humanOn) rebuildHuman();
+}
+
+$('ed-load-room')?.addEventListener('click', () => loadEditorPreset(getRoomSpace(state.editorRoom).baselineKey));
+$('edit-layout').addEventListener('click', async () => {
+  if (gpuError) return;
+  const key = state.selected.key;
+  await enterFreeform();
+  if (state.editorActive && state.editorRoom === 'living') await loadEditorPreset(key);
+  $('viewer').scrollIntoView({ block: 'start' });
 });
 
 $('ed-clear')?.addEventListener('click', () => {
@@ -2680,8 +2712,11 @@ function initCursor() {
   requestAnimationFrame(tickCursor);
 }
 
-const requestedLayout = new URLSearchParams(location.hash.slice(1)).get('layout');
-const startLayout = requestedLayout === 'living-storage-pouf' ? 'living-storage-chair' : requestedLayout;
+const initialParams = new URLSearchParams(location.hash.slice(1));
+const requestedLayout = initialParams.get('layout');
+const requestedRoom = initialParams.get('room');
+const retiredLivingLayouts = new Set(['living-feng-shui', 'living-reading-lounge', 'living-vinyl-nook', 'living-entry-back', 'living-storage-chair', 'living-storage-pouf']);
+const startLayout = retiredLivingLayouts.has(requestedLayout) ? 'living-entry-rack' : requestedLayout;
 state.selected = options.find((item) => item.key === startLayout) || state.selected;
 if (published) $('source-status').textContent = 'Reconstructed views';
 initEditorUI();
@@ -2692,5 +2727,5 @@ showStep();
 init3D();
 initCursor();
 new ResizeObserver(() => resize()).observe($('stage'));
-if (startLayout === 'freeform') enterFreeform();
+if (startLayout === 'freeform') enterFreeform(ROOM_VALID_KEYS.includes(requestedRoom) ? requestedRoom : null);
 else setTab('3d');

@@ -2269,7 +2269,7 @@ html[data-polarity="dark"] .ed-danger-btn {
 
 .ed-form-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   align-items: end;
 }
@@ -2280,16 +2280,13 @@ html[data-polarity="dark"] .ed-danger-btn {
   min-width: 0;
 }
 
-.ed-field-wide {
-  grid-column: span 2;
-}
-
-.ed-finish-field {
-  grid-column: span 4;
+.ed-field-wide,
+.ed-finish-field,
+.ed-submit-wrap {
+  grid-column: 1 / -1;
 }
 
 .ed-submit-wrap {
-  grid-column: span 2;
   display: flex;
   justify-content: flex-end;
 }
