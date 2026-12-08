@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildWalkHome, fromScan, walkFloorY, walkStarts } from './walk-home.js';
-import { movePlayer, shimmyRadius, walkable, walkRadius } from './walk-physics.js';
-import { walkAvatar } from './walk-avatar.js';
+import { movePlayer, nearestWalkable, shimmyRadius, walkable, walkRadius } from './walk-physics.js';
+import { walkAvatar, walkPhone } from './walk-avatar.js';
 import { annexWorld } from './annex.js';
 import { apartmentSurfaces, floorContact } from './walk-materials.js';
 import { walkAudio } from './walk-audio.js';
@@ -48,10 +48,14 @@ function start() {
 
   const surfaces = apartmentSurfaces();
   const audio = walkAudio();
-  const { floors, obstacles, interactions, foregroundDepth, animateProps } = buildWalkHome(scene, surfaces);
+  const home = buildWalkHome(scene, surfaces);
+  const { floors, obstacles, interactions, foregroundDepth, animateProps } = home;
   const avatar = walkAvatar(surfaces);
   const contact = floorContact(surfaces.shadow, 0, 0, 0, .64, .49);
   scene.add(avatar.root, contact);
+  const phone = walkPhone();
+  const phoneOverlay = new THREE.Scene().add(phone, new THREE.HemisphereLight('#ffffff', '#626e74', 1.85));
+  const phoneCamera = new THREE.PerspectiveCamera(mobile ? 64 : 60, 1, .02, 3);
   const crosshair = byId('crosshair');
   const roomPicker = byId('room-start');
   const status = byId('walk-status');
@@ -89,6 +93,10 @@ function start() {
   let stickId;
   let look;
   let lastRoom;
+  let phonePhase;
+  let phoneStart = 0;
+  let phoneBlend = 0;
+  const capture = byId('capture-photo');
 
   const note = (text) => {
     status.textContent = text;
@@ -105,11 +113,14 @@ function start() {
 
   function reset(room) {
     clearInput();
-    const start = Object.hasOwn(walkStarts, room) ? walkStarts[room] : walkStarts.living;
-    [player.x, , player.z] = start.point;
+    const roomId = Object.hasOwn(walkStarts, room) ? room : 'living';
+    const start = walkStarts[roomId];
+    const [x, , z] = start.point;
+    const safe = nearestWalkable({ x, z }, floors.filter((floor) => floor.room === roomId), floors, obstacles);
+    if (safe) Object.assign(player, safe);
     player.yaw = start.yaw;
-    player.pitch = room === 'living' ? -.14 : -.075;
-    roomPicker.value = Object.keys(walkStarts).find((key) => walkStarts[key] === start);
+    player.pitch = roomId === 'living' ? -.14 : -.075;
+    roomPicker.value = roomId;
     seated = seatPose = null;
     toggleShimmy = false;
     sitBlend = strideStrength = 0;
@@ -119,6 +130,7 @@ function start() {
   }
 
   function use() {
+    if (phonePhase) return;
     if (seated) {
       if (!walkable(positionBeforeSit.x, positionBeforeSit.z, shimmyRadius, floors, obstacles)) {
         note('There is something in the way of standing up.');
@@ -202,7 +214,7 @@ function start() {
       camera.position.addScaledVector(back, mobile ? 1.54 : 1.73);
       cameraLook.set(eye.x + sin * .58, faceY - .61 + pitchSin * .75, eye.z - cos * .58);
       forward.copy(cameraLook).sub(camera.position).normalize();
-      foregroundDepth.value = forward.dot(eye.sub(camera.position)) - .33;
+      foregroundDepth.value = forward.dot(eye) - forward.dot(camera.position) - .33;
     } else {
       foregroundDepth.value = 0;
       cameraLook.copy(firstLook);
@@ -224,13 +236,19 @@ function start() {
     const axis = (...codes) => codes.some((c) => pressed.has(c)) ? 1 : 0;
     const keyYaw = axis('ArrowRight') - axis('ArrowLeft');
     const keyPitch = axis('ArrowUp') - axis('ArrowDown');
-    turn(keyYaw * dt * 1.85, keyPitch * dt * 1.30);
+    if (!phonePhase) turn(keyYaw * dt * 1.85, keyPitch * dt * 1.30);
+    const raising = phonePhase === 'raising';
+    const lowering = phonePhase === 'lowering';
+    if (raising || lowering) {
+      const progress = reduced ? 1 : THREE.MathUtils.smoothstep(now - phoneStart, 0, raising ? 465 : 275);
+      phoneBlend = raising ? progress : 1 - progress;
+    }
     let x = movement.x + axis('KeyD') - axis('KeyA');
     let z = movement.y + axis('KeyS') - axis('KeyW');
     const magnitude = Math.hypot(x, z);
     if (magnitude > 1) { x /= magnitude; z /= magnitude; }
     const slim = !seated && (toggleShimmy || axis('ShiftLeft', 'ShiftRight') || !walkable(player.x, player.z, walkRadius, floors, obstacles));
-    const speed = seated ? 0 : slim ? .84 : 1.58;
+    const speed = seated || phonePhase ? 0 : slim ? .84 : 1.58;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     velocity.x = damping(velocity.x, (cos * x - sin * z) * speed, magnitude > .055 ? 16 : 23);
@@ -290,11 +308,31 @@ function start() {
     figure.yaw = player.yaw;
     contact.position.set(figure.x, floorLevel + .014, figure.z);
     const scale = Number(byId('eye-height').value) / 72;
-    avatar.pose(figure, seatPose, sitBlend, slim, stride, reduced ? 0 : strideStrength, scale, floorLevel);
+    avatar.pose(figure, seatPose, sitBlend, slim, stride, reduced ? 0 : strideStrength, scale, floorLevel, phoneBlend);
     updateCamera(scale);
     const movingProps = animateProps(dt, immediate);
     renderer.render(scene, camera);
-    const easing = movingProps || sitBlend !== sitGoal ||
+    if (!third && phoneBlend > 0) {
+      phone.position.set(.091 + .054 * (1 - phoneBlend), -.077 - .28 * (1 - phoneBlend), -.27);
+      phone.rotation.set(.05 * phoneBlend, -.09 * (1 - phoneBlend), -.48 * (1 - phoneBlend));
+      if (phoneCamera.aspect !== camera.aspect) {
+        phoneCamera.aspect = camera.aspect;
+        phoneCamera.updateProjectionMatrix();
+      }
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(phoneOverlay, phoneCamera);
+      renderer.autoClear = true;
+    }
+    if (raising && phoneBlend === 1) {
+      phonePhase = 'waiting';
+      showStudio();
+    }
+    if (lowering && phoneBlend === 0) {
+      phonePhase = undefined;
+      capture.disabled = false;
+    }
+    const easing = movingProps || sitBlend !== sitGoal || phonePhase === 'raising' || phonePhase === 'lowering' ||
       practical.position.distanceToSquared(practicalTarget) > .001 || Math.abs(floorLevel - floorTarget) > .001;
     if (!document.hidden && (easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012))) {
       previous = now;
@@ -362,7 +400,7 @@ function start() {
   const handledKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
     'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC', 'KeyP']);
   window.addEventListener('keydown', (event) => {
-    if (photoDialog.open || !handledKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey ||
+    if (phonePhase || !handledKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey ||
         event.target instanceof Element && event.target.closest('select, input, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
     pressed.add(event.code);
@@ -399,7 +437,7 @@ function start() {
   }
 
   stick.addEventListener('pointerdown', (event) => {
-    if (stickId !== undefined || event.button !== 0) return;
+    if (phonePhase || stickId !== undefined || event.button !== 0) return;
     stickId = event.pointerId;
     stick.setPointerCapture(stickId);
     drive(event);
@@ -411,7 +449,7 @@ function start() {
   });
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (look || document.pointerLockElement === canvas || event.button !== 0) return;
+    if (phonePhase || look || document.pointerLockElement === canvas || event.button !== 0) return;
     look = { id: event.pointerId, x: event.clientX, y: event.clientY };
     canvas.setPointerCapture(event.pointerId);
   });
@@ -454,45 +492,79 @@ function start() {
     showTouch(touchToggle.getAttribute('aria-pressed') !== 'true');
   });
 
-  const capture = byId('capture-photo');
-  const photoStatus = byId('photo-status');
-  const preview = byId('photo-preview');
-  const save = byId('save-photo');
-  let photoJob;
-  let photoUrl;
+  function releasePhone() {
+    clearInput();
+    phonePhase = 'lowering';
+    phoneStart = performance.now();
+    wake();
+  }
+
+  function eyeView() {
+    updateCamera(Number(byId('eye-height').value) / 72);
+    const first = new THREE.PerspectiveCamera(mobile ? 64 : 60, camera.aspect, camera.near, camera.far);
+    first.position.copy(eye);
+    first.lookAt(firstLook);
+    return { scene, camera: first, practical, excluded: new Set([avatar.root, contact]) };
+  }
+
+  function applyLayout(option, furniture) {
+    const { room, key } = option;
+    const added = home.prepareLayout(room, furniture);
+    const replaced = new Set(home.furnishings[room]);
+    const other = obstacles.filter((item) => !replaced.has(item));
+    const roomFloors = floors.filter((floor) => floor.room === room);
+    const position = seated ? positionBeforeSit : player;
+    const safe = nearestWalkable(position, roomFloors, floors, [...other, ...added]);
+    if (!safe) throw new Error('There is no clear place to stand in that layout.');
+    const moved = Math.hypot(player.x - safe.x, player.z - safe.z) > .01;
+    home.installLayout(room, key, furniture, added);
+    Object.assign(player, safe);
+    figure.x = player.x;
+    figure.z = player.z;
+    seated = seatPose = null;
+    sitBlend = strideStrength = 0;
+    avatar.pose(figure, null, 0, false, stride, 0, Number(byId('eye-height').value) / 72, floorLevel, phoneBlend);
+    updateCamera(Number(byId('eye-height').value) / 72);
+    renderer.render(scene, camera);
+    return moved;
+  }
+
+  async function showStudio() {
+    const room = !lastRoom || lastRoom === 'hall' ? 'living' : lastRoom;
+    try {
+      const { openWalkStudio } = await import('./walk-studio.js');
+      openWalkStudio({
+        room, roomName: walkStarts[room].label, getView: eyeView, applyLayout,
+        currentLayout: () => home.layoutKeys[room], close: releasePhone, mobile,
+        standardPhoto: async (photoCamera) => {
+          const { renderWalkPhoto } = await import('./walk-photo.js');
+          const oldFade = foregroundDepth.value;
+          const wasVisible = avatar.root.visible;
+          foregroundDepth.value = 0;
+          avatar.root.visible = contact.visible = false;
+          try {
+            return renderWalkPhoto(renderer, scene, photoCamera, practical, mobile);
+          } finally {
+            foregroundDepth.value = oldFade;
+            avatar.root.visible = contact.visible = wasVisible;
+          }
+        },
+      });
+    } catch {
+      note('Photo mode could not open. Try taking the photo again.');
+      releasePhone();
+    }
+  }
+
   capture.disabled = false;
-  capture.addEventListener('click', async () => {
+  capture.addEventListener('click', () => {
+    if (phonePhase) return;
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     clearInput();
-    const photoCamera = camera.clone();
-    const job = new AbortController();
-    photoJob = job;
-    photoStatus.textContent = 'Rendering photo…';
-    photoDialog.showModal();
-    try {
-      const { renderWalkPhoto } = await import('./walk-photo.js');
-      if (job.signal.aborted) return;
-      const photo = await renderWalkPhoto(renderer, scene, photoCamera, practical, mobile);
-      if (job.signal.aborted) return;
-      photoUrl = URL.createObjectURL(photo);
-      preview.src = save.href = photoUrl;
-      preview.hidden = save.hidden = false;
-      photoStatus.textContent = '';
-    } catch (error) {
-      if (!job.signal.aborted) {
-        photoStatus.textContent = 'Could not render this photo. Go back and try another capture.';
-        console.warn(error);
-      }
-    }
-  });
-  photoDialog.addEventListener('close', () => {
-    photoJob?.abort();
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = undefined;
-    preview.removeAttribute('src');
-    save.removeAttribute('href');
-    preview.hidden = save.hidden = true;
-    clearInput();
+    capture.disabled = true;
+    phonePhase = 'raising';
+    phoneStart = performance.now();
+    wake();
   });
 
   new ResizeObserver(resize).observe(canvas);

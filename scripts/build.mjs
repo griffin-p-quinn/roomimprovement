@@ -12,7 +12,10 @@ await rm('dist', { recursive: true, force: true });
 await cp('site', 'dist', { recursive: true });
 const [code] = await Promise.all([
   build({
-    entryPoints: ['src/viewer.js', 'src/walkthrough.js'], bundle: true, minify: true,
+    entryPoints: {
+      viewer: 'src/viewer.js', walkthrough: 'src/walkthrough.js',
+      'walk-bvh-worker': 'node_modules/three-mesh-bvh/src/workers/generateMeshBVH.worker.js',
+    }, bundle: true, minify: true,
     splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', outdir: 'dist/assets', metafile: true,
   }),
   build({

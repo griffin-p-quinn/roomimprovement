@@ -37,3 +37,23 @@ export function movePlayer(player, dx, dz, radius, floors, obstacles) {
     }
   }
 }
+
+export function nearestWalkable(position, roomFloors, floors, obstacles) {
+  for (const radius of [walkRadius, shimmyRadius]) {
+    if (walkable(position.x, position.z, radius, floors, obstacles)) return position;
+    let best = null;
+    let distance = Infinity;
+    for (const area of roomFloors) {
+      for (let x = area.minX + .025; x < area.maxX; x += .065) {
+        for (let z = area.minZ + .025; z < area.maxZ; z += .065) {
+          const separation = (x - position.x) ** 2 + (z - position.z) ** 2;
+          if (separation >= distance || !walkable(x, z, radius, floors, obstacles)) continue;
+          distance = separation;
+          best = { x, z };
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return null;
+}

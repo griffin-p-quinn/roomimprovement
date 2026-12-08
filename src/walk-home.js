@@ -69,33 +69,44 @@ export function homeNavigation() {
     { room: 'bath', ...scanRect(.994, 1.034, .138, .707) },
   ];
   // The bath bridge spans the small alignment seam and ends at the existing door jamb.
-  const obstacles = [
+  const fitted = [
     scanRect(-.40, 2.53, -1.61, -.55), scanRect(1.54, 2.53, -2.42, -1.61),
-    scanRect(.06, 1.29, -2.515, -1.78), scanRect(.065, 1.55, -3.427, -3.021),
-    scanRect(-1.88, -1.46, -2.13, -1.79), scanRect(-1.83, -1.51, -1.53, -.70),
-    scanRect(-1.81, -1.32, -.20, .84), scanRect(-1.751, -1.30, 1.367, 2.21),
-    scanRect(-.687, .096, 1.228, 2.01),
     scanRect(west, -1.72, north - .025, north + .055),
     scanRect(-1.00, .16, north - .025, north + .055),
     scanRect(.92, hallEast, north - .025, north + .055),
     scanRect(1.495, 1.536, south - .038, south + .032),
-    rect([.045, 0, .015], [1.57, 0, .62]), rect([.66, 0, .76], [1.18, 0, 1.20]),
-    rect([1.38, 0, 1.27], [3.452, 0, 2.754]), rect([1.60, 0, .035], [2.50, 0, .45]),
-    rect([2.852, 0, .037], [3.23, 0, .788]),
-    localRect(bedroom2, .045, 2.02, .16, 1.54),
-    localRect(bedroom2, .043, .49, 1.58, 2.30),
-    localRect(bedroom2, 1.925, 2.41, 1.60, 2.68),
-    localRect(bedroom2, 1.41, 1.91, 1.98, 2.43),
     localRect(kitchen, kitchenPlan.fridgeFace - .043, kitchenPlan.east, kitchenPlan.fridgeStart, kitchenPlan.fridgeEnd),
     localRect(kitchen, kitchenPlan.counterFace - .038, kitchenPlan.east, kitchenPlan.counterStart, kitchenPlan.landing),
     localRect(kitchen, kitchenPlan.west, kitchenPlan.east, kitchenPlan.landing - .038, kitchenPlan.back),
     localRect((x, _, z) => fromBath(x, z), 1.065, 1.675, .065, .55),
     localRect((x, _, z) => fromBath(x, z), 1.85, 2.18, .18, .65),
   ];
-  return { floors, obstacles };
+  const furnishings = {
+    living: [
+      scanRect(.06, 1.29, -2.515, -1.78), scanRect(.065, 1.55, -3.427, -3.021),
+      scanRect(-1.88, -1.46, -2.13, -1.79), scanRect(-1.83, -1.51, -1.53, -.70),
+      scanRect(-1.81, -1.32, -.20, .84), scanRect(-1.751, -1.30, 1.367, 2.21),
+      scanRect(-.687, .096, 1.228, 2.01),
+    ],
+    bedroom: [
+      rect([.045, 0, .015], [1.57, 0, .62]), rect([.66, 0, .76], [1.18, 0, 1.20]),
+      rect([1.38, 0, 1.27], [3.452, 0, 2.754]), rect([1.60, 0, .035], [2.50, 0, .45]),
+      rect([2.852, 0, .037], [3.23, 0, .788]),
+    ],
+    bedroom2: [
+      localRect(bedroom2, .045, 2.02, .16, 1.54),
+      localRect(bedroom2, .043, .49, 1.58, 2.30),
+      localRect(bedroom2, 1.925, 2.41, 1.60, 2.68),
+      localRect(bedroom2, 1.41, 1.91, 1.98, 2.43),
+    ],
+    kitchen: [],
+    bath: [],
+  };
+  const obstacles = [...fitted, ...Object.values(furnishings).flat()];
+  return { floors, obstacles, furnishings };
 }
 
-function originalBedroom(root) {
+function originalBedroom(root, furnishings) {
   mesh(root, wood, 1.73, -.039, 1.385, 3.46, .072, 2.77).userData.surface = 'floor';
   for (const z of [.018, 2.752]) mesh(root, wallTrim, 1.73, .047, z, 3.46, .094, .027);
   mesh(root, wallTrim, 3.443, .047, 1.385, .028, .094, 2.77);
@@ -111,27 +122,27 @@ function originalBedroom(root) {
   mesh(root, wallTrim, 2.04, .793, .086, 1.13, .043, .15);
   mesh(root, white, 2.04, 2.038, .065, 1.18, .043, .04);
   for (let i = 0; i < 15; i++) mesh(root, wallTrim, 2.04, 1.996 - i * .039, .066, .94, .026, .019);
-  mesh(root, linen, .995, .010, 1.84, 1.63, .019, 1.40).userData.surface = 'textile';
+  mesh(furnishings, linen, .995, .010, 1.84, 1.63, .019, 1.40).userData.surface = 'textile';
   const bed = new THREE.Group();
   bed.name = 'Bedroom 1 bed';
-  root.add(bed);
+  furnishings.add(bed);
   mesh(bed, wood, 2.418, .21, 2.022, 2.071, .22, 1.47);
   mesh(bed, white, 2.427, .418, 2.022, 2.04, .23, 1.46);
   mesh(bed, linen, 2.015, .552, 2.022, 1.15, .043, 1.44);
   mesh(bed, white, 3.143, .588, 2.022, .39, .099, .78);
   mesh(bed, wood, 3.428, .462, 2.022, .056, .86, 1.477);
-  mesh(root, wood, .806, .734, .319, 1.52, .054, .602).userData.surface = 'woodwork';
-  for (const x of [.109, 1.506]) for (const z of [.089, .552]) mesh(root, dark, x, .35, z, .042, .7, .042);
-  for (const x of [.584, 1.032]) mesh(root, dark, x, .954, .170, .41, .234, .064);
-  mesh(root, wood, 2.05, .469, .235, .900, .938, .415);
+  mesh(furnishings, wood, .806, .734, .319, 1.52, .054, .602).userData.surface = 'woodwork';
+  for (const x of [.109, 1.506]) for (const z of [.089, .552]) mesh(furnishings, dark, x, .35, z, .042, .7, .042);
+  for (const x of [.584, 1.032]) mesh(furnishings, dark, x, .954, .170, .41, .234, .064);
+  mesh(furnishings, wood, 2.05, .469, .235, .900, .938, .415);
   for (let i = 0; i < 4; i++) {
-    mesh(root, wood, 2.05, .139 + .206 * i, .457, .834, .173, .048);
-    mesh(root, dark, 2.05, .150 + .206 * i, .489, .138, .014, .021);
+    mesh(furnishings, wood, 2.05, .139 + .206 * i, .457, .834, .173, .048);
+    mesh(furnishings, dark, 2.05, .150 + .206 * i, .489, .138, .014, .021);
   }
-  mesh(root, dark, .922, .411, .976, .46, .110, .42);
-  mesh(root, dark, .922, .65, 1.16, .49, .55, .105);
-  mesh(root, dark, .922, .189, .976, .075, .35, .077);
-  mesh(root, white, 3.04, .50, .409, .385, 1.0, .745);
+  mesh(furnishings, dark, .922, .411, .976, .46, .110, .42);
+  mesh(furnishings, dark, .922, .65, 1.16, .49, .55, .105);
+  mesh(furnishings, dark, .922, .189, .976, .075, .35, .077);
+  mesh(furnishings, white, 3.04, .50, .409, .385, 1.0, .745);
 }
 
 // Bake static geometry into material batches per room. Interactive leaves and screens stay separate.
@@ -202,7 +213,7 @@ function batchStatic(zone, dynamic, surfaces, floorMaterials) {
 
 export function buildWalkHome(scene, surfaces) {
   const navigation = homeNavigation();
-  const { floors, obstacles } = navigation;
+  const { floors, obstacles, furnishings } = navigation;
   const dynamic = new Set();
   const interactions = [];
   const hinges = [];
@@ -215,23 +226,30 @@ export function buildWalkHome(scene, surfaces) {
   };
 
   const livingRoot = zone('Living room', 'living');
-  livingRoot.add(modeledLiving().root, ...livingFurnishings('living-warm-reset'));
+  const livingFurniture = zone('Living room furnishings', 'living');
+  livingRoot.add(modeledLiving().root);
+  livingFurniture.add(...livingFurnishings('living-warm-reset'));
   const b1 = zone('Bedroom 1', 'bedroom');
-  originalBedroom(b1);
+  const b1Furniture = zone('Bedroom 1 furnishings', 'bedroom');
+  originalBedroom(b1, b1Furniture);
   const b2 = zone('Bedroom 2', 'bedroom2');
   const b2Parts = annexScene('bedroom2', 'bedroom-2-current');
-  b2.add(b2Parts.shell, b2Parts.furniture);
+  b2.add(b2Parts.shell);
+  b2Parts.furniture.userData.room = 'bedroom2';
+  scene.add(b2Parts.furniture);
   const kitchenRoot = zone('Kitchen', 'kitchen');
   const kitchenParts = annexScene('kitchen', 'kitchen-current');
-  kitchenRoot.add(kitchenParts.shell, kitchenParts.furniture);
+  kitchenRoot.add(kitchenParts.shell, kitchenParts.fridge);
+  const tray = zone('Kitchen counter tray', 'kitchen');
+  tray.add(kitchenParts.furniture.getObjectByName('Counter tray'));
   const bathRoot = zone('Bathroom', 'bath');
   bathRoot.add(modeledBathroom().root);
   bathRoot.scale.x = bathScale;
   bathRoot.position.x = .98 * (bathOffset + 2.70 * (bathScale - 1));
+  const bathFurniture = zone('Bathroom furnishings', 'bath');
+  const layoutRoots = { living: livingFurniture, bedroom: b1Furniture, bedroom2: b2Parts.furniture, kitchen: tray, bath: bathFurniture };
+  const layoutKeys = { living: 'living-warm-reset', bedroom: '', bedroom2: 'bedroom-2-current', kitchen: 'kitchen-current', bath: 'bath-current' };
 
-  for (const tabletop of [livingRoot.getObjectByName('Coffee table')?.children[0], b2.getObjectByName('Desk')?.children[0]]) {
-    if (tabletop) tabletop.userData.surface = 'woodwork';
-  }
   const ceilingLight = fromScan(-.62, -1.80, 2.297);
   mesh(livingRoot, wallTrim, ...ceilingLight, .27, .045, .27);
   const diffuser = new THREE.Mesh(new THREE.SphereGeometry(.124, 24, 12), lampShade);
@@ -277,46 +295,70 @@ export function buildWalkHome(scene, surfaces) {
       parent.add(floorContact(surfaces.shadow, center.x, y, center.z, size.x * 1.19 + .28, size.z * 1.19 + .20));
     }
   };
-  shadow(livingRoot, walkFloorY.living + .023, ['Sectional sofa', 'Coffee table', 'Round hall table', LIVING_TV_SHELF_NAME]);
-  shadow(b1, .024, ['Bedroom 1 bed']);
-  shadow(b2, walkFloorY.bedroom2 + .020, ['Bed', 'Dresser', 'Desk chair', 'Desk']);
+  const shadowNames = {
+    living: ['Sectional sofa', 'Coffee table', 'Round hall table', LIVING_TV_SHELF_NAME],
+    bedroom: ['Bedroom 1 bed', 'Bed'],
+    bedroom2: ['Bed', 'Dresser', 'Desk chair', 'Desk'],
+  };
+  function groundDetails(root, room) {
+    const tableTop = root.getObjectByName('Coffee table')?.children[0] ??
+      (room === 'bedroom2' ? root.getObjectByName('Desk')?.children[0] : null);
+    if (tableTop) tableTop.userData.surface = 'woodwork';
+    if (shadowNames[room]) shadow(root, walkFloorY[room] + .022, shadowNames[room]);
+  }
+  for (const [room, root] of Object.entries(layoutRoots)) groundDetails(root, room);
   shadow(kitchenRoot, walkFloorY.kitchen + .010, ['Fridge']);
 
-  function addSeat(name, spot, sit, yaw) {
-    interactions.push({ name, point: spot, seat: { position: sit, yaw } });
+  function addSeat(room, name, spot, sit, yaw) {
+    interactions.push({ room, name, point: spot, seat: { position: sit, yaw } });
   }
 
-  addSeat('Sectional', fromScan(-.68, -1.28), fromScan(.09, -1.24, .42), Math.PI / 2);
-  addSeat('Bedroom 1 bed', [1.04, 0, 1.71], [1.54, .53, 1.76], Math.PI / 2);
-  addSeat('Bedroom 2 bed', bedroom2(1.23, 0, 1.88), bedroom2(1.33, .54, 1.36), Math.PI / 2);
-  addSeat('Desk chair', bedroom2(1.18, 0, 2.25), bedroom2(1.66, .46, 2.20), Math.PI);
+  addSeat('living', 'Sectional', fromScan(-.68, -1.28), fromScan(.09, -1.24, .42), Math.PI / 2);
+  addSeat('bedroom', 'Bedroom 1 bed', [1.04, 0, 1.71], [1.54, .53, 1.76], Math.PI / 2);
+  addSeat('bedroom2', 'Bedroom 2 bed', bedroom2(1.23, 0, 1.88), bedroom2(1.33, .54, 1.36), Math.PI / 2);
+  addSeat('bedroom2', 'Desk chair', bedroom2(1.18, 0, 2.25), bedroom2(1.66, .46, 2.20), Math.PI);
 
-  function powered(name, point, object, predicate, onColor, offColor) {
-    let on = false;
+  const power = new Map();
+  function powered(room, name, point, object, predicate, onColor, offColor) {
     if (!object) return;
     let target;
     object.traverse((o) => { if (o.isMesh && predicate(o)) target = o; });
     if (!target) return;
     target.material = target.material.clone();
     const lightMaterial = target.material;
+    const set = (on) => {
+      power.set(name, on);
+      lightMaterial.color.set(on ? onColor : offColor);
+      lightMaterial.emissive.set(on ? onColor : 0);
+      lightMaterial.emissiveIntensity = on ? .55 : 0;
+    };
+    if (power.has(name)) set(power.get(name));
     interactions.push({
-      name, point, label: () => `Turn ${on ? 'off' : 'on'} ${name}`,
+      room, name, point, label: () => 'Turn ' + (power.get(name) ? 'off ' : 'on ') + name,
       activate: () => {
-        on = !on;
-        lightMaterial.color.set(on ? onColor : offColor);
-        lightMaterial.emissive.set(on ? onColor : 0);
-        lightMaterial.emissiveIntensity = on ? .55 : 0;
-        return `${name} ${on ? 'on' : 'off'}.`;
+        const on = !power.get(name);
+        set(on);
+        return name + (on ? ' on.' : ' off.');
       },
     });
   }
 
-  powered('TV', fromScan(.39, -2.77), livingRoot.getObjectByName('Living room TV'),
-    (o) => o.geometry.parameters?.width < .015 && o.geometry.parameters?.height > .45, '#527692', '#192226');
-  powered('round-table lamp', fromScan(-.30, 1.14), livingRoot.getObjectByName('Existing table lamp'),
-    (o) => o.geometry.parameters?.height > .14 && o.geometry.parameters?.radiusTop, '#f9c787', '#eee1cb');
-  powered('dresser lamp', bedroom2(.73, 0, 1.9), b2.getObjectByName('Dresser lamp'),
-    (o) => o.geometry.parameters?.radiusTop > .06 && o.geometry.parameters?.height > .09, '#ffcc87', '#f9edd2');
+  function addLights(room, root) {
+    if (room === 'living') {
+      powered(room, 'TV', fromScan(.39, -2.77), root.getObjectByName('Living room TV'),
+        (o) => o.geometry.parameters?.width < .015 && o.geometry.parameters?.height > .45, '#527692', '#192226');
+      powered(room, 'round-table lamp', fromScan(-.30, 1.14), root.getObjectByName('Existing table lamp'),
+        (o) => o.geometry.parameters?.height > .14 && o.geometry.parameters?.radiusTop, '#f9c787', '#eee1cb');
+    }
+    if (room === 'bedroom2') {
+      const lamp = root.getObjectByName('Dresser lamp');
+      const point = lamp?.getWorldPosition(new THREE.Vector3()).toArray();
+      powered(room, 'dresser lamp', point, lamp,
+        (o) => o.geometry.parameters?.radiusTop > .06 && o.geometry.parameters?.height > .09, '#ffcc87', '#f9edd2');
+    }
+  }
+  addLights('living', livingFurniture);
+  addLights('bedroom2', b2Parts.furniture);
 
   const hingeTarget = (object) => {
     const data = { object, angle: object.rotation.y };
@@ -381,29 +423,106 @@ export function buildWalkHome(scene, surfaces) {
   }
   const foregroundDepth = { value: 0 };
   const floorMaterials = new Set();
-  for (const root of [...Object.values(roots), ceilings]) batchStatic(root, dynamic, surfaces, floorMaterials);
+  const applyCutaway = (shader) => {
+    shader.uniforms.foregroundDepth = foregroundDepth;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
+      '#include <common>\nuniform float foregroundDepth;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+      #include <clipping_planes_fragment>
+      if (vViewPosition.z < foregroundDepth) {
+        float coverage = smoothstep(foregroundDepth - 0.12, foregroundDepth, vViewPosition.z);
+        float threshold = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        if (coverage <= threshold) discard;
+      }
+    `);
+  };
+  function finishZone(root) {
+    batchStatic(root, dynamic, surfaces, floorMaterials);
+    root.traverse((object) => {
+      const material = object.material;
+      if (object.isMesh && material?.isMeshStandardMaterial && !floorMaterials.has(material)) {
+        material.onBeforeCompile = applyCutaway;
+      }
+    });
+  }
+  for (const root of [...Object.values(roots), ceilings, ...Object.values(layoutRoots)]) finishZone(root);
 
-  // A shared camera-space fade clears the foreground without breaking material batches.
-  const cutawayMaterials = new Set();
-  scene.traverse((object) => {
-    const material = object.material;
-    if (object.isMesh && material?.isMeshStandardMaterial && !floorMaterials.has(material)) cutawayMaterials.add(material);
-  });
-  for (const material of cutawayMaterials) {
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.foregroundDepth = foregroundDepth;
-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
-        '#include <common>\nuniform float foregroundDepth;');
-      shader.fragmentShader = shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
-        #include <clipping_planes_fragment>
-        if (vViewPosition.z < foregroundDepth) {
-          float coverage = smoothstep(foregroundDepth - 0.12, foregroundDepth, vViewPosition.z);
-          // Screen-space dithering keeps depth writes and avoids sorting transparent walls.
-          float threshold = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-          if (coverage <= threshold) discard;
-        }
-      `);
+  function prepareLayout(room, root) {
+    root.userData.room = room;
+    if (room === 'bath') {
+      root.scale.copy(bathRoot.scale);
+      root.position.copy(bathRoot.position);
+    }
+    root.updateMatrixWorld(true);
+    const floorY = walkFloorY[room];
+    const bounds = new THREE.Box3();
+    const added = [];
+    const addBox = (item) => {
+      bounds.setFromObject(item);
+      if (bounds.max.y < floorY + .15 || bounds.min.y > floorY + 1.66) return;
+      if (bounds.max.x - bounds.min.x < .025 || bounds.max.z - bounds.min.z < .025) return;
+      added.push(rect(bounds.min.toArray(), bounds.max.toArray()));
     };
+    if (room === 'bath') {
+      root.traverse((item) => { if (item.isMesh) addBox(item); });
+    } else if (room !== 'kitchen') {
+      for (const item of root.children) {
+        if (!item.userData.walkThrough && item.name !== 'Sectional sofa') addBox(item);
+      }
+    }
+    return added;
+  }
+
+  function addFurnitureSeats(room, root) {
+    if (room !== 'bedroom' && room !== 'bedroom2') return;
+    for (const [name, label] of [['Bed', walkStarts[room].label + ' bed'], ['Desk chair', 'Desk chair']]) {
+      const item = root.getObjectByName(name);
+      if (!item) continue;
+      const bounds = new THREE.Box3().setFromObject(item);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const bed = name === 'Bed';
+      const side = (bounds.max.x - bounds.min.x) > (bounds.max.z - bounds.min.z);
+      const probes = bed
+        ? [[bounds.min.x - .30, center.z], [bounds.max.x + .30, center.z], [center.x, bounds.min.z - .30], [center.x, bounds.max.z + .30]]
+        : [[center.x - .48, center.z], [center.x + .48, center.z], [center.x, center.z - .48], [center.x, center.z + .48]];
+      if (bed && !side) probes.push(...probes.splice(0, 2));
+      const approach = probes.find(([x, z]) => walkable(x, z, shimmyRadius, floors, obstacles));
+      if (!approach) continue;
+      const [x, z] = approach;
+      const yaw = -Math.atan2(x - center.x, center.z - z);
+      const sit = [center.x, walkFloorY[room] + (bed ? .53 : .44), center.z];
+      if (bed && x !== center.x) sit[0] = x < center.x ? bounds.min.x + .12 : bounds.max.x - .12;
+      if (bed && z !== center.z) sit[2] = z < center.z ? bounds.min.z + .12 : bounds.max.z - .12;
+      addSeat(room, label, [x, 0, z], sit, yaw);
+    }
+  }
+
+  function installLayout(room, key, root, added) {
+    const old = layoutRoots[room];
+    const removed = new Set(furnishings[room]);
+    const nextObstacles = obstacles.filter((item) => !removed.has(item)).concat(added);
+    obstacles.splice(0, obstacles.length, ...nextObstacles);
+    furnishings[room] = added;
+    if (room === 'living' || room === 'bedroom' || room === 'bedroom2') {
+      for (let i = interactions.length - 1; i >= 0; i--) {
+        const item = interactions[i];
+        if (item.room === room && item.name !== 'Sectional') interactions.splice(i, 1);
+      }
+    }
+    addLights(room, root);
+    addFurnitureSeats(room, root);
+    groundDetails(root, room);
+    finishZone(root);
+    scene.add(root);
+    old.removeFromParent();
+    const retained = new Set();
+    scene.traverse((item) => { if (item.material) retained.add(item.material); });
+    old.traverse((item) => {
+      item.geometry?.dispose();
+      if (item.material && !retained.has(item.material)) item.material.dispose();
+    });
+    layoutRoots[room] = root;
+    layoutKeys[room] = key;
   }
 
   function animateProps(dt, immediate) {
@@ -418,5 +537,5 @@ export function buildWalkHome(scene, surfaces) {
     }
     return moving;
   }
-  return { floors, obstacles, interactions, foregroundDepth, animateProps };
+  return { floors, obstacles, interactions, furnishings, layoutKeys, prepareLayout, installLayout, foregroundDepth, animateProps };
 }

@@ -173,7 +173,20 @@ kbd { font: inherit; font-weight: 720; color: var(--md-sys-color-primary); }
 .walk-photo::backdrop { background: #201812ad; }
 .walk-photo h2 { margin: 0 0 .35rem; font: 400 2.05rem/1 var(--font-serif); }
 #photo-status { margin: .35rem 0 .65rem; color: var(--md-sys-color-on-surface-variant); }
-#photo-preview { display: block; max-width: min(70rem, 100%); max-height: 68dvh; margin: 0 auto; border-radius: .6rem; }
+.photo-settings, .photo-layout { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.photo-layout { min-width: 0; }
+#photo-layout { min-width: 0; max-width: 100%; }
+#photo-position { font-size: .84rem; margin: .45rem 0 0; }
+#photo-progress { accent-color: var(--md-sys-color-primary); width: 100%; margin-bottom: .65rem; }
+#photo-preview, #photo-render {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(70rem, 100%);
+  max-height: 60dvh;
+  margin: 0 auto;
+  border-radius: .6rem;
+}
 .photo-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
 #save-photo {
   display: inline-flex;
