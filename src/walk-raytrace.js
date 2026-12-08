@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GradientEquirectTexture, PathTracingSceneGenerator, WebGLPathTracer } from 'three-gpu-pathtracer';
 import { GenerateMeshBVHWorker } from 'three-mesh-bvh/worker';
+import { photoPbrMaps, surfaceKindForMap } from './walk-pbr.js';
 
 class PhotoBVHWorker extends GenerateMeshBVHWorker {
   getWorker() {
@@ -15,10 +16,13 @@ function createPhotoDenoiseMaterial(exposure) {
     toneMapped: false,
     uniforms: {
       map: { value: null },
+      normalMap: { value: null },
+      depthMap: { value: null },
+      nearFar: { value: new THREE.Vector2(.028, 38) },
       toneMappingExposure: { value: exposure },
-      radius: { value: 3 },
-      sigma: { value: 2.1 },
-      threshold: { value: .11 },
+      radius: { value: 5 },
+      sigma: { value: 2.6 },
+      colorSigma: { value: .36 },
     },
     vertexShader: `
       varying vec2 vUv;
@@ -29,9 +33,12 @@ function createPhotoDenoiseMaterial(exposure) {
     `,
     fragmentShader: `
       uniform sampler2D map;
+      uniform sampler2D normalMap;
+      uniform sampler2D depthMap;
+      uniform vec2 nearFar;
       uniform float radius;
       uniform float sigma;
-      uniform float threshold;
+      uniform float colorSigma;
       varying vec2 vUv;
 
       #include <tonemapping_pars_fragment>
@@ -42,8 +49,20 @@ function createPhotoDenoiseMaterial(exposure) {
         return sRGBTransferOETF(vec4(ACESFilmicToneMapping(linear), 1.0)).rgb;
       }
 
+      vec3 readNormal(vec2 uv) {
+        return normalize(texture2D(normalMap, clamp(uv, vec2(0.0), vec2(1.0))).xyz * 2.0 - 1.0);
+      }
+
+      float readDepth(vec2 uv) {
+        float d = texture2D(depthMap, clamp(uv, vec2(0.0), vec2(1.0))).r;
+        return nearFar.x * nearFar.y / max(nearFar.y - d * (nearFar.y - nearFar.x), 1e-5);
+      }
+
       void main() {
         vec2 texel = 1.0 / vec2(textureSize(map, 0));
+        vec3 n0 = readNormal(vUv);
+        float z0 = readDepth(vUv);
+
         vec3 sum = vec3(0.0);
         vec3 sumSq = vec3(0.0);
         for (int dy = -1; dy <= 1; dy++) {
@@ -57,27 +76,34 @@ function createPhotoDenoiseMaterial(exposure) {
         vec3 m1 = sum * 0.125;
         vec3 m2 = sumSq * 0.125;
         vec3 sd = sqrt(max(m2 - m1 * m1, vec3(0.0)));
-        vec3 clamped = clamp(toPerceptual(vUv), m1 - 1.2 * sd - 0.015, m1 + 1.2 * sd + 0.015);
-        vec3 centr = mix(clamped, m1, 0.35);
+        vec3 centr = mix(clamp(toPerceptual(vUv), m1 - 1.2 * sd - 0.015, m1 + 1.2 * sd + 0.015), m1, 0.35);
 
         float invSigma2 = 0.5 / (sigma * sigma);
-        float invThresh2 = 0.5 / (threshold * threshold);
+        float invColor2 = 0.5 / (colorSigma * colorSigma);
         float rad = radius;
         float radSq = rad * rad;
+        float depthScale = max(0.035 * z0, 0.015);
         vec3 aBuff = vec3(0.0);
         float zBuff = 0.0;
-        for (int dy = -4; dy <= 4; dy++) {
-          for (int dx = -4; dx <= 4; dx++) {
+        for (int dy = -5; dy <= 5; dy++) {
+          for (int dx = -5; dx <= 5; dx++) {
             vec2 d = vec2(float(dx), float(dy));
             if (abs(d.x) > rad || abs(d.y) > rad || dot(d, d) > radSq) continue;
-            vec3 walk = toPerceptual(vUv + d * texel);
+            vec2 uv = vUv + d * texel;
+            vec3 n1 = readNormal(uv);
+            float z1 = readDepth(uv);
+            float nWeight = pow(max(dot(n0, n1), 0.0), 32.0);
+            float zWeight = exp(-abs(z1 - z0) / depthScale);
+            vec3 walk = toPerceptual(uv);
             vec3 diff = walk - centr;
-            float weight = exp(-dot(d, d) * invSigma2) * exp(-dot(diff, diff) * invThresh2);
+            float cWeight = exp(-dot(diff, diff) * invColor2);
+            float sWeight = exp(-dot(d, d) * invSigma2);
+            float weight = sWeight * nWeight * zWeight * cWeight;
             aBuff += weight * walk;
             zBuff += weight;
           }
         }
-        gl_FragColor = vec4(aBuff / max(zBuff, 1e-5), 1.0);
+        gl_FragColor = vec4(zBuff > 1e-5 ? aBuff / zBuff : centr, 1.0);
       }
     `,
   });
@@ -111,6 +137,16 @@ function sceneForTracing(source, camera, practical, excluded, ceilingY = 2.32) {
       finish.vertexColors = false;
       if (finish.map && (!finish.map.image || !finish.map.image.width)) finish.map = null;
       if (finish.bumpMap && (!finish.bumpMap.image || !finish.bumpMap.image.width)) finish.bumpMap = null;
+      if (finish.map) {
+        const kind = surfaceKindForMap(finish.map);
+        const pbr = kind ? photoPbrMaps(finish.map, kind) : null;
+        if (pbr) {
+          finish.normalMap = pbr.normalMap;
+          finish.roughnessMap = pbr.roughnessMap;
+          finish.roughness = 1.0;
+          finish.bumpMap = null;
+        }
+      }
       if (finish.emissiveIntensity > 0 && finish.emissive.getHex() === 0x645a4e) {
         finish.emissiveIntensity = .09;
       }
@@ -139,6 +175,7 @@ function sceneForTracing(source, camera, practical, excluded, ceilingY = 2.32) {
   downLight.position.set(practical.position.x, Math.min(ceilingY - .18, 2.18), practical.position.z);
   downLight.rotation.x = -Math.PI / 2;
   scene.add(downLight);
+  scene.updateMatrixWorld(true);
   return { scene, ownedMaterials: [...finishes.values()], ownedGeometries };
 }
 
@@ -150,15 +187,50 @@ export function createRayStudio(canvas, mobile) {
   let worker;
   let sky;
   let denoise;
+  let gbuffer;
+  let normalOverride;
+  let builtScene;
   let builtKey;
   let ownedMaterials = [];
   let ownedGeometries = [];
+  const prevClear = new THREE.Color();
 
   function disposeOwnedScene() {
     for (const geometry of ownedGeometries) geometry.dispose();
     for (const material of ownedMaterials) material.dispose();
     ownedGeometries = [];
     ownedMaterials = [];
+    builtScene = undefined;
+  }
+
+  function ensureGBuffer(width, height) {
+    if (gbuffer && gbuffer.width === width && gbuffer.height === height) return;
+    gbuffer?.dispose();
+    gbuffer = new THREE.WebGLRenderTarget(width, height, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      depthTexture: new THREE.DepthTexture(width, height, THREE.UnsignedIntType),
+    });
+  }
+
+  function updateGBuffer(targetScene, camera, width, height) {
+    ensureGBuffer(width, height);
+    const prevTarget = renderer.getRenderTarget();
+    const prevOverride = targetScene.overrideMaterial;
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    try {
+      targetScene.overrideMaterial = normalOverride;
+      renderer.setRenderTarget(gbuffer);
+      renderer.setClearColor(0x8080ff, 1);
+      renderer.clear();
+      renderer.render(targetScene, camera);
+    } finally {
+      targetScene.overrideMaterial = prevOverride;
+      renderer.setClearColor(prevClear, prevAlpha);
+      renderer.setRenderTarget(prevTarget);
+    }
   }
 
   function setup() {
@@ -171,13 +243,14 @@ export function createRayStudio(canvas, mobile) {
     renderer.toneMappingExposure = 1.45;
     tracer = new WebGLPathTracer(renderer);
     denoise = createPhotoDenoiseMaterial(1.45);
+    normalOverride = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
     tracer.renderDelay = 0;
     tracer.fadeDuration = 0;
     tracer.minSamples = 1;
     tracer.rasterizeScene = false;
     tracer.textureSize.setScalar(mobile ? 512 : 1024);
     tracer.tiles.set(2, mobile ? 3 : 2);
-    tracer.bounces = mobile ? 3 : 3;
+    tracer.bounces = 3;
     tracer.transmissiveBounces = 2;
     tracer.filterGlossyFactor = .45;
   }
@@ -186,17 +259,19 @@ export function createRayStudio(canvas, mobile) {
     if (!tracer) setup();
     signal.throwIfAborted();
     const longEdge = mobile ? (detailed ? 860 : 600) : (detailed ? 1520 : 1040);
-    tracer.bounces = mobile ? (detailed ? 4 : 3) : (detailed ? 4 : 3);
-    denoise.uniforms.radius.value = detailed ? 3 : 4;
-    denoise.uniforms.sigma.value = detailed ? 1.7 : 2.4;
-    denoise.uniforms.threshold.value = detailed ? .14 : .22;
+    tracer.bounces = detailed ? 4 : 3;
+    denoise.uniforms.radius.value = detailed ? 3 : 5;
+    denoise.uniforms.sigma.value = detailed ? 1.8 : 2.6;
+    denoise.uniforms.colorSigma.value = detailed ? .24 : .36;
     const height = Math.max(1, Math.floor(longEdge / Math.max(1, camera.aspect)));
-    renderer.setSize(Math.max(1, Math.floor(height * camera.aspect)), height, false);
-    if (sceneKey === builtKey) {
+    const width = Math.max(1, Math.floor(height * camera.aspect));
+    renderer.setSize(width, height, false);
+    if (sceneKey === builtKey && builtScene) {
       tracer.setCamera(camera);
     } else {
       disposeOwnedScene();
       const built = sceneForTracing(scene, camera, practical, excluded, ceilingY);
+      builtScene = built.scene;
       ownedMaterials = built.ownedMaterials;
       ownedGeometries = built.ownedGeometries;
       sky?.dispose();
@@ -220,6 +295,7 @@ export function createRayStudio(canvas, mobile) {
       }
     }
     signal.throwIfAborted();
+    updateGBuffer(builtScene, camera, width, height);
 
     const limit = mobile ? (detailed ? 36 : 20) : (detailed ? 64 : 28);
     const totalTiles = tracer.tiles.x * tracer.tiles.y;
@@ -230,6 +306,9 @@ export function createRayStudio(canvas, mobile) {
       const autoClear = viewRenderer.autoClear;
       if (tracer.samples >= limit - 1e-3) {
         denoise.uniforms.map.value = target.texture;
+        denoise.uniforms.normalMap.value = gbuffer.texture;
+        denoise.uniforms.depthMap.value = gbuffer.depthTexture;
+        denoise.uniforms.nearFar.value.set(camera.near, camera.far);
         quad.material = denoise;
       }
       viewRenderer.autoClear = false;
@@ -277,6 +356,8 @@ export function createRayStudio(canvas, mobile) {
   function dispose() {
     worker?.dispose();
     disposeOwnedScene();
+    gbuffer?.dispose();
+    normalOverride?.dispose();
     sky?.dispose();
     denoise?.dispose();
     // The WebGL path tracer owns textures and buffers on this dedicated context.

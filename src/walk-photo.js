@@ -1,8 +1,27 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { photoPbrMaps, surfaceKindForMap } from './walk-pbr.js';
+
+const envCache = new WeakMap();
+
+function studioEnv(renderer) {
+  if (envCache.has(renderer)) return envCache.get(renderer);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new RoomEnvironment();
+  const target = pmrem.fromScene(envScene, .04);
+  envScene.traverse((o) => {
+    o.geometry?.dispose?.();
+    if (Array.isArray(o.material)) o.material.forEach((m) => m?.dispose?.());
+    else o.material?.dispose?.();
+  });
+  pmrem.dispose();
+  envCache.set(renderer, target.texture);
+  return target.texture;
+}
 
 function photoSize(aspect, mobile) {
-  const longEdge = mobile ? 760 : 1600;
-  const pixelLimit = mobile ? 430_000 : 1_440_000;
+  const longEdge = mobile ? 960 : 1600;
+  const pixelLimit = mobile ? 620_000 : 1_440_000;
   const height = Math.floor(Math.min(longEdge, longEdge / aspect, Math.sqrt(pixelLimit / aspect)));
   return [Math.max(1, Math.round(height * aspect)), Math.max(1, height)];
 }
@@ -21,7 +40,7 @@ async function toJpeg(pixels, width, height) {
   }
   context.putImageData(image, 0, 0);
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Photo encoding failed')), 'image/jpeg', .93);
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Photo encoding failed')), 'image/jpeg', .94);
   });
 }
 
@@ -38,7 +57,7 @@ function photoPass(target, camera, width, height, mobile, exposure) {
       nearFar: { value: new THREE.Vector2(camera.near, camera.far) },
       viewScale: { value: new THREE.Vector2(1 / camera.projectionMatrix.elements[0], 1 / camera.projectionMatrix.elements[5]) },
     },
-    defines: { AO_SAMPLES: mobile ? 8 : 14 },
+    defines: { AO_SAMPLES: mobile ? 10 : 16 },
     vertexShader: `
       varying vec2 texCoord;
       void main() {
@@ -64,6 +83,13 @@ function photoPass(target, camera, width, height, mobile, exposure) {
 
       void main() {
         vec3 baseColor = texture2D(beauty, texCoord).rgb;
+        vec3 blur4 = (
+          texture2D(beauty, texCoord + vec2(pixel.x, 0.0)).rgb +
+          texture2D(beauty, texCoord - vec2(pixel.x, 0.0)).rgb +
+          texture2D(beauty, texCoord + vec2(0.0, pixel.y)).rgb +
+          texture2D(beauty, texCoord - vec2(0.0, pixel.y)).rgb
+        ) * 0.25;
+        vec3 sharpBase = max(baseColor + (baseColor - blur4) * 0.16, vec3(0.0));
         vec3 bouncedColor = vec3(0.0);
         vec3 position = viewPosition(texCoord);
         vec3 dx = dFdx(position);
@@ -84,8 +110,8 @@ function photoPass(target, camera, width, height, mobile, exposure) {
             bouncedColor += texture2D(beauty, texCoord + offset).rgb * facing;
           }
         }
-        vec3 color = baseColor * (1.0 - clamp(occlusion * 2.2 / float(AO_SAMPLES), 0.0, 0.32));
-        color += min(bouncedColor, vec3(float(AO_SAMPLES))) * baseColor * (0.30 / float(AO_SAMPLES));
+        vec3 color = sharpBase * (1.0 - clamp(occlusion * 2.2 / float(AO_SAMPLES), 0.0, 0.32));
+        color += min(bouncedColor, vec3(float(AO_SAMPLES))) * sharpBase * (0.30 / float(AO_SAMPLES));
         gl_FragColor = sRGBTransferOETF(vec4(ACESFilmicToneMapping(color), 1.0));
       }
     `,
@@ -100,44 +126,64 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
     depthTexture: new THREE.DepthTexture(width, height, THREE.UnsignedIntType),
   });
   const output = new THREE.WebGLRenderTarget(width, height, { depthBuffer: false });
-  const material = photoPass(beauty, camera, width, height, mobile, renderer.toneMappingExposure * 1.10);
+  const material = photoPass(beauty, camera, width, height, mobile, renderer.toneMappingExposure * 1.08);
   const geometry = new THREE.PlaneGeometry(2, 2);
   const quad = new THREE.Mesh(geometry, material);
   quad.frustumCulled = false;
   const processingScene = new THREE.Scene().add(quad);
 
-  // Give the room light a shadow map for the still. Gameplay keeps its inexpensive fill light.
-  const key = new THREE.SpotLight(practical.color, practical.intensity * .82, 7, 1.06, .82, 2);
-  key.position.copy(practical.position);
-  key.target.position.copy(practical.position);
-  key.target.position.y = -.10;
+  // Studio ceiling key + subtle cool daylight fill + IBL reflections for realistic PBR response.
+  const key = new THREE.SpotLight(practical.color, practical.intensity * .88, 7.5, 1.12, .85, 2);
+  key.position.set(practical.position.x, Math.min(practical.position.y + .45, 2.24), practical.position.z);
+  key.target.position.set(practical.position.x, -.10, practical.position.z);
   key.castShadow = true;
-  key.shadow.mapSize.setScalar(mobile ? 512 : 1024);
+  key.shadow.mapSize.setScalar(mobile ? 1024 : 2048);
+  key.shadow.radius = 2.5;
   key.shadow.camera.near = .12;
-  key.shadow.camera.far = 7;
+  key.shadow.camera.far = 7.5;
   key.shadow.bias = -.0002;
-  key.shadow.normalBias = .013;
+  key.shadow.normalBias = .015;
+  const daylightFill = new THREE.DirectionalLight('#d8e8f8', .34);
+  daylightFill.position.set(-2.8, 3.6, -4.5);
 
   const affectedMeshes = [];
-  const reliefMaterials = new Map();
+  const pbrMaterials = new Map();
   scene.traverseVisible((object) => {
     if (!object.isMesh || !object.material?.isMeshStandardMaterial) return;
     const original = object.material;
     affectedMeshes.push([object, original, object.castShadow, object.receiveShadow]);
+    const kind = surfaceKindForMap(original.map);
+    const pbr = kind ? photoPbrMaps(original.map, kind) : null;
     const relief = original.map?.userData.photoBump;
-    if (relief && !original.bumpMap) {
-      if (!reliefMaterials.has(original)) {
+    if (pbr) {
+      if (!pbrMaterials.has(original)) {
+        const copy = original.clone();
+        copy.onBeforeCompile = original.onBeforeCompile;
+        copy.normalMap = pbr.normalMap;
+        copy.normalScale = new THREE.Vector2(1, 1);
+        copy.bumpMap = null;
+        copy.roughnessMap = pbr.roughnessMap;
+        copy.roughness = 1.0;
+        copy.envMapIntensity = kind === 'ceramic' || kind === 'stone' ? 1.15 : kind === 'floor' ? .95 : .65;
+        pbrMaterials.set(original, copy);
+      }
+      object.material = pbrMaterials.get(original);
+    } else if (relief && !original.bumpMap) {
+      if (!pbrMaterials.has(original)) {
         const copy = original.clone();
         copy.onBeforeCompile = original.onBeforeCompile;
         copy.bumpMap = original.map;
         copy.bumpScale = relief;
-        reliefMaterials.set(original, copy);
+        pbrMaterials.set(original, copy);
       }
-      object.material = reliefMaterials.get(original);
+      object.material = pbrMaterials.get(original);
     }
     object.castShadow = object.receiveShadow = true;
   });
+
   const previousIntensity = practical.intensity;
+  const previousEnv = scene.environment;
+  const previousEnvIntensity = scene.environmentIntensity;
   const previousTarget = renderer.getRenderTarget();
   const previousShadows = renderer.shadowMap.enabled;
   const previousShadowType = renderer.shadowMap.type;
@@ -146,8 +192,10 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
   try {
     // Restore live state before waiting on the GPU or the JPEG encoder.
     try {
-      scene.add(key, key.target);
-      practical.intensity *= .49;
+      scene.environment = studioEnv(renderer);
+      scene.environmentIntensity = .48;
+      scene.add(key, key.target, daylightFill);
+      practical.intensity *= .46;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setRenderTarget(beauty);
@@ -161,7 +209,9 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
       renderer.shadowMap.enabled = previousShadows;
       renderer.shadowMap.type = previousShadowType;
       practical.intensity = previousIntensity;
-      scene.remove(key, key.target);
+      scene.environment = previousEnv;
+      scene.environmentIntensity = previousEnvIntensity;
+      scene.remove(key, key.target, daylightFill);
       for (const [object, original, castShadow, receiveShadow] of affectedMeshes) {
         object.material = original;
         object.castShadow = castShadow;
@@ -172,7 +222,7 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
     if (renderer.getContext().isContextLost()) throw new Error('Photo renderer lost its WebGL context');
     return await toJpeg(pixels, width, height);
   } finally {
-    for (const relief of reliefMaterials.values()) relief.dispose();
+    for (const copy of pbrMaterials.values()) copy.dispose();
     key.shadow.dispose();
     beauty.dispose();
     output.dispose();
