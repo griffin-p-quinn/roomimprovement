@@ -16,7 +16,6 @@ function showTouch(visible) {
   touchToggle.setAttribute('aria-pressed', String(visible));
 }
 showTouch(mobile);
-touchToggle.addEventListener('click', () => showTouch(touchToggle.getAttribute('aria-pressed') !== 'true'));
 if (!canvas.requestPointerLock || mobile) byId('lock').hidden = true;
 
 function start() {
@@ -49,7 +48,7 @@ function start() {
 
   const surfaces = apartmentSurfaces();
   const audio = walkAudio();
-  const { floors, obstacles, interactions, cameraSolids, animateProps } = buildWalkHome(scene, surfaces);
+  const { floors, obstacles, interactions, foregroundDepth, animateProps } = buildWalkHome(scene, surfaces);
   const avatar = walkAvatar(surfaces);
   const contact = floorContact(surfaces.shadow, 0, 0, 0, .64, .49);
   scene.add(avatar.root, contact);
@@ -67,11 +66,11 @@ function start() {
   const player = { x: 0, z: 0, yaw: 0, pitch: 0 };
   const figure = { x: 0, z: 0, yaw: 0 };
   const velocity = { x: 0, z: 0 };
+  const photoDialog = byId('walk-photo');
   const cameraLook = new THREE.Vector3();
   const firstLook = new THREE.Vector3();
-  const hit = new THREE.Vector3();
   const eye = new THREE.Vector3();
-  const ray = new THREE.Ray();
+  const forward = new THREE.Vector3();
   const back = new THREE.Vector3();
   let third = false;
   let toggleShimmy = false;
@@ -85,7 +84,6 @@ function start() {
   let floorLevel = 0;
   let sitBlend = 0;
   let seatPose = null;
-  let boom = 0;
   let snap = true;
   let timeout;
   let stickId;
@@ -99,13 +97,14 @@ function start() {
   };
 
   function wake() {
-    if (frame === null && !document.hidden) {
+    if (frame === null && !document.hidden && !photoDialog.open) {
       previous = 0;
       frame = requestAnimationFrame(render);
     }
   }
 
   function reset(room) {
+    clearInput();
     const start = Object.hasOwn(walkStarts, room) ? walkStarts[room] : walkStarts.living;
     [player.x, , player.z] = start.point;
     player.yaw = start.yaw;
@@ -151,7 +150,6 @@ function start() {
     viewButton.textContent = third ? 'Third person' : 'First person';
     viewButton.setAttribute('aria-pressed', String(third));
     crosshair.hidden = third;
-    boom = 0;
     wake();
   }
 
@@ -160,9 +158,13 @@ function start() {
     wake();
   }
 
+  function turn(yaw, pitch) {
+    player.yaw += yaw;
+    player.pitch = THREE.MathUtils.clamp(player.pitch + pitch, -1.19, 1.06);
+  }
+
   function lookBy(dx, dy) {
-    player.yaw += dx * .0041;
-    player.pitch = THREE.MathUtils.clamp(player.pitch - dy * .0035, -1.19, 1.06);
+    turn(dx * .0041, -dy * .0035);
     wake();
   }
 
@@ -183,11 +185,10 @@ function start() {
     return preferred;
   }
 
-  function updateCamera(scale, dt, immediate) {
+  function updateCamera(scale) {
     const hip = seatPose?.position[1] ?? floorLevel;
     const faceY = THREE.MathUtils.lerp(floorLevel + 1.67 * scale, hip + .78 * scale, sitBlend);
     const headMotion = reduced ? 0 : Math.cos(stride * 2) * .008 * strideStrength;
-    const normalFov = mobile ? 64 : 60;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     const pitchCos = Math.cos(player.pitch);
@@ -195,58 +196,37 @@ function start() {
     firstLook.set(eye.x + sin * pitchCos, eye.y + Math.sin(player.pitch), eye.z - cos * pitchCos);
     avatar.root.visible = contact.visible = third;
     camera.position.copy(eye);
-    let fov = normalFov;
-    let moving = false;
     if (third) {
-      back.set(-sin + .14 * cos, .31 + .48 * Math.sin(player.pitch), cos + .14 * sin).normalize();
-      ray.set(eye, back);
-      let length = mobile ? 1.85 : 2.33;
-      for (const obstacle of cameraSolids) {
-        if (obstacle.active && !obstacle.active()) continue;
-        if (obstacle.box.containsPoint(eye)) continue;
-        if (ray.intersectBox(obstacle.box, hit)) length = Math.min(length, Math.max(.13, hit.distanceTo(eye) - .14));
-      }
-      for (let d = .27; d < length; d += .10) {
-        if (!walkable(eye.x + back.x * d, eye.z + back.z * d, 0, floors, [])) {
-          length = Math.max(.13, d - .10);
-          break;
-        }
-      }
-      // Pull forward immediately at a wall. Ease back out to keep doorways from snapping the camera.
-      if (immediate || !boom || length < boom) boom = length;
-      else if (length - boom > .006) {
-        boom = THREE.MathUtils.damp(boom, length, 9, dt);
-        moving = true;
-      }
-      const shoulder = THREE.MathUtils.smootherstep(boom, .45, .93);
-      camera.position.addScaledVector(back, boom * shoulder);
-      cameraLook.set(eye.x + sin * .58, faceY - .43 + Math.sin(player.pitch) * .80, eye.z - cos * .58);
-      cameraLook.lerp(firstLook, 1 - shoulder);
-      avatar.root.visible = contact.visible = shoulder > .49;
-      crosshair.hidden = shoulder > .49;
-      avatar.fade(shoulder < .91);
-      fov += Math.max(0, 1.32 - boom) * 25 * shoulder;
+      const pitchSin = Math.sin(player.pitch);
+      back.set(-sin + .075 * cos, .30 - .47 * pitchSin, cos + .075 * sin).normalize();
+      camera.position.addScaledVector(back, mobile ? 1.54 : 1.73);
+      cameraLook.set(eye.x + sin * .58, faceY - .61 + pitchSin * .75, eye.z - cos * .58);
+      forward.copy(cameraLook).sub(camera.position).normalize();
+      foregroundDepth.value = forward.dot(eye.sub(camera.position)) - .33;
     } else {
-      avatar.fade(false);
-      crosshair.hidden = false;
+      foregroundDepth.value = 0;
       cameraLook.copy(firstLook);
     }
     camera.lookAt(cameraLook);
+    const fov = third ? (mobile ? 70 : 68) : (mobile ? 64 : 60);
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    return moving;
   }
 
   function render(now) {
     frame = null;
+    if (photoDialog.open) return;
     const dt = previous ? Math.min((now - previous) / 1000, .045) : .016;
     const immediate = snap || reduced;
     const damping = (value, goal, rate) => immediate ? goal : THREE.MathUtils.damp(value, goal, rate, dt);
     const axis = (...codes) => codes.some((c) => pressed.has(c)) ? 1 : 0;
-    let x = movement.x + axis('KeyD', 'ArrowRight') - axis('KeyA', 'ArrowLeft');
-    let z = movement.y + axis('KeyS', 'ArrowDown') - axis('KeyW', 'ArrowUp');
+    const keyYaw = axis('ArrowRight') - axis('ArrowLeft');
+    const keyPitch = axis('ArrowUp') - axis('ArrowDown');
+    turn(keyYaw * dt * 1.85, keyPitch * dt * 1.30);
+    let x = movement.x + axis('KeyD') - axis('KeyA');
+    let z = movement.y + axis('KeyS') - axis('KeyW');
     const magnitude = Math.hypot(x, z);
     if (magnitude > 1) { x /= magnitude; z /= magnitude; }
     const slim = !seated && (toggleShimmy || axis('ShiftLeft', 'ShiftRight') || !walkable(player.x, player.z, walkRadius, floors, obstacles));
@@ -311,12 +291,12 @@ function start() {
     contact.position.set(figure.x, floorLevel + .014, figure.z);
     const scale = Number(byId('eye-height').value) / 72;
     avatar.pose(figure, seatPose, sitBlend, slim, stride, reduced ? 0 : strideStrength, scale, floorLevel);
-    const movingCamera = updateCamera(scale, dt, immediate);
+    updateCamera(scale);
     const movingProps = animateProps(dt, immediate);
     renderer.render(scene, camera);
-    const easing = movingCamera || movingProps || sitBlend !== sitGoal ||
+    const easing = movingProps || sitBlend !== sitGoal ||
       practical.position.distanceToSquared(practicalTarget) > .001 || Math.abs(floorLevel - floorTarget) > .001;
-    if (!document.hidden && (easing || !seated && (magnitude > .055 || strideStrength > .012))) {
+    if (!document.hidden && (easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012))) {
       previous = now;
       frame = requestAnimationFrame(render);
     }
@@ -380,9 +360,9 @@ function start() {
   });
 
   const handledKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
-    'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC']);
+    'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC', 'KeyP']);
   window.addEventListener('keydown', (event) => {
-    if (!handledKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey ||
+    if (photoDialog.open || !handledKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey ||
         event.target instanceof Element && event.target.closest('select, input, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
     pressed.add(event.code);
@@ -390,6 +370,7 @@ function start() {
       if (event.code === 'KeyE') use();
       if (event.code === 'KeyV') changeView();
       if (event.code === 'KeyC') changeStance();
+      if (event.code === 'KeyP') capture.click();
     }
     wake();
   });
@@ -408,22 +389,26 @@ function start() {
   }
 
   function stopStick() {
+    const oldPointer = stickId;
     stickId = undefined;
     movement.x = movement.y = 0;
+    velocity.x = velocity.z = 0;
     thumb.style.transform = '';
+    if (oldPointer !== undefined && stick.hasPointerCapture(oldPointer)) stick.releasePointerCapture(oldPointer);
     wake();
   }
 
   stick.addEventListener('pointerdown', (event) => {
-    if (stickId !== undefined) return;
+    if (stickId !== undefined || event.button !== 0) return;
     stickId = event.pointerId;
     stick.setPointerCapture(stickId);
     drive(event);
   });
-  stick.addEventListener('pointermove', (event) => { if (stickId === event.pointerId) drive(event); });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    stick.addEventListener(type, (event) => { if (stickId === event.pointerId) stopStick(); });
-  }
+  stick.addEventListener('pointermove', (event) => {
+    if (stickId !== event.pointerId) return;
+    if (event.buttons & 1) drive(event);
+    else stopStick();
+  });
 
   canvas.addEventListener('pointerdown', (event) => {
     if (look || document.pointerLockElement === canvas || event.button !== 0) return;
@@ -432,22 +417,83 @@ function start() {
   });
   canvas.addEventListener('pointermove', (event) => {
     if (look?.id !== event.pointerId) return;
+    if (!(event.buttons & 1)) {
+      look = null;
+      return;
+    }
     lookBy(event.clientX - look.x, event.clientY - look.y);
     look.x = event.clientX;
     look.y = event.clientY;
   });
+  function finishPointer(event) {
+    if (stickId === event.pointerId) stopStick();
+    if (look?.id === event.pointerId) look = null;
+  }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    canvas.addEventListener(type, (event) => { if (look?.id === event.pointerId) look = null; });
+    window.addEventListener(type, finishPointer, { capture: true });
+  }
+  for (const type of ['touchend', 'touchcancel']) {
+    window.addEventListener(type, (event) => {
+      if (!event.touches.length && (stickId !== undefined || look)) clearInput();
+    }, { capture: true, passive: true });
   }
 
   function clearInput() {
+    const oldLook = look;
     look = null;
+    if (oldLook && canvas.hasPointerCapture(oldLook.id)) canvas.releasePointerCapture(oldLook.id);
     pressed.clear();
-    velocity.x = velocity.z = 0;
     stopStick();
   }
   window.addEventListener('blur', clearInput);
+  window.addEventListener('pagehide', clearInput);
+  screen.orientation?.addEventListener('change', clearInput);
   document.addEventListener('visibilitychange', clearInput);
+  touchToggle.addEventListener('click', () => {
+    clearInput();
+    showTouch(touchToggle.getAttribute('aria-pressed') !== 'true');
+  });
+
+  const capture = byId('capture-photo');
+  const photoStatus = byId('photo-status');
+  const preview = byId('photo-preview');
+  const save = byId('save-photo');
+  let photoJob;
+  let photoUrl;
+  capture.disabled = false;
+  capture.addEventListener('click', async () => {
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    clearInput();
+    const photoCamera = camera.clone();
+    const job = new AbortController();
+    photoJob = job;
+    photoStatus.textContent = 'Rendering photo…';
+    photoDialog.showModal();
+    try {
+      const { renderWalkPhoto } = await import('./walk-photo.js');
+      if (job.signal.aborted) return;
+      const photo = await renderWalkPhoto(renderer, scene, photoCamera, practical, mobile);
+      if (job.signal.aborted) return;
+      photoUrl = URL.createObjectURL(photo);
+      preview.src = save.href = photoUrl;
+      preview.hidden = save.hidden = false;
+      photoStatus.textContent = '';
+    } catch (error) {
+      if (!job.signal.aborted) {
+        photoStatus.textContent = 'Could not render this photo. Go back and try another capture.';
+        console.warn(error);
+      }
+    }
+  });
+  photoDialog.addEventListener('close', () => {
+    photoJob?.abort();
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = undefined;
+    preview.removeAttribute('src');
+    save.removeAttribute('href');
+    preview.hidden = save.hidden = true;
+    clearInput();
+  });
 
   new ResizeObserver(resize).observe(canvas);
   const initialRoom = new URLSearchParams(location.hash.slice(1)).get('room');

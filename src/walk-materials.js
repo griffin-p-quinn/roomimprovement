@@ -99,6 +99,11 @@ export function apartmentSurfaces() {
     ctx.fillRect(0, 0, w, h);
   }, false);
 
+  // Let the still renderer use the existing surface detail as a shallow relief map.
+  grain.userData.photoBump = .012;
+  fabric.userData.photoBump = .004;
+  ceramic.userData.photoBump = .010;
+
   return {
     floor: new THREE.MeshStandardMaterial({ color: '#ded2bd', map: grain, roughness: .61 }),
     oak: new THREE.MeshStandardMaterial({ color: '#c7a17c', map: grain, roughness: .58 }),
