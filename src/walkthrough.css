@@ -73,7 +73,8 @@ button[aria-pressed="true"]:hover:not(:disabled) {
 .layout-picker { display: flex; align-items: center; gap: .45rem; max-width: 100%; min-width: 0; }
 .layout-stepper { display: flex; align-items: center; gap: .25rem; min-width: 0; max-width: 100%; }
 .step-btn { min-width: 38px; padding: .4rem .6rem; font-size: 1rem; line-height: 1; }
-#room-layout { max-width: min(20rem, 62vw); text-overflow: ellipsis; }
+#room-start { min-width: 8.5rem; }
+#room-layout { width: min(19rem, 54vw); max-width: 100%; text-overflow: ellipsis; }
 h1 { margin: 0; font: 400 clamp(2.2rem, 4vw, 3.6rem)/1 var(--font-serif); letter-spacing: -.025em; }
 .pick-room, .height-control { display: flex; align-items: center; gap: .54rem; color: var(--md-sys-color-on-surface-variant); font-size: .81rem; white-space: nowrap; }
 .walk-stage {
@@ -175,8 +176,7 @@ kbd { font: inherit; font-weight: 720; color: var(--md-sys-color-primary); }
 .stick i { display: block; width: 34px; height: 34px; background: var(--md-sys-color-primary); border-radius: 50%; pointer-events: none; }
 .walk-error { position: absolute; inset: 40% 10% auto; border-radius: .5rem; padding: .8rem; background: var(--md-sys-color-surface-container-low); text-align: center; }
 .walk-photo {
-  width: max-content;
-  min-width: min(22rem, calc(100vw - 1.5rem));
+  width: min(72rem, calc(100vw - 1.5rem));
   max-width: calc(100vw - 1.5rem);
   max-height: calc(100dvh - 1.5rem);
   padding: clamp(.85rem, 2.6vw, 1.4rem);
@@ -190,7 +190,7 @@ kbd { font: inherit; font-weight: 720; color: var(--md-sys-color-primary); }
 #photo-status { margin: .35rem 0 .65rem; color: var(--md-sys-color-on-surface-variant); }
 .photo-settings, .photo-layout { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .photo-layout { min-width: 0; }
-#photo-layout { min-width: 0; max-width: 100%; }
+#photo-layout { width: min(18rem, 56vw); min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 #photo-position { font-size: .84rem; margin: .45rem 0 0; }
 #photo-progress { accent-color: var(--md-sys-color-primary); width: 100%; margin-bottom: .65rem; }
 #photo-preview, #photo-render {

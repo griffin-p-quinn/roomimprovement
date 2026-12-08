@@ -1940,6 +1940,7 @@ function showDetails() {
   if ($('nav-walk')) $('nav-walk').href = walkHref;
   if (state.editorActive) {
     $('layout-title').textContent = 'Design your own layout';
+    $('layout-title').title = 'Design your own layout';
     $('layout-group').textContent = 'Freeform Room Editor · 3D Studio';
     $('layout-group').classList.remove('caption-strong');
     $('description').textContent = 'Click any item in 3D to drag or rotate it, add custom-dimension furniture below, and test your arrangement with live Box3 collisions and the 6\'0" BVH human simulator.';
@@ -1959,6 +1960,7 @@ function showDetails() {
   }
   const p = state.selected;
   $('layout-title').textContent = p.name;
+  $('layout-title').title = p.name;
   $('layout-group').textContent = p.badge || p.group;
   $('layout-group').classList.toggle('caption-strong', Boolean(p.closetConflicts?.length));
   $('description').textContent = p.description;
@@ -2108,6 +2110,7 @@ function setTab(name) {
   $('render-panel').hidden = name !== 'renders';
   $('view-caption').hidden = spatial;
   $('view-caption').textContent = name === 'plan' ? (state.turn ? 'The animation models the rigid bed frame in the cleared room. It includes the room outline and jogs. Confirm your frame and trim dimensions before trying it.' : 'Amber marks a 20 in planning reserve for the closet. Measure the actual swing and leave room to stand while opening it.') : state.selected.renderNote;
+  $('view-caption').title = $('view-caption').textContent;
   press('[data-tab]', 'tab', name);
   modeControls();
   if (spatial) return syncScene();
