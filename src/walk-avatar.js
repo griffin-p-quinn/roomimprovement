@@ -16,7 +16,6 @@ export function walkAvatar(surfaces) {
   const denim = finish('#353f47');
   const leather = finish('#b6a790', .64);
   const rubber = finish('#e3d9c7');
-  const materials = [skin, hair, nylon, lining, tee, denim, leather, rubber];
 
   function add(parent, geometry, material, x, y, z) {
     const mesh = new THREE.Mesh(geometry, material);
@@ -116,15 +115,5 @@ export function walkAvatar(surfaces) {
     }
   }
 
-  let faded = false;
-  function fade(near) {
-    if (faded === near) return;
-    faded = near;
-    for (const material of materials) {
-      material.alphaHash = faded;
-      material.opacity = faded ? .67 : 1;
-      material.needsUpdate = true;
-    }
-  }
-  return { root, pose, fade };
+  return { root, pose };
 }

@@ -135,7 +135,7 @@ function originalBedroom(root) {
 }
 
 // Bake static geometry into material batches per room. Interactive leaves and screens stay separate.
-function batchStatic(zone, dynamic, surfaces) {
+function batchStatic(zone, dynamic, surfaces, floorMaterials) {
   zone.updateWorldMatrix(true, true);
   const toLocal = zone.matrixWorld.clone().invert();
   const batches = new Map();
@@ -161,6 +161,7 @@ function batchStatic(zone, dynamic, surfaces) {
       zone.userData.room !== 'bath' && size.y <= .082 && size.x > .08 && size.z > .08 &&
       geometry.boundingBox.max.y <= floorY + .006;
     let material = floor ? surfaces.floor : object.material;
+    if (floor || object.userData.nonObstacle && geometry.boundingBox.max.y < .08) floorMaterials.add(material);
     if (floor) projectSurface(geometry, 'floor');
     else if (object.userData.surface === 'woodwork') {
       material = surfaces.oak;
@@ -378,14 +379,32 @@ export function buildWalkHome(scene, surfaces) {
     }
     segment(ceilings, floor, ceiling, ceilingCenter[floor.room], .05);
   }
-  const cameraSolids = [];
-  for (const area of obstacles) {
-    cameraSolids.push({
-      ...area,
-      box: new THREE.Box3(new THREE.Vector3(area.minX, -.09, area.minZ), new THREE.Vector3(area.maxX, 2.28, area.maxZ)),
-    });
+  const foregroundDepth = { value: 0 };
+  const floorMaterials = new Set();
+  for (const root of [...Object.values(roots), ceilings]) batchStatic(root, dynamic, surfaces, floorMaterials);
+
+  // A shared camera-space fade clears the foreground without breaking material batches.
+  const cutawayMaterials = new Set();
+  scene.traverse((object) => {
+    const material = object.material;
+    if (object.isMesh && material?.isMeshStandardMaterial && !floorMaterials.has(material)) cutawayMaterials.add(material);
+  });
+  for (const material of cutawayMaterials) {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.foregroundDepth = foregroundDepth;
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
+        '#include <common>\nuniform float foregroundDepth;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+        #include <clipping_planes_fragment>
+        if (vViewPosition.z < foregroundDepth) {
+          float coverage = smoothstep(foregroundDepth - 0.12, foregroundDepth, vViewPosition.z);
+          // Screen-space dithering keeps depth writes and avoids sorting transparent walls.
+          float threshold = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          if (coverage <= threshold) discard;
+        }
+      `);
+    };
   }
-  for (const root of [...Object.values(roots), ceilings]) batchStatic(root, dynamic, surfaces);
 
   function animateProps(dt, immediate) {
     let moving = false;
@@ -399,5 +418,5 @@ export function buildWalkHome(scene, surfaces) {
     }
     return moving;
   }
-  return { floors, obstacles, interactions, cameraSolids, animateProps };
+  return { floors, obstacles, interactions, foregroundDepth, animateProps };
 }

@@ -113,11 +113,11 @@ function buildShell(root) {
   for (let i = 0; i < 32; i++) box(far, [hi - lo - .057, .028, .022],
     [mid, head - .050 - .032 * i, .04], blinds).rotation.x = -.16;
 
-  const ac = group(far, 'Window AC', [mid, sill + .036, .045]);
-  box(ac, [.48, .31, .272], [0, .155, .035], white, .012);
-  box(ac, [.38, .168, .013], [.025, .117, .174], finish('#69685d', .68));
-  for (let i = 0; i < 9; i++) box(ac, [.346, .006, .010], [.023, .050 + .014 * i, .182], white);
-  cylinder(ac, .021, .015, [-.182, .12, .180], metal).rotation.x = Math.PI / 2;
+  const ac = group(far, 'Window AC', [mid, sill + .036, .012]);
+  box(ac, [.48, .31, .166], [0, .155, 0], white, .012);
+  box(ac, [.38, .168, .013], [.025, .117, .086], finish('#69685d', .68));
+  for (let i = 0; i < 9; i++) box(ac, [.346, .006, .010], [.023, .050 + .014 * i, .094], white);
+  cylinder(ac, .021, .015, [-.182, .12, .091], metal).rotation.x = Math.PI / 2;
   return { left, right, near, far };
 }
 
@@ -216,7 +216,7 @@ function arrangeFurniture(furniture, key) {
     item.rotation.y = yaw;
   };
   if (key === 'bedroom-2-tucked') {
-    move('Bed', .71, 0, 1.09, -Math.PI / 2);
+    move('Bed', .71, 0, 1.245, -Math.PI / 2);
     move('Dresser', 2.19, 0, .88, Math.PI);
     move('Dresser lamp', 2.18, .662, .71);
     move('Desk chair', 1.91, 0, 2.31);

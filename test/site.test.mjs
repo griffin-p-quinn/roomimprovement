@@ -269,6 +269,22 @@ test('kitchen, bedroom 2 and racing controls face into their working spaces', ()
   assert.ok(new Vector3(0, 0, 1).applyQuaternion(rim.quaternion).dot(playerSide) > .97);
 });
 
+test('Bedroom 2 layouts leave room between the bed and window AC', () => {
+  const wallX = annexWorld('bedroom2', 0, 0, 0)[0];
+  for (const { key } of annexOptions.filter(({ room }) => room === 'bedroom2')) {
+    const { shell, furniture } = annexScene('bedroom2', key);
+    shell.updateMatrixWorld(true);
+    const ac = new Box3().setFromObject(shell.getObjectByName('Window AC'), true);
+    const bed = new Box3().setFromObject(furniture.getObjectByName('Bed'), true);
+    assert.ok(wallX - ac.min.x < 5 * INCH, 'Only the interior AC face should project into Bedroom 2');
+    assert.ok(!ac.intersectsBox(bed), key);
+    if (key === 'bedroom-2-tucked') {
+      assert.ok(wallX - bed.max.x >= 9 * INCH, 'Leave a gap at the headboard');
+      assert.ok(ac.min.x - bed.max.x >= 5 * INCH, 'Leave space in front of the AC grille');
+    }
+  }
+});
+
 test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full timeline sweeps', async () => {
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });

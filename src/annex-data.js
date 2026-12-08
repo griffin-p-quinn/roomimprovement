@@ -19,9 +19,9 @@ export const annexOptions = [
   },
   {
     room: 'bedroom2', key: 'bedroom-2-tucked', name: 'Turn the bed lengthwise', badge: '$0 rearrangement',
-    description: 'Turn the bed along the wall, move the dresser and its lamp opposite it, and tuck in the chair. The foot of the bed faces the rug. You can see the doorway from the head of the bed.',
+    description: 'Turn the bed along the side wall, leaving a gap at the window end for the AC. Move the dresser and lamp opposite the bed and tuck the chair under the desk.',
     stats: [['$0', 'New purchases'], ['5', 'Pieces repositioned']],
-    note: 'Check bedding clearance at the window AC. Pull the chair out and open the dresser drawers before settling on their positions.',
+    note: 'The model leaves about 9½ in between the headboard and window wall, with about 5 in in front of the AC. Measure the actual AC projection and check bedding, chair and drawer clearance before moving the bed.',
   },
   {
     room: 'bedroom2', key: 'bedroom-2-desk-swap', name: 'Swap the desk and dresser', badge: '$0 rearrangement',
@@ -56,7 +56,7 @@ export const annexOptions = [
   fengShui: option.room === 'bedroom2' ? {
     verdict: 'Keep the middle of the room open from the doorway to the bed.',
     command: option.key === 'bedroom-2-tucked'
-      ? 'Try a solid headboard with a view toward the entry and check that the window AC stays clear.'
+      ? 'The headboard faces the entry from the window end. Leave space for the AC and keep its grille clear of bedding.'
       : 'The headboard rests against the side wall. Use warm light at the dresser to soften the approach to the bed.',
     elements: [{ name: 'Wood', state: 'Desk and headboard' }, { name: 'Fire', state: 'Dresser lamp' },
       { name: 'Earth', state: 'Rug and linens' }, { name: 'Metal', state: 'Desk frame' }, { name: 'Water', state: 'Open aisle' }],
