@@ -1,0 +1,10 @@
+pages:
+  image: node:22
+  script:
+    - npm ci
+    - npm test
+    - npm run build
+  pages:
+    publish: dist
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

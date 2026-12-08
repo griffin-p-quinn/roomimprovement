@@ -1,3 +1,5 @@
+import { annexOptions } from './annex-data.js';
+import { annexViewpoints } from './annex.js';
 import { livingRefreshOptions, livingRefreshProducts } from './living-refresh.js';
 import windowStudy from './window-layout.json' with { type: 'json' };
 
@@ -39,6 +41,8 @@ export const products = {
 
 export const regions = {
   bedroom: { label: 'Bedroom', initial: 'bedroom-add-cabinet', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
+  bedroom2: { label: 'Bedroom 2', initial: 'bedroom-2-current', steps: ['Overview', 'Window', 'Overhead'] },
+  kitchen: { label: 'Kitchen', initial: 'kitchen-current', steps: ['Overview', 'From the sink', 'Overhead'] },
   living: { label: 'Living room', initial: 'living-warm-reset', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead', 'Entry'], scan: 'living-scan' },
   bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
@@ -594,12 +598,13 @@ export function reviseOptions(source) {
     return p;
   }), ...livingRefreshOptions, livingCurrent, livingMediaBoxes,
   ...fixedDiningChairs, ...diningAlternatives, livingSeating,
-  bathBamboo, bathShelves, bathSlatted, bathWall, bathDoorHooks, bathCurrent];
+  bathBamboo, bathShelves, bathSlatted, bathWall, bathDoorHooks, bathCurrent, ...annexOptions];
 }
 
 export const scanPlace = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
 
 export function commonViewpoints(room, aspect) {
+  if (room === 'bedroom2' || room === 'kitchen') return annexViewpoints(room, aspect);
   const fit = Math.max(1, 1.12 / aspect);
   const pose = (eye, target, fov) => [scanPlace(...eye), scanPlace(...target), fov];
   if (room === 'living') return [

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { scanPlace } from './apartment.js';
+import { annexRooms } from './annex-data.js';
+import { annexWorld } from './annex.js';
+import { regions, scanPlace } from './apartment.js';
 import { bath, living } from './common-measurements.js';
 import { enableShadows } from './furniture.js';
 
@@ -57,6 +59,16 @@ export const ROOM_SPACES = {
     spawn: bathSpawn,
   },
 };
+
+for (const [key, { label, x, z }] of Object.entries(annexRooms)) {
+  const min = annexWorld(key, x[0], 0, z[1]);
+  const max = annexWorld(key, x[1], 0, z[0]);
+  ROOM_SPACES[key] = {
+    key, label, baselineKey: regions[key].initial, floorY: min[1],
+    bounds: { minX: min[0], maxX: max[0], minZ: min[2], maxZ: max[2] },
+    spawn: annexWorld(key, (x[0] + x[1]) / 2, 0, (z[0] + z[1]) / 2),
+  };
+}
 
 export function getRoomSpace(roomKey) {
   return ROOM_SPACES[roomKey] || ROOM_SPACES.bedroom;

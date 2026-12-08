@@ -115,6 +115,16 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
     return boxes;
   }
 
+  if (room === 'bedroom2' || room === 'kitchen') {
+    for (const child of root.children) {
+      if (child.name === 'Area rug') continue;
+      const meshBoxes = [];
+      child.traverse((o) => { if (o.isMesh) meshBoxes.push(new THREE.Box3().setFromObject(o)); });
+      boxes.push({ name: child.name, kind: 'furniture', box: new THREE.Box3().setFromObject(child), meshBoxes });
+    }
+    return boxes;
+  }
+
   // Living room
   const { floor, floorZ, closet: hallCloset } = living;
   const fixtures = [
