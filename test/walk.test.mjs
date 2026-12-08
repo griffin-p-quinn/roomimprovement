@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 import { homeNavigation, walkStarts } from '../src/walk-home.js';
-import { movePlayer, shimmyRadius, walkRadius, walkable } from '../src/walk-physics.js';
+import { movePlayer, nearestWalkable, shimmyRadius, walkRadius, walkable } from '../src/walk-physics.js';
 
 test('walkthrough starts are safe and every room is connected through the modeled door openings', () => {
   const { floors, obstacles } = homeNavigation();
@@ -50,4 +50,17 @@ test('shimmy passes a narrow doorway that blocks walking, and movement cannot ju
   assert.ok(turned.x > 1.6);
   movePlayer(turned, 1, 0, shimmyRadius, floors, [{ minX: 2, maxX: 2.011, minZ: 0, maxZ: 1 }]);
   assert.ok(turned.x < 2);
+});
+
+test('a layout swap keeps a valid viewpoint or moves it clear of new furniture', () => {
+  const room = { minX: 0, maxX: 2, minZ: 0, maxZ: 2 };
+  const nextRoom = { minX: 2, maxX: 3, minZ: 0, maxZ: 2 };
+  const floors = [room, nextRoom];
+  const newBed = { minX: .1, maxX: 1.6, minZ: .1, maxZ: 1.35 };
+  const clear = { x: 1.1, z: 1.7 };
+  assert.equal(nearestWalkable(clear, [room], floors, [newBed]), clear);
+  const moved = nearestWalkable({ x: .9, z: 1.25 }, [room], floors, [newBed]);
+  assert.ok(moved && moved.z > newBed.maxZ && moved.x < room.maxX);
+  assert.ok(walkable(moved.x, moved.z, walkRadius, floors, [newBed]));
+  assert.equal(nearestWalkable({ x: 1, z: 1 }, [room], floors, [room]), null);
 });

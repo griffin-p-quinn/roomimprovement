@@ -82,7 +82,21 @@
   </main>
   <dialog class="walk-photo" id="walk-photo" aria-labelledby="photo-title">
     <h2 id="photo-title">Photo mode</h2>
+    <div class="photo-settings">
+      <label class="photo-layout">Room layout
+        <select id="photo-layout" disabled></select>
+      </label>
+      <label class="photo-layout">Quality
+        <select id="photo-quality">
+          <option value="balanced">Balanced</option>
+          <option value="detail">High detail · slower</option>
+        </select>
+      </label>
+    </div>
+    <p id="photo-position" role="status" hidden></p>
     <p id="photo-status" role="status"></p>
+    <progress id="photo-progress" hidden></progress>
+    <canvas id="photo-render" aria-label="Progressive preview from the character’s phone" hidden></canvas>
     <img id="photo-preview" alt="Rendered photo from the walkthrough camera" hidden>
     <div class="photo-actions">
       <a id="save-photo" download="apartment-study.jpg" hidden>Save photo</a>

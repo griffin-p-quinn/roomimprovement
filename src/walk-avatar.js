@@ -1,6 +1,25 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+export function walkPhone() {
+  const phone = new THREE.Group();
+  const detail = (size, position, color, roughness = .40) => {
+    const material = new THREE.MeshStandardMaterial({ color, roughness });
+    const mesh = new THREE.Mesh(new RoundedBoxGeometry(...size, 2, .005), material);
+    mesh.position.set(...position);
+    phone.add(mesh);
+    return material;
+  };
+  detail([.154, .080, .013], [0, 0, 0], '#242729');
+  detail([.141, .068, .004], [0, 0, .007], '#151d22', .20).emissive.set('#304653');
+  detail([.018, .021, .004], [-.055, .019, -.008], '#414646');
+  detail([.008, .009, .003], [-.055, .020, -.010], '#181f22', .16);
+  for (const [x, y] of [[-.045, -.022], [.045, -.022], [-.045, .022], [.045, .022]]) {
+    detail([.006, .004, .002], [x, y, .010], '#8dada2').emissive.set('#739084');
+  }
+  return phone;
+}
+
 export function walkAvatar(surfaces) {
   const root = new THREE.Group();
   const upper = new THREE.Group();
@@ -95,7 +114,10 @@ export function walkAvatar(surfaces) {
     legs.push({ thigh, calf });
   }
 
-  function pose(player, seated, sitBlend, slim, step, stride, scale, floor) {
+  const phone = walkPhone();
+  phone.position.set(-.022, -.290, -.033);
+  arms[1].elbow.add(phone);
+  function pose(player, seated, sitBlend, slim, step, stride, scale, floor, phoneBlend = 0) {
     const ground = THREE.MathUtils.lerp(floor, seated?.position[1] ?? floor, sitBlend);
     root.position.set(player.x, ground, player.z);
     root.rotation.y = seated?.yaw ?? -player.yaw + (slim ? Math.PI * .47 : 0);
@@ -112,6 +134,18 @@ export function walkAvatar(surfaces) {
       arms[i].arm.rotation.x = THREE.MathUtils.lerp(-.31 * swing, .33, sitBlend);
       arms[i].arm.rotation.z = (i === 0 ? -.105 : .105) * (1 + stride * .25);
       arms[i].elbow.rotation.x = THREE.MathUtils.lerp(.10 + .22 * Math.max(0, -swing), .74, sitBlend);
+      const raise = i === 1 ? phoneBlend : phoneBlend * .76;
+      arms[i].arm.rotation.x = THREE.MathUtils.lerp(arms[i].arm.rotation.x, 1.04, raise);
+      arms[i].arm.rotation.z = THREE.MathUtils.lerp(arms[i].arm.rotation.z, i === 1 ? .42 : -.41, raise);
+      arms[i].elbow.rotation.x = THREE.MathUtils.lerp(arms[i].elbow.rotation.x, 1.28, raise);
+    }
+    phone.visible = phoneBlend > .10;
+    phone.rotation.x = -arms[1].arm.rotation.x - arms[1].elbow.rotation.x;
+    phone.rotation.z = -arms[1].arm.rotation.z;
+    if (phoneBlend > 0) {
+      head.rotation.x = .16 * Math.sin(Math.PI * phoneBlend);
+    } else {
+      head.rotation.x = 0;
     }
   }
 
