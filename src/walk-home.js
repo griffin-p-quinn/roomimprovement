@@ -1,15 +1,24 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { kitchenPlan } from './annex-data.js';
 import { annexScene, annexWorld, scanMeters } from './annex.js';
-import { living, bath } from './common-measurements.js';
+import { living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
+import { floorContact, projectSurface } from './walk-materials.js';
 import { livingFurnishings, modeledBathroom, modeledLiving } from './furniture.js';
-import { rect } from './walk-physics.js';
+import { rect, shimmyRadius, walkable } from './walk-physics.js';
 
 const wood = new THREE.MeshStandardMaterial({ color: '#ad8057', roughness: .75 });
 const walls = new THREE.MeshStandardMaterial({ color: '#ebe4d4', roughness: .93 });
+const ceiling = new THREE.MeshStandardMaterial({ color: '#e9e3d8', roughness: .90, emissive: '#645a4e', emissiveIntensity: .14 });
 const white = new THREE.MeshStandardMaterial({ color: '#eee9de', roughness: .85 });
 const dark = new THREE.MeshStandardMaterial({ color: '#30383a', roughness: .73 });
-const linen = new THREE.MeshStandardMaterial({ color: '#c9d5d0', roughness: .95 });
+const linen = new THREE.MeshStandardMaterial({ color: '#aab7ae', roughness: .95 });
+const wallTrim = new THREE.MeshStandardMaterial({ color: '#d8d4c9', roughness: .73 });
+const glass = new THREE.MeshStandardMaterial({ color: '#839d9a', roughness: .33, metalness: .06,
+  emissive: '#8caba8', emissiveIntensity: .21 });
+const lampShade = new THREE.MeshStandardMaterial({ color: '#f4c58e', roughness: .92,
+  emissive: '#e3a269', emissiveIntensity: .44 });
+export const walkFloorY = { living: -.009, hall: -.009, bedroom: 0, bedroom2: -.054, kitchen: -.044, bath: -.049 };
 
 export const fromScan = (x, y, h = 0) => {
   const [wx, , wz] = scanMeters(x, y, -1.24);
@@ -17,14 +26,16 @@ export const fromScan = (x, y, h = 0) => {
 };
 const bedroom2 = (x, y, z) => annexWorld('bedroom2', x, y, z);
 const kitchen = (x, y, z) => annexWorld('kitchen', x, y, z);
-const fromBath = (x, y, h = 0) => fromScan(x, y - .67, h);
+const bathScale = .75;
+const bathOffset = -.47;
+const fromBath = (x, y, h = 0) => fromScan(x, y * bathScale + bathOffset, h);
 const startingPoint = (point, look) => ({ point, yaw: Math.atan2(look[0] - point[0], point[2] - look[2]) });
 
 export const walkStarts = {
   living: { label: 'Living room', ...startingPoint(fromScan(-1.19, -2.65), fromScan(.62, -2.05)) },
   bedroom: { label: 'Bedroom 1', ...startingPoint([.40, 0, 1.48], [2.46, 0, 1.71]) },
   bedroom2: { label: 'Bedroom 2', ...startingPoint(bedroom2(.78, 0, 2.70), bedroom2(1.25, 0, 1.32)) },
-  kitchen: { label: 'Kitchen', ...startingPoint(kitchen(.62, 0, .40), kitchen(.52, 0, 2.3)) },
+  kitchen: { label: 'Kitchen', ...startingPoint(kitchen(.305, 0, .79), kitchen(.326, 0, 2.3)) },
   bath: { label: 'Bathroom', ...startingPoint(fromBath(1.36, 0.91), fromBath(2.10, .64)) },
 };
 
@@ -53,7 +64,7 @@ export function homeNavigation() {
     { room: 'bedroom', ...rect([-.064, 0, 1.226], [.04, 0, 1.931]) },
     { room: 'bedroom2', ...localRect(bedroom2, 0, 2.44, 0, 3.12) },
     { room: 'bedroom2', ...localRect(bedroom2, .11, .86, 3.10, 3.47) },
-    { room: 'kitchen', ...localRect(kitchen, -.45, 1.02, 0, 2.62) },
+    { room: 'kitchen', ...localRect(kitchen, kitchenPlan.west, kitchenPlan.east, 0, kitchenPlan.back) },
     { room: 'bath', ...localRect((x, _, z) => fromBath(x, z), 1.022, 2.48, .055, 1.52) },
     { room: 'bath', ...scanRect(.994, 1.034, .138, .707) },
   ];
@@ -67,7 +78,7 @@ export function homeNavigation() {
     scanRect(west, -1.72, north - .025, north + .055),
     scanRect(-1.00, .16, north - .025, north + .055),
     scanRect(.92, hallEast, north - .025, north + .055),
-    scanRect(1.51, 1.565, south - .073, south + .032),
+    scanRect(1.495, 1.536, south - .038, south + .032),
     rect([.045, 0, .015], [1.57, 0, .62]), rect([.66, 0, .76], [1.18, 0, 1.20]),
     rect([1.38, 0, 1.27], [3.452, 0, 2.754]), rect([1.60, 0, .035], [2.50, 0, .45]),
     rect([2.852, 0, .037], [3.23, 0, .788]),
@@ -75,9 +86,9 @@ export function homeNavigation() {
     localRect(bedroom2, .043, .49, 1.58, 2.30),
     localRect(bedroom2, 1.925, 2.41, 1.60, 2.68),
     localRect(bedroom2, 1.41, 1.91, 1.98, 2.43),
-    localRect(kitchen, -.422, .083, .17, .789),
-    localRect(kitchen, -.44, .04, 1.10, 1.98),
-    localRect(kitchen, -.16, 1.01, 2.075, 2.62),
+    localRect(kitchen, kitchenPlan.fridgeFace - .043, kitchenPlan.east, kitchenPlan.fridgeStart, kitchenPlan.fridgeEnd),
+    localRect(kitchen, kitchenPlan.counterFace - .038, kitchenPlan.east, kitchenPlan.counterStart, kitchenPlan.landing),
+    localRect(kitchen, kitchenPlan.west, kitchenPlan.east, kitchenPlan.landing - .038, kitchenPlan.back),
     localRect((x, _, z) => fromBath(x, z), 1.065, 1.675, .065, .55),
     localRect((x, _, z) => fromBath(x, z), 1.85, 2.18, .18, .65),
   ];
@@ -85,18 +96,22 @@ export function homeNavigation() {
 }
 
 function originalBedroom(root) {
-  mesh(root, wood, 1.73, -.039, 1.385, 3.46, .072, 2.77);
-  for (let i = 0; i < 22; i++) mesh(root, wood, 1.73, -.002, .0628 + .1256 * i, 3.46, .005, .124);
+  mesh(root, wood, 1.73, -.039, 1.385, 3.46, .072, 2.77).userData.surface = 'floor';
+  for (const z of [.018, 2.752]) mesh(root, wallTrim, 1.73, .047, z, 3.46, .094, .027);
+  mesh(root, wallTrim, 3.443, .047, 1.385, .028, .094, 2.77);
   mesh(root, walls, 1.73, 1.18, -.048, 3.52, 2.36, .095);
   mesh(root, walls, 1.73, 1.18, 2.812, 3.52, 2.36, .083);
   mesh(root, walls, 3.502, 1.18, 1.385, .084, 2.36, 2.84);
   mesh(root, walls, -.036, 1.18, .614, .073, 2.36, 1.228);
   mesh(root, walls, -.036, 1.18, 2.353, .073, 2.36, .844);
   mesh(root, walls, -.036, 2.216, 1.578, .073, .288, .70);
-  const glass = new THREE.MeshStandardMaterial({ color: '#859ea5', roughness: .48 });
   mesh(root, white, 2.04, 1.409, .013, 1.06, 1.24, .063);
   mesh(root, glass, 2.04, 1.42, .051, .94, 1.06, .018);
   mesh(root, white, 2.04, 1.49, .063, .94, .052, .021);
+  mesh(root, wallTrim, 2.04, .793, .086, 1.13, .043, .15);
+  mesh(root, white, 2.04, 2.038, .065, 1.18, .043, .04);
+  for (let i = 0; i < 15; i++) mesh(root, wallTrim, 2.04, 1.996 - i * .039, .066, .94, .026, .019);
+  mesh(root, linen, .995, .010, 1.84, 1.63, .019, 1.40).userData.surface = 'textile';
   const bed = new THREE.Group();
   bed.name = 'Bedroom 1 bed';
   root.add(bed);
@@ -105,7 +120,7 @@ function originalBedroom(root) {
   mesh(bed, linen, 2.015, .552, 2.022, 1.15, .043, 1.44);
   mesh(bed, white, 3.143, .588, 2.022, .39, .099, .78);
   mesh(bed, wood, 3.428, .462, 2.022, .056, .86, 1.477);
-  mesh(root, wood, .806, .734, .319, 1.52, .054, .602);
+  mesh(root, wood, .806, .734, .319, 1.52, .054, .602).userData.surface = 'woodwork';
   for (const x of [.109, 1.506]) for (const z of [.089, .552]) mesh(root, dark, x, .35, z, .042, .7, .042);
   for (const x of [.584, 1.032]) mesh(root, dark, x, .954, .170, .41, .234, .064);
   mesh(root, wood, 2.05, .469, .235, .900, .938, .415);
@@ -120,11 +135,14 @@ function originalBedroom(root) {
 }
 
 // Bake static geometry into material batches per room. Interactive leaves and screens stay separate.
-function batchStatic(zone, dynamic) {
+function batchStatic(zone, dynamic, surfaces) {
   zone.updateWorldMatrix(true, true);
   const toLocal = zone.matrixWorld.clone().invert();
   const batches = new Map();
+  const wallMaterials = new Map();
   const removable = [];
+  const world = new THREE.Vector3();
+  const floorY = walkFloorY[zone.userData.room] || 0;
   zone.traverseVisible((object) => {
     if (!object.isMesh || Array.isArray(object.material)) return;
     for (let ancestor = object; ancestor && ancestor !== zone; ancestor = ancestor.parent) {
@@ -137,8 +155,40 @@ function batchStatic(zone, dynamic) {
     if (!geometry.attributes.normal) geometry.computeVertexNormals();
     if (!geometry.attributes.uv) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2));
     geometry.applyMatrix4(toLocal.clone().multiply(object.matrixWorld));
-    if (!batches.has(object.material)) batches.set(object.material, []);
-    batches.get(object.material).push(geometry);
+    geometry.computeBoundingBox();
+    const size = geometry.boundingBox.getSize(world);
+    const floor = object.userData.surface === 'floor' ||
+      zone.userData.room !== 'bath' && size.y <= .082 && size.x > .08 && size.z > .08 &&
+      geometry.boundingBox.max.y <= floorY + .006;
+    let material = floor ? surfaces.floor : object.material;
+    if (floor) projectSurface(geometry, 'floor');
+    else if (object.userData.surface === 'woodwork') {
+      material = surfaces.oak;
+      projectSurface(geometry, 'floor');
+    }
+    else if ((material === walls || size.y > 2.0 && Math.min(size.x, size.z) < .20) &&
+             material.isMeshStandardMaterial && !material.map) {
+      if (!wallMaterials.has(material)) {
+        const shaded = material.clone();
+        shaded.vertexColors = true;
+        wallMaterials.set(material, shaded);
+      }
+      material = wallMaterials.get(material);
+      const points = geometry.attributes.position;
+      const colors = new Float32Array(points.count * 3);
+      for (let i = 0; i < points.count; i++) {
+        const low = THREE.MathUtils.clamp((points.getY(i) - floorY) / 2.36, 0, 1);
+        const fill = .79 + .20 * Math.sin(low * 2.52);
+        colors.set([fill, fill * .99, fill * .96], i * 3);
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    } else if (object.userData.surface === 'textile') {
+      material = material.clone();
+      material.map = surfaces.fabric;
+      projectSurface(geometry, 'floor');
+    }
+    if (!batches.has(material)) batches.set(material, []);
+    batches.get(material).push(geometry);
     removable.push(object);
   });
   removable.forEach((object) => object.removeFromParent());
@@ -149,31 +199,87 @@ function batchStatic(zone, dynamic) {
   }
 }
 
-export function buildWalkHome(scene) {
+export function buildWalkHome(scene, surfaces) {
   const navigation = homeNavigation();
   const { floors, obstacles } = navigation;
   const dynamic = new Set();
   const interactions = [];
-  const zone = (name) => {
+  const hinges = [];
+  const zone = (name, room) => {
     const root = new THREE.Group();
     root.name = name;
+    root.userData.room = room;
     scene.add(root);
     return root;
   };
 
-  const livingRoot = zone('Living room');
+  const livingRoot = zone('Living room', 'living');
   livingRoot.add(modeledLiving().root, ...livingFurnishings('living-warm-reset'));
-  const b1 = zone('Bedroom 1');
+  const b1 = zone('Bedroom 1', 'bedroom');
   originalBedroom(b1);
-  const b2 = zone('Bedroom 2');
+  const b2 = zone('Bedroom 2', 'bedroom2');
   const b2Parts = annexScene('bedroom2', 'bedroom-2-current');
   b2.add(b2Parts.shell, b2Parts.furniture);
-  const kitchenRoot = zone('Kitchen');
+  const kitchenRoot = zone('Kitchen', 'kitchen');
   const kitchenParts = annexScene('kitchen', 'kitchen-current');
   kitchenRoot.add(kitchenParts.shell, kitchenParts.furniture);
-  const bathRoot = zone('Bathroom');
+  const bathRoot = zone('Bathroom', 'bath');
   bathRoot.add(modeledBathroom().root);
-  bathRoot.position.x = -.67 * .98;
+  bathRoot.scale.x = bathScale;
+  bathRoot.position.x = .98 * (bathOffset + 2.70 * (bathScale - 1));
+
+  for (const tabletop of [livingRoot.getObjectByName('Coffee table')?.children[0], b2.getObjectByName('Desk')?.children[0]]) {
+    if (tabletop) tabletop.userData.surface = 'woodwork';
+  }
+  const ceilingLight = fromScan(-.62, -1.80, 2.297);
+  mesh(livingRoot, wallTrim, ...ceilingLight, .27, .045, .27);
+  const diffuser = new THREE.Mesh(new THREE.SphereGeometry(.124, 24, 12), lampShade);
+  diffuser.scale.y = .36;
+  diffuser.position.set(ceilingLight[0], ceilingLight[1] - .033, ceilingLight[2]);
+  livingRoot.add(diffuser);
+
+  const art = new THREE.MeshStandardMaterial({ color: '#fff7e8', map: surfaces.print, roughness: .82 });
+  function framedPrint(parent, [x, y, z], rotation, width, height) {
+    const frame = new THREE.Group();
+    frame.position.set(x, y, z);
+    frame.rotation.y = rotation;
+    parent.add(frame);
+    mesh(frame, wood, 0, 0, 0, width, height, .025);
+    mesh(frame, white, 0, 0, .014, width - .034, height - .034, .004);
+    const picture = new THREE.Mesh(new THREE.PlaneGeometry(width - .079, height - .079), art);
+    picture.position.z = .017;
+    frame.add(picture);
+  }
+  framedPrint(b1, [2.06, 1.56, 2.764], Math.PI, .31, .43);
+  framedPrint(b2, bedroom2(.035, 1.54, 1.86), Math.PI / 2, .36, .49);
+
+  const tiles = new THREE.MeshStandardMaterial({ color: '#d2d7cf', map: surfaces.ceramic, roughness: .58 });
+  const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(1.13, .66), tiles);
+  backsplash.position.set(...kitchen(.437, 1.23, 2.61));
+  backsplash.rotation.y = Math.PI / 2;
+  kitchenRoot.add(backsplash);
+  // The undershelf and window trim carry light even when the room is viewed from its doorway.
+  const glowBar = new THREE.Mesh(new THREE.BoxGeometry(.50, .016, .025), lampShade);
+  glowBar.position.set(...kitchen(.45, 1.637, 2.303));
+  glowBar.rotation.y = -Math.PI / 2;
+  kitchenRoot.add(glowBar);
+
+  const shadow = (parent, y, names) => {
+    parent.updateWorldMatrix(true, true);
+    const local = parent.matrixWorld.clone().invert();
+    for (const name of names) {
+      const item = parent.getObjectByName(name);
+      if (!item) continue;
+      const bounds = new THREE.Box3().setFromObject(item);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3()).applyMatrix4(local);
+      parent.add(floorContact(surfaces.shadow, center.x, y, center.z, size.x * 1.19 + .28, size.z * 1.19 + .20));
+    }
+  };
+  shadow(livingRoot, walkFloorY.living + .023, ['Sectional sofa', 'Coffee table', 'Round hall table', LIVING_TV_SHELF_NAME]);
+  shadow(b1, .024, ['Bedroom 1 bed']);
+  shadow(b2, walkFloorY.bedroom2 + .020, ['Bed', 'Dresser', 'Desk chair', 'Desk']);
+  shadow(kitchenRoot, walkFloorY.kitchen + .010, ['Fridge']);
 
   function addSeat(name, spot, sit, yaw) {
     interactions.push({ name, point: spot, seat: { position: sit, yaw } });
@@ -211,15 +317,24 @@ export function buildWalkHome(scene) {
   powered('dresser lamp', bedroom2(.73, 0, 1.9), b2.getObjectByName('Dresser lamp'),
     (o) => o.geometry.parameters?.radiusTop > .06 && o.geometry.parameters?.height > .09, '#ffcc87', '#f9edd2');
 
+  const hingeTarget = (object) => {
+    const data = { object, angle: object.rotation.y };
+    hinges.push(data);
+    dynamic.add(object);
+    return data;
+  };
   let fridgeOpen = false;
-  dynamic.add(kitchenParts.fridgeDoor);
-  const fridgeSweep = localRect(kitchen, .07, .72, .14, .22);
+  const fridgeMotion = hingeTarget(kitchenParts.fridgeDoor);
+  const fridgeSweep = localRect(kitchen, -.064, .59, .107, .411);
   obstacles.push({ ...fridgeSweep, active: () => fridgeOpen });
   interactions.push({
-    name: 'Fridge', point: kitchen(.53, 0, .60), label: () => `${fridgeOpen ? 'Close' : 'Open'} fridge`,
-    activate: () => {
+    name: 'Fridge', kind: 'hinge', point: kitchen(.29, 0, .62), label: () => `${fridgeOpen ? 'Close' : 'Open'} fridge`,
+    activate: ({ x, z }) => {
+      if (!fridgeOpen && !walkable(x, z, shimmyRadius, floors, [...obstacles, fridgeSweep])) {
+        return 'Step clear of the fridge door to open it.';
+      }
       fridgeOpen = !fridgeOpen;
-      kitchenParts.fridgeDoor.rotation.y = fridgeOpen ? 1.38 : 0;
+      fridgeMotion.angle = fridgeOpen ? -1.12 : 0;
       return `Fridge ${fridgeOpen ? 'open' : 'closed'}.`;
     },
   });
@@ -232,19 +347,20 @@ export function buildWalkHome(scene) {
     mesh(hinge, wood, -doorWidth / 2, .997, 0, doorWidth, 1.994, .039);
     mesh(hinge, dark, -doorWidth + .083, .94, .028, .071, .036, .04);
     livingRoot.add(hinge);
-    dynamic.add(hinge);
     const closedBox = rect([p[0] - .033, 0, p[2]], [p[0] + .034, 0, p[2] + doorWidth]);
     const openBox = rect([p[0], 0, p[2] - .032], [p[0] + doorWidth, 0, p[2] + .032]);
     let open = true;
     hinge.rotation.y = Math.PI;
-    obstacles.push({ ...closedBox, active: () => !open }, { ...openBox, active: () => open });
+    const motion = hingeTarget(hinge);
+    const settled = () => Math.abs(hinge.rotation.y - motion.angle) < .05;
+    obstacles.push({ ...closedBox, active: () => !open || !settled() }, { ...openBox, active: () => open || !settled() });
     interactions.push({
-      name, point: fromScan(rawX + doorWidth * .46, rawY - .18), label: () => `${open ? 'Close' : 'Open'} ${name}`,
+      name, kind: 'hinge', point: fromScan(rawX + doorWidth * .46, rawY - .18), label: () => `${open ? 'Close' : 'Open'} ${name}`,
       activate: (player) => {
         if (Math.hypot(player.x - p[0], player.z - p[2]) < doorWidth + .14 &&
             player.x > p[0] - .25 && player.z > p[2] - .18) return 'Step clear of the door to move it.';
         open = !open;
-        hinge.rotation.y = open ? Math.PI : Math.PI / 2;
+        motion.angle = open ? Math.PI : Math.PI / 2;
         return `${name} ${open ? 'open' : 'closed'}.`;
       },
     });
@@ -253,13 +369,14 @@ export function buildWalkHome(scene) {
   makeDoor('Bedroom 2 door', .179, 2.659, .72);
 
   const ceilings = zone('Ceilings');
+  const ceilingCenter = { living: 2.325, bedroom: 2.371, bedroom2: 2.296, kitchen: 2.295, bath: 2.182 };
   const roots = { living: livingRoot, bedroom: b1, bedroom2: b2, kitchen: kitchenRoot, bath: bathRoot };
   for (const floor of floors) {
     if (floor.maxX - floor.minX < .30 || floor.maxZ - floor.minZ < .22) {
       segment(ceilings, floor, wood, -.028, .037);
       continue;
     }
-    segment(ceilings, floor, white, floor.room === 'bath' ? 2.19 : 2.37, .045);
+    segment(ceilings, floor, ceiling, ceilingCenter[floor.room], .05);
   }
   const cameraSolids = [];
   for (const area of obstacles) {
@@ -268,6 +385,19 @@ export function buildWalkHome(scene) {
       box: new THREE.Box3(new THREE.Vector3(area.minX, -.09, area.minZ), new THREE.Vector3(area.maxX, 2.28, area.maxZ)),
     });
   }
-  for (const root of [...Object.values(roots), ceilings]) batchStatic(root, dynamic);
-  return { floors, obstacles, interactions, cameraSolids };
+  for (const root of [...Object.values(roots), ceilings]) batchStatic(root, dynamic, surfaces);
+
+  function animateProps(dt, immediate) {
+    let moving = false;
+    for (const { object, angle } of hinges) {
+      const current = object.rotation.y;
+      if (Math.abs(current - angle) < .003 || immediate) object.rotation.y = angle;
+      else {
+        object.rotation.y = THREE.MathUtils.damp(current, angle, 13, dt);
+        moving = true;
+      }
+    }
+    return moving;
+  }
+  return { floors, obstacles, interactions, cameraSolids, animateProps };
 }

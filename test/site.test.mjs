@@ -6,8 +6,8 @@ import { gunzipSync } from 'node:zlib';
 import { BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { living } from '../src/common-measurements.js';
-import { annexRooms } from '../src/annex-data.js';
-import { annexScene } from '../src/annex.js';
+import { annexOptions, annexRooms } from '../src/annex-data.js';
+import { annexScene, annexWorld } from '../src/annex.js';
 import { livingRefreshOptions } from '../src/living-refresh.js';
 import { applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
@@ -181,7 +181,7 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
   }
 });
 
-test('living room table swap, entry rack and shopping lists match their modeled placements', () => {
+test('living room rearrangements and shopping lists match their modeled placements', () => {
   const makeLiving = (key) => new Group().add(...livingFurnishings(key));
   const current = makeLiving('living-current');
   const open = makeLiving('living-open-center');
@@ -189,9 +189,17 @@ test('living room table swap, entry rack and shopping lists match their modeled 
   const seatEdge = scanPlace(0, living.sofa.seatFront, living.floorZ)[0];
   const gap = (group, name) => (seatEdge - new Box3().setFromObject(group.getObjectByName(name), true).max.x) / INCH;
   assert.ok(Math.abs(gap(current, 'Coffee table') - 7) < .5);
-  assert.ok(Math.abs(gap(open, 'GLADOM tray table') - 17) < .5);
-  assert.equal(open.getObjectByName('Coffee table'), undefined);
-  assert.ok(Math.abs(new Box3().setFromObject(open.getObjectByName('GLADOM tray table'), true).getSize(new Vector3()).x - 17.5 * INCH) < .01 * INCH);
+  assert.ok(Math.abs(gap(open, 'Coffee table') - 16) < .75);
+  const tableSize = (group) => new Box3().setFromObject(group.getObjectByName('Coffee table'), true).getSize(new Vector3());
+  assert.ok(tableSize(current).distanceTo(tableSize(open)) < 1e-6);
+
+  const cableTrial = makeLiving('living-clear-cords');
+  for (const name of ['Window shoe rack', 'Stick vacuum', 'Vacuum charger and dock', 'Game console']) {
+    const box = (group) => new Box3().setFromObject(group.getObjectByName(name), true);
+    assert.ok(box(current).equals(box(cableTrial)), name);
+  }
+  assert.ok(!new Box3().setFromObject(current.getObjectByName('Wi-Fi router')).equals(
+    new Box3().setFromObject(cableTrial.getObjectByName('Wi-Fi router'))));
 
   const shelfTrial = makeLiving('living-entry-rack');
   const boxes = computeSceneBoxes('living', shelfTrial);
@@ -206,8 +214,8 @@ test('living room table swap, entry rack and shopping lists match their modeled 
   assert.ok(shelfTrial.getObjectByName('Power and data cords'));
 
   const presets = [
-    ['living-warm-reset', 5745], ['living-evening-glow', 8744],
-    ['living-open-center', 7744], ['living-entry-rack', 499],
+    ['living-warm-reset', 5745], ['living-evening-glow', 3248],
+    ['living-open-center', 0], ['living-entry-rack', 499], ['living-clear-cords', 399],
   ];
   for (const [key, cents] of presets) {
     const preset = livingRefreshOptions.find((p) => p.key === key);
@@ -220,13 +228,45 @@ test('living room table swap, entry rack and shopping lists match their modeled 
       if (!line.mesh) continue; // The bulb is included in its lamp assembly.
       assert.ok(fixtures.some((piece) => piece.name === line.mesh), `${key}: ${line.mesh} is missing from Freeform`);
     }
-    const imported = snapshot.items.find(({ sourceName }) => sourceName === preset.shopping[0].mesh);
+    const source = preset.shopping.find(({ mesh }) => mesh);
+    if (!source) continue;
+    const imported = snapshot.items.find(({ sourceName }) => sourceName === source.mesh);
     snapshot.items.push({ ...imported, id: 'duplicate', name: 'Test duplicate', yawDeg: 23 });
     const restored = deserializeFreeformItems(snapshot, 'living', room);
     const clone = restored.find(({ name }) => name === 'Test duplicate');
     assert.ok(clone.getObjectByName('__ff_imported__'));
     assert.equal(clone.userData.spec.yawDeg, 23);
   }
+});
+
+test('kitchen, bedroom 2 and racing controls face into their working spaces', () => {
+  const kitchen = annexScene('kitchen', 'kitchen-current');
+  const aisle = annexWorld('kitchen', .31, 0, 1.22);
+  assert.ok(new Box3().setFromObject(kitchen.fridge).min.z > aisle[2], 'Fridge is left from the entry');
+  kitchen.shell.updateMatrixWorld(true);
+  const fitted = kitchen.shell.getObjectByName('Connected L cabinets and counter');
+  const center = (object) => new Box3().setFromObject(object).getCenter(new Vector3());
+  assert.ok(center(fitted.getObjectByName('Range built into the counter run')).z > aisle[2], 'Range is on the fridge side');
+  assert.ok(center(fitted.getObjectByName('Sink')).x < aisle[0], 'Sink is on the far return');
+  assert.ok(fitted.getObjectByName('Side upper cabinet'));
+  assert.ok(fitted.getObjectByName('Sink upper cabinet'));
+
+  const bedroom = (key) => annexScene('bedroom2', key).furniture;
+  const baseline = bedroom('bedroom-2-current');
+  const rotated = bedroom('bedroom-2-tucked');
+  assert.ok(rotated.getObjectByName('Bed').quaternion.angleTo(baseline.getObjectByName('Bed').quaternion) > 1.5);
+  assert.ok(center(rotated.getObjectByName('Dresser')).z > center(baseline.getObjectByName('Dresser')).z + 1.5);
+  const cartLayout = bedroom('bedroom-2-desk-cart');
+  assert.ok(center(cartLayout.getObjectByName('Desk')).z < center(baseline.getObjectByName('Desk')).z - 1.5);
+  const cart = cartLayout.getObjectByName('RÅSKOG utility cart');
+  const [line] = annexOptions.find(({ key }) => key === 'bedroom-2-desk-cart').shopping;
+  assert.equal(cart.name, line.mesh);
+  assert.equal(line.quantity * products[line.id].cents, 2999);
+
+  const living = new Group().add(...livingFurnishings('living-current'));
+  const rim = living.getObjectByName('Steering wheel rim');
+  const playerSide = center(rim).sub(center(living.getObjectByName('Racing monitor'))).setY(0).normalize();
+  assert.ok(new Vector3(0, 0, 1).applyQuaternion(rim.quaternion).dot(playerSide) > .97);
 });
 
 test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full timeline sweeps', async () => {

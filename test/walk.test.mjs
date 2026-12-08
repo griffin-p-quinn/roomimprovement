@@ -8,6 +8,13 @@ test('walkthrough starts are safe and every room is connected through the modele
   for (const { point: [x, , z], label } of Object.values(walkStarts)) {
     assert.ok(walkable(x, z, walkRadius, floors, obstacles), `${label} start overlaps furniture`);
   }
+  const [kx, , kz] = walkStarts.kitchen.point;
+  const yaw = walkStarts.kitchen.yaw;
+  const exiting = { x: kx, z: kz };
+  movePlayer(exiting, -Math.sin(yaw) * 1.10, Math.cos(yaw) * 1.10, walkRadius, floors, obstacles);
+  assert.ok(floors.some(({ room, minX, maxX, minZ, maxZ }) => room === 'living'
+    && exiting.x > minX && exiting.x < maxX && exiting.z > minZ && exiting.z < maxZ), 'Kitchen spawn should back out through the doorway');
+
   const [x, , z] = walkStarts.living.point;
   const neighbors = [[0, 1], [1, 0], [-1, 0], [0, -1]];
   const step = .055;

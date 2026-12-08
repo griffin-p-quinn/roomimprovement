@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import { buildWalkHome, walkStarts } from './walk-home.js';
+import { buildWalkHome, fromScan, walkFloorY, walkStarts } from './walk-home.js';
 import { movePlayer, shimmyRadius, walkable, walkRadius } from './walk-physics.js';
 import { walkAvatar } from './walk-avatar.js';
+import { annexWorld } from './annex.js';
+import { apartmentSurfaces, floorContact } from './walk-materials.js';
+import { walkAudio } from './walk-audio.js';
 
 const byId = (id) => document.getElementById(id);
 const canvas = byId('walk-canvas');
@@ -19,21 +22,37 @@ if (!canvas.requestPointerLock || mobile) byId('lock').hidden = true;
 function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: mobile ? 'low-power' : 'high-performance' });
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#d2c8b8');
-  const camera = new THREE.PerspectiveCamera(mobile ? 67 : 63, 1, .026, 40);
-  const ambient = new THREE.HemisphereLight('#fff9ee', '#635a50', 2.05);
-  const sun = new THREE.DirectionalLight('#fff1d9', 1.70);
-  sun.position.set(-4, 7, 5);
-  const bounce = new THREE.DirectionalLight('#cad8e2', .54);
-  bounce.position.set(1, 4, -6);
+  scene.background = new THREE.Color('#5b6365');
+  scene.fog = new THREE.Fog('#7d817d', 7.5, 21);
+  const camera = new THREE.PerspectiveCamera(mobile ? 64 : 60, 1, .028, 38);
+  const ambient = new THREE.HemisphereLight('#e7ebec', '#655347', 1.06);
+  const daylight = new THREE.DirectionalLight('#c0d4e5', .67);
+  daylight.position.set(-3.7, 5, -6);
+  const fill = new THREE.DirectionalLight('#f4c694', .32);
+  fill.position.set(3.4, 2.5, 5);
+  const practical = new THREE.PointLight('#ffd6a5', 8, 5.2, 2);
+  const practicalTarget = new THREE.Vector3();
+  const roomLights = {
+    living: { location: fromScan(-.62, -1.80, 1.67), color: '#ffd4a2', intensity: 8.8 },
+    hall: { location: fromScan(-.59, 1.25, 2.13), color: '#f7cb98', intensity: 8.4 },
+    bedroom: { location: [1.13, 2.14, 1.22], color: '#eadbc9', intensity: 9.6 },
+    bedroom2: { location: annexWorld('bedroom2', .81, 1.82, 2.02), color: '#ffd4a1', intensity: 10.3 },
+    kitchen: { location: annexWorld('kitchen', .32, 1.78, 1.70), color: '#ffdfb4', intensity: 5.1 },
+    bath: { location: fromScan(1.72, .13, 1.96), color: '#e8e6cf', intensity: 8.3 },
+  };
+  const lightColor = new THREE.Color();
+  let currentLight = roomLights.living;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.09;
-  scene.add(ambient, sun, bounce);
+  renderer.toneMappingExposure = 1.00;
+  scene.add(ambient, daylight, fill, practical);
 
-  const { floors, obstacles, interactions, cameraSolids } = buildWalkHome(scene);
-  const avatar = walkAvatar();
-  scene.add(avatar.root);
+  const surfaces = apartmentSurfaces();
+  const audio = walkAudio();
+  const { floors, obstacles, interactions, cameraSolids, animateProps } = buildWalkHome(scene, surfaces);
+  const avatar = walkAvatar(surfaces);
+  const contact = floorContact(surfaces.shadow, 0, 0, 0, .64, .49);
+  scene.add(avatar.root, contact);
   const crosshair = byId('crosshair');
   const roomPicker = byId('room-start');
   const status = byId('walk-status');
@@ -46,6 +65,10 @@ function start() {
   const pressed = new Set();
   const movement = { x: 0, y: 0 };
   const player = { x: 0, z: 0, yaw: 0, pitch: 0 };
+  const figure = { x: 0, z: 0, yaw: 0 };
+  const velocity = { x: 0, z: 0 };
+  const cameraLook = new THREE.Vector3();
+  const firstLook = new THREE.Vector3();
   const hit = new THREE.Vector3();
   const eye = new THREE.Vector3();
   const ray = new THREE.Ray();
@@ -58,6 +81,12 @@ function start() {
   let frame = null;
   let previous = 0;
   let stride = 0;
+  let strideStrength = 0;
+  let floorLevel = 0;
+  let sitBlend = 0;
+  let seatPose = null;
+  let boom = 0;
+  let snap = true;
   let timeout;
   let stickId;
   let look;
@@ -80,10 +109,13 @@ function start() {
     const start = Object.hasOwn(walkStarts, room) ? walkStarts[room] : walkStarts.living;
     [player.x, , player.z] = start.point;
     player.yaw = start.yaw;
-    player.pitch = 0;
+    player.pitch = room === 'living' ? -.14 : -.075;
     roomPicker.value = Object.keys(walkStarts).find((key) => walkStarts[key] === start);
-    seated = null;
+    seated = seatPose = null;
     toggleShimmy = false;
+    sitBlend = strideStrength = 0;
+    snap = true;
+    velocity.x = velocity.z = 0;
     wake();
   }
 
@@ -95,16 +127,21 @@ function start() {
       }
       Object.assign(player, positionBeforeSit);
       seated = null;
+      audio.interact('seat');
       note('Stood up.');
     } else if (interactTarget?.seat) {
       positionBeforeSit = { x: player.x, z: player.z, yaw: player.yaw };
-      seated = interactTarget.seat;
+      seated = seatPose = interactTarget.seat;
+      velocity.x = velocity.z = 0;
+      audio.interact('seat');
       [player.x, , player.z] = seated.position;
       player.yaw = -seated.yaw;
       player.pitch = 0;
       note(`Sitting on ${interactTarget.name}.`);
     } else if (interactTarget) {
-      note(interactTarget.activate(player));
+      const message = interactTarget.activate(player);
+      if (!message.startsWith('Step clear')) audio.interact(interactTarget.kind);
+      note(message);
     }
     wake();
   }
@@ -114,6 +151,7 @@ function start() {
     viewButton.textContent = third ? 'Third person' : 'First person';
     viewButton.setAttribute('aria-pressed', String(third));
     crosshair.hidden = third;
+    boom = 0;
     wake();
   }
 
@@ -145,88 +183,144 @@ function start() {
     return preferred;
   }
 
-  function updateCamera(scale) {
-    const faceY = seated ? seated.position[1] + .80 * scale : 1.69 * scale;
-    const normalFov = mobile ? 67 : 63;
-    let fov = normalFov;
-    eye.set(player.x, faceY, player.z);
+  function updateCamera(scale, dt, immediate) {
+    const hip = seatPose?.position[1] ?? floorLevel;
+    const faceY = THREE.MathUtils.lerp(floorLevel + 1.67 * scale, hip + .78 * scale, sitBlend);
+    const headMotion = reduced ? 0 : Math.cos(stride * 2) * .008 * strideStrength;
+    const normalFov = mobile ? 64 : 60;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     const pitchCos = Math.cos(player.pitch);
-    avatar.root.visible = third;
+    eye.set(figure.x, faceY + headMotion, figure.z);
+    firstLook.set(eye.x + sin * pitchCos, eye.y + Math.sin(player.pitch), eye.z - cos * pitchCos);
+    avatar.root.visible = contact.visible = third;
     camera.position.copy(eye);
+    let fov = normalFov;
+    let moving = false;
     if (third) {
-      back.set(-sin + .16 * cos, .32 + .43 * Math.sin(player.pitch), cos + .16 * sin).normalize();
+      back.set(-sin + .14 * cos, .31 + .48 * Math.sin(player.pitch), cos + .14 * sin).normalize();
       ray.set(eye, back);
-      let length = mobile ? 1.77 : 2.26;
+      let length = mobile ? 1.85 : 2.33;
       for (const obstacle of cameraSolids) {
         if (obstacle.active && !obstacle.active()) continue;
         if (obstacle.box.containsPoint(eye)) continue;
-        if (ray.intersectBox(obstacle.box, hit)) length = Math.min(length, Math.max(.50, hit.distanceTo(eye) - .13));
+        if (ray.intersectBox(obstacle.box, hit)) length = Math.min(length, Math.max(.13, hit.distanceTo(eye) - .14));
       }
       for (let d = .27; d < length; d += .10) {
         if (!walkable(eye.x + back.x * d, eye.z + back.z * d, 0, floors, [])) {
-          length = Math.max(.43, d - .10);
+          length = Math.max(.13, d - .10);
           break;
         }
       }
-      camera.position.addScaledVector(back, length);
-      camera.lookAt(eye.x + sin * .72, faceY - .46 + Math.sin(player.pitch) * .77, eye.z - cos * .72);
-      avatar.fade(length < .80);
-      fov += Math.max(0, 1.35 - length) * 26;
+      // Pull forward immediately at a wall. Ease back out to keep doorways from snapping the camera.
+      if (immediate || !boom || length < boom) boom = length;
+      else if (length - boom > .006) {
+        boom = THREE.MathUtils.damp(boom, length, 9, dt);
+        moving = true;
+      }
+      const shoulder = THREE.MathUtils.smootherstep(boom, .45, .93);
+      camera.position.addScaledVector(back, boom * shoulder);
+      cameraLook.set(eye.x + sin * .58, faceY - .43 + Math.sin(player.pitch) * .80, eye.z - cos * .58);
+      cameraLook.lerp(firstLook, 1 - shoulder);
+      avatar.root.visible = contact.visible = shoulder > .49;
+      crosshair.hidden = shoulder > .49;
+      avatar.fade(shoulder < .91);
+      fov += Math.max(0, 1.32 - boom) * 25 * shoulder;
     } else {
       avatar.fade(false);
-      camera.lookAt(eye.x + sin * pitchCos, faceY + Math.sin(player.pitch), eye.z - cos * pitchCos);
+      crosshair.hidden = false;
+      cameraLook.copy(firstLook);
     }
+    camera.lookAt(cameraLook);
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
+    return moving;
   }
 
   function render(now) {
     frame = null;
     const dt = previous ? Math.min((now - previous) / 1000, .045) : .016;
+    const immediate = snap || reduced;
+    const damping = (value, goal, rate) => immediate ? goal : THREE.MathUtils.damp(value, goal, rate, dt);
     const axis = (...codes) => codes.some((c) => pressed.has(c)) ? 1 : 0;
     let x = movement.x + axis('KeyD', 'ArrowRight') - axis('KeyA', 'ArrowLeft');
     let z = movement.y + axis('KeyS', 'ArrowDown') - axis('KeyW', 'ArrowUp');
     const magnitude = Math.hypot(x, z);
     if (magnitude > 1) { x /= magnitude; z /= magnitude; }
     const slim = !seated && (toggleShimmy || axis('ShiftLeft', 'ShiftRight') || !walkable(player.x, player.z, walkRadius, floors, obstacles));
-    if (!seated && magnitude > .055) {
-      const speed = (slim ? .88 : 1.73) * dt;
-      const sin = Math.sin(player.yaw);
-      const cos = Math.cos(player.yaw);
-      movePlayer(player, (cos * x - sin * z) * speed, (sin * x + cos * z) * speed,
-        slim ? shimmyRadius : walkRadius, floors, obstacles);
-      stride += (slim ? 8 : 11) * dt;
+    const speed = seated ? 0 : slim ? .84 : 1.58;
+    const sin = Math.sin(player.yaw);
+    const cos = Math.cos(player.yaw);
+    velocity.x = damping(velocity.x, (cos * x - sin * z) * speed, magnitude > .055 ? 16 : 23);
+    velocity.z = damping(velocity.z, (sin * x + cos * z) * speed, magnitude > .055 ? 16 : 23);
+    let distance = 0;
+    if (!seated && Math.hypot(velocity.x, velocity.z) > .029) {
+      const beforeX = player.x;
+      const beforeZ = player.z;
+      movePlayer(player, velocity.x * dt, velocity.z * dt, slim ? shimmyRadius : walkRadius, floors, obstacles);
+      distance = Math.hypot(player.x - beforeX, player.z - beforeZ);
     }
+    const nextStride = stride + distance * (slim ? 8.7 : 5.65);
+    if (Math.floor(nextStride / Math.PI) !== Math.floor(stride / Math.PI)) audio.step(lastRoom, slim);
+    stride = nextStride;
+    const walkAmount = distance / (Math.max(.5, speed) * dt);
+    strideStrength = damping(strideStrength, Math.min(walkAmount, 1), 12);
 
     let currentRoom = floors.find((a) => player.x >= a.minX && player.x <= a.maxX && player.z >= a.minZ && player.z <= a.maxZ)?.room;
     if (currentRoom === 'living' && player.x > -2.73) currentRoom = 'hall';
     if (currentRoom && currentRoom !== lastRoom) {
       byId('walk-room').textContent = currentRoom === 'hall' ? 'Hall' : walkStarts[currentRoom].label;
       lastRoom = currentRoom;
+      currentLight = roomLights[currentRoom];
+      practicalTarget.set(...currentLight.location);
+      lightColor.set(currentLight.color);
+      if (immediate) {
+        practical.position.copy(practicalTarget);
+        practical.color.copy(lightColor);
+      }
     }
+    practical.position.lerp(practicalTarget, immediate ? 1 : Math.min(1, dt * 7));
+    practical.color.lerp(lightColor, immediate ? 1 : Math.min(1, dt * 9));
+    practical.intensity = damping(practical.intensity, currentLight.intensity, 8);
+    const floorTarget = walkFloorY[lastRoom] ?? 0;
+    floorLevel = damping(floorLevel, floorTarget, 12);
+
     const stanceLabel = seated ? 'Seated' : slim ? 'Shimmying' : 'Walking';
-    byId('walk-mode').textContent = stanceLabel;
-    stance.setAttribute('aria-pressed', String(Boolean(slim)));
+    const mode = byId('walk-mode');
+    if (mode.textContent !== stanceLabel) mode.textContent = stanceLabel;
+    if (stance.getAttribute('aria-pressed') !== String(Boolean(slim))) stance.setAttribute('aria-pressed', String(Boolean(slim)));
     interactTarget = focusInteraction();
     const label = seated ? 'Stand up' : interactTarget?.seat ? `Sit · ${interactTarget.name}` : interactTarget?.label();
-    hint.textContent = label || '';
+    if (hint.textContent !== (label || '')) hint.textContent = label || '';
     hint.hidden = !label;
-    action.textContent = seated ? 'Stand' : interactTarget?.seat ? 'Sit' : 'Use';
+    const verb = seated ? 'Stand' : interactTarget?.seat ? 'Sit' : 'Use';
+    if (action.textContent !== verb) action.textContent = verb;
     action.disabled = !label;
 
+    const sitGoal = seated ? 1 : 0;
+    sitBlend = damping(sitBlend, sitGoal, 13);
+    if (Math.abs(sitBlend - sitGoal) < .004) {
+      sitBlend = sitGoal;
+      if (!seated) seatPose = null;
+    }
+    figure.x = seatPose ? damping(figure.x, player.x, 16) : player.x;
+    figure.z = seatPose ? damping(figure.z, player.z, 16) : player.z;
+    figure.yaw = player.yaw;
+    contact.position.set(figure.x, floorLevel + .014, figure.z);
     const scale = Number(byId('eye-height').value) / 72;
-    avatar.pose(player, seated, slim, stride, reduced ? 0 : Math.min(1, magnitude), scale);
-    updateCamera(scale);
+    avatar.pose(figure, seatPose, sitBlend, slim, stride, reduced ? 0 : strideStrength, scale, floorLevel);
+    const movingCamera = updateCamera(scale, dt, immediate);
+    const movingProps = animateProps(dt, immediate);
     renderer.render(scene, camera);
-
-    if (magnitude > .055 && !seated && !document.hidden) {
+    const easing = movingCamera || movingProps || sitBlend !== sitGoal ||
+      practical.position.distanceToSquared(practicalTarget) > .001 || Math.abs(floorLevel - floorTarget) > .001;
+    if (!document.hidden && (easing || !seated && (magnitude > .055 || strideStrength > .012))) {
       previous = now;
       frame = requestAnimationFrame(render);
     }
+    snap = false;
   }
 
   function resize() {
@@ -255,6 +349,19 @@ function start() {
   viewButton.addEventListener('click', changeView);
   stance.addEventListener('click', changeStance);
   action.addEventListener('click', use);
+  byId('sound').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const enabled = await audio.toggle();
+      button.textContent = enabled ? 'Sound on' : 'Sound off';
+      button.setAttribute('aria-pressed', String(enabled));
+    } catch {
+      note('Sound is unavailable in this browser.');
+    } finally {
+      button.disabled = false;
+    }
+  });
   byId('lock').addEventListener('click', async () => {
     try {
       if (document.pointerLockElement === canvas) document.exitPointerLock();
@@ -336,6 +443,7 @@ function start() {
   function clearInput() {
     look = null;
     pressed.clear();
+    velocity.x = velocity.z = 0;
     stopStick();
   }
   window.addEventListener('blur', clearInput);
