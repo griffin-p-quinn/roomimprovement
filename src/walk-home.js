@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitchenPlan } from './annex-data.js';
 import { annexScene, annexWorld, scanMeters } from './annex.js';
 import { living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
-import { floorContact, projectSurface } from './walk-materials.js';
+import { applyTexturedMaterial, classifyMaterialSurface, floorContact, projectSurface } from './walk-materials.js';
 import { livingFurnishings, modeledBathroom, modeledLiving } from './furniture.js';
 import { rect, shimmyRadius, walkable } from './walk-physics.js';
 
@@ -122,7 +122,7 @@ function originalBedroom(root, furnishings) {
   mesh(root, wallTrim, 2.04, .793, .086, 1.13, .043, .15);
   mesh(root, white, 2.04, 2.038, .065, 1.18, .043, .04);
   for (let i = 0; i < 15; i++) mesh(root, wallTrim, 2.04, 1.996 - i * .039, .066, .94, .026, .019);
-  mesh(furnishings, linen, .995, .010, 1.84, 1.63, .019, 1.40).userData.surface = 'textile';
+  mesh(furnishings, linen, .995, .010, 1.84, 1.63, .019, 1.40).userData.surface = 'rug';
   const bed = new THREE.Group();
   bed.name = 'Bedroom 1 bed';
   furnishings.add(bed);
@@ -150,10 +150,12 @@ function batchStatic(zone, dynamic, surfaces, floorMaterials) {
   zone.updateWorldMatrix(true, true);
   const toLocal = zone.matrixWorld.clone().invert();
   const batches = new Map();
+  const materialCache = new Map();
   const wallMaterials = new Map();
   const removable = [];
   const world = new THREE.Vector3();
-  const floorY = walkFloorY[zone.userData.room] || 0;
+  const room = zone.userData.room || '';
+  const floorY = walkFloorY[room] || 0;
   zone.traverseVisible((object) => {
     if (!object.isMesh || Array.isArray(object.material)) return;
     for (let ancestor = object; ancestor && ancestor !== zone; ancestor = ancestor.parent) {
@@ -169,23 +171,23 @@ function batchStatic(zone, dynamic, surfaces, floorMaterials) {
     geometry.computeBoundingBox();
     const size = geometry.boundingBox.getSize(world);
     const floor = object.userData.surface === 'floor' ||
-      zone.userData.room !== 'bath' && size.y <= .082 && size.x > .08 && size.z > .08 &&
+      room !== 'bath' && size.y <= .082 && size.x > .08 && size.z > .08 &&
       geometry.boundingBox.max.y <= floorY + .006;
-    let material = floor ? surfaces.floor : object.material;
-    if (floor || object.userData.nonObstacle && geometry.boundingBox.max.y < .08) floorMaterials.add(material);
-    if (floor) projectSurface(geometry, 'floor');
-    else if (object.userData.surface === 'woodwork') {
-      material = surfaces.oak;
+    const kind = floor ? 'floor' : classifyMaterialSurface(object, object.material, size, floorY, room);
+    let material = object.material;
+    if (floor) {
+      material = surfaces.floor;
       projectSurface(geometry, 'floor');
-    }
-    else if ((material === walls || size.y > 2.0 && Math.min(size.x, size.z) < .20) &&
+      floorMaterials.add(material);
+    } else if (kind === 'wall' || (material === walls || size.y > 2.0 && Math.min(size.x, size.z) < .20) &&
              material.isMeshStandardMaterial && !material.map) {
-      if (!wallMaterials.has(material)) {
-        const shaded = material.clone();
+      const baseWall = applyTexturedMaterial(material, 'wall', surfaces, materialCache);
+      if (!wallMaterials.has(baseWall)) {
+        const shaded = baseWall === material ? material.clone() : baseWall;
         shaded.vertexColors = true;
-        wallMaterials.set(material, shaded);
+        wallMaterials.set(baseWall, shaded);
       }
-      material = wallMaterials.get(material);
+      material = wallMaterials.get(baseWall);
       const points = geometry.attributes.position;
       const colors = new Float32Array(points.count * 3);
       for (let i = 0; i < points.count; i++) {
@@ -194,10 +196,15 @@ function batchStatic(zone, dynamic, surfaces, floorMaterials) {
         colors.set([fill, fill * .99, fill * .96], i * 3);
       }
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    } else if (object.userData.surface === 'textile') {
-      material = material.clone();
-      material.map = surfaces.fabric;
-      projectSurface(geometry, 'floor');
+      projectSurface(geometry, 'wall');
+    } else if (kind) {
+      material = applyTexturedMaterial(material, kind, surfaces, materialCache);
+      projectSurface(geometry, kind);
+      if (kind === 'rug' || object.userData.nonObstacle && geometry.boundingBox.max.y < .08) {
+        floorMaterials.add(material);
+      }
+    } else if (object.userData.nonObstacle && geometry.boundingBox.max.y < .08) {
+      floorMaterials.add(material);
     }
     if (!batches.has(material)) batches.set(material, []);
     batches.get(material).push(geometry);
@@ -273,8 +280,9 @@ export function buildWalkHome(scene, surfaces) {
   framedPrint(b1, [2.06, 1.56, 2.764], Math.PI, .31, .43);
   framedPrint(b2, bedroom2(.035, 1.54, 1.86), Math.PI / 2, .36, .49);
 
-  const tiles = new THREE.MeshStandardMaterial({ color: '#d2d7cf', map: surfaces.ceramic, roughness: .58 });
+  const tiles = new THREE.MeshStandardMaterial({ color: '#e7eae4', roughness: .42 });
   const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(1.13, .66), tiles);
+  backsplash.userData.surface = 'ceramic';
   backsplash.position.set(...kitchen(.437, 1.23, 2.61));
   backsplash.rotation.y = Math.PI / 2;
   kitchenRoot.add(backsplash);
@@ -425,10 +433,10 @@ export function buildWalkHome(scene, surfaces) {
   const roots = { living: livingRoot, bedroom: b1, bedroom2: b2, kitchen: kitchenRoot, bath: bathRoot };
   for (const floor of floors) {
     if (floor.maxX - floor.minX < .30 || floor.maxZ - floor.minZ < .22) {
-      segment(ceilings, floor, wood, -.028, .037);
+      segment(ceilings, floor, wood, -.028, .037).userData.surface = 'floor';
       continue;
     }
-    segment(ceilings, floor, ceiling, ceilingCenter[floor.room], .05);
+    segment(ceilings, floor, ceiling, ceilingCenter[floor.room], .05).userData.surface = 'wall';
   }
   const foregroundDepth = { value: 0 };
   const floorMaterials = new Set();
@@ -532,6 +540,7 @@ export function buildWalkHome(scene, surfaces) {
     const retained = new Set();
     const retainedTextures = new Set([
       surfaces.floor.map, surfaces.oak.map, surfaces.fabric, surfaces.ceramic, surfaces.print, surfaces.shadow.map,
+      ...Object.values(surfaces.maps || {}),
     ].filter(Boolean));
     const collect = (mat) => {
       if (!mat) return;

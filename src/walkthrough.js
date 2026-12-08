@@ -70,7 +70,11 @@ function start() {
   renderer.toneMappingExposure = 1.00;
   scene.add(ambient, daylight, fill, practical);
 
-  const surfaces = apartmentSurfaces();
+  const surfaces = apartmentSurfaces(() => wake());
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  for (const tex of [surfaces.print, ...Object.values(surfaces.maps || {})]) {
+    if (tex) tex.anisotropy = maxAniso;
+  }
   const audio = walkAudio();
   const home = buildWalkHome(scene, surfaces);
   const { floors, obstacles, interactions, foregroundDepth, animateProps } = home;

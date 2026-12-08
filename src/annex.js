@@ -51,16 +51,18 @@ function kitchen(key) {
 
   const slab = (parent, x1, x2, z1, z2, y, height, material) =>
     box(parent, [x2 - x1, height, z2 - z1], [(x1 + x2) / 2, y, (z1 + z2) / 2], material);
-  slab(root, w, e, 0, b, -.035, .07, wood);
+  slab(root, w, e, 0, b, -.035, .07, wood).userData.surface = 'floor';
   const planks = [finish('#bb946f'), finish('#ad805a'), finish('#b48963')];
   for (let i = 0; i < 9; i++) {
     const width = (e - w) / 9;
-    slab(root, w + i * width, w + (i + 1) * width - .002, 0, b, -.002, .005, planks[i % 3]).castShadow = false;
+    const p = slab(root, w + i * width, w + (i + 1) * width - .002, 0, b, -.002, .005, planks[i % 3]);
+    p.castShadow = false;
+    p.userData.surface = 'floor';
   }
-  box(east, [.09, 2.38, b], [e + .045, 1.19, b / 2], plaster);
-  box(west, [.09, 2.38, b], [w - .045, 1.19, b / 2], plaster);
-  box(far, [e - w + .18, 2.38, .09], [(e + w) / 2, 1.19, b + .045], plaster);
-  box(near, [e - w + .13, .32, .08], [(e + w) / 2, 2.22, 0], plaster);
+  box(east, [.09, 2.38, b], [e + .045, 1.19, b / 2], plaster).userData.surface = 'wall';
+  box(west, [.09, 2.38, b], [w - .045, 1.19, b / 2], plaster).userData.surface = 'wall';
+  box(far, [e - w + .18, 2.38, .09], [(e + w) / 2, 1.19, b + .045], plaster).userData.surface = 'wall';
+  box(near, [e - w + .13, .32, .08], [(e + w) / 2, 2.22, 0], plaster).userData.surface = 'wall';
   for (const x of [w, 1.015]) box(near, [.046, 2.08, .06], [x, 1.04, -.006], trim);
   box(near, [1.09, .048, .059], [.50, 2.08, -.012], trim);
 
@@ -95,14 +97,14 @@ function kitchen(key) {
   backDoor('Return base door', .771, 1.098, .447, .66, landing);
 
   // Side worktops share the back return. The range sits flush between the two side sections.
-  slab(fitted, face - .018, e, start, stoveStart, top - .021, .042, worktop);
-  slab(fitted, face - .018, e, stoveEnd, landing - .014, top - .021, .042, worktop);
+  slab(fitted, face - .018, e, start, stoveStart, top - .021, .042, worktop).userData.surface = 'stone';
+  slab(fitted, face - .018, e, stoveEnd, landing - .014, top - .021, .042, worktop).userData.surface = 'stone';
   const sinkX = .42;
   const basin = { left: .201, right: .639, near: 2.197, far: 2.511 };
-  slab(fitted, w, basin.left, landing - .015, b, top - .021, .042, worktop);
-  slab(fitted, basin.right, e, landing - .015, b, top - .021, .042, worktop);
-  slab(fitted, basin.left, basin.right, landing - .015, basin.near, top - .021, .042, worktop);
-  slab(fitted, basin.left, basin.right, basin.far, b, top - .021, .042, worktop);
+  slab(fitted, w, basin.left, landing - .015, b, top - .021, .042, worktop).userData.surface = 'stone';
+  slab(fitted, basin.right, e, landing - .015, b, top - .021, .042, worktop).userData.surface = 'stone';
+  slab(fitted, basin.left, basin.right, landing - .015, basin.near, top - .021, .042, worktop).userData.surface = 'stone';
+  slab(fitted, basin.left, basin.right, basin.far, b, top - .021, .042, worktop).userData.surface = 'stone';
   const sink = group(fitted, 'Sink');
   slab(sink, basin.left, basin.right, basin.near, basin.far, .856, .017, dark);
   for (const x of [basin.left, basin.right]) box(sink, [.024, .060, .336], [x, .878, 2.354], steel);

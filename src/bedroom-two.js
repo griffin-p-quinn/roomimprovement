@@ -48,12 +48,12 @@ function cylinder(parent, radius, height, center, material, upperRadius = radius
 }
 
 function wallPanel(parent, left, right, bottom, top, z) {
-  box(parent, [right - left, top - bottom, wall], [(left + right) / 2, (bottom + top) / 2, z], plaster);
+  box(parent, [right - left, top - bottom, wall], [(left + right) / 2, (bottom + top) / 2, z], plaster).userData.surface = 'wall';
 }
 
 function floorBoards(parent, x1, x2, z1, z2) {
   const tones = ['#b18458', '#ae7d51', '#be9569', '#a8774f', '#c5996c'].map((c) => finish(c, .68));
-  box(parent, [x2 - x1, .078, z2 - z1], [(x1 + x2) / 2, -.041, (z1 + z2) / 2], walnut);
+  box(parent, [x2 - x1, .078, z2 - z1], [(x1 + x2) / 2, -.041, (z1 + z2) / 2], walnut).userData.surface = 'floor';
   const count = Math.ceil((x2 - x1) / .132);
   const plankWidth = (x2 - x1) / count;
   for (let col = 0; col < count; col++) {
@@ -65,6 +65,7 @@ function floorBoards(parent, x1, x2, z1, z2) {
       const plank = box(parent, [plankWidth - .0012, .009, to - from - .0012],
         [x1 + (col + .5) * plankWidth, -.0045, (from + to) / 2], tones[(col * 7 + row * 3) % tones.length]);
       plank.castShadow = false;
+      plank.userData.surface = 'floor';
       from = to;
       row++;
     }
@@ -77,11 +78,11 @@ function buildShell(root) {
   floorBoards(floor, entry.left, entry.right, depth, depth + entry.depth);
 
   const left = group(root, 'West wall');
-  box(left, [wall, height, depth + wall], [-wall / 2, height / 2, (depth - wall) / 2], plaster);
+  box(left, [wall, height, depth + wall], [-wall / 2, height / 2, (depth - wall) / 2], plaster).userData.surface = 'wall';
   box(left, [.022, .094, depth], [.011, .047, depth / 2], trim);
 
   const right = group(root, 'East wall');
-  box(right, [wall, height, depth + wall], [width + wall / 2, height / 2, (depth - wall) / 2], plaster);
+  box(right, [wall, height, depth + wall], [width + wall / 2, height / 2, (depth - wall) / 2], plaster).userData.surface = 'wall';
   box(right, [.022, .094, depth], [width - .011, .047, depth / 2], trim);
 
   const near = group(root, 'Entry wall and doorway');
@@ -90,7 +91,7 @@ function buildShell(root) {
   // The scan shows the opening and part of the return; its door swing is obscured.
   for (const x of [entry.left, entry.right]) {
     box(near, [.068, 2.07, .035], [x, 1.035, depth - .013], trim);
-    box(near, [wall, height, entry.depth], [x + (x === entry.left ? -wall / 2 : wall / 2), height / 2, depth + entry.depth / 2], plaster);
+    box(near, [wall, height, entry.depth], [x + (x === entry.left ? -wall / 2 : wall / 2), height / 2, depth + entry.depth / 2], plaster).userData.surface = 'wall';
   }
   wallPanel(near, entry.left, entry.right, 2.03, height, depth + wall / 2);
   box(near, [entry.right - entry.left + .10, .061, .035], [(entry.left + entry.right) / 2, 2.061, depth - .013], trim);
@@ -126,16 +127,18 @@ function buildFurniture(root) {
   const linen = finish('#f3eadd', .97);
   const warmLinen = finish('#e2dac8', .96);
   const blanket = finish('#797f73', .96);
-  box(bed, [1.99, .105, 1.36], [0, .205, 0], ash, .012);
-  for (const x of [-.90, .90]) for (const z of [-.59, .59]) box(bed, [.083, .18, .083], [x, .09, z], ash, .008);
-  box(bed, [.063, .75, 1.37], [-.967, .395, 0], ash, .015);
-  box(bed, [1.91, .223, 1.31], [.022, .366, 0], linen, .064);
-  box(bed, [1.825, .065, 1.28], [.052, .505, 0], warmLinen, .028);
+  box(bed, [1.99, .105, 1.36], [0, .205, 0], ash, .012).userData.surface = 'woodwork';
+  for (const x of [-.90, .90]) for (const z of [-.59, .59]) box(bed, [.083, .18, .083], [x, .09, z], ash, .008).userData.surface = 'woodwork';
+  box(bed, [.063, .75, 1.37], [-.967, .395, 0], ash, .015).userData.surface = 'woodwork';
+  box(bed, [1.91, .223, 1.31], [.022, .366, 0], linen, .064).userData.surface = 'textile';
+  box(bed, [1.825, .065, 1.28], [.052, .505, 0], warmLinen, .028).userData.surface = 'textile';
   for (const z of [-.29, .29]) {
     const pillow = box(bed, [.43, .104, .52], [-.68, .581, z], linen, .045);
+    pillow.userData.surface = 'textile';
     pillow.rotation.y = z < 0 ? .07 : -.07;
   }
   const throwPiece = box(bed, [.70, .060, 1.29], [.54, .544, -.004], blanket, .021);
+  throwPiece.userData.surface = 'textile';
   for (let i = 0; i < 5; i++) {
     box(throwPiece, [.012, .012, 1.23], [-.29 + .022 * i, .029, 0], finish('#85897d'), .004);
   }
@@ -181,6 +184,7 @@ function buildFurniture(root) {
 
   const rug = group(root, 'Area rug', [1.21, 0, 2.27]);
   rug.userData.walkThrough = true;
+  rug.userData.surface = 'rug';
   const body = finish('#b9b6a8', .995);
   const border = finish('#96998b', .995);
   box(rug, [1.54, .013, 1.49], [0, .0065, 0], border, .005);

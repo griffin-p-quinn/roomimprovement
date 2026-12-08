@@ -909,8 +909,11 @@ export function modeledLiving() {
   const floorTex = oakFloorTexture();
   const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .52, metalness: .04, side: THREE.DoubleSide });
   for (const [left, right, near, far] of [[west, east, south, jogY], [west, hallEast, jogY, north]]) {
-    part(floorGroup, far - near, .05, right - left, [(left + right) / 2, (near + far) / 2, floorZ - .025], darkWood).userData.nonObstacle = true;
-    part(floorGroup, far - near - .002, .006, right - left - .002, [(left + right) / 2, (near + far) / 2, floorZ - .001], floorMat).userData.nonObstacle = true;
+    const sub = part(floorGroup, far - near, .05, right - left, [(left + right) / 2, (near + far) / 2, floorZ - .025], darkWood);
+    sub.userData.nonObstacle = true;
+    const plank = part(floorGroup, far - near - .002, .006, right - left - .002, [(left + right) / 2, (near + far) / 2, floorZ - .001], floorMat);
+    plank.userData.nonObstacle = true;
+    plank.userData.surface = 'floor';
   }
 
   const wallHeight = 2.38;
@@ -1052,7 +1055,8 @@ export function livingFurnishings(key) {
   const rugMat = new THREE.MeshStandardMaterial({
     color: '#e4d4bb', map: typeof document === 'undefined' ? null : wovenRugTexture(), roughness: .94,
   });
-  part(rug, 1.77, .006, 3.05, [.78, -2.42, floorZ + .006], rugMat);
+  const rugMesh = part(rug, 1.77, .006, 3.05, [.78, -2.42, floorZ + .006], rugMat);
+  rugMesh.userData.surface = 'rug';
   const green = chairFabric('#273d30', true);
   const upholstery = chairFabric('#354737', true);
   const pillow = material('#bfb394', .89);
@@ -1061,6 +1065,7 @@ export function livingFurnishings(key) {
   const sofaZ = floorZ + .183;
   const sofaGrp = new THREE.Group();
   sofaGrp.name = 'Sectional sofa';
+  sofaGrp.userData.surface = 'textile';
   root.add(sofaGrp);
   // Main sofa body + seamless single long chaise base extending to sofa.south (open foot, no extra armchair)
   part(sofaGrp, sofa.north - sofaFront, .30, mainWidth, [(sofa.east + sofa.west) / 2, (sofa.north + sofaFront) / 2, sofaZ], green, .052);
@@ -1782,6 +1787,7 @@ export function modeledBathroom() {
   hole.absellipse(0, .022, .198, .147, 0, Math.PI * 2, true);
   counter.holes.push(hole);
   const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(counter, { depth: .027, bevelEnabled: false, curveSegments: 28 }), white);
+  slab.userData.surface = 'stone';
   slab.rotation.x = -Math.PI / 2;
   slab.position.y = top - .022;
   sink.add(slab);

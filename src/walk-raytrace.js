@@ -109,6 +109,8 @@ function sceneForTracing(source, camera, practical, excluded, ceilingY = 2.32) {
       const finish = original.clone();
       // Keep a gentle ceiling bounce while letting the area light resolve room shadows.
       finish.vertexColors = false;
+      if (finish.map && (!finish.map.image || !finish.map.image.width)) finish.map = null;
+      if (finish.bumpMap && (!finish.bumpMap.image || !finish.bumpMap.image.width)) finish.bumpMap = null;
       if (finish.emissiveIntensity > 0 && finish.emissive.getHex() === 0x645a4e) {
         finish.emissiveIntensity = .09;
       }
@@ -173,7 +175,7 @@ export function createRayStudio(canvas, mobile) {
     tracer.fadeDuration = 0;
     tracer.minSamples = 1;
     tracer.rasterizeScene = false;
-    tracer.textureSize.setScalar(mobile ? 256 : 512);
+    tracer.textureSize.setScalar(mobile ? 512 : 1024);
     tracer.tiles.set(2, mobile ? 3 : 2);
     tracer.bounces = mobile ? 3 : 3;
     tracer.transmissiveBounces = 2;

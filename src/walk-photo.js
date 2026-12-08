@@ -125,7 +125,7 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
     const original = object.material;
     affectedMeshes.push([object, original, object.castShadow, object.receiveShadow]);
     const relief = original.map?.userData.photoBump;
-    if (relief) {
+    if (relief && !original.bumpMap) {
       if (!reliefMaterials.has(original)) {
         const copy = original.clone();
         copy.onBeforeCompile = original.onBeforeCompile;

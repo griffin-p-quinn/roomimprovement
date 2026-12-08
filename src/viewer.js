@@ -21,6 +21,7 @@ import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './colli
 import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
 import { bath, living } from './common-measurements.js';
 import { array, bedroomLayoutModel, geometry, makeModel, payload } from './room-model.js';
+import { applyTexturedMaterial, apartmentSurfaces, classifyMaterialSurface, projectSurface } from './walk-materials.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (query) => [...document.querySelectorAll(query)];
@@ -67,7 +68,7 @@ const shellWalls = new Map();
 const editorRoots = new Map();
 const editorHistory = Object.fromEntries(Object.keys(regions).map((key) => [key, { undo: [], redo: [] }]));
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
-let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, transformControls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
+let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, transformControls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay, surfaces;
 const colliderCache = new Map();
 let editorMutationRev = 0;
 let humanRig = null, humanPath = null, humanSim = null, humanColliders = null, humanSweep = null, humanLastTime = 0;
@@ -76,6 +77,27 @@ let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = nu
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let gizmoDragging = false, lastGizmoDragTime = 0, dragStartSnapshot = null;
 let doorAngle = 1;
+
+function applyRealTextures(root, roomId = '') {
+  if (!root || !surfaces) return;
+  root.updateMatrixWorld(true);
+  const cache = new Map();
+  const box = new THREE.Box3();
+  const size = new THREE.Vector3();
+  const floorY = roomId === 'living' ? -.009 : roomId === 'bedroom2' ? -.054 : roomId === 'kitchen' ? -.044 : roomId === 'bath' ? -.049 : 0;
+  root.traverse((obj) => {
+    if (!obj.isMesh || Array.isArray(obj.material) || obj.userData.textured) return;
+    box.setFromObject(obj);
+    box.getSize(size);
+    const kind = classifyMaterialSurface(obj, obj.material, size, floorY, roomId);
+    if (!kind) return;
+    obj.material = applyTexturedMaterial(obj.material, kind, surfaces, cache);
+    if (obj.geometry.userData.uvProjected) obj.geometry = obj.geometry.clone();
+    projectSurface(obj.geometry, kind, obj.matrixWorld);
+    obj.geometry.userData.uvProjected = true;
+    obj.userData.textured = true;
+  });
+}
 
 function activeRoot() {
   return state.editorActive ? editorRoots.get(state.editorRoom) : models.get(state.selected.key)?.root;
@@ -97,6 +119,7 @@ async function layoutModel(key) {
         root = parts.furniture;
         if (!annexShells.has(option.room)) {
           parts.shell.visible = false;
+          applyRealTextures(parts.shell, option.room);
           annexShells.set(option.room, parts);
           scene.add(parts.shell);
         }
@@ -110,6 +133,7 @@ async function layoutModel(key) {
       }
     }
     if (!bedroom) root.children.forEach(placePivot);
+    applyRealTextures(root, option.room);
     root.visible = false;
     scene.add(root);
     const result = { root, bed };
@@ -216,6 +240,11 @@ function init3D() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
+  surfaces = apartmentSurfaces(() => invalidate());
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  for (const tex of [surfaces.print, ...Object.values(surfaces.maps || {})]) {
+    if (tex) tex.anisotropy = maxAniso;
+  }
   $('viewport').append(renderer.domElement);
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(45, 1, 0.028, 40);
@@ -590,7 +619,7 @@ function disposeGroup(group, disposeTextures = false) {
   if (!group) return;
   const disposeMat = (m) => {
     if (!m) return;
-    if (disposeTextures) m.map?.dispose?.();
+    if (disposeTextures && m.map && !m.map.userData?.sharedSurface) m.map.dispose();
     m.dispose?.();
   };
   group.traverse((o) => {
@@ -903,17 +932,20 @@ async function syncScene() {
         closetModel = makeCloset();
         shell.add(closetModel.root);
         shellWalls.get('head-wall')?.add(makeBedroomFengShuiDrapes());
+        applyRealTextures(shell, 'bedroom');
         scene.add(shell);
       }
     }));
     if (room() === 'living' && !livingRoom) {
       livingRoom = modeledLiving();
       livingRoom.root.visible = false;
+      applyRealTextures(livingRoom.root, 'living');
       scene.add(livingRoom.root);
     }
     if (room() === 'bath' && !bathroom) {
       bathroom = modeledBathroom();
       bathroom.root.visible = false;
+      applyRealTextures(bathroom.root, 'bath');
       scene.add(bathroom.root);
     }
     if (useScan && !roomScans.has(scanKey)) tasks.push(payload(scanKey).then((d) => {
