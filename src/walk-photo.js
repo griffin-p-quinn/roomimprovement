@@ -107,7 +107,7 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
   const processingScene = new THREE.Scene().add(quad);
 
   // Give the room light a shadow map for the still. Gameplay keeps its inexpensive fill light.
-  const key = new THREE.SpotLight(practical.color, practical.intensity * .82, 7, 1.06, .72, 2);
+  const key = new THREE.SpotLight(practical.color, practical.intensity * .82, 7, 1.06, .82, 2);
   key.position.copy(practical.position);
   key.target.position.copy(practical.position);
   key.target.position.y = -.10;
@@ -140,6 +140,7 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
   const previousIntensity = practical.intensity;
   const previousTarget = renderer.getRenderTarget();
   const previousShadows = renderer.shadowMap.enabled;
+  const previousShadowType = renderer.shadowMap.type;
   const pixels = new Uint8Array(width * height * 4);
   let readPixels;
   try {
@@ -148,6 +149,7 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
       scene.add(key, key.target);
       practical.intensity *= .49;
       renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setRenderTarget(beauty);
       renderer.render(scene, camera);
       renderer.setRenderTarget(output);
@@ -157,6 +159,7 @@ export async function renderWalkPhoto(renderer, scene, camera, practical, mobile
     } finally {
       renderer.setRenderTarget(previousTarget);
       renderer.shadowMap.enabled = previousShadows;
+      renderer.shadowMap.type = previousShadowType;
       practical.intensity = previousIntensity;
       scene.remove(key, key.target);
       for (const [object, original, castShadow, receiveShadow] of affectedMeshes) {

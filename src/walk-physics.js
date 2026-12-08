@@ -27,13 +27,44 @@ export function movePlayer(player, dx, dz, radius, floors, obstacles) {
   const count = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .044));
   const stepX = dx / count;
   const stepZ = dz / count;
+  const slide = .018;
   for (let i = 0; i < count; i++) {
     if (walkable(player.x + stepX, player.z + stepZ, radius, floors, obstacles)) {
       player.x += stepX;
       player.z += stepZ;
     } else {
-      if (walkable(player.x + stepX, player.z, radius, floors, obstacles)) player.x += stepX;
-      if (walkable(player.x, player.z + stepZ, radius, floors, obstacles)) player.z += stepZ;
+      let moved = false;
+      if (Math.abs(stepX) > 1e-6 && walkable(player.x + stepX, player.z, radius, floors, obstacles)) {
+        player.x += stepX;
+        moved = true;
+      }
+      if (Math.abs(stepZ) > 1e-6 && walkable(player.x, player.z + stepZ, radius, floors, obstacles)) {
+        player.z += stepZ;
+        moved = true;
+      }
+      if (!moved) {
+        if (Math.abs(stepX) > 1e-4) {
+          const dir = stepZ >= 0 ? 1 : -1;
+          for (const sign of [dir, -dir]) {
+            if (walkable(player.x + stepX * .5, player.z + sign * slide, radius, floors, obstacles) &&
+                walkable(player.x + stepX, player.z + sign * slide, radius, floors, obstacles)) {
+              player.x += stepX;
+              player.z += sign * slide;
+              break;
+            }
+          }
+        } else if (Math.abs(stepZ) > 1e-4) {
+          const dir = stepX >= 0 ? 1 : -1;
+          for (const sign of [dir, -dir]) {
+            if (walkable(player.x + sign * slide, player.z + stepZ * .5, radius, floors, obstacles) &&
+                walkable(player.x + sign * slide, player.z + stepZ, radius, floors, obstacles)) {
+              player.x += sign * slide;
+              player.z += stepZ;
+              break;
+            }
+          }
+        }
+      }
     }
   }
 }

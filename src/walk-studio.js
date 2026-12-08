@@ -1,6 +1,33 @@
-import { layoutFurniture, walkLayouts } from './walk-layouts.js';
+import { walkLayouts } from './walk-layouts.js';
 
-export function openWalkStudio({ room, roomName, getView, applyLayout, currentLayout, standardPhoto, close, mobile }) {
+let qualityPreference = 'instant';
+
+export function populateLayoutSelect(select, catalog, room, currentKey, includeBaseline = false) {
+  const options = catalog.filter((option) => option.room === room);
+  const groups = [...new Set(options.map((option) => option.group || ''))];
+  const nodes = [];
+  if (includeBaseline && !currentKey) {
+    nodes.push(new Option('Walkthrough baseline', '', true, true));
+  }
+  if (groups.length > 1) {
+    for (const groupName of groups) {
+      const group = document.createElement('optgroup');
+      group.label = groupName || 'Layouts';
+      for (const option of options) {
+        if ((option.group || '') === groupName) group.append(new Option(option.name, option.key));
+      }
+      nodes.push(group);
+    }
+  } else {
+    nodes.push(...options.map(({ key, name }) => new Option(name, key)));
+  }
+  select.replaceChildren(...nodes);
+  select.value = currentKey;
+  select.disabled = options.length <= 1;
+  return options;
+}
+
+export function openWalkStudio({ room, roomName, getView, switchLayout: applyRoomLayout, currentLayout, standardPhoto, close, mobile }) {
   const byId = (id) => document.getElementById(id);
   const dialog = byId('walk-photo');
   const label = byId('photo-title');
@@ -38,11 +65,7 @@ export function openWalkStudio({ room, roomName, getView, applyLayout, currentLa
   }
 
   function setOptions(catalog) {
-    options = catalog.filter((option) => option.room === room);
-    select.replaceChildren(...options.map(({ key, name }) => new Option(name, key)));
-    if (!currentLayout()) select.prepend(new Option('Current walkthrough layout', '', true, true));
-    select.value = currentLayout();
-    select.disabled = options.length <= 1;
+    options = populateLayoutSelect(select, catalog, room, currentLayout(), room === 'bedroom');
   }
 
   function capture(option) {
@@ -57,9 +80,8 @@ export function openWalkStudio({ room, roomName, getView, applyLayout, currentLa
       if (signal.aborted) return;
       let moved = false;
       if (option && option.key !== currentLayout()) {
-        const furniture = await layoutFurniture(option);
+        moved = await applyRoomLayout(option, { silent: true });
         if (signal.aborted) return;
-        moved = applyLayout(option, furniture);
         setOptions(options);
       }
       const view = getView();
@@ -67,15 +89,17 @@ export function openWalkStudio({ room, roomName, getView, applyLayout, currentLa
         position.textContent = 'Moved to a clear spot for this layout.';
         position.hidden = false;
       }
+      const mode = quality.value;
       let photo;
-      if (rayAvailable) {
+      if (mode !== 'instant' && rayAvailable) {
         try {
           if (!rayStudio) {
             const { createRayStudio } = await import('./walk-raytrace.js');
             signal.throwIfAborted();
             rayStudio = createRayStudio(canvas, mobile);
           }
-          photo = await rayStudio.render(view, currentLayout(), quality.value === 'detail', signal, (text, amount) => {
+          const sceneKey = `${room}:${currentLayout()}:${view.version}`;
+          photo = await rayStudio.render(view, sceneKey, mode === 'detail', signal, (text, amount) => {
             if (!signal.aborted) progress(text, amount);
           }, () => { if (!signal.aborted) canvas.hidden = false; });
         } catch (error) {
@@ -87,19 +111,22 @@ export function openWalkStudio({ room, roomName, getView, applyLayout, currentLa
       }
       signal.throwIfAborted();
       if (!photo) {
-        progress('Rendering with enhanced lighting…');
+        progress(mode === 'instant' ? 'Capturing instant still…' : 'Rendering with enhanced lighting…');
         photo = await standardPhoto(view.camera);
       }
       if (signal.aborted) return;
       photoUrl = URL.createObjectURL(photo);
       preview.src = save.href = photoUrl;
+      save.download = `apartment-study-${room}-${currentLayout() || 'baseline'}.jpg`;
       canvas.hidden = progressBar.hidden = true;
       preview.hidden = save.hidden = false;
-      status.textContent = rayAvailable ? 'Ray-traced photo ready.' : 'Photo ready with enhanced lighting.';
+      status.textContent = mode === 'instant'
+        ? 'Photo ready.'
+        : (rayAvailable ? 'Ray-traced photo ready.' : 'Photo ready with enhanced lighting.');
     }).catch((error) => {
       if (signal.aborted) return;
       select.value = currentLayout();
-      progressBar.hidden = true;
+      canvas.hidden = progressBar.hidden = true;
       status.textContent = error.message || 'Could not render this photo.';
     });
   }
@@ -113,8 +140,11 @@ export function openWalkStudio({ room, roomName, getView, applyLayout, currentLa
   select.disabled = true;
   select.replaceChildren(new Option('Loading room layouts…', ''));
   select.addEventListener('change', switchLayout);
-  quality.value = 'balanced';
-  const changeQuality = () => capture(options.find(({ key }) => key === select.value));
+  quality.value = qualityPreference;
+  const changeQuality = () => {
+    qualityPreference = quality.value;
+    capture(options.find(({ key }) => key === select.value));
+  };
   quality.addEventListener('change', changeQuality);
   dialog.addEventListener('close', () => {
     job?.abort();

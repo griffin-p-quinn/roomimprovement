@@ -1,6 +1,14 @@
 import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { homeNavigation, walkStarts } from '../src/walk-home.js';
+import { runInNewContext } from 'node:vm';
+import { gunzipSync } from 'node:zlib';
+import * as THREE from 'three';
+import { reviseOptions } from '../src/apartment.js';
+import { applyBedroomLayout, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { makeModel } from '../src/room-model.js';
+import { buildWalkHome, homeNavigation, walkStarts } from '../src/walk-home.js';
+import { layoutFurniture } from '../src/walk-layouts.js';
 import { movePlayer, nearestWalkable, shimmyRadius, walkRadius, walkable } from '../src/walk-physics.js';
 
 test('walkthrough starts are safe and every room is connected through the modeled door openings', () => {
@@ -63,4 +71,109 @@ test('a layout swap keeps a valid viewpoint or moves it clear of new furniture',
   assert.ok(moved && moved.z > newBed.maxZ && moved.x < room.maxX);
   assert.ok(walkable(moved.x, moved.z, walkRadius, floors, [newBed]));
   assert.equal(nearestWalkable({ x: 1, z: 1 }, [room], floors, [room]), null);
+});
+
+test('movePlayer corner-assist slides smoothly into narrow doorways without tunneling thin walls', () => {
+  const floors = [
+    { minX: 0, maxX: 1, minZ: 0, maxZ: 1 },
+    { minX: 1, maxX: 1.6, minZ: .34, maxZ: .66 },
+    { minX: 1.6, maxX: 3, minZ: 0, maxZ: 1 },
+  ];
+  const slightlyOffCenter = { x: .84, z: .48 };
+  movePlayer(slightlyOffCenter, .9, 0, shimmyRadius, floors, []);
+  assert.ok(slightlyOffCenter.x > 1.6, 'Should slide gently around the doorway lip into the next room');
+
+  const walled = { x: 1.84, z: .50 };
+  movePlayer(walled, 1, 0, shimmyRadius, floors, [{ minX: 2, maxX: 2.011, minZ: 0, maxZ: 1 }]);
+  assert.ok(walled.x < 2, 'Should never tunnel past a thin wall');
+});
+
+test('all walkthrough room layouts install cleanly and preserve hallway connectivity', async () => {
+  const window = {};
+  const assets = new URL('../site/assets/', import.meta.url);
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const layouts = reviseOptions(window.roomData.options);
+  const loadPayload = async (key) => {
+    const script = await readFile(new URL(`${key}.data.js`, assets), 'ascii');
+    return JSON.parse(gunzipSync(Buffer.from(script.match(/="([\w+/=]+)"/)[1], 'base64')).toString());
+  };
+  const baseline = await loadPayload('current');
+
+  const surfaces = {
+    floor: new THREE.MeshStandardMaterial(),
+    oak: new THREE.MeshStandardMaterial(),
+    fabric: null,
+    ceramic: null,
+    print: null,
+    shadow: new THREE.MeshBasicMaterial(),
+  };
+  const prevDocument = globalThis.document;
+  const noopCtx = new Proxy({}, {
+    get: (_t, prop) => prop === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {},
+  });
+  globalThis.document = {
+    createElement: () => ({ width: 0, height: 0, getContext: () => noopCtx }),
+  };
+  try {
+    const scene = new THREE.Scene();
+    const home = buildWalkHome(scene, surfaces);
+    const { floors, obstacles, furnishings } = home;
+
+    for (const option of layouts) {
+      let furniture;
+      if (option.room === 'bedroom') {
+        const model = await loadPayload(option.base || option.key);
+        const useOriginalTv = option.tvType === 'existing';
+        const omitOak = Boolean(option.replacesOak);
+        const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' &&
+          name !== 'Existing 8-cube shelf' && name !== 'TV & support' && name !== 'Desk & monitors' &&
+          (!omitOak || name !== 'Existing oak dresser'));
+        parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
+        furniture = makeModel(parts);
+        furniture.add(makeStandingDesk(), makeGamingPC(), makeCubeShelf(option), makeSecretlabTitanChair(),
+          makeLaundryHamper(), ...makeBedroomDresser(option));
+        if (option.tvType === 'floor') furniture.add(tvPedestal(option.tv));
+        furniture.children.forEach(placePivot);
+        if (option.turn) windowBedroom(furniture, option);
+        else applyBedroomLayout(furniture, option);
+      } else {
+        furniture = await layoutFurniture(option);
+      }
+      const added = home.prepareLayout(option.room, furniture);
+      const replaced = new Set(furnishings[option.room]);
+      const other = obstacles.filter((item) => !replaced.has(item));
+      const roomFloors = floors.filter((floor) => floor.room === option.room);
+      const [sx, , sz] = walkStarts[option.room].point;
+      const safe = nearestWalkable({ x: sx, z: sz }, roomFloors, floors, [...other, ...added]);
+      assert.ok(safe, `${option.key} should leave a walkable spot`);
+      home.installLayout(option.room, option.key, furniture, added);
+      assert.equal(home.layoutKeys[option.room], option.key);
+    }
+
+    // Verify Living room dining-chair layouts (including Teodores) never seal off the hall route to Bedroom 1 or Bedroom 2.
+    const teodores = layouts.find((l) => l.key === 'living-dining-teodores');
+    const teoRoot = await layoutFurniture(teodores);
+    home.installLayout('living', teodores.key, teoRoot, home.prepareLayout('living', teoRoot));
+    const [lx, , lz] = walkStarts.living.point;
+    const step = .055;
+    const seen = new Set(['0,0']);
+    const queue = [[0, 0]];
+    for (let i = 0; i < queue.length; i++) {
+      const [a, b] = queue[i];
+      for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+        const u = a + dx, v = b + dz, k = `${u},${v}`;
+        if (seen.has(k) || !walkable(lx + u * step, lz + v * step, shimmyRadius, floors, obstacles)) continue;
+        seen.add(k);
+        queue.push([u, v]);
+      }
+    }
+    for (const roomId of ['bedroom', 'bedroom2']) {
+      const [tx, , tz] = walkStarts[roomId].point;
+      assert.ok(queue.some(([a, b]) => Math.hypot(lx + a * step - tx, lz + b * step - tz) < .15),
+        `Teodores living layout should still allow walking to ${roomId}`);
+    }
+  } finally {
+    if (prevDocument === undefined) delete globalThis.document;
+    else globalThis.document = prevDocument;
+  }
 });

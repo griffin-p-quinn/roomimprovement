@@ -180,6 +180,7 @@ function buildFurniture(root) {
   }
 
   const rug = group(root, 'Area rug', [1.21, 0, 2.27]);
+  rug.userData.walkThrough = true;
   const body = finish('#b9b6a8', .995);
   const border = finish('#96998b', .995);
   box(rug, [1.54, .013, 1.49], [0, .0065, 0], border, .005);

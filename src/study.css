@@ -33,11 +33,39 @@ body {
    ===================================================================== */
 .room-switch {
   flex: 1 1 360px;
-  max-width: 560px;
+  min-width: 0;
+  max-width: 680px;
+  overflow-x: auto;
 }
 
 #room-tabs {
   --md-tabs-container-color: transparent;
+}
+
+#room-tabs md-primary-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.walk-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.walk-link:hover {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-primary);
 }
 
 .header-actions {
@@ -159,9 +187,6 @@ body {
   border: 1px solid color-mix(in srgb, var(--md-sys-color-tertiary) 38%, transparent);
   background: var(--md-sys-color-tertiary-container);
   color: var(--md-sys-color-on-tertiary-container);
-}
-
-.fs-badge {
   cursor: pointer;
   transition: transform 130ms ease, filter 130ms ease;
 }
@@ -300,14 +325,6 @@ html[data-polarity="dark"] md-outlined-card.panel {
   padding: 16px;
   display: grid;
   gap: 14px;
-}
-
-.viewer-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
 .viewer-title-wrap {
@@ -1116,91 +1133,6 @@ html[data-polarity="dark"] .collision-badge[data-state="warn"] {
 }
 
 /* =====================================================================
-   PRECISION CUSTOM CURSOR (BRONZE / OBSIDIAN)
-   ===================================================================== */
-.has-cursor,
-.has-cursor * {
-  cursor: none !important;
-}
-
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  opacity: 0;
-  z-index: 9999;
-  transition: opacity 160ms ease;
-}
-
-body.cursor-visible .cursor-dot,
-body.cursor-visible .cursor-ring {
-  opacity: 1;
-}
-
-body.cursor-hidden .cursor-dot,
-body.cursor-hidden .cursor-ring {
-  opacity: 0 !important;
-}
-
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 999px;
-  background: var(--md-sys-color-primary);
-}
-
-.cursor-ring {
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-  border-radius: 999px;
-  border: 1.5px solid var(--md-sys-color-primary);
-  background: color-mix(in srgb, var(--md-sys-color-primary-container) 22%, transparent);
-  transition: width 160ms ease, height 160ms ease, margin 160ms ease, border-radius 160ms ease, background 160ms ease, opacity 160ms ease;
-  display: grid;
-  place-items: center;
-}
-
-.cursor-label {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--md-sys-color-on-primary-container);
-  opacity: 0;
-}
-
-body.cursor-hover .cursor-ring {
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  background: color-mix(in srgb, var(--md-sys-color-primary-container) 45%, transparent);
-}
-
-body.cursor-orbit .cursor-ring,
-body.cursor-inspect .cursor-ring,
-body.cursor-shop .cursor-ring,
-body.cursor-dragging .cursor-ring {
-  width: auto;
-  min-width: 56px;
-  height: 24px;
-  padding: 0 9px;
-  margin: -12px 0 0 -28px;
-  border-radius: 999px;
-  background: var(--md-sys-color-primary-container);
-  border-color: var(--md-sys-color-primary);
-}
-
-body.cursor-orbit .cursor-label,
-body.cursor-inspect .cursor-label,
-body.cursor-shop .cursor-label,
-body.cursor-dragging .cursor-label {
-  opacity: 1;
-}
-
-/* =====================================================================
    RESPONSIVE: TABLET & MOBILE
    ===================================================================== */
 .side,
@@ -1211,9 +1143,15 @@ md-outlined-card.panel,
 }
 
 @media (min-width: 1121px) {
-  html, body {
+  html {
     height: 100dvh;
     overflow: hidden;
+  }
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .site-header .header-inner {
     max-width: none;
@@ -1222,7 +1160,8 @@ md-outlined-card.panel,
   }
   .workspace {
     max-width: none;
-    height: calc(100dvh - 58px);
+    height: 100%;
+    min-height: 0;
     padding: 10px 14px;
     grid-template-columns: 276px minmax(0, 1fr) 332px;
     grid-template-rows: minmax(0, 1fr);
@@ -1399,8 +1338,8 @@ md-outlined-card.panel,
   }
   #room-tabs md-primary-tab {
     min-width: 0;
-    flex: 1;
-    padding-inline: 4px;
+    flex: 0 0 auto;
+    padding-inline: 10px;
   }
   .header-note {
     display: none;
@@ -1456,10 +1395,6 @@ md-outlined-card.panel,
   .viewer-inner {
     padding: 8px 10px;
     gap: 6px;
-  }
-  .viewer-heading {
-    gap: 8px;
-    flex-wrap: nowrap;
   }
   .viewer-title-wrap strong {
     font-size: 13px;
@@ -1783,10 +1718,6 @@ md-outlined-card.panel,
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cursor-dot,
-  .cursor-ring {
-    display: none !important;
-  }
   .shop-pin {
     min-height: 36px;
     padding: 7px 12px;
@@ -2293,11 +2224,17 @@ html[data-polarity="dark"] .ed-danger-btn {
   }
   .seg.ed-room-switch {
     width: 100%;
-    justify-content: space-between;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+  .seg.ed-room-switch::-webkit-scrollbar {
+    display: none;
   }
   .seg.ed-room-switch button {
-    flex: 1;
-    padding: 7px 8px;
+    flex: 0 0 auto;
+    padding: 7px 10px;
     font-size: 11.5px;
     min-height: 36px;
   }
@@ -2353,14 +2290,8 @@ html[data-polarity="dark"] .ed-danger-btn {
   text-align: center;
 }
 
-/* Keep all rooms discoverable on a narrow screen without squeezing the labels. */
-.room-switch { min-width: 0; max-width: 760px; overflow-x: auto; }
-#room-tabs md-primary-tab { flex: 0 0 auto; white-space: nowrap; }
-.seg.ed-room-switch { flex-wrap: wrap; }
 .walk-here { display: inline-block; margin: 6px 0 0; text-decoration: none; }
-.walk-here[hidden] { display: none; }
 
-.mobile-walk { display: none; }
 @media (max-width: 720px) {
-  .mobile-walk { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .55rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 999px; font-weight: 650; font-size: 11px; color: var(--md-sys-color-on-surface); text-decoration: none; }
+  .walk-link { padding: 0 10px; font-size: 11px; }
 }

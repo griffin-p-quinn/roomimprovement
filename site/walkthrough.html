@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf6f3">
+  <meta name="description" content="Walk through all five reconstructed rooms, switch furniture layouts live, and capture eye-level photos.">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOklEQVR42mOQUtWgKWIYtWDUAlpY8OLoFLLRSLOA+IAe9BYQDJBRC0YjeTSSR7AFo/XBaKti1AIqIQANp2OqNaMfIQAAAABJRU5ErkJggg==">
   <title>Walkthrough · Apartment Study</title>
   <link rel="stylesheet" href="assets/theme.css">
@@ -27,25 +28,48 @@
         </div>
       </a>
       <nav class="walk-nav" aria-label="Rooms">
-        <a href="index.html#layout=bedroom-add-cabinet">Bedroom 1</a>
-        <a href="index.html#layout=bedroom-2-current">Bedroom 2</a>
-        <a href="index.html#layout=living-open-center">Living room</a>
-        <a href="index.html#layout=kitchen-current">Kitchen</a>
-        <a href="index.html#layout=bath-bamboo">Bathroom</a>
+        <a href="index.html#layout=bedroom-add-cabinet" data-room="bedroom">Bedroom 1</a>
+        <a href="index.html#layout=bedroom-2-current" data-room="bedroom2">Bedroom 2</a>
+        <a href="index.html#layout=living-open-center" data-room="living">Living room</a>
+        <a href="index.html#layout=kitchen-current" data-room="kitchen">Kitchen</a>
+        <a href="index.html#layout=bath-bamboo" data-room="bath">Bathroom</a>
         <a href="index.html#layout=freeform">Freeform</a>
         <a href="walkthrough.html" aria-current="page">Walkthrough</a>
       </nav>
-      <a class="planner-shortcut" href="index.html#layout=living-open-center">Room planner</a>
+      <div class="walk-header-actions">
+        <a class="planner-shortcut" href="index.html#layout=living-open-center">Room planner</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark theme" title="Toggle light or dark theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
   <main class="walk-main">
     <div class="walk-heading">
       <h1>Walkthrough</h1>
-      <label class="pick-room">Start in <select id="room-start" aria-label="Start in a room"></select></label>
+      <div class="walk-pickers">
+        <label class="pick-room">Room <select id="room-start" aria-label="Start in a room"></select></label>
+        <div class="layout-picker">
+          <label class="pick-room" for="room-layout">Layout</label>
+          <div class="layout-stepper">
+            <button type="button" id="layout-prev" class="step-btn" aria-label="Previous layout" disabled>‹</button>
+            <select id="room-layout" aria-label="Active room layout" disabled>
+              <option value="">Loading layouts…</option>
+            </select>
+            <button type="button" id="layout-next" class="step-btn" aria-label="Next layout" disabled>›</button>
+          </div>
+        </div>
+      </div>
     </div>
     <section class="walk-stage" aria-label="Apartment gameplay">
       <canvas id="walk-canvas" aria-label="Walk and look around the apartment"></canvas>
-      <div class="walk-location"><strong id="walk-room">Living room</strong><span id="walk-mode">Walking</span></div>
+      <div class="walk-location">
+        <strong id="walk-room">Living room</strong>
+        <span id="walk-layout-name">Warm reset</span>
+        <span id="walk-mode">Walking</span>
+      </div>
       <div id="crosshair" class="crosshair" aria-hidden="true"></div>
       <div id="action-hint" class="action-hint" hidden></div>
       <div id="walk-status" class="walk-status" aria-live="polite"></div>
@@ -77,7 +101,7 @@
         </div>
       </details>
     </div>
-    <p class="controls-help desktop-help"><kbd>W A S D</kbd> move · <kbd>↑ ↓ ← →</kbd> or mouse to look · <kbd>E</kbd> use or sit · <kbd>Shift</kbd> shimmy · <kbd>V</kbd> switch view · <kbd>P</kbd> take photo</p>
+    <p class="controls-help desktop-help"><kbd>W A S D</kbd> move · <kbd>↑ ↓ ← →</kbd> or mouse to look · <kbd>E</kbd> use or sit · <kbd>Shift</kbd> shimmy · <kbd>V</kbd> switch view · <kbd>[ ]</kbd> layout · <kbd>P</kbd> take photo</p>
     <p class="controls-help touch-help">Left stick to move · swipe the scene to look · tap Use or Sit when you’re near something</p>
   </main>
   <dialog class="walk-photo" id="walk-photo" aria-labelledby="photo-title">
@@ -88,8 +112,9 @@
       </label>
       <label class="photo-layout">Quality
         <select id="photo-quality">
-          <option value="balanced">Balanced</option>
-          <option value="detail">High detail · slower</option>
+          <option value="instant">Enhanced still · instant</option>
+          <option value="balanced">Ray-traced · balanced</option>
+          <option value="detail">Ray-traced · high detail</option>
         </select>
       </label>
     </div>

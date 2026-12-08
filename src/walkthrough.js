@@ -11,6 +11,30 @@ const canvas = byId('walk-canvas');
 const mobile = matchMedia('(any-pointer: coarse)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touchToggle = byId('touch-toggle');
+const THEME_KEY = 'apartment-study-theme';
+
+function applyTheme(polarity) {
+  const dark = polarity === 'dark';
+  document.documentElement.dataset.polarity = dark ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#151210' : '#faf6f3';
+  const button = byId('theme-toggle');
+  if (button) button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+}
+
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+} catch {
+  applyTheme('light');
+}
+
+byId('theme-toggle')?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.polarity === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+});
+
 function showTouch(visible) {
   document.body.dataset.touch = String(visible);
   touchToggle.setAttribute('aria-pressed', String(visible));
@@ -58,6 +82,10 @@ function start() {
   const phoneCamera = new THREE.PerspectiveCamera(mobile ? 64 : 60, 1, .02, 3);
   const crosshair = byId('crosshair');
   const roomPicker = byId('room-start');
+  const layoutSelect = byId('room-layout');
+  const layoutPrev = byId('layout-prev');
+  const layoutNext = byId('layout-next');
+  const layoutBadge = byId('walk-layout-name');
   const status = byId('walk-status');
   const action = byId('use');
   const hint = byId('action-hint');
@@ -78,6 +106,7 @@ function start() {
   const back = new THREE.Vector3();
   let third = false;
   let toggleShimmy = false;
+  let shimmyBlend = 0;
   let seated = null;
   let interactTarget;
   let positionBeforeSit;
@@ -96,13 +125,104 @@ function start() {
   let phonePhase;
   let phoneStart = 0;
   let phoneBlend = 0;
+  let catalog = null;
+  let layoutJobId = 0;
+  const initialParams = new URLSearchParams(location.hash.slice(1));
+  const initialRoom = initialParams.get('room');
+  let pendingInitialLayout = initialParams.get('layout');
   const capture = byId('capture-photo');
+
+  const activeRoom = () => (!lastRoom || lastRoom === 'hall' ? 'living' : lastRoom);
 
   const note = (text) => {
     status.textContent = text;
     clearTimeout(timeout);
     timeout = setTimeout(() => { status.textContent = ''; }, 2500);
   };
+
+  function renderLayoutSelect(room, currentKey) {
+    if (!catalog) {
+      layoutBadge.textContent = currentKey ? currentKey.replace(/-/g, ' ') : 'Walkthrough baseline';
+      layoutSelect.replaceChildren(new Option('Loading layouts…', ''));
+      layoutSelect.disabled = layoutPrev.disabled = layoutNext.disabled = true;
+      return;
+    }
+    const options = catalog.filter((option) => option.room === room);
+    const groups = [...new Set(options.map((option) => option.group || ''))];
+    const nodes = [];
+    if (room === 'bedroom' && !currentKey) {
+      nodes.push(new Option('Walkthrough baseline', '', true, true));
+    }
+    if (groups.length > 1) {
+      for (const groupName of groups) {
+        const group = document.createElement('optgroup');
+        group.label = groupName || 'Layouts';
+        for (const option of options) {
+          if ((option.group || '') === groupName) group.append(new Option(option.name, option.key));
+        }
+        nodes.push(group);
+      }
+    } else {
+      nodes.push(...options.map(({ key, name }) => new Option(name, key)));
+    }
+    layoutSelect.replaceChildren(...nodes);
+    layoutSelect.value = currentKey;
+    layoutSelect.disabled = options.length <= 1;
+    layoutPrev.disabled = layoutNext.disabled = options.length < 2;
+    layoutBadge.textContent = options.find((option) => option.key === currentKey)?.name || 'Walkthrough baseline';
+  }
+
+  function refreshLayoutUI() {
+    const room = activeRoom();
+    renderLayoutSelect(room, home.layoutKeys[room]);
+  }
+
+  function syncPlannerLinks() {
+    const room = activeRoom();
+    const key = home.layoutKeys[room];
+    const plannerHash = key ? `#layout=${encodeURIComponent(key)}` : `#room=${encodeURIComponent(room)}`;
+    const plannerHref = `index.html${plannerHash}`;
+    document.querySelector('.walk-brand')?.setAttribute('href', plannerHref);
+    document.querySelector('.planner-shortcut')?.setAttribute('href', plannerHref);
+    const navLink = document.querySelector(`.walk-nav a[data-room="${room}"]`);
+    if (navLink && key) navLink.setAttribute('href', plannerHref);
+    if (!pendingInitialLayout) {
+      const nextHash = `#room=${encodeURIComponent(room)}${key ? `&layout=${encodeURIComponent(key)}` : ''}`;
+      if (location.hash !== nextHash) history.replaceState(null, '', nextHash);
+    }
+  }
+
+  async function switchRoomLayout(option, { silent = false } = {}) {
+    const id = ++layoutJobId;
+    layoutSelect.disabled = layoutPrev.disabled = layoutNext.disabled = true;
+    try {
+      const { layoutFurniture } = await import('./walk-layouts.js');
+      const furniture = await layoutFurniture(option);
+      if (id !== layoutJobId) return false;
+      const moved = applyLayout(option, furniture);
+      refreshLayoutUI();
+      syncPlannerLinks();
+      if (!silent) note(moved ? `Moved clear for ${option.name}.` : option.name);
+      return moved;
+    } catch (error) {
+      if (id === layoutJobId) {
+        refreshLayoutUI();
+        if (!silent) note(error.message || 'Could not load that layout.');
+      }
+      throw error;
+    }
+  }
+
+  function stepRoomLayout(delta) {
+    if (!catalog || phonePhase) return;
+    const room = activeRoom();
+    const options = catalog.filter((option) => option.room === room);
+    if (options.length < 2) return;
+    const current = home.layoutKeys[room];
+    const idx = options.findIndex((option) => option.key === current);
+    const next = options[(idx < 0 ? 0 : (idx + delta + options.length) % options.length)];
+    switchRoomLayout(next).catch(() => {});
+  }
 
   function wake() {
     if (frame === null && !document.hidden && !photoDialog.open) {
@@ -191,7 +311,9 @@ function start() {
       const dz = item.point[2] - player.z;
       const distance = Math.hypot(dx, dz);
       if (distance > (item.seat ? .69 : .91)) continue;
-      const score = distance - (dx * dirX + dz * dirZ) * .24;
+      const dot = (dx * dirX + dz * dirZ) / Math.max(distance, .001);
+      if (dot < -.15 && distance > .35) continue;
+      const score = distance - (dx * dirX + dz * dirZ) * .42;
       if (score < best) { best = score; preferred = item; }
     }
     return preferred;
@@ -200,7 +322,7 @@ function start() {
   function updateCamera(scale) {
     const hip = seatPose?.position[1] ?? floorLevel;
     const faceY = THREE.MathUtils.lerp(floorLevel + 1.67 * scale, hip + .78 * scale, sitBlend);
-    const headMotion = reduced ? 0 : Math.cos(stride * 2) * .008 * strideStrength;
+    const headMotion = reduced ? 0 : Math.cos(stride * 2) * .0045 * strideStrength;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     const pitchCos = Math.cos(player.pitch);
@@ -211,7 +333,17 @@ function start() {
     if (third) {
       const pitchSin = Math.sin(player.pitch);
       back.set(-sin + .075 * cos, .30 - .47 * pitchSin, cos + .075 * sin).normalize();
-      camera.position.addScaledVector(back, mobile ? 1.54 : 1.73);
+      const targetDist = mobile ? 1.54 : 1.73;
+      let dist = targetDist;
+      for (let stepDist = .45; stepDist <= targetDist; stepDist += .12) {
+        const cx = eye.x + back.x * stepDist;
+        const cz = eye.z + back.z * stepDist;
+        if (!floors.some((f) => cx >= f.minX - .06 && cx <= f.maxX + .06 && cz >= f.minZ - .06 && cz <= f.maxZ + .06)) {
+          dist = Math.max(.45, stepDist - .12);
+          break;
+        }
+      }
+      camera.position.addScaledVector(back, dist);
       cameraLook.set(eye.x + sin * .58, faceY - .61 + pitchSin * .75, eye.z - cos * .58);
       forward.copy(cameraLook).sub(camera.position).normalize();
       foregroundDepth.value = forward.dot(eye) - forward.dot(camera.position) - .33;
@@ -247,7 +379,10 @@ function start() {
     let z = movement.y + axis('KeyS') - axis('KeyW');
     const magnitude = Math.hypot(x, z);
     if (magnitude > 1) { x /= magnitude; z /= magnitude; }
-    const slim = !seated && (toggleShimmy || axis('ShiftLeft', 'ShiftRight') || !walkable(player.x, player.z, walkRadius, floors, obstacles));
+    const slimGoal = !seated && (toggleShimmy || axis('ShiftLeft', 'ShiftRight') || !walkable(player.x, player.z, walkRadius, floors, obstacles)) ? 1 : 0;
+    const slim = slimGoal === 1;
+    shimmyBlend = damping(shimmyBlend, slimGoal, 12);
+    if (Math.abs(shimmyBlend - slimGoal) < .004) shimmyBlend = slimGoal;
     const speed = seated || phonePhase ? 0 : slim ? .84 : 1.58;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
@@ -260,15 +395,18 @@ function start() {
       movePlayer(player, velocity.x * dt, velocity.z * dt, slim ? shimmyRadius : walkRadius, floors, obstacles);
       distance = Math.hypot(player.x - beforeX, player.z - beforeZ);
     }
-    const nextStride = stride + distance * (slim ? 8.7 : 5.65);
+    const nextStride = stride + distance * (slim ? 6.8 : 4.6);
     if (Math.floor(nextStride / Math.PI) !== Math.floor(stride / Math.PI)) audio.step(lastRoom, slim);
     stride = nextStride;
     const walkAmount = distance / (Math.max(.5, speed) * dt);
     strideStrength = damping(strideStrength, Math.min(walkAmount, 1), 12);
 
-    let currentRoom = floors.find((a) => player.x >= a.minX && player.x <= a.maxX && player.z >= a.minZ && player.z <= a.maxZ)?.room;
+    const matching = floors.filter((a) => player.x >= a.minX && player.x <= a.maxX && player.z >= a.minZ && player.z <= a.maxZ);
+    const baseLast = lastRoom === 'hall' ? 'living' : lastRoom;
+    let currentRoom = matching.some((a) => a.room === baseLast) ? baseLast : matching[0]?.room;
     if (currentRoom === 'living' && player.x > -2.73) currentRoom = 'hall';
     if (currentRoom && currentRoom !== lastRoom) {
+      const prevBase = activeRoom();
       byId('walk-room').textContent = currentRoom === 'hall' ? 'Hall' : walkStarts[currentRoom].label;
       lastRoom = currentRoom;
       currentLight = roomLights[currentRoom];
@@ -277,6 +415,10 @@ function start() {
       if (immediate) {
         practical.position.copy(practicalTarget);
         practical.color.copy(lightColor);
+      }
+      if (!lastRoom || activeRoom() !== prevBase) {
+        refreshLayoutUI();
+        syncPlannerLinks();
       }
     }
     practical.position.lerp(practicalTarget, immediate ? 1 : Math.min(1, dt * 7));
@@ -308,7 +450,7 @@ function start() {
     figure.yaw = player.yaw;
     contact.position.set(figure.x, floorLevel + .014, figure.z);
     const scale = Number(byId('eye-height').value) / 72;
-    avatar.pose(figure, seatPose, sitBlend, slim, stride, reduced ? 0 : strideStrength, scale, floorLevel, phoneBlend);
+    avatar.pose(figure, seatPose, sitBlend, shimmyBlend, stride, reduced ? 0 : strideStrength, scale, floorLevel, phoneBlend);
     updateCamera(scale);
     const movingProps = animateProps(dt, immediate);
     renderer.render(scene, camera);
@@ -332,9 +474,10 @@ function start() {
       phonePhase = undefined;
       capture.disabled = false;
     }
-    const easing = movingProps || sitBlend !== sitGoal || phonePhase === 'raising' || phonePhase === 'lowering' ||
+    const easing = movingProps || sitBlend !== sitGoal || Math.abs(shimmyBlend - slimGoal) > .004 ||
+      phonePhase === 'raising' || phonePhase === 'lowering' ||
       practical.position.distanceToSquared(practicalTarget) > .001 || Math.abs(floorLevel - floorTarget) > .001;
-    if (!document.hidden && (easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012))) {
+    if (!document.hidden && (easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012 || Math.hypot(velocity.x, velocity.z) > .01))) {
       previous = now;
       frame = requestAnimationFrame(render);
     }
@@ -354,6 +497,12 @@ function start() {
 
   roomPicker.replaceChildren(...Object.entries(walkStarts).map(([id, data]) => new Option(data.label, id)));
   roomPicker.addEventListener('change', () => reset(roomPicker.value));
+  layoutSelect.addEventListener('change', () => {
+    const option = catalog?.find((item) => item.room === activeRoom() && item.key === layoutSelect.value);
+    if (option) switchRoomLayout(option).catch(() => {});
+  });
+  layoutPrev.addEventListener('click', () => stepRoomLayout(-1));
+  layoutNext.addEventListener('click', () => stepRoomLayout(1));
   const height = byId('eye-height');
   try {
     const saved = localStorage.getItem('apartment-walk-height');
@@ -398,7 +547,7 @@ function start() {
   });
 
   const handledKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
-    'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC', 'KeyP']);
+    'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC', 'KeyP', 'BracketLeft', 'BracketRight']);
   window.addEventListener('keydown', (event) => {
     if (phonePhase || !handledKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey ||
         event.target instanceof Element && event.target.closest('select, input, textarea, [contenteditable="true"]')) return;
@@ -409,6 +558,8 @@ function start() {
       if (event.code === 'KeyV') changeView();
       if (event.code === 'KeyC') changeStance();
       if (event.code === 'KeyP') capture.click();
+      if (event.code === 'BracketLeft') stepRoomLayout(-1);
+      if (event.code === 'BracketRight') stepRoomLayout(1);
     }
     wake();
   });
@@ -430,7 +581,6 @@ function start() {
     const oldPointer = stickId;
     stickId = undefined;
     movement.x = movement.y = 0;
-    velocity.x = velocity.z = 0;
     thumb.style.transform = '';
     if (oldPointer !== undefined && stick.hasPointerCapture(oldPointer)) stick.releasePointerCapture(oldPointer);
     wake();
@@ -504,7 +654,12 @@ function start() {
     const first = new THREE.PerspectiveCamera(mobile ? 64 : 60, camera.aspect, camera.near, camera.far);
     first.position.copy(eye);
     first.lookAt(firstLook);
-    return { scene, camera: first, practical, excluded: new Set([avatar.root, contact]) };
+    return {
+      scene, camera: first, practical,
+      excluded: new Set([avatar.root, contact]),
+      version: home.version,
+      ceilingY: home.ceilingHeights[activeRoom()] ?? 2.32,
+    };
   }
 
   function applyLayout(option, furniture) {
@@ -530,11 +685,11 @@ function start() {
   }
 
   async function showStudio() {
-    const room = !lastRoom || lastRoom === 'hall' ? 'living' : lastRoom;
+    const room = activeRoom();
     try {
       const { openWalkStudio } = await import('./walk-studio.js');
       openWalkStudio({
-        room, roomName: walkStarts[room].label, getView: eyeView, applyLayout,
+        room, roomName: walkStarts[room].label, getView: eyeView, switchLayout: switchRoomLayout,
         currentLayout: () => home.layoutKeys[room], close: releasePhone, mobile,
         standardPhoto: async (photoCamera) => {
           const { renderWalkPhoto } = await import('./walk-photo.js');
@@ -567,10 +722,34 @@ function start() {
     wake();
   });
 
+  async function initCatalog() {
+    try {
+      const { walkLayouts } = await import('./walk-layouts.js');
+      catalog = await walkLayouts();
+      const targetKey = pendingInitialLayout;
+      pendingInitialLayout = null;
+      if (targetKey) {
+        const option = catalog.find((item) => item.key === targetKey);
+        if (option) {
+          if (option.room !== activeRoom()) reset(option.room);
+          await switchRoomLayout(option, { silent: true });
+          return;
+        }
+      }
+      refreshLayoutUI();
+      syncPlannerLinks();
+    } catch {
+      pendingInitialLayout = null;
+      layoutSelect.replaceChildren(new Option('Layouts unavailable', ''));
+    }
+  }
+
   new ResizeObserver(resize).observe(canvas);
-  const initialRoom = new URLSearchParams(location.hash.slice(1)).get('room');
   reset(initialRoom);
   resize();
+  refreshLayoutUI();
+  syncPlannerLinks();
+  setTimeout(initCatalog, 0);
 }
 
 try {

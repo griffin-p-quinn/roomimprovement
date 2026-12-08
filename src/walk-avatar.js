@@ -118,18 +118,20 @@ export function walkAvatar(surfaces) {
   phone.position.set(-.022, -.290, -.033);
   arms[1].elbow.add(phone);
   function pose(player, seated, sitBlend, slim, step, stride, scale, floor, phoneBlend = 0) {
+    const shimmy = Number(slim);
     const ground = THREE.MathUtils.lerp(floor, seated?.position[1] ?? floor, sitBlend);
     root.position.set(player.x, ground, player.z);
-    root.rotation.y = seated?.yaw ?? -player.yaw + (slim ? Math.PI * .47 : 0);
+    root.rotation.y = seated?.yaw ?? -player.yaw + Math.PI * .44 * shimmy;
     root.scale.setScalar(scale * 1.085);
     const standY = .837 + (Math.abs(Math.sin(step)) - .3) * .026 * stride;
     const hipY = THREE.MathUtils.lerp(standY, .07, sitBlend);
     hip.position.y = upper.position.y = hipY;
     upper.rotation.z = Math.cos(step) * .021 * stride * (1 - sitBlend);
     upper.rotation.x = THREE.MathUtils.lerp(.032 * stride, -.08, sitBlend);
+    const swingScale = THREE.MathUtils.lerp(.47, .24, shimmy);
     for (const [i, { thigh, calf }] of legs.entries()) {
       const swing = Math.sin(step + Math.PI * i) * stride;
-      thigh.rotation.x = THREE.MathUtils.lerp((slim ? .24 : .47) * swing, Math.PI * .46, sitBlend);
+      thigh.rotation.x = THREE.MathUtils.lerp(swingScale * swing, Math.PI * .46, sitBlend);
       calf.rotation.x = THREE.MathUtils.lerp(-.66 * Math.max(0, -swing) - .11 * stride, -Math.PI * .43, sitBlend);
       arms[i].arm.rotation.x = THREE.MathUtils.lerp(-.31 * swing, .33, sitBlend);
       arms[i].arm.rotation.z = (i === 0 ? -.105 : .105) * (1 + stride * .25);

@@ -217,6 +217,7 @@ export function buildWalkHome(scene, surfaces) {
   const dynamic = new Set();
   const interactions = [];
   const hinges = [];
+  let version = 0;
   const zone = (name, room) => {
     const root = new THREE.Group();
     root.name = name;
@@ -328,6 +329,7 @@ export function buildWalkHome(scene, surfaces) {
     const lightMaterial = target.material;
     const set = (on) => {
       power.set(name, on);
+      version++;
       lightMaterial.color.set(on ? onColor : offColor);
       lightMaterial.emissive.set(on ? onColor : 0);
       lightMaterial.emissiveIntensity = on ? .55 : 0;
@@ -348,7 +350,12 @@ export function buildWalkHome(scene, surfaces) {
       powered(room, 'TV', fromScan(.39, -2.77), root.getObjectByName('Living room TV'),
         (o) => o.geometry.parameters?.width < .015 && o.geometry.parameters?.height > .45, '#527692', '#192226');
       powered(room, 'round-table lamp', fromScan(-.30, 1.14), root.getObjectByName('Existing table lamp'),
-        (o) => o.geometry.parameters?.height > .14 && o.geometry.parameters?.radiusTop, '#f9c787', '#eee1cb');
+        (o) => o.geometry.parameters?.height > .14 && o.geometry.parameters?.radiusTop > .05, '#f9c787', '#eee1cb');
+      const globe = root.getObjectByName('FADO globe lamp');
+      if (globe) {
+        powered(room, 'globe lamp', fromScan(-1.35, .61), globe,
+          (o) => o.geometry.type === 'SphereGeometry', '#ffcf8b', '#e6ded0');
+      }
     }
     if (room === 'bedroom2') {
       const lamp = root.getObjectByName('Dresser lamp');
@@ -378,6 +385,7 @@ export function buildWalkHome(scene, surfaces) {
       }
       fridgeOpen = !fridgeOpen;
       fridgeMotion.angle = fridgeOpen ? -1.12 : 0;
+      version++;
       return `Fridge ${fridgeOpen ? 'open' : 'closed'}.`;
     },
   });
@@ -404,6 +412,7 @@ export function buildWalkHome(scene, surfaces) {
             player.x > p[0] - .25 && player.z > p[2] - .18) return 'Step clear of the door to move it.';
         open = !open;
         motion.angle = open ? Math.PI : Math.PI / 2;
+        version++;
         return `${name} ${open ? 'open' : 'closed'}.`;
       },
     });
@@ -467,7 +476,12 @@ export function buildWalkHome(scene, surfaces) {
       root.traverse((item) => { if (item.isMesh) addBox(item); });
     } else if (room !== 'kitchen') {
       for (const item of root.children) {
-        if (!item.userData.walkThrough && item.name !== 'Sectional sofa') addBox(item);
+        if (item.userData.walkThrough || item.name === 'Sectional sofa' || item.name === 'Under-bed bins') continue;
+        if (item.name === 'Round-table chairs') {
+          for (const chair of item.children) addBox(chair);
+        } else {
+          addBox(item);
+        }
       }
     }
     return added;
@@ -516,13 +530,33 @@ export function buildWalkHome(scene, surfaces) {
     scene.add(root);
     old.removeFromParent();
     const retained = new Set();
-    scene.traverse((item) => { if (item.material) retained.add(item.material); });
+    const retainedTextures = new Set([
+      surfaces.floor.map, surfaces.oak.map, surfaces.fabric, surfaces.ceramic, surfaces.print, surfaces.shadow.map,
+    ].filter(Boolean));
+    const collect = (mat) => {
+      if (!mat) return;
+      retained.add(mat);
+      for (const tex of [mat.map, mat.bumpMap, mat.roughnessMap]) if (tex) retainedTextures.add(tex);
+    };
+    scene.traverse((item) => {
+      if (Array.isArray(item.material)) item.material.forEach(collect);
+      else collect(item.material);
+    });
+    const disposeMat = (mat) => {
+      if (!mat || retained.has(mat)) return;
+      for (const tex of [mat.map, mat.bumpMap, mat.roughnessMap]) {
+        if (tex && !retainedTextures.has(tex)) tex.dispose();
+      }
+      mat.dispose();
+    };
     old.traverse((item) => {
       item.geometry?.dispose();
-      if (item.material && !retained.has(item.material)) item.material.dispose();
+      if (Array.isArray(item.material)) item.material.forEach(disposeMat);
+      else disposeMat(item.material);
     });
     layoutRoots[room] = root;
     layoutKeys[room] = key;
+    version++;
   }
 
   function animateProps(dt, immediate) {
@@ -537,5 +571,10 @@ export function buildWalkHome(scene, surfaces) {
     }
     return moving;
   }
-  return { floors, obstacles, interactions, furnishings, layoutKeys, prepareLayout, installLayout, foregroundDepth, animateProps };
+  return {
+    floors, obstacles, interactions, furnishings, layoutKeys,
+    ceilingHeights: ceilingCenter,
+    get version() { return version; },
+    prepareLayout, installLayout, foregroundDepth, animateProps,
+  };
 }

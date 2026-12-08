@@ -15,7 +15,7 @@ export function walkAudio() {
     filter.Q.value = resonance;
     const gain = context.createGain();
     gain.gain.setValueAtTime(.001, now);
-    gain.gain.linearRampToValueAtTime(level, now + .009);
+    gain.gain.linearRampToValueAtTime(level, now + .014);
     gain.gain.exponentialRampToValueAtTime(.001, now + length);
     source.connect(filter).connect(gain).connect(master);
     source.start(now, Math.random() * .46);
@@ -26,7 +26,7 @@ export function walkAudio() {
     body.frequency.setValueAtTime(tone, now);
     body.frequency.exponentialRampToValueAtTime(tone * .73, now + .065);
     const impact = context.createGain();
-    impact.gain.setValueAtTime(level * .44, now);
+    impact.gain.setValueAtTime(level * .24, now);
     impact.gain.exponentialRampToValueAtTime(.001, now + .080);
     body.connect(impact).connect(master);
     body.start(now);
@@ -59,11 +59,11 @@ export function walkAudio() {
     step(room, slim) {
       const tile = room === 'bath';
       burst({
-        length: slim ? .14 : .095,
-        low: slim ? 950 : tile ? 1300 : 620 + Math.random() * 130,
-        resonance: tile ? .84 : .64,
-        level: slim ? .085 : .15,
-        tone: slim ? 0 : tile ? 116 : 78,
+        length: slim ? .12 : .085,
+        low: slim ? 720 : tile ? 920 : 420 + Math.random() * 90,
+        resonance: tile ? .72 : .55,
+        level: slim ? .05 : .085,
+        tone: slim ? 0 : tile ? 94 : 62,
       });
     },
     interact(kind) {

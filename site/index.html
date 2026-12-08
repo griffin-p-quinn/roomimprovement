@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Explore three reconstructed rooms and compare furniture and shopping options locally.">
+  <meta name="description" content="Explore all five reconstructed apartment rooms, compare furniture and clearances, edit layouts in 3D, or step into the playable walkthrough.">
   <meta name="theme-color" content="#faf6f3">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOklEQVR42mOQUtWgKWIYtWDUAlpY8OLoFLLRSLOA+IAe9BYQDJBRC0YjeTSSR7AFo/XBaKti1AIqIQANp2OqNaMfIQAAAABJRU5ErkJggg==">
   <title>Apartment Study · Boston</title>
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="assets/viewer.css">
@@ -36,12 +37,11 @@
           <md-primary-tab data-room="kitchen" role="tab">Kitchen</md-primary-tab>
           <md-primary-tab data-room="bath" role="tab">Bathroom</md-primary-tab>
           <md-primary-tab data-room="freeform" role="tab">Freeform</md-primary-tab>
-          <md-primary-tab data-room="walk" role="tab">Walkthrough</md-primary-tab>
         </md-tabs>
       </nav>
 
       <div class="header-actions">
-        <a href="walkthrough.html" id="mobile-walk" class="mobile-walk">Walkthrough</a>
+        <a href="walkthrough.html" id="nav-walk" class="walk-link">Walkthrough</a>
         <span class="header-note" id="source-status">Reconstructed views</span>
         <md-outlined-icon-button id="theme-toggle" aria-label="Switch to dark theme" title="Toggle light or dark theme">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
@@ -329,7 +329,7 @@
         <button type="button" data-spec-target="details-card" aria-pressed="true">Clearances</button>
         <button type="button" data-spec-target="fengshui-card" id="spec-nav-fs">Feng Shui</button>
         <button type="button" data-spec-target="shopping" id="spec-nav-shop">Shop</button>
-        <button type="button" data-spec-target="walkthrough-card">Walkthrough</button>
+        <button type="button" data-spec-target="walkthrough-card">Viewpoints</button>
       </nav>
 
       <md-outlined-card id="editor-inspector-card" class="panel editor-inspector" aria-labelledby="inspector-title" hidden>
@@ -453,7 +453,7 @@
 
       <md-outlined-card id="walkthrough-card" class="panel walkthrough" aria-labelledby="walkthrough-title">
         <div class="panel-pad">
-          <h2 id="walkthrough-title">Walkthrough</h2>
+          <h2 id="walkthrough-title">Viewpoints</h2>
           <md-chip-set id="viewpoints" class="viewpoints"></md-chip-set>
           <label class="animate-label" id="animate-label">
             <md-switch id="animate-layouts" icons selected></md-switch>
@@ -482,10 +482,6 @@
     <small id="product-date"></small>
   </section>
 
-  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
-  <div id="cursor-ring" class="cursor-ring" aria-hidden="true">
-    <span id="cursor-label" class="cursor-label"></span>
-  </div>
   <noscript><p class="noscript">Enable JavaScript to switch layouts and use the viewer.</p></noscript>
 </body>
 </html>

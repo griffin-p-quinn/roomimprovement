@@ -1195,6 +1195,7 @@ function livingPhotoFurniture(tidied, entryTrial, reorganizedCords) {
   }
 
   const coatRack = interactiveGroup('Coats');
+  coatRack.userData.walkThrough = true;
   for (const [i, x] of (tidied ? [-.77] : [-.83, -.67, -.52]).entries()) {
     const color = [softBlack, material('#58644c'), material('#394b56')][i];
     part(coatRack, .12, .57, .225, [x, south + .124 + i * .024, z + 1.23 + i * .048], color, .028);
@@ -1870,85 +1871,43 @@ export function bathProducts(key) {
     }
     return [enableShadows(rack)];
   }
-  if (key === 'bath-shelves' || key === 'bath-cabinet') {
-    const closed = key === 'bath-cabinet';
-    const item = interactiveGroup(closed ? 'Floor-standing cabinet' : 'Over-toilet shelves');
-    const depthIn = closed ? 9.75 : 11.75;
-    const widthIn = closed ? 24.5 : 25.625;
-    const heightIn = closed ? 62.5 : 61.375;
-    const width = unit(widthIn), depth = unit(depthIn), height = unit(heightIn);
+  if (key === 'bath-shelves') {
+    const item = interactiveGroup('Over-toilet shelves');
+    const width = unit(25.625), depth = unit(11.75), height = unit(61.375);
     const frame = new THREE.Group();
     frame.position.set(...scanPlace(toilet.x, envelope.vanityWall + depth / 2 + .012, floorZ));
     frame.rotation.y = -Math.PI / 2;
     item.add(frame);
-
-    if (closed) {
-      // Freestanding wood space-saver etagere standing on the floor straddling the toilet tank
-      const wood = material('#efeae0', .52);
-      const trim = material('#dfd8cb', .58);
-      const knob = material('#9ba2a0', .24, .68);
-      for (const sx of [-1, 1]) {
-        const px = sx * (width - .026) / 2;
-        for (const sz of [-1, 1]) {
-          box(frame, .026, height - .02, .028, px, (height - .02) / 2, sz * (depth - .028) / 2, wood);
-        }
-        // Lower side ladder rails and cabinet side panel
-        box(frame, .022, .035, depth - .02, px, unit(12), 0, wood);
-        box(frame, .022, unit(28.5), depth - .015, px, unit(47.8), 0, wood);
-      }
-      // Rear floor-clearance stretcher bar behind toilet base
-      box(frame, width - .03, .055, .022, 0, unit(8.5), depth / 2 - .016, wood);
-      // Open lower shelf starting above the 29-in toilet tank (34 in clearance)
-      box(frame, width - .03, .022, depth - .016, 0, unit(34.5), 0, wood);
-      // Enclosed 2-door cabinet box above the open shelf (42.5 to 62.5 in)
-      const cabH = unit(19.5);
-      const cabY = unit(52.2);
-      box(frame, width - .03, .022, depth - .014, 0, unit(42.5), 0, wood);
-      box(frame, width + .028, .026, depth + .022, 0, height - .013, -.005, wood);
-      box(frame, width - .03, cabH, .016, 0, cabY, depth / 2 - .014, trim);
-      for (const sx of [-1, 1]) {
-        const dw = (width - .052) / 2;
-        const dx = sx * (dw / 2 + .004);
-        rounded(frame, dw, cabH - .03, .018, dx, cabY, -depth / 2 + .006, wood, .004);
-        box(frame, dw - .038, cabH - .078, .010, dx, cabY, -depth / 2 - .003, trim);
-        const pull = new THREE.Mesh(new THREE.SphereGeometry(.010, 12, 8), knob);
-        pull.position.set(sx * .026, cabY - .04, -depth / 2 - .014);
-        frame.add(pull);
-      }
-    } else {
-      // Freestanding matte-black steel over-the-toilet rack (FRÖSJÖN): floor legs + 3 shelves above tank
-      const finish = material('#222526', .46, .28);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        box(frame, .018, height, .018, sx * (width - .018) / 2, height / 2, sz * (depth - .018) / 2, finish);
-      }
-      // Rear stabilizer bar + side braces below tank height
-      box(frame, width - .02, .018, .016, 0, unit(8), depth / 2 - .012, finish);
-      for (const sx of [-1, 1]) {
-        box(frame, .016, .016, depth - .02, sx * (width - .018) / 2, unit(18), 0, finish);
-      }
-      // 3 open shelves starting cleanly above the toilet tank (36, 47.5, 58.5 in)
-      for (const hIn of [36, 47.5, 58.5]) {
-        const h = unit(hIn);
-        box(frame, width - .02, .015, depth - .018, 0, h, 0, finish);
-        box(frame, width, .016, .016, 0, h + .022, -depth / 2 + .010, finish);
-        box(frame, width, .016, .016, 0, h + .022, depth / 2 - .010, finish);
-        for (const sx of [-1, 1]) {
-          box(frame, .014, .016, depth - .02, sx * (width - .018) / 2, h + .022, 0, finish);
-        }
-      }
-      const linen = material('#d6cfc0', .91);
-      for (let i = 0; i < 2; i++) rounded(frame, .22, .034, .14, -.12, unit(36) + .025 + i * .034, 0, linen, .009);
-      rounded(frame, .11, .11, .10, .14, unit(36) + .062, -.01, material('#8b8268'), .012);
-      rounded(frame, .18, .036, .13, .10, unit(47.5) + .026, 0, material('#c3b9a4', .9), .008);
+    // Freestanding matte-black steel over-the-toilet rack (FRÖSJÖN): floor legs + 3 shelves above tank
+    const finish = material('#222526', .46, .28);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      box(frame, .018, height, .018, sx * (width - .018) / 2, height / 2, sz * (depth - .018) / 2, finish);
     }
+    // Rear stabilizer bar + side braces below tank height
+    box(frame, width - .02, .018, .016, 0, unit(8), depth / 2 - .012, finish);
+    for (const sx of [-1, 1]) {
+      box(frame, .016, .016, depth - .02, sx * (width - .018) / 2, unit(18), 0, finish);
+    }
+    // 3 open shelves starting cleanly above the toilet tank (36, 47.5, 58.5 in)
+    for (const hIn of [36, 47.5, 58.5]) {
+      const h = unit(hIn);
+      box(frame, width - .02, .015, depth - .018, 0, h, 0, finish);
+      box(frame, width, .016, .016, 0, h + .022, -depth / 2 + .010, finish);
+      box(frame, width, .016, .016, 0, h + .022, depth / 2 - .010, finish);
+      for (const sx of [-1, 1]) {
+        box(frame, .014, .016, depth - .02, sx * (width - .018) / 2, h + .022, 0, finish);
+      }
+    }
+    const linen = material('#d6cfc0', .91);
+    for (let i = 0; i < 2; i++) rounded(frame, .22, .034, .14, -.12, unit(36) + .025 + i * .034, 0, linen, .009);
+    rounded(frame, .11, .11, .10, .14, unit(36) + .062, -.01, material('#8b8268'), .012);
+    rounded(frame, .18, .036, .13, .10, unit(47.5) + .026, 0, material('#c3b9a4', .9), .008);
     return [enableShadows(item, true, true)];
   }
-  if (['bath-bamboo', 'bath-slatted', 'bath-industrial', 'bath-espresso'].includes(key)) {
+  if (key === 'bath-bamboo' || key === 'bath-slatted') {
     const specs = {
       'bath-bamboo': { name: 'Bamboo over-toilet cabinet', w: 24.5, d: 9.0, h: 67.0, clear: 32.5, main: '#c49a5b', trim: '#a37b40', metal: '#5a4324', style: 'louver' },
       'bath-slatted': { name: 'White slatted cabinet', w: 22.4, d: 7.4, h: 66.9, clear: 36.2, main: '#f2efe8', trim: '#dfdad0', metal: '#8d9496', style: 'slat' },
-      'bath-industrial': { name: 'Industrial wood & metal rack', w: 23.75, d: 9.4, h: 68.0, clear: 35.0, main: '#232628', trim: '#8c5a37', metal: '#3c4044', style: 'open' },
-      'bath-espresso': { name: 'Espresso over-toilet cabinet', w: 25.0, d: 9.0, h: 65.7, clear: 33.0, main: '#38261d', trim: '#291a13', metal: '#b4bac0', style: 'shaker' },
     }[key];
     const item = interactiveGroup(specs.name);
     const width = unit(specs.w), depth = unit(specs.d), height = unit(specs.h);
@@ -1956,43 +1915,36 @@ export function bathProducts(key) {
     frame.position.set(...scanPlace(toilet.x, envelope.vanityWall + depth / 2 + .012, floorZ));
     frame.rotation.y = -Math.PI / 2;
     item.add(frame);
-    const mainM = material(specs.main, specs.style === 'open' ? .46 : .56, specs.style === 'open' ? .28 : .04);
+    const mainM = material(specs.main, .56, .04);
     const trimM = material(specs.trim, .62);
     const metalM = material(specs.metal, .25, .68);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       box(frame, .022, height - .02, .024, sx * (width - .022) / 2, (height - .02) / 2, sz * (depth - .024) / 2, mainM);
     }
     box(frame, width - .024, .035, .018, 0, unit(8.0), depth / 2 - .014, mainM);
-    if (specs.style === 'open') {
-      for (const hIn of [35.0, 48.0, 60.5]) box(frame, width - .022, .018, depth - .016, 0, unit(hIn), 0, trimM);
-      box(frame, width * .85, unit(4.5), depth * .82, 0, unit(40.5), 0, metalM);
-    } else {
-      const shelfY = unit(specs.clear);
-      const cabBottom = unit(specs.clear + 9.0);
-      const cabH = height - cabBottom - .02;
-      const cabY = cabBottom + cabH / 2;
-      box(frame, width - .024, .022, depth - .014, 0, shelfY, 0, mainM);
-      box(frame, width - .024, .022, depth - .014, 0, cabBottom, 0, mainM);
-      box(frame, width + .024, .024, depth + .020, 0, height - .012, -.004, mainM);
-      for (const sx of [-1, 1]) box(frame, .020, cabH, depth - .014, sx * (width - .022) / 2, cabY, 0, mainM);
-      box(frame, width - .024, cabH, .014, 0, cabY, depth / 2 - .012, trimM);
-      for (const sx of [-1, 1]) {
-        const dw = (width - .050) / 2;
-        const dx = sx * (dw / 2 + .004);
-        rounded(frame, dw, cabH - .028, .018, dx, cabY, -depth / 2 + .006, mainM, .003);
-        if (specs.style === 'louver') {
-          for (let i = 0; i < 6; i++) box(frame, dw - .04, .010, .008, dx, cabY - cabH * .32 + i * (cabH * .125), -depth / 2 - .004, trimM);
-        } else if (specs.style === 'slat') {
-          for (let i = 0; i < 4; i++) box(frame, .008, cabH - .07, .008, dx - dw * .3 + i * (dw * .2), cabY, -depth / 2 - .004, trimM);
-        } else {
-          box(frame, dw - .038, cabH - .078, .010, dx, cabY, -depth / 2 - .003, trimM);
-        }
-        const pull = new THREE.Mesh(new THREE.SphereGeometry(.009, 10, 8), metalM);
-        pull.position.set(sx * .026, cabY - .04, -depth / 2 - .014);
-        frame.add(pull);
+    const shelfY = unit(specs.clear);
+    const cabBottom = unit(specs.clear + 9.0);
+    const cabH = height - cabBottom - .02;
+    const cabY = cabBottom + cabH / 2;
+    box(frame, width - .024, .022, depth - .014, 0, shelfY, 0, mainM);
+    box(frame, width - .024, .022, depth - .014, 0, cabBottom, 0, mainM);
+    box(frame, width + .024, .024, depth + .020, 0, height - .012, -.004, mainM);
+    for (const sx of [-1, 1]) box(frame, .020, cabH, depth - .014, sx * (width - .022) / 2, cabY, 0, mainM);
+    box(frame, width - .024, cabH, .014, 0, cabY, depth / 2 - .012, trimM);
+    for (const sx of [-1, 1]) {
+      const dw = (width - .050) / 2;
+      const dx = sx * (dw / 2 + .004);
+      rounded(frame, dw, cabH - .028, .018, dx, cabY, -depth / 2 + .006, mainM, .003);
+      if (specs.style === 'louver') {
+        for (let i = 0; i < 6; i++) box(frame, dw - .04, .010, .008, dx, cabY - cabH * .32 + i * (cabH * .125), -depth / 2 - .004, trimM);
+      } else {
+        for (let i = 0; i < 4; i++) box(frame, .008, cabH - .07, .008, dx - dw * .3 + i * (dw * .2), cabY, -depth / 2 - .004, trimM);
       }
-      if (key === 'bath-bamboo') addTerracottaPlant(frame, 0.16, shelfY + 0.011, 0, { scale: 0.72, trailing: true });
+      const pull = new THREE.Mesh(new THREE.SphereGeometry(.009, 10, 8), metalM);
+      pull.position.set(sx * .026, cabY - .04, -depth / 2 - .014);
+      frame.add(pull);
     }
+    if (key === 'bath-bamboo') addTerracottaPlant(frame, 0.16, shelfY + 0.011, 0, { scale: 0.72, trailing: true });
     return [enableShadows(item, true, true)];
   }
   if (key === 'bath-wall') {
@@ -2058,39 +2010,17 @@ export function swingCloset(model, amount) {
   model.fold.rotation.y = amount * Math.PI*.92;
 }
 
-const bedTurns = new Map([['storage-bed', -90], ['desk-in-back', -90], ['window-bed', 90]]);
-const fabricTurns = new Map([['storage-bed', 90], ['swap-walls', 90], ['desk-in-back', 90]]);
-
-function angle(layout, name) {
-  switch (name) {
-    case 'Bed': return bedTurns.get(layout.key) ?? 0;
-    case 'Desk & monitors': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
-    case 'Gaming PC tower': return layout.key === 'window-bed' ? -90 : (layout.key === 'swap-walls' ? 180 : 0);
-    case 'Desk chair': return 0;
-    case 'Existing fabric drawer tower': return fabricTurns.get(layout.key) ?? 0;
-    case 'Existing oak dresser': return ['split','window-bed'].includes(layout.key) ? 90 : 0;
-    case 'TV & support': return layout.tv?.[3] ?? 0;
-    default: return 0;
-  }
-}
-
-function identity(layout, name) {
-  if (name === 'Desk & monitors' && layout.key === 'desk-in-back') return 'Compact desk';
-  return name;
-}
-
-export function animateSwitch(oldModel, newModel, oldLayout, newLayout, now) {
+export function animateSwitch(oldModel, newModel, _oldLayout, _newLayout, now) {
   const outgoing = new THREE.Group();
   const tracks = [];
-  const lookup = new Map(oldModel?.root.children.map((item) => [identity(oldLayout, item.name), item]));
+  const lookup = new Map(oldModel?.root.children.map((item) => [item.name, item]));
   for (const item of newModel.root.children) {
-    const id = identity(newLayout, item.name);
-    const old = lookup.get(id);
-    lookup.delete(id);
+    const old = lookup.get(item.name);
+    lookup.delete(item.name);
     const end = item.userData.home;
     if (old) {
       const start = old.userData.home;
-      const yaw = THREE.MathUtils.degToRad(angle(oldLayout, old.name) - angle(newLayout, item.name)) + ((old.userData.yaw || 0) - (item.userData.yaw || 0));
+      const yaw = (old.userData.yaw || 0) - (item.userData.yaw || 0);
       if (start.distanceTo(end) > .012 || Math.abs(yaw) > .01) tracks.push({ item, start, end, yaw, from: 1, to: 1 });
     } else {
       const start = end.clone().add(new THREE.Vector3(0,.12,0));

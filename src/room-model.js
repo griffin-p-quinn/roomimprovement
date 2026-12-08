@@ -93,14 +93,11 @@ export async function bedroomLayoutModel(option) {
   const { key } = option;
   const [model, baseline] = await Promise.all([payload(option.base || key), payload('current')]);
   const useOriginalTv = option.tvType === 'existing';
-  const omitOak = key === 'remove-oak' || option.replacesOak;
-  const omitFabric = Boolean(option.replacesFabric);
-  const useCompactDesk = key === 'desk-in-back';
-  const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && name !== 'TV & support' && (useCompactDesk || name !== 'Desk & monitors') && (!omitOak || name !== 'Existing oak dresser') && (!omitFabric || name !== 'Existing fabric drawer tower'));
+  const omitOak = Boolean(option.replacesOak);
+  const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Existing 8-cube shelf' && name !== 'TV & support' && name !== 'Desk & monitors' && (!omitOak || name !== 'Existing oak dresser'));
   parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
   const root = makeModel(parts);
-  if (!useCompactDesk) root.add(makeStandingDesk());
-  root.add(makeGamingPC(), makeCubeShelf(option), makeSecretlabTitanChair(), makeLaundryHamper(), ...makeBedroomDresser(option));
+  root.add(makeStandingDesk(), makeGamingPC(), makeCubeShelf(option), makeSecretlabTitanChair(), makeLaundryHamper(), ...makeBedroomDresser(option));
   if (option.tvType === 'floor') root.add(tvPedestal(option.tv));
   root.children.forEach(placePivot);
   let bed = model.bed;

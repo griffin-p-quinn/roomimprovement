@@ -13,14 +13,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Instrument Serif';
-  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
 /* =====================================================================
    MATERIAL 3 DESIGN SYSTEM TOKENS
    Palette: Obsidian & Bronze | Default Polarity: Light | Shape: Expressive Pill

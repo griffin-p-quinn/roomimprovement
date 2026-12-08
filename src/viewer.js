@@ -42,6 +42,22 @@ const room = () => (state.editorActive ? state.editorRoom : state.selected.room)
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
 const steps = () => regions[room()].steps;
 const EDITOR_STORAGE_KEY = 'apartment-study-freeform-v1';
+const THEME_KEY = 'apartment-study-theme';
+
+function applyTheme(polarity) {
+  const dark = polarity === 'dark';
+  document.documentElement.dataset.polarity = dark ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#151210' : '#faf6f3';
+  $('theme-toggle')?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+}
+
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+} catch {
+  applyTheme('light');
+}
 
 const models = new Map();
 const annexShells = new Map();
@@ -56,7 +72,7 @@ const colliderCache = new Map();
 let editorMutationRev = 0;
 let humanRig = null, humanPath = null, humanSim = null, humanColliders = null, humanSweep = null, humanLastTime = 0;
 let lastHumanEvalT = -1, lastHumanEvalMs = 0, needsRender = true, lastClosetAngle = 1;
-let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight, hoverHighlight, hoveredMesh = null;
+let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = null, highlight;
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let gizmoDragging = false, lastGizmoDragTime = 0, dragStartSnapshot = null;
 let doorAngle = 1;
@@ -391,8 +407,7 @@ function applyCutaway() {
     bathroom.captured.visible = state.step === 4;
   }
   if (scans) for (let i = 1; i < scanWalls.length; i++) {
-    const tableRemoved = i === 6 && presented?.key === 'living-ottoman' && state.mode === 'layout';
-    const visible = !tableRemoved && !(state.cutaway && hide[scanWalls[i]]);
+    const visible = !(state.cutaway && hide[scanWalls[i]]);
     scans.meshGroups.get(i).visible = visible;
     scans.pointGroups.get(i).visible = visible;
   }
@@ -464,16 +479,12 @@ function viewpoints(layout, model) {
   const deskV = dv > 70 ? dv : dv + dd;
   const deskEye = layout.turn ? world(86,91,54) : world(du + dw * 0.56, deskV + (dv > 70 ? -14 : 33), 52);
   const deskTarget = world(du + dw * 0.55, dv + dd * 0.45, 35);
+  const key = layout.parts.find((p) => /tall|wide|costway|slim|drawer|oak dresser|storklinta|brimnes|bestå|besta|nysjön|nysjon|raskog|råskog|cabinet|wardrobe/i.test(p.name));
+  const [u, v, width, depth] = key?.bounds || [112, 1, 15, 30];
   let storage;
-  if (layout.key === 'storage-bed') {
-    storage = [world(51, 65, 54), world(84, 66, 12), 52];
-  } else {
-    const key = layout.parts.find((p) => /tall|wide|costway|slim|drawer chest|oak dresser/i.test(p.name));
-    const [u, v, width, depth] = key?.bounds || [112, 1, 15, 30];
-    if (v > 64) storage = [world(Math.min(104, u + width * 0.65), Math.max(27, v - 31), 49), world(u + width / 2, v + depth / 2, 23), 53];
-    else if (u < 8 && depth > 25) storage = [world(49, 42, 50), world(u + width / 2, v + depth / 2, 26), 48];
-    else storage = [world(u + width * 0.84, Math.min(64, v + depth + 29), 49), world(u + width / 2, v + depth / 2, 22), 50];
-  }
+  if (v > 64) storage = [world(Math.min(104, u + width * 0.65), Math.max(27, v - 31), 49), world(u + width / 2, v + depth / 2, 23), 53];
+  else if (u < 8 && depth > 25) storage = [world(49, 42, 50), world(u + width / 2, v + depth / 2, 26), 48];
+  else storage = [world(u + width * 0.84, Math.min(64, v + depth + 29), 49), world(u + width / 2, v + depth / 2, 22), 50];
   return [
     [overview, [1.75, layout.turn ? 0.62 : 0.40, 1.38], layout.turn ? 47 : 44],
     [world(8, 61, 59), world(75, 59, 27), 60],
@@ -575,13 +586,27 @@ function updateBoundsOverlay() {
   invalidate();
 }
 
-function disposeGroup(group) {
+function disposeGroup(group, disposeTextures = false) {
   if (!group) return;
+  const disposeMat = (m) => {
+    if (!m) return;
+    if (disposeTextures) m.map?.dispose?.();
+    m.dispose?.();
+  };
   group.traverse((o) => {
-    if (o.geometry) o.geometry.dispose();
-    if (o.material) o.material.dispose();
+    o.geometry?.dispose?.();
+    if (Array.isArray(o.material)) o.material.forEach(disposeMat);
+    else disposeMat(o.material);
   });
   group.removeFromParent();
+}
+
+function clearEditorRoot(edRoot) {
+  if (!edRoot) return;
+  while (edRoot.children.length) {
+    const child = edRoot.children[0];
+    disposeGroup(child, false);
+  }
 }
 
 function renderHumanZones(evalRes, poseInfo) {
@@ -693,7 +718,7 @@ function rebuildHuman() {
   if (!humanRig || humanRig.heightIn !== state.humanHeight) {
     if (humanRig) {
       disposeGroup(humanRig.root);
-      disposeGroup(humanRig.contactGroup);
+      disposeGroup(humanRig.contactGroup, true);
     }
     humanRig = createHumanRig(state.humanHeight);
     scene.add(humanRig.root, humanRig.contactGroup);
@@ -1233,19 +1258,6 @@ function roomGlyph(item) {
   return wrap;
 }
 
-function positionNavPills() {
-  for (const [selector, attr] of [['.room-switch', 'aria-pressed'], ['#filters', 'aria-pressed']]) {
-    const group = document.querySelector(selector);
-    if (!group || group.hidden) continue;
-    const pill = group.querySelector('.nav-pill');
-    const active = group.querySelector(`button[${attr}="true"]`);
-    if (!pill || !active) continue;
-    pill.style.width = `${active.offsetWidth}px`;
-    pill.style.transform = `translateX(${active.offsetLeft - pill.offsetLeft}px)`;
-    pill.style.opacity = '1';
-  }
-}
-
 function replayAnim(el) {
   if (!el || reducedMotion.matches) return;
   el.classList.remove('is-updating');
@@ -1269,6 +1281,8 @@ function layoutList() {
   list.replaceChildren();
   const visible = visibleLayouts();
   if ($('options-count')) $('options-count').textContent = `${visible.length}`;
+  if ($('prev-layout')) $('prev-layout').disabled = visible.length < 2;
+  if ($('next-layout')) $('next-layout').disabled = visible.length < 2;
   for (const item of visible) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -1624,7 +1638,7 @@ async function applyEditorSnapshot(snapshot, recordUndo = false) {
     pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
   }
   const templateModel = await layoutModel(editorTemplateKey(snapshot, edRoom));
-  while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
+  clearEditorRoot(edRoot);
   const rebuilt = deserializeFreeformItems(snapshot, edRoom, templateModel.root);
   if (rebuilt.length) edRoot.add(...rebuilt);
   saveEditorState();
@@ -1880,10 +1894,13 @@ function select(item, force = false) {
 }
 
 function showDetails() {
-  $('edit-layout').hidden = state.editorActive || !['living', 'bedroom2', 'kitchen'].includes(room());
+  $('edit-layout').hidden = state.editorActive;
   $('walk-here').hidden = state.editorActive;
-  $('walk-here').href = `walkthrough.html#room=${room()}`;
-  $('mobile-walk').href = $('walk-here').href;
+  const walkHref = state.editorActive
+    ? `walkthrough.html#room=${room()}`
+    : `walkthrough.html#room=${room()}&layout=${encodeURIComponent(state.selected.key)}`;
+  $('walk-here').href = walkHref;
+  if ($('nav-walk')) $('nav-walk').href = walkHref;
   if (state.editorActive) {
     $('layout-title').textContent = 'Design your own layout';
     $('layout-group').textContent = 'Freeform Room Editor · 3D Studio';
@@ -2070,7 +2087,7 @@ function showRoomNav() {
   for (const tab of all('[data-room]')) {
     const isCurrent = tab.dataset.room === activeTabKey;
     tab.active = isCurrent;
-    tab.setAttribute('aria-pressed', String(isCurrent));
+    tab.setAttribute('aria-selected', String(isCurrent));
   }
   for (const chip of all('#filters md-filter-chip')) {
     chip.selected = chip.dataset.filter === state.filter;
@@ -2100,10 +2117,6 @@ function showRoomNav() {
 $('room-tabs').addEventListener('change', (e) => {
   const name = e.target.activeTab?.dataset?.room;
   if (!name || name === navTab()) return;
-  if (name === 'walk') {
-    location.assign(`walkthrough.html#room=${room()}`);
-    return;
-  }
   if (name === 'freeform') {
     enterFreeform();
     return;
@@ -2205,7 +2218,7 @@ async function loadEditorPreset(key) {
   const preset = await layoutModel(key);
   if (!state.editorActive || state.editorRoom !== edRoom) return;
   pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, edRoom)));
-  while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
+  clearEditorRoot(edRoot);
   const cloned = cloneRoomToFreeform(preset.root, edRoom, key);
   if (cloned.length) edRoot.add(...cloned);
   saveEditorState();
@@ -2229,7 +2242,7 @@ $('ed-clear')?.addEventListener('click', () => {
   pushEditorUndo(JSON.stringify(serializeFreeformItems(edRoot, state.editorRoom)));
   transformControls?.detach();
   clearHighlight();
-  while (edRoot.children.length) edRoot.remove(edRoot.children[0]);
+  clearEditorRoot(edRoot);
   state.editorSelectedId = null;
   saveEditorState();
   selectEditorItem(null);
@@ -2273,6 +2286,8 @@ for (const chip of all('#filters md-filter-chip')) chip.addEventListener('click'
   queueMicrotask(() => {
     for (const c of all('#filters md-filter-chip')) c.selected = c.dataset.filter === state.filter;
   });
+  const list = visibleLayouts();
+  if (list.length && !list.some((p) => p.key === state.selected.key)) select(list[0]);
   layoutList();
 });
 $('specs-toggle')?.addEventListener('click', () => {
@@ -2283,10 +2298,8 @@ $('specs-toggle')?.addEventListener('click', () => {
 });
 $('theme-toggle')?.addEventListener('click', () => {
   const next = document.documentElement.dataset.polarity === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.polarity = next;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = next === 'dark' ? '#151210' : '#faf6f3';
-  $('theme-toggle').setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
   if (state.tab === 'plan') drawPlan();
 });
 for (const button of all('[data-tab]')) button.addEventListener('click', () => { closeProduct(); setTab(button.dataset.tab); });
@@ -2541,105 +2554,25 @@ document.addEventListener('keydown', (e) => {
   changeStep(state.step + (e.key === 'ArrowRight' ? 1 : -1));
 });
 
-function initCursor() {
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const dot = $('cursor-dot');
-  const ring = $('cursor-ring');
-  const label = $('cursor-label');
-  if (!fine.matches || reducedMotion.matches || !dot || !ring) return;
-  document.body.classList.add('has-cursor');
-  let tx = -100, ty = -100, rx = -100, ry = -100, lastCast = 0;
-  let dragging = false;
-  const hoverRay = new THREE.Raycaster();
-  const hoverMouse = new THREE.Vector2();
-
-  const clearModes = () => {
-    document.body.classList.remove('cursor-hover', 'cursor-orbit', 'cursor-inspect', 'cursor-shop', 'cursor-dragging', 'cursor-hidden');
-  };
-
-  const setCursorMode = (mode, text = '') => {
-    clearModes();
-    if (mode) document.body.classList.add(mode);
-    if (label) label.textContent = text;
-  };
-
-  const probe3D = (clientX, clientY) => {
-    const now = performance.now();
-    if (now - lastCast < 42 || !renderer || !camera || state.tab !== '3d' || (state.mode !== 'layout' && !state.overlay) || movement) return null;
-    lastCast = now;
-    const root = activeRoot();
-    if (!root) return null;
-    const bounds = renderer.domElement.getBoundingClientRect();
-    hoverMouse.set((clientX - bounds.left) / bounds.width * 2 - 1, 1 - (clientY - bounds.top) / bounds.height * 2);
-    hoverRay.setFromCamera(hoverMouse, camera);
-    const hits = hoverRay.intersectObject(root, true);
-    if (!hits.length) { hoveredMesh = null; return 'orbit'; }
-    const meshName = hits[0].object.userData.item;
-    hoveredMesh = meshName;
-    const isShop = !state.editorActive && state.selected.shopping.some(({ mesh }) => mesh === meshName);
-    return isShop ? 'shop' : 'inspect';
-  };
-
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    tx = e.clientX;
-    ty = e.clientY;
-    document.body.classList.add('cursor-visible');
-    dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-
-    const target = e.target;
-    if (!(target instanceof Element)) return;
-    if (target.matches('input, select, textarea')) { setCursorMode('cursor-hidden'); return; }
-    if (dragging) { setCursorMode('cursor-dragging', 'DRAG'); return; }
-    if (target.closest('[data-drag-handle]') && !target.closest('button, a')) { setCursorMode('cursor-dragging', 'MOVE'); return; }
-    if (target.closest('.shop-pin')) { setCursorMode('cursor-shop', 'SHOP'); return; }
-    if (target.closest('button, a, md-filled-button, md-filled-tonal-button, md-outlined-button, md-outlined-icon-button, md-primary-tab, md-filter-chip, md-switch, .animate-label, .overlay-label, .ed-preset-btn, .ed-swatch, .ed-item-pill, .human-pill-btn, .plan-canvas[data-clickable="true"]')) {
-      setCursorMode('cursor-hover');
-      return;
-    }
-    if (target.closest('#viewport')) {
-      const hitMode = probe3D(tx, ty);
-      if (hitMode === 'shop') setCursorMode('cursor-shop', 'SHOP');
-      else if (hitMode === 'inspect') setCursorMode('cursor-inspect', 'INSPECT');
-      else if (hitMode === 'orbit' || !hoveredMesh) setCursorMode('cursor-orbit', 'ORBIT');
-      return;
-    }
-    setCursorMode('');
-  }, { passive: true });
-
-  window.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    if (e.target instanceof Element && e.target.closest('#viewport')) {
-      dragging = true;
-      setCursorMode('cursor-dragging', 'DRAG');
-    }
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!dragging) return;
-    dragging = false;
-    setCursorMode('cursor-orbit', 'ORBIT');
-  });
-
-  document.addEventListener('mouseleave', () => {
-    document.body.classList.remove('cursor-visible');
-  });
-
-  const tickCursor = () => {
-    rx += (tx - rx) * 0.22;
-    ry += (ty - ry) * 0.22;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-    requestAnimationFrame(tickCursor);
-  };
-  requestAnimationFrame(tickCursor);
+function resolveHashTarget() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const requestedLayout = params.get('layout');
+  const requestedRoom = params.get('room');
+  const retiredLivingLayouts = new Set(['living-feng-shui', 'living-reading-lounge', 'living-vinyl-nook', 'living-entry-back', 'living-storage-chair', 'living-storage-pouf']);
+  const startLayout = retiredLivingLayouts.has(requestedLayout) ? 'living-entry-rack' : requestedLayout;
+  if (startLayout === 'freeform') {
+    return { freeformRoom: ROOM_VALID_KEYS.includes(requestedRoom) ? requestedRoom : null };
+  }
+  const byLayout = options.find((item) => item.key === startLayout);
+  if (byLayout) return { selectedOption: byLayout };
+  if (requestedRoom && ROOM_VALID_KEYS.includes(requestedRoom)) {
+    return { selectedOption: options.find((item) => item.key === regions[requestedRoom].initial) };
+  }
+  return {};
 }
 
-const initialParams = new URLSearchParams(location.hash.slice(1));
-const requestedLayout = initialParams.get('layout');
-const requestedRoom = initialParams.get('room');
-const retiredLivingLayouts = new Set(['living-feng-shui', 'living-reading-lounge', 'living-vinyl-nook', 'living-entry-back', 'living-storage-chair', 'living-storage-pouf']);
-const startLayout = retiredLivingLayouts.has(requestedLayout) ? 'living-entry-rack' : requestedLayout;
-state.selected = options.find((item) => item.key === startLayout) || state.selected;
+const initialTarget = resolveHashTarget();
+if (initialTarget.selectedOption) state.selected = initialTarget.selectedOption;
 if (published) $('source-status').textContent = 'Reconstructed views';
 initEditorUI();
 showRoomNav();
@@ -2647,7 +2580,12 @@ layoutList();
 showDetails();
 showStep();
 init3D();
-initCursor();
 new ResizeObserver(() => resize()).observe($('stage'));
-if (startLayout === 'freeform') enterFreeform(ROOM_VALID_KEYS.includes(requestedRoom) ? requestedRoom : null);
+if (initialTarget.freeformRoom !== undefined) enterFreeform(initialTarget.freeformRoom);
 else setTab('3d');
+
+window.addEventListener('hashchange', () => {
+  const target = resolveHashTarget();
+  if (target.freeformRoom !== undefined) enterFreeform(target.freeformRoom);
+  else if (target.selectedOption) select(target.selectedOption, true);
+});

@@ -26,14 +26,27 @@ export function walkLayouts() {
   return catalog;
 }
 
+function disposeTree(object) {
+  object?.traverse((item) => {
+    item.geometry?.dispose();
+    if (Array.isArray(item.material)) item.material.forEach((m) => m?.dispose());
+    else item.material?.dispose();
+  });
+}
+
 export async function layoutFurniture({ room, key, ...option }) {
   if (room === 'bedroom') return (await bedroomLayoutModel({ room, key, ...option })).root;
   if (room === 'living') return new THREE.Group().add(...livingFurnishings(key), ...livingObjects(key));
-  if (room === 'bath') return new THREE.Group().add(...bathProducts(key));
+  if (room === 'bath') {
+    const items = bathProducts(key);
+    const group = new THREE.Group();
+    if (items.length) group.add(...items);
+    return group;
+  }
   const parts = annexScene(room, key);
-  parts.shell.traverse((item) => item.geometry?.dispose());
+  disposeTree(parts.shell);
   if (room === 'bedroom2') return parts.furniture;
   const tray = parts.furniture.getObjectByName('Counter tray');
-  parts.fridge.traverse((item) => item.geometry?.dispose());
+  disposeTree(parts.fridge);
   return new THREE.Group().add(tray);
 }

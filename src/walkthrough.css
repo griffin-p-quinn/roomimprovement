@@ -26,9 +26,20 @@ button:disabled { opacity: .45; cursor: default; }
 .walk-main {
   max-width: 1620px;
   margin: auto;
-  padding-inline: clamp(16px, 3vw, 44px);
+  padding: .4rem clamp(16px, 3vw, 44px) 1.2rem;
 }
 .walk-brand { text-decoration: none; white-space: nowrap; }
+.walk-header-actions { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+}
 .walk-nav { display: flex; min-width: 0; align-items: stretch; overflow-x: auto; scrollbar-width: thin; }
 .walk-nav a {
   display: grid;
@@ -50,15 +61,19 @@ button[aria-pressed="true"]:hover:not(:disabled) {
   background: var(--md-sys-color-primary);
 }
 .planner-shortcut { display: none; }
-.walk-main { padding-block: .4rem 1.2rem; }
 .walk-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: .35rem .9rem;
+  gap: .5rem .9rem;
   flex-wrap: wrap;
   margin: 0 0 .7rem;
 }
+.walk-pickers { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; max-width: 100%; }
+.layout-picker { display: flex; align-items: center; gap: .45rem; max-width: 100%; min-width: 0; }
+.layout-stepper { display: flex; align-items: center; gap: .25rem; min-width: 0; max-width: 100%; }
+.step-btn { min-width: 38px; padding: .4rem .6rem; font-size: 1rem; line-height: 1; }
+#room-layout { max-width: min(20rem, 62vw); text-overflow: ellipsis; }
 h1 { margin: 0; font: 400 clamp(2.2rem, 4vw, 3.6rem)/1 var(--font-serif); letter-spacing: -.025em; }
 .pick-room, .height-control { display: flex; align-items: center; gap: .54rem; color: var(--md-sys-color-on-surface-variant); font-size: .81rem; white-space: nowrap; }
 .walk-stage {
@@ -206,7 +221,11 @@ kbd { font: inherit; font-weight: 720; color: var(--md-sys-color-primary); }
   .walk-header .brand-sub { display: none; }
   .walk-nav { display: none; }
   .planner-shortcut { display: block; color: var(--md-sys-color-on-surface-variant); font-size: .79rem; text-underline-offset: .18em; }
-  .walk-main { padding: .27rem .62rem 1rem; }
+  .walk-main { padding: .35rem .62rem 1rem; }
+  .walk-pickers { width: 100%; justify-content: space-between; }
+  .layout-picker { flex: 1 1 240px; justify-content: space-between; }
+  .layout-stepper { flex: 1; justify-content: end; }
+  #room-layout { flex: 1; max-width: 100%; }
   .walk-stage { height: clamp(345px, 65dvh, 610px); }
   .walk-actions { bottom: .69rem; right: .69rem; }
   [data-touch="true"] .stick { width: 92px; height: 92px; bottom: .69rem; left: .69rem; }
