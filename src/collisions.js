@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { closet, scanPlace } from './apartment.js';
-import { bath, living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
+import { bath, living, livingEntry, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const INCH = 0.0254;
 
@@ -116,33 +116,21 @@ export function computeSceneBoxes(room, root, { closetModel = null, closetOpen =
   }
 
   // Living room
-  const { floor, floorZ, sofa, round, coffee, tv, tvShelf, closet: hallCloset } = living;
+  const { floor, floorZ, closet: hallCloset } = living;
   const fixtures = [
-    ['Sofa main', 'fixture', rawBox(sofa.west, sofa.east, sofa.seatFront, sofa.north, floorZ, floorZ + 0.90)],
-    ['Sofa chaise', 'fixture', rawBox(sofa.inside, sofa.east, sofa.south, sofa.seatFront, floorZ, floorZ + 0.55)],
-    ['Round table', 'fixture', rawBox(round.x - round.diameter / 2, round.x + round.diameter / 2, round.y - round.diameter / 2, round.y + round.diameter / 2, floorZ, floorZ + round.height)],
-    ['Coffee table', 'fixture', rawBox(coffee.x - coffee.width / 2, coffee.x + coffee.width / 2, coffee.y - coffee.depth / 2, coffee.y + coffee.depth / 2, floorZ, -0.84)],
-    [LIVING_TV_SHELF_NAME, 'fixture', rawBox(tv.x - tvShelf.width / 2, tv.x + tvShelf.width / 2,
-      tvShelf.y - tvShelf.depth / 2, tvShelf.y + tvShelf.depth / 2, floorZ, floorZ + tvShelf.height)],
-    ['Bar table', 'fixture', rawBox(floor.west, floor.west + 0.50, -0.20, 0.84, floorZ, floorZ + 0.92)],
     ['North wall', 'fixture', rawBox(floor.west, floor.hallEast, floor.north, floor.north + 0.10, floorZ, floorZ + 2.38)],
     ['Hall closet', 'fixture', rawBox(floor.hallEast - 0.04, floor.hallEast + 0.04, hallCloset.y1, hallCloset.y2, floorZ, floorZ + 2.06)],
+    ['Entry door swing', 'door', rawBox(livingEntry.swingWest, livingEntry.swingEast, floor.south,
+      floor.south + livingEntry.swingDepth, floorZ, floorZ + 1.99)],
+    ['Baseboard heater', 'fixture', rawBox(floor.west + .015, floor.west + .105, -.58, 1.26, floorZ, floorZ + .20)],
   ];
   for (const [name, kind, box] of fixtures) boxes.push({ name, kind, box });
 
   for (const child of root.children) {
-    if (child.name === 'Round-table chairs' || child.name === 'Brass arc floor lamp') {
-      const subBoxes = [];
-      child.traverse((o) => { if (o.isMesh) subBoxes.push(new THREE.Box3().setFromObject(o)); });
-      boxes.push({
-        name: child.name,
-        kind: 'furniture',
-        box: new THREE.Box3().setFromObject(child),
-        meshBoxes: subBoxes,
-      });
-    } else {
-      boxes.push({ name: child.name, kind: 'furniture', box: new THREE.Box3().setFromObject(child) });
-    }
+    if (child.userData.walkThrough) continue;
+    const meshBoxes = [];
+    child.traverse((o) => { if (o.isMesh) meshBoxes.push(new THREE.Box3().setFromObject(o)); });
+    boxes.push({ name: child.name, kind: 'furniture', box: new THREE.Box3().setFromObject(child), meshBoxes });
   }
   return boxes;
 }
@@ -157,11 +145,10 @@ const BEDROOM_ALLOWED_PAIRS = new Set([
   'Bed|Under-bed bins',
 ]);
 
+// These objects are shown in their installed positions, attached to their supports.
 const LIVING_ALLOWED_PAIRS = new Set([
-  'Coffee table|Wood tray',
-  'Lift-top coffee table|Wood tray',
-  'Storage ottoman|Wood tray',
-  'Knit throw|Sofa chaise',
+  'Racing desk|Racing wheel and pedals',
+  'Stick vacuum|Vacuum charger and dock',
   `${LIVING_TV_SHELF_NAME}|TV cubby boxes`,
 ]);
 

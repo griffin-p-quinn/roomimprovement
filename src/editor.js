@@ -132,9 +132,10 @@ export function normalizeSpec(raw = {}, roomKey = 'bedroom') {
   const space = getRoomSpace(roomKey);
   const styleValid = EDITOR_STYLES.some((s) => s.id === raw.style) || raw.style === 'imported';
   const style = styleValid ? raw.style : 'box';
-  const widthIn = THREE.MathUtils.clamp(Number(raw.widthIn) || 32, 4, 120);
-  const depthIn = THREE.MathUtils.clamp(Number(raw.depthIn) || 18, 4, 100);
-  const heightIn = THREE.MathUtils.clamp(Number(raw.heightIn) || 34, 2, 96);
+  const widthIn = THREE.MathUtils.clamp(Number(raw.widthIn) || 32, style === 'imported' ? 0.1 : 4, 120);
+  const depthIn = THREE.MathUtils.clamp(Number(raw.depthIn) || 18, style === 'imported' ? 0.1 : 4, style === 'imported' ? 128 : 100);
+  const imported = style === 'imported';
+  const heightIn = THREE.MathUtils.clamp(Number(raw.heightIn) || 34, imported ? 0.1 : 2, 96);
   const elevationIn = THREE.MathUtils.clamp(Number(raw.elevationIn) || 0, 0, 84);
   const color = typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : '#6a4932';
   const x = Number.isFinite(Number(raw.x)) ? Number(raw.x) : space.spawn[0];
@@ -526,6 +527,16 @@ export function rebuildFreeformGeometry(group, patch = {}, roomKey = 'bedroom') 
   return group;
 }
 
+function cloneGeometryTree(object) {
+  const clone = object.clone(true);
+  clone.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry = o.geometry.clone();
+    o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+  });
+  return clone;
+}
+
 /** Deep-clone all furniture groups from a preset room root into bottom-centered editable items. */
 export function cloneRoomToFreeform(sourceRoot, roomKey = 'bedroom', sourceKey = null) {
   const groups = [];
@@ -535,7 +546,7 @@ export function cloneRoomToFreeform(sourceRoot, roomKey = 'bedroom', sourceKey =
 
   const usedNames = new Set();
   for (const child of sourceRoot.children) {
-    const clone = child.clone(true);
+    const clone = cloneGeometryTree(child);
     const box = new THREE.Box3().setFromObject(child);
     if (box.isEmpty()) continue;
     const size = box.getSize(new THREE.Vector3());
@@ -552,11 +563,6 @@ export function cloneRoomToFreeform(sourceRoot, roomKey = 'bedroom', sourceKey =
 
     const inner = new THREE.Group();
     inner.name = '__ff_imported__';
-    clone.traverse((o) => {
-      if (!o.isMesh) return;
-      o.geometry = o.geometry.clone();
-      o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
-    });
     // Bake local offset relative to bottom-center in world axes so rotation happens around center.
     clone.updateMatrixWorld(true);
     inner.add(clone);
@@ -567,9 +573,9 @@ export function cloneRoomToFreeform(sourceRoot, roomKey = 'bedroom', sourceKey =
     clone.position.y -= boxLocal.min.y;
     wrapper.add(inner);
 
-    const widthIn = Math.max(4, Math.round((size.x / INCH) * 10) / 10);
-    const heightIn = Math.max(2, Math.round((size.y / INCH) * 10) / 10);
-    const depthIn = Math.max(4, Math.round((size.z / INCH) * 10) / 10);
+    const widthIn = Math.max(0.1, Math.round((size.x / INCH) * 10) / 10);
+    const heightIn = Math.max(0.1, Math.round((size.y / INCH) * 10) / 10);
+    const depthIn = Math.max(0.1, Math.round((size.z / INCH) * 10) / 10);
     const elevationIn = Math.max(0, Math.round(((pivotY - space.floorY) / INCH) * 10) / 10);
 
     const spec = normalizeSpec({
@@ -590,7 +596,7 @@ export function cloneRoomToFreeform(sourceRoot, roomKey = 'bedroom', sourceKey =
       z: center.z,
       yawDeg: 0,
     }, roomKey);
-    wrapper.userData = { freeform: true, spec };
+    wrapper.userData = { freeform: true, spec, walkThrough: child.userData.walkThrough };
     wrapper.position.set(center.x, space.floorY + elevationIn * INCH, center.z);
     enableShadows(wrapper);
     tagItemMeshes(wrapper);
@@ -635,17 +641,15 @@ export function deserializeFreeformItems(snapshot, roomKey = 'bedroom', template
   const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
   const tempRoot = new THREE.Group();
   const clonedTemplates = templateRoot ? cloneRoomToFreeform(templateRoot, roomKey, snapshot?.sourceKey || null) : [];
-  const bySource = new Map();
-  for (const tpl of clonedTemplates) {
-    const key = tpl.userData?.spec?.sourceName || tpl.name;
-    if (!bySource.has(key)) bySource.set(key, []);
-    bySource.get(key).push(tpl);
-  }
+  const bySource = new Map(clonedTemplates.map((tpl) => [tpl.userData.spec.sourceName, tpl]));
+  const usedTemplates = new Set();
 
   for (const raw of items) {
     const name = uniqueItemName(tempRoot, raw.name || 'Item');
-    if (raw.style === 'imported' && raw.sourceName && bySource.get(raw.sourceName)?.length) {
-      const tpl = bySource.get(raw.sourceName).shift();
+    const template = raw.style === 'imported' && bySource.get(raw.sourceName);
+    if (template) {
+      const tpl = usedTemplates.has(template) ? cloneGeometryTree(template) : template;
+      usedTemplates.add(template);
       const spec = normalizeSpec({
         ...tpl.userData.spec,
         ...raw,

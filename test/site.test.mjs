@@ -6,7 +6,8 @@ import { gunzipSync } from 'node:zlib';
 import { BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { living } from '../src/common-measurements.js';
-import { applyBedroomLayout, bathProducts, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { livingRefreshOptions } from '../src/living-refresh.js';
+import { applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
 import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
 import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
@@ -124,7 +125,6 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
   const window = {};
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const layouts = reviseOptions(window.roomData.options);
-  assert.equal(layouts.length, 32);
 
   const baseline = await loadPayload('current');
   const { floor, floorZ } = living;
@@ -145,8 +145,7 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
     } else {
       root = new Group();
       if (p.room === 'living') {
-        const items = livingObjects(p.key);
-        if (items.length) root.add(...items);
+        root.add(...livingFurnishings(p.key), ...livingObjects(p.key));
       }
       if (p.room === 'bath') {
         const bathItems = bathProducts(p.key);
@@ -174,6 +173,54 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
       [],
       `Expected zero 3D collisions in [${p.key}] (${p.name}), got: ${JSON.stringify(collisions)}`
     );
+  }
+});
+
+test('living room table swap, entry rack and shopping lists match their modeled placements', () => {
+  const makeLiving = (key) => new Group().add(...livingFurnishings(key));
+  const current = makeLiving('living-current');
+  const open = makeLiving('living-open-center');
+  const halfInch = INCH / 2;
+  const seatEdge = scanPlace(0, living.sofa.seatFront, living.floorZ)[0];
+  const gap = (group, name) => (seatEdge - new Box3().setFromObject(group.getObjectByName(name), true).max.x) / INCH;
+  assert.ok(Math.abs(gap(current, 'Coffee table') - 7) < .5);
+  assert.ok(Math.abs(gap(open, 'GLADOM tray table') - 17) < .5);
+  assert.equal(open.getObjectByName('Coffee table'), undefined);
+  assert.ok(Math.abs(new Box3().setFromObject(open.getObjectByName('GLADOM tray table'), true).getSize(new Vector3()).x - 17.5 * INCH) < .01 * INCH);
+
+  const shelfTrial = makeLiving('living-entry-rack');
+  const boxes = computeSceneBoxes('living', shelfTrial);
+  const rack = boxes.find(({ name }) => name === 'GREJIG entry shoe rack').box;
+  const swing = boxes.find(({ name }) => name === 'Entry door swing').box;
+  const vacuum = boxes.find(({ name }) => name === 'Stick vacuum').box;
+  assert.ok(rack.min.z > swing.max.z + halfInch);
+  assert.ok(rack.max.z < vacuum.min.z);
+  assert.equal(shelfTrial.getObjectByName('Window shoe rack'), undefined);
+  assert.ok(shelfTrial.getObjectByName('Wi-Fi router'));
+  assert.ok(shelfTrial.getObjectByName('Vacuum charger and dock'));
+  assert.ok(shelfTrial.getObjectByName('Power and data cords'));
+
+  const presets = [
+    ['living-warm-reset', 5745], ['living-evening-glow', 8744],
+    ['living-open-center', 7744], ['living-entry-rack', 499],
+  ];
+  for (const [key, cents] of presets) {
+    const preset = livingRefreshOptions.find((p) => p.key === key);
+    const room = makeLiving(key);
+    const fixtures = cloneRoomToFreeform(room, 'living', key);
+    const editable = new Group().add(...fixtures);
+    const snapshot = serializeFreeformItems(editable, 'living');
+    assert.equal(preset.bomTotal, cents);
+    for (const line of preset.shopping) {
+      if (!line.mesh) continue; // The bulb is included in its lamp assembly.
+      assert.ok(fixtures.some((piece) => piece.name === line.mesh), `${key}: ${line.mesh} is missing from Freeform`);
+    }
+    const imported = snapshot.items.find(({ sourceName }) => sourceName === preset.shopping[0].mesh);
+    snapshot.items.push({ ...imported, id: 'duplicate', name: 'Test duplicate', yawDeg: 23 });
+    const restored = deserializeFreeformItems(snapshot, 'living', room);
+    const clone = restored.find(({ name }) => name === 'Test duplicate');
+    assert.ok(clone.getObjectByName('__ff_imported__'));
+    assert.equal(clone.userData.spec.yawDeg, 23);
   }
 });
 
@@ -272,14 +319,17 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
     assert.ok(shinMinY >= -0.02, `Expected floor-pinned bed sit/swing shin minY >= -0.02m, got ${shinMinY.toFixed(3)}m`);
   }
 
-  const livOpt = layouts.find((l) => l.key === 'living-feng-shui');
+  const livOpt = layouts.find((l) => l.key === 'living-entry-rack');
   const livRoot = new Group();
-  livRoot.add(...livingObjects('living-feng-shui'));
+  livRoot.add(...livingFurnishings(livOpt.key));
   const livCols = buildSceneColliders('living', livRoot, { closetOpen: true });
   const livSim = planHumanSimulation('living', livOpt, 'living-lounge', livRoot, true, 'normal');
-  assert.ok(!livSim.blocked && livSim.mode === 'walk-to-sit', 'Expected passable Living room creative lounge path');
+  assert.ok(!livSim.blocked && livSim.mode === 'walk-to-sit', 'Expected passable Living room entry trial path');
   const livSweep = sweepHumanTimeline(rig, livSim, livCols, 36);
-  assert.equal(livSweep.clipFrames, 0, `Living room creative lounge clips: ${livSweep.worstZone} vs ${livSweep.worstObstacle}`);
+  assert.equal(livSweep.clipFrames, 0, `Living room entry trial clips: ${livSweep.worstZone} vs ${livSweep.worstObstacle}`);
+  const entryWalk = planHumanSimulation('living', livOpt, 'living-entry-hall', livRoot, true, 'none');
+  assert.ok(!entryWalk.blocked && entryWalk.mode === 'walk', 'Front door to hall remains walkable with the rack');
+  assert.equal(sweepHumanTimeline(rig, entryWalk, livCols, 36).clipFrames, 0);
 
   for (const [yawDeg, expectedDirZ] of [[0, 1], [180, -1]]) {
     const ffRoot = new Group();

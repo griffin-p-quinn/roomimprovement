@@ -1,3 +1,4 @@
+import { livingRefreshOptions, livingRefreshProducts } from './living-refresh.js';
 import windowStudy from './window-layout.json' with { type: 'json' };
 
 const ikea = (slug) => `https://www.ikea.com/us/en/p/${slug}/`;
@@ -7,6 +8,7 @@ const target = (id) => `https://www.target.com/p/-/A-${id}`;
 const product = (name, store, price, size, detail, url) => ({ name, store, price, size, detail, url });
 
 export const products = {
+  ...livingRefreshProducts,
   bins: product('Sterilite 28-qt under-bed bin', 'Walmart', '$5.98 each', '23 × 16⅝ × 5⅞ in', 'Buy one first. Check for at least 6⅛ in of rail clearance and a clear pull path past the support legs. Four cost $23.92.', walmart(8870703312)),
   organizer: product('PURRPINGLA hanging organizer', 'IKEA', '$21.99', '8⅝ × 13⅜ × 31½ in', 'Optional inside the closet. Use it for folded clothes if the rod has 9 in of spare width and enough depth behind the closed doors.', ikea('purrpingla-hanging-storage-6-compartments-textile-beige-90612265')),
   stand: product('FITUEYES swivel floor TV stand', 'Walmart', '$64.99', '21.7 × 15 in base · 32–65 in TVs', 'Freestanding stand with a TV bracket. Confirm your TV’s VESA pattern (100 × 100 to 600 × 400 mm) and 66 lb weight limit. Tape out the base and check the screen and AC with the TV swiveled toward the bed.', walmart(5301228788)),
@@ -24,7 +26,6 @@ export const products = {
   haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height. IKEA Family price is $36 each Dec 1–21, 2026, while supplies last.', ikea('hauga-chair-white-10576718')),
   teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame. IKEA Family price is $44 each Dec 1–21, 2026, while supplies last.', ikea('teodores-chair-black-80530623')),
   raskog: product('RÅSKOG small utility cart, white', 'IKEA', '$29.99', '15 × 11 × 24 in', 'Use the small size. Three steel trays for cables, headphones and desk supplies. Lock the casters when it is parked.', ikea('raskog-utility-cart-white-00586789')),
-  joule: product('GDFStudio Joule storage accent chair, white/walnut', 'Target', '$139.99', '26.6 × 31.9 × 28.3 in', 'White corduroy seat and back, solid wood arms, and a hidden compartment beneath the 15-in-high seat. Target lists a 250 lb capacity.', target(1010831116)),
   kuggis: product('KUGGIS box with bamboo lid', 'IKEA', '$19.99 each', '10¼ × 13¾ × 6 in', 'Measure one cubby’s clear opening and depth. Use the boxes for cables, controllers and remotes, and leave ventilated space for powered electronics.', ikea('kuggis-box-with-lid-white-bamboo-s39561288')),
   tiskenBasket: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11 × 6¾ × 6¾ in', 'Mount inside the shower on flat, smooth tile. Keep suction cups off grout lines and follow IKEA’s load limit.', ikea('tisken-basket-with-suction-cup-white-40381253')),
   tiskenHooks: product('TISKEN suction hooks', 'IKEA', '$4.99 per pair', '2 hooks', 'For a light washcloth or hand towel on smooth wall tile near the vanity.', ikea('tisken-hook-with-suction-cup-white-70381275')),
@@ -34,17 +35,11 @@ export const products = {
   froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering more storage (6.8 ft³) than the current oak dresser in 8½ in less width, staying completely clear of the AC unit and desk.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
   brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, Black', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Adds a clothes rail and shelf. Check door swing and an anchor point in the alcove before ordering.', ikea('brimnes-wardrobe-with-2-doors-black-40576137')),
-  arcLamp: product('Brightech Logan Brass & Marble Arc Lamp', 'Target', '$149.99', '44 × 17 × 76 in', 'Heavy black marble base tucks beside the sectional while its antiqued brass arc suspends a 17 in drum shade overhead.', 'https://www.target.com/p/brightech-logan-mid-century-includes-led-light-bulb-marble-base-arc-floor-lamp-antiqued-brass/-/A-92357045'),
-  stallShoe: product('IKEA STÄLL 4-Compartment Oak Shoe Cabinet', 'IKEA', '$179.99', '37¾ × 6¾ × 35⅜ in', 'Ultra-shallow 6¾ in oak veneer cabinet hugs the entry wall and conceals shoes behind grain-matched tilt drawers.', ikea('stall-shoe-cabinet-with-4-compartments-oak-veneer-40530229')),
-  swivelChair: product('Studio McGee Cream & Brass Swivel Chair', 'Target', '$380.00', '29¼ × 27¼ × 29½ in', 'Compact 360° barrel swivel chair in textured cream upholstery with an antique brass plinth base.', 'https://www.target.com/p/upholstered-swivel-accent-chair-with-antique-brass-base-cream-threshold-designed-with-studio-mcgee/-/A-94921713'),
-  sofaConsole: product('Plank+Beam Contour 46" Walnut Sofa Console', 'Plank+Beam', '$199.00', '46¼ × 12 × 32 in', 'Walnut-stained solid pine with curved corners. Fits behind the exposed side of the sectional in the model.', 'https://plankandbeam.com/products/contour-console-table-46?variant=43977084436642'),
-  billyWalnut: product('IKEA BILLY Bookcase, Brown Walnut', 'IKEA', '$89.00', '31½ × 11 × 79½ in', 'A tall walnut-effect bookcase for books, decor, and greenery in the alcove between the entry door and the cube organizer.', ikea('billy-bookcase-brown-walnut-effect-50508652')),
-  crosleyLiam: product('Crosley Liam Walnut Record Player Stand', 'Crosley', '$249.00', '28 × 15¾ × 36¼ in', 'Walnut-finish stand with a turntable surface, an open component shelf and storage for up to 120 records.', 'https://www.crosleyradio.com/products/liam-record-player-stand-cf1125'),
 };
 
 export const regions = {
   bedroom: { label: 'Bedroom', initial: 'bedroom-add-cabinet', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
-  living: { label: 'Living room', initial: 'living-feng-shui', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead'], scan: 'living-scan' },
+  living: { label: 'Living room', initial: 'living-warm-reset', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead', 'Entry'], scan: 'living-scan' },
   bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
 
@@ -303,122 +298,6 @@ const bedroomProposals = [
   },
 ];
 
-const livingFengShui = {
-  key: 'living-feng-shui',
-  room: 'living',
-  name: 'Complete creative lounge',
-  group: 'Feng Shui',
-  badge: 'Feng Shui Pick',
-  description: 'Keep the sectional, coffee table, and TV on its cube organizer. Add a walnut console behind the sofa, an overhead brass arc lamp, a cream swivel chair, a walnut record stand, and a STÄLL shoe cabinet.',
-  stats: [['$1,157.98', '5 furniture and lighting additions'], ['0 removed', 'Keeps existing furniture'], ['5 elements', 'Wood · Fire · Earth · Metal · Water']],
-  note: 'The record stand goes in the alcove to the left of the TV organizer.',
-  shopping: [
-    link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
-    link('Brass arc floor lamp', 'arcLamp', 'Brightech Logan arc lamp'),
-    link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair'),
-    link('Walnut vinyl record stand', 'crosleyLiam', 'Crosley Liam record stand'),
-    link('STÄLL oak shoe cabinet', 'stallShoe', 'IKEA STÄLL oak shoe cabinet'),
-  ],
-  fengShui: fs(
-    'Gives the floating sectional solid waist-level walnut backing, anchors the west arm with a U-shaped conversation bowl, and cleans the entry Ming Tang.',
-    'Complete Conversation Embrace · Behind-sofa console shields exposed couch back while arc lamp brings sky-high Fire energy.',
-    [
-      { name: 'Wood', state: 'Strong' },
-      { name: 'Fire', state: 'Restored' },
-      { name: 'Earth', state: 'Strong' },
-      { name: 'Metal', state: 'Balanced' },
-      { name: 'Water', state: 'Balanced' },
-    ],
-    ['Plank+Beam walnut console behind sofa cures the unbacked hallway edge', 'Brass arc lamp + swivel chair complete a welcoming U-shaped social circle', 'STÄLL oak cabinet hides entry shoes at just 6¾ in depth'],
-    ['Raise middle window blind to match flanking windows for balanced Yang light', 'Store folding dining chairs in hall coat closet between guests']
-  ),
-};
-
-const livingReadingLounge = {
-  key: 'living-reading-lounge',
-  room: 'living',
-  name: 'Bookcase + console + arc lamp',
-  group: 'Creative add-ons',
-  badge: '$438',
-  description: 'Keep the coffee table and TV on its cube organizer. Add a tall walnut BILLY bookcase in the alcove, a console with a table lamp behind the sofa, and a brass arc floor lamp.',
-  stats: [['$437.99', '3-piece creative bundle'], ['79½ in', 'Tall walnut bookcase'], ['32 in', 'Flush sofa console height']],
-  note: 'The bookcase uses the wall pocket between the entry door and the TV organizer.',
-  shopping: [
-    link('BILLY walnut bookcase', 'billyWalnut', 'IKEA BILLY brown walnut'),
-    link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
-    link('Brass arc floor lamp', 'arcLamp', 'Brightech Logan arc lamp'),
-  ],
-  fengShui: fs(
-    'Vertical Wood energy from the walnut BILLY bookcase lifts energy in the dark entry corner while double lighting cures the Fire deficit.',
-    'Protected Couch Back + Lit Corner · Dual walnut pieces tie the green sectional to natural oak flooring.',
-    [
-      { name: 'Wood', state: 'Strong' },
-      { name: 'Fire', state: 'Strong' },
-      { name: 'Earth', state: 'Moderate' },
-      { name: 'Metal', state: 'Balanced' },
-      { name: 'Water', state: 'Calmed' },
-    ],
-    ['Keeps the coffee table, TV organizer, and sectional in place', 'Behind-sofa console adds surface space for drinks without crowding legroom'],
-    ['Leave bottom shelf light and airy; anchor BILLY cleanly to drywall studs', 'Drape warm terracotta throw across chaise end']
-  ),
-};
-
-const livingVinylNook = {
-  key: 'living-vinyl-nook',
-  room: 'living',
-  name: 'Vinyl stand + swivel chair',
-  group: 'Creative add-ons',
-  badge: '$629',
-  description: 'Add a walnut record player stand beside the TV and a cream swivel chair in the lounge corner. The existing sectional and coffee table stay in place.',
-  stats: [['$629.00', 'Record stand and chair'], ['120 LPs', 'Published record storage'], ['28 in', 'Record stand width']],
-  note: 'Pairs rich walnut turntable warmth and a live snake plant with 360° social seating—without swapping out your current coffee table.',
-  shopping: [
-    link('Walnut vinyl record stand', 'crosleyLiam', 'Crosley Liam record stand'),
-    link('Cream swivel chair', 'swivelChair', 'Studio McGee swivel chair'),
-  ],
-  fengShui: fs(
-    'The curved swivel chair softens the lounge corner and can face the sectional or the turntable.',
-    'Social Audio Hub · Turntable music + live greenery activate joyful Fire & Wood along the South wall.',
-    [
-      { name: 'Wood', state: 'Strong' },
-      { name: 'Fire', state: 'Moderate' },
-      { name: 'Earth', state: 'Strong' },
-      { name: 'Metal', state: 'Balanced' },
-      { name: 'Water', state: 'Balanced' },
-    ],
-    ['A 28 in turntable stand fits in the modeled 42 in alcove', 'The swivel chair gives the listening area a seat without moving the sectional'],
-    ['Add a warm plug-in sconce or salt lamp on the record cabinet for extra Fire', 'Keep walkway clear past the west sofa arm']
-  ),
-};
-
-const livingEntryBack = {
-  key: 'living-entry-back',
-  room: 'living',
-  name: 'Entry cabinet + sofa console',
-  group: 'Creative add-ons',
-  badge: '$379',
-  description: 'Targeted two-piece architecture upgrade under $380: line the bare entry wall with the 6¾-in ultra-slim STÄLL shoe cabinet and anchor the exposed back of your green sectional with the Plank+Beam walnut console table.',
-  stats: [['$378.99', 'Highest ROI pair'], ['6¾ in', 'Entry cabinet depth'], ['46¼ in', 'Sofa console width']],
-  note: 'Leaves the entire lounge floor untouched while hiding entry clutter and fixing the uncomfortable exposed back behind the couch.',
-  shopping: [
-    link('STÄLL oak shoe cabinet', 'stallShoe', 'IKEA STÄLL oak shoe cabinet'),
-    link('Walnut sofa console table', 'sofaConsole', 'Plank+Beam 46" sofa console'),
-  ],
-  fengShui: fs(
-    'Cures the two sharpest entry & flow leaks in one move: declutters the front threshold (Ming Tang) and gives the sofa a protective wooden Tortoise backing.',
-    'Strongest Low-Profile Fix · Opens hall sightlines while adding concealed shoe storage + behind-couch console lamp.',
-    [
-      { name: 'Wood', state: 'Strong' },
-      { name: 'Fire', state: 'Warm lamp' },
-      { name: 'Earth', state: 'Moderate' },
-      { name: 'Metal', state: 'Balanced' },
-      { name: 'Water', state: 'Calmed' },
-    ],
-    ['Conceals 16+ pairs of shoes at less than 7 in of wall projection', 'Warm ceramic lamp on the console brings eye-level evening glow'],
-    ['Keep top of STÄLL clean below window sill height', 'Add a narrow catchall tray on console for keys/mail']
-  ),
-};
-
 const livingSeating = {
   key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: '$70',
   description: 'Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
@@ -506,17 +385,6 @@ const diningAlternatives = [
   },
 ].map((option) => ({ ...livingSeating, ...option }));
 
-const livingStorageChair = {
-  key: 'living-storage-chair', room: 'living', name: 'Accent chair with hidden storage', group: 'Creative add-ons', badge: 'Storage under the seat',
-  description: 'A white corduroy armchair with walnut-finish wood arms sits at the window end of the coffee table. Lift the seat to store a throw, magazines or small essentials.',
-  stats: [['$139.99', 'Target listed price'], ['26.6 × 31.9 in', 'Chair footprint'], ['15 in', 'Seat height']],
-  note: 'The chair faces the seating area and leaves a route along the window wall.',
-  shopping: [link('Joule storage accent chair', 'joule', 'GDFStudio Joule storage chair')],
-  fengShui: fs('The extra seat faces the conversation area.', 'Storage sits below the cushion.',
-    [{ name: 'Wood', state: 'Walnut finish' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Textured fabric' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
-    ['Provides a backed seat and keeps throws nearby'], ['Keep the window-side passage clear']),
-};
-
 const livingMediaBoxes = {
   key: 'living-media-boxes', room: 'living', name: 'Lidded storage in the TV cubes', group: 'Creative add-ons', badge: 'Uses the eight cubes',
   description: 'Use two white KUGGIS boxes with bamboo lids in the bottom row of your existing TV organizer. Store controllers, remotes and cables. Leave other cubes open for electronics or display.',
@@ -530,22 +398,22 @@ const livingMediaBoxes = {
 
 const livingCurrent = {
   key: 'living-current', room: 'living', name: 'Current living room', group: 'Reference', badge: 'Baseline',
-  description: 'The TV rests on the same 8-cube organizer as the bedroom, turned horizontally. The room also has a green chaise sectional, wood coffee table, round hall table, and tall bar table with stools.',
+  description: 'Scan geometry and photo placements show the green chaise sectional, wood coffee table, TV cubbies, window bar and stools, entry storage, and the hall-side tables.',
   stats: [['~113 × 72 in','Sectional footprint'],['~32 in','Round table diameter']],
-  note: 'All creative add-ons keep the TV and its eight storage cubes in place.',
+  note: 'The shell and large furniture use scan measurements. Smaller pieces and placements are estimated from the photos. Open Freeform to move or rotate them.',
   shopping: [],
   fengShui: fs(
-    'Good sofa orientation facing the South TV wall, but the west sofa back floats exposed in the hall and entry shoes/dark corners dampen Qi.',
-    'Solid Core · Exposed Couch Back & Starved Overhead Warm Light.',
+    'The long sofa faces the TV wall and has an angled view of the front door.',
+    'The chaise side has wall backing. The hall-side end of the sofa is open.',
     [
-      { name: 'Wood', state: 'Moderate' },
-      { name: 'Fire', state: 'Starved' },
-      { name: 'Earth', state: 'Moderate' },
-      { name: 'Metal', state: 'Strong' },
-      { name: 'Water', state: 'Moderate' },
+      { name: 'Wood', state: 'Table and floor' },
+      { name: 'Fire', state: 'Existing lamp' },
+      { name: 'Earth', state: 'Rug and upholstery' },
+      { name: 'Metal', state: 'Bar and stools' },
+      { name: 'Water', state: 'Entry-to-hall route' },
     ],
-    ['Eastern half of sectional enjoys strong wall backing toward TV'],
-    ['Add a console behind the sofa, an arc lamp, or STÄLL shoe storage without removing any existing furniture']
+    ['The main furniture leaves a route along the window side.'],
+    ['Keep shoes and cords out of the route and keep the heater clear.']
   ),
 };
 
@@ -724,8 +592,8 @@ export function reviseOptions(source) {
       ? p.parts.filter((part) => !['hamper', 'bin'].includes(part.type) && part !== activeHamper && intersects(part.bounds, activeHamper.bounds)).map(({ name }) => name)
       : [];
     return p;
-  }), livingFengShui, livingReadingLounge, livingVinylNook, livingEntryBack, livingStorageChair, livingMediaBoxes,
-  ...fixedDiningChairs, ...diningAlternatives, livingSeating, livingCurrent,
+  }), ...livingRefreshOptions, livingCurrent, livingMediaBoxes,
+  ...fixedDiningChairs, ...diningAlternatives, livingSeating,
   bathBamboo, bathShelves, bathSlatted, bathWall, bathDoorHooks, bathCurrent];
 }
 
@@ -742,6 +610,7 @@ export function commonViewpoints(room, aspect) {
     pose([.76,-.08,.18], [-1.89,.10,-.16], 66),
     pose([-.57,-2.14,.16], [.72,-2.18,-.78], 53),
     pose([.39,-.43,6.55*fit], [.39,-.427,-.84], 52),
+    pose([-.86,-1.18,.16], [-.62,-3.32,-.59], 62),
   ];
   return [
     pose([1.74 - 2.85*fit, 1.15 + 3.15*fit, -.15 + 3.80*fit], [1.78, 1.15, -.40], 46),
