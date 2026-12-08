@@ -150,27 +150,29 @@ test('all walkthrough room layouts install cleanly and preserve hallway connecti
       assert.equal(home.layoutKeys[option.room], option.key);
     }
 
-    // Verify Living room dining-chair layouts (including Teodores) never seal off the hall route to Bedroom 1 or Bedroom 2.
-    const teodores = layouts.find((l) => l.key === 'living-dining-teodores');
-    const teoRoot = await layoutFurniture(teodores);
-    home.installLayout('living', teodores.key, teoRoot, home.prepareLayout('living', teoRoot));
-    const [lx, , lz] = walkStarts.living.point;
-    const step = .055;
-    const seen = new Set(['0,0']);
-    const queue = [[0, 0]];
-    for (let i = 0; i < queue.length; i++) {
-      const [a, b] = queue[i];
-      for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
-        const u = a + dx, v = b + dz, k = `${u},${v}`;
-        if (seen.has(k) || !walkable(lx + u * step, lz + v * step, shimmyRadius, floors, obstacles)) continue;
-        seen.add(k);
-        queue.push([u, v]);
+    // Verify Living room seating & full-room setups never seal off the hall route to Bedroom 1 or Bedroom 2.
+    for (const key of ['living-dining-teodores', 'living-dining-tobias', 'living-dining-kyrre', 'living-dining-nilsove', 'living-open-host', 'living-reading-corner']) {
+      const opt = layouts.find((l) => l.key === key);
+      const optRoot = await layoutFurniture(opt);
+      home.installLayout('living', opt.key, optRoot, home.prepareLayout('living', optRoot));
+      const [lx, , lz] = walkStarts.living.point;
+      const step = .055;
+      const seen = new Set(['0,0']);
+      const queue = [[0, 0]];
+      for (let i = 0; i < queue.length; i++) {
+        const [a, b] = queue[i];
+        for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+          const u = a + dx, v = b + dz, k = `${u},${v}`;
+          if (seen.has(k) || !walkable(lx + u * step, lz + v * step, shimmyRadius, floors, obstacles)) continue;
+          seen.add(k);
+          queue.push([u, v]);
+        }
       }
-    }
-    for (const roomId of ['bedroom', 'bedroom2']) {
-      const [tx, , tz] = walkStarts[roomId].point;
-      assert.ok(queue.some(([a, b]) => Math.hypot(lx + a * step - tx, lz + b * step - tz) < .15),
-        `Teodores living layout should still allow walking to ${roomId}`);
+      for (const roomId of ['bedroom', 'bedroom2']) {
+        const [tx, , tz] = walkStarts[roomId].point;
+        assert.ok(queue.some(([a, b]) => Math.hypot(lx + a * step - tx, lz + b * step - tz) < .15),
+          `${key} living layout should still allow walking to ${roomId}`);
+      }
     }
   } finally {
     if (prevDocument === undefined) delete globalThis.document;

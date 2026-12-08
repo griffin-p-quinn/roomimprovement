@@ -364,6 +364,11 @@ export function buildWalkHome(scene, surfaces) {
         powered(room, 'globe lamp', fromScan(-1.35, .61), globe,
           (o) => o.geometry.type === 'SphereGeometry', '#ffcf8b', '#e6ded0');
       }
+      const floorLamp = root.getObjectByName('LAUTERS floor lamp');
+      if (floorLamp) {
+        powered(room, 'floor lamp', fromScan(.15, -.18), floorLamp,
+          (o) => o.geometry.type === 'CylinderGeometry' && o.geometry.parameters?.radiusTop > .12, '#ffcf8b', '#ede4d5');
+      }
     }
     if (room === 'bedroom2') {
       const lamp = root.getObjectByName('Dresser lamp');
@@ -496,6 +501,24 @@ export function buildWalkHome(scene, surfaces) {
   }
 
   function addFurnitureSeats(room, root) {
+    if (room === 'living') {
+      const roundChairs = root.getObjectByName('Round-table chairs');
+      if (roundChairs) {
+        const tableCenter = fromScan(living.round.x, living.round.y);
+        for (let i = 0; i < roundChairs.children.length; i++) {
+          const seatObj = roundChairs.children[i];
+          const b = new THREE.Box3().setFromObject(seatObj);
+          const c = b.getCenter(new THREE.Vector3());
+          const probes = [[c.x - .42, c.z], [c.x + .42, c.z], [c.x, c.z - .42], [c.x, c.z + .42]];
+          const approach = probes.find(([px, pz]) => walkable(px, pz, shimmyRadius, floors, obstacles));
+          if (!approach) continue;
+          const yaw = -Math.atan2(tableCenter[0] - c.x, c.z - tableCenter[2]);
+          const label = roundChairs.children.length > 1 ? `Round-table seat ${i + 1}` : 'Round-table seat';
+          addSeat(room, label, [approach[0], 0, approach[1]], [c.x, walkFloorY[room] + .45, c.z], yaw);
+        }
+      }
+      return;
+    }
     if (room !== 'bedroom' && room !== 'bedroom2') return;
     for (const [name, label] of [['Bed', walkStarts[room].label + ' bed'], ['Desk chair', 'Desk chair']]) {
       const item = root.getObjectByName(name);

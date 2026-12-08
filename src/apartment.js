@@ -37,6 +37,15 @@ export const products = {
   froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering more storage (6.8 ft³) than the current oak dresser in 8½ in less width, staying completely clear of the AC unit and desk.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
   brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, Black', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Adds a clothes rail and shelf. Check door swing and an anchor point in the alcove before ordering.', ikea('brimnes-wardrobe-with-2-doors-black-40576137')),
+  kyrreStool: product('KYRRE birch bentwood stool', 'IKEA', '$19.99 each', '16½ × 18¾ × 17¾ in', 'Lightweight triangular three-legged birch stool that slides completely underneath the 32-in round table when not in use, keeping the hall route completely open.', ikea('kyrre-stool-birch-50399804')),
+  tobiasChair: product('TOBIAS clear cantilever chair', 'IKEA', '$115 each', '21⅝ × 22 × 32¼ in', 'Transparent polycarbonate shell on a springy chrome-plated tubular steel frame. Visually disappears in the narrow hallway nook while letting daylight pass right through.', ikea('tobias-chair-clear-chrome-plated-80349671')),
+  odgerChair: product('ODGER sculpted shell chair, anthracite', 'IKEA', '$95 each', '17¾ × 20⅛ × 31⅞ in', 'Curved wood-plastic composite seat and wrap-around backrest on four splayed legs. Slim 17¾-in width tucks cleanly across the round table without crowding either bedroom doorway.', ikea('odger-chair-anthracite-70359997')),
+  lisaboChair: product('LISABO curved-back ash chair', 'IKEA', '$125 each', '18 × 20 × 31½ in', 'Clear-lacquered ash veneer seat with a softly curved birch backrest that echoes the warm oak floors and round table legs.', ikea('lisabo-chair-ash-70389504')),
+  nilsoveChair: product('NILSOVE woven rattan armchair, white', 'IKEA', '$119.99 each', '22½ × 22½ × 32¼ in', 'Hand-woven natural rattan and bamboo bucket seat with integrated armrests on white steel legs. Angled on the living-room side of the table for a relaxed bistro corner.', ikea('nilsove-chair-with-armrests-rattan-white-50434312')),
+  perjohanStool: product('PERJOHAN pine storage stool', 'IKEA', '$34.99 each', '19¼ × 11 × 17¾ in', 'Compact solid-pine backless bench seat with a handy under-seat cubby shelf. At 11 in deep, two slide right against the table base with zero doorway protrusion.', ikea('perjohan-stool-with-storage-pine-80485338')),
+  gladomTable: product('GLADOM removable tray table, black', 'IKEA', '$19.99 each', '17½ in Ø × 20⅝ in', 'Featherweight matte-black steel round side table with a lift-off serving tray top. Easy to carry over to the chaise or tuck beside a reading spot.', ikea('gladom-tray-table-black-50411990')),
+  alsedaPouf: product('ALSEDA woven banana-fiber pouf', 'IKEA', '$49.99', '23⅝ in Ø × 7 in', 'Low hand-woven natural banana-fiber floor cushion that adds casual extra guest seating or an ottoman footrest right on the living room rug.', ikea('alseda-stool-banana-fiber-24302')),
+  lautersLamp: product('LAUTERS tripod floor lamp, ash/white', 'IKEA', '$69.99', '24 in Ø × 53 in', 'Solid-ash tripod floor lamp with a warm textured white shade tucked cleanly behind the sectional sofa to cast soft evening reading light.', ikea('lauters-floor-lamp-ash-white-00405048')),
 };
 
 export const regions = {
@@ -332,7 +341,240 @@ export const DINING_CHAIRS = {
   'living-dining-sandsberg': { width: 15.375, depth: 18.5, height: 30.375, seat: 17.75, seatWidth: 15.375, seatDepth: 13.375, fixed: true },
   'living-dining-hauga': { width: 15.75, depth: 19.25, height: 34.25, seat: 17.75, seatWidth: 15.75, seatDepth: 16.125, fixed: true },
   'living-dining-teodores': { width: 18.125, depth: 21.25, height: 31.5, seat: 17.75, seatWidth: 15.75, seatDepth: 14.625, fixed: true },
+  'living-dining-odger': { width: 17.75, depth: 20.125, height: 31.875, seat: 16.875, seatWidth: 17.75, seatDepth: 16.125, fixed: true },
+  'living-dining-lisabo': { width: 18, depth: 20, height: 31.5, seat: 18.125, seatWidth: 17.375, seatDepth: 15.75, fixed: true },
+  'living-dining-tobias': { width: 21.625, depth: 22, height: 32.25, seat: 17.375, seatWidth: 18.875, seatDepth: 18.125, fixed: true, tuck: .11 },
+  'living-dining-perjohan': { width: 19.25, depth: 11, height: 17.75, seat: 17.75, seatWidth: 19.25, seatDepth: 11, fixed: true },
 };
+
+const designerDiningChairs = [
+  {
+    key: 'living-dining-odger', name: 'ODGER sculpted shell chairs', badge: 'Warm matte shell · pair',
+    previewImage: 'previews/living-dining-odger.jpg',
+    renderNote: 'Concept preview showing sculpted anthracite ODGER shell chairs flanking the white round Eiffel table.',
+    description: 'Two sculpted anthracite wood-composite shell chairs with a supportive wrap-around curve and four splayed legs. Slim 17¾-in seats flank the table cleanly without pinching the hall.',
+    stats: [['$190', 'Pair ($95 each)'], ['17¾ × 20⅛ in', 'Footprint per chair'], ['16⅞ in', 'Seat height']],
+    shopping: [link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs')],
+    fengShui: fs(
+      'Gentle organic curves soften the hall junction while anthracite anchors the white tabletop and beech legs.',
+      'Clean E–W Bistro Flank · Keeps both north bedroom doorways open.',
+      [
+        { name: 'Wood', state: 'Composite warmth' },
+        { name: 'Fire', state: 'Low' },
+        { name: 'Earth', state: 'Grounded form' },
+        { name: 'Metal', state: 'Balanced' },
+        { name: 'Water', state: 'Clear flow' },
+      ],
+      ['Rounded bowl backrest hugs naturally without blocky bulk', 'Matches the TV console hardware and window bar frame'],
+      ['Keep seats pushed toward the table edge between meals']
+    ),
+  },
+  {
+    key: 'living-dining-lisabo', name: 'LISABO curved-back ash chairs', badge: 'Warm ash bentwood',
+    previewImage: 'previews/living-dining-lisabo.jpg',
+    renderNote: 'Concept preview showing natural-ash LISABO bentwood cafe chairs around the white round table.',
+    description: 'Two Scandinavian ash-veneer dining chairs with wide curved bentwood backrests and splayed tapered legs. Ties the existing coffee table and oak floorboards into the hall nook.',
+    stats: [['$250', 'Pair ($125 each)'], ['18 × 20 in', 'Footprint per chair'], ['18⅛ in', 'Seat height']],
+    shopping: [link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs')],
+    fengShui: fs(
+      'Adds strong, warm Wood energy and soft steam-bent curves to break up the hallway rectangle.',
+      'Warm Scandinavian Bistro · Natural ash echoes oak floor and beech table legs.',
+      [
+        { name: 'Wood', state: 'Strong & warm' },
+        { name: 'Fire', state: 'Soft warmth' },
+        { name: 'Earth', state: 'Balanced' },
+        { name: 'Metal', state: 'Balanced' },
+        { name: 'Water', state: 'Unobstructed' },
+      ],
+      ['Lightweight solid birch frame is easy to pull out daily', 'Curved ash backrest softens sharp corridor lines'],
+      ['Swap the tabletop lamp bulb to 2700K to deepen the ash glow at night']
+    ),
+  },
+  {
+    key: 'living-dining-tobias', name: 'TOBIAS clear acrylic chairs', badge: 'Visually open · chrome',
+    previewImage: 'previews/living-dining-tobias.jpg',
+    renderNote: 'Concept preview showing transparent polycarbonate TOBIAS cantilever chairs with chrome legs.',
+    description: 'Two transparent polycarbonate cantilever chairs on gleaming chrome tubular frames. Because light passes straight through the shells, the narrow hallway stays airy and open.',
+    stats: [['$230', 'Pair ($115 each)'], ['21⅝ × 22 in', 'Cantilever stance'], ['17⅜ in', 'Seat height']],
+    shopping: [link('Round-table chairs', 'tobiasChair', 'TOBIAS clear chairs')],
+    fengShui: fs(
+      'Transparent shells keep visual sightlines wide open from the sofa through the hallway doors.',
+      'Zero Visual Mass · Polished chrome lifts dim hallway corners.',
+      [
+        { name: 'Wood', state: 'Balanced' },
+        { name: 'Fire', state: 'Light-reflecting' },
+        { name: 'Earth', state: 'Balanced' },
+        { name: 'Metal', state: 'Chrome frame' },
+        { name: 'Water', state: 'Flow-preserving' },
+      ],
+      ['See-through seats make a compact apartment look noticeably larger', 'Springy cantilever bounce feels comfortable for laptop sessions'],
+      ['Add a felt pad under the chrome rails to protect the oak floor']
+    ),
+  },
+  {
+    key: 'living-dining-perjohan', name: 'PERJOHAN pine storage stools', badge: 'Under-seat storage · 11"',
+    previewImage: 'previews/living-dining-perjohan.jpg',
+    renderNote: 'Concept preview showing solid-pine PERJOHAN stools with open under-seat storage trays.',
+    description: 'Two compact 11-in deep solid-pine stools with open under-seat storage shelves and integrated carry handles. Shallow enough to live permanently beside the round table.',
+    stats: [['$69.98', 'Pair ($34.99 each)'], ['19¼ × 11 in', 'Ultra-slim footprint'], ['2×', 'Open cubby shelves']],
+    shopping: [link('Round-table chairs', 'perjohanStool', 'PERJOHAN storage stools')],
+    fengShui: fs(
+      'Backless low silhouette removes shoulder-height clutter while warm knotty pine grounds the hallway entry.',
+      'Compact Utility Seating · Stashes mail or laptop sleeves cleanly off the tabletop.',
+      [
+        { name: 'Wood', state: 'Solid pine' },
+        { name: 'Fire', state: 'Warm grain' },
+        { name: 'Earth', state: 'Grounded storage' },
+        { name: 'Metal', state: 'Balanced' },
+        { name: 'Water', state: 'Wide hall path' },
+      ],
+      ['Only 11 in deep so neither hallway route feels squeezed', 'Built-in lower shelf holds laptops, placemats, or bags'],
+      ['Keep the carry-handle slot facing up for quick grab-and-go repositioning']
+    ),
+  },
+].map((option) => ({
+  room: 'living', group: 'Dining nook',
+  note: 'Set across the east and west sides of the table so both north bedroom doors and the living-room pass-through remain open.',
+  ...option,
+}));
+
+const specialRoundSeating = [
+  {
+    key: 'living-dining-kyrre', room: 'living', group: 'Dining nook', name: 'KYRRE trio tuck-under stools', badge: 'Seats 3 · tucks under',
+    previewImage: 'previews/living-dining-kyrre.jpg',
+    renderNote: 'Concept preview showing three birch KYRRE three-legged bentwood stools tucked around the round table.',
+    description: 'Arrange three triangular birch bentwood stools around the south, west, and east edges of the 32-in round table. They slide nearly flush under the white tabletop for 3-person dining with zero hall pinch.',
+    stats: [['$59.97', 'Trio ($19.99 each)'], ['3 seats', 'Tucked under rim'], ['17¾ in', 'Stool height']],
+    note: 'Stools rotate neatly between the splayed beech Eiffel legs; stack all three in a corner in seconds if you need full party clearance.',
+    shopping: [link('Round-table chairs', 'kyrreStool', 'KYRRE birch stools (×3)')],
+    fengShui: fs(
+      'Eliminates tall chair backs near the two bedroom doors so energy flows smoothly from the living room to both bedrooms.',
+      'Zero Backrest Wall-Break · Seats three without protruding into either door swing.',
+      [
+        { name: 'Wood', state: 'Birch veneer trio' },
+        { name: 'Fire', state: 'Social 3-seat' },
+        { name: 'Earth', state: 'Balanced' },
+        { name: 'Metal', state: 'Light' },
+        { name: 'Water', state: 'Unbroken path' },
+      ],
+      ['Lowest-cost 3-seat upgrade under $60 total', 'All three stools stack into one small cylinder when stowed'],
+      ['Keep the north side toward the doors completely stool-free']
+    ),
+  },
+  {
+    key: 'living-dining-nilsove', room: 'living', group: 'Dining nook', name: 'NILSOVE angled rattan bistro corner', badge: 'Bistro lounge · cafe angle',
+    previewImage: 'previews/living-dining-nilsove.jpg',
+    renderNote: 'Concept preview showing woven rattan NILSOVE armchairs angled on the living-room side like a Paris bistro.',
+    description: 'Instead of opposing stiff dining chairs, angle two hand-woven rattan armchairs along the southwest and southeast arc facing the living room and window daylight like a Paris café booth.',
+    stats: [['$239.98', 'Pair ($119.99 each)'], ['Cafe arc', 'Angled SE & SW'], ['Armrests', 'Lounge-ready']],
+    note: 'Placing both armchairs on the living-room side leaves both north bedroom doors 100% unobstructed while turning the corner into an inviting morning coffee perch.',
+    shopping: [link('Round-table chairs', 'nilsoveChair', 'NILSOVE rattan armchairs (×2)')],
+    fengShui: fs(
+      'Rattan weave adds rich organic Earth + Wood texture while seating you facing diagonally into the bright living space.',
+      'Café Command Angle · Users sit supported with full sightline of the entry and windows.',
+      [
+        { name: 'Wood', state: 'Woven bamboo' },
+        { name: 'Fire', state: 'Warm café vibe' },
+        { name: 'Earth', state: 'Textured basketry' },
+        { name: 'Metal', state: 'Crisp white legs' },
+        { name: 'Water', state: 'Open north doors' },
+      ],
+      ['Armrests turn the hallway table into a cozy coffee & laptop perch', 'Natural cane weave softens the stark white walls and metal racing frame'],
+      ['Keep the small table lamp on the north quadrant to light both seats evenly']
+    ),
+  },
+];
+
+const livingSetups = [
+  {
+    key: 'living-bistro-lounge', room: 'living', group: 'Room setups', name: 'Warm bistro & globe lounge', badge: 'Complete curated look',
+    previewImage: 'previews/living-bistro-lounge.jpg',
+    renderNote: 'Complete curated living room setup pairing anthracite ODGER dining chairs with warm throw, print, globe lamp, and opened center.',
+    description: 'A cohesive apartment-wide upgrade: sculptured anthracite ODGER chairs at the round table, the coffee table shifted forward for wide chaise legroom, a terracotta throw, walnut wall art, concealed TV bins, and a frosted FADO globe lamp on the window bar.',
+    stats: [['$280', 'Full room bundle'], ['~16 in', 'Sofa-to-table gap'], ['2700 K', 'Layered warm lamps']],
+    note: 'Confirm the bar cord reaches the west wall outlet safely and keep daily clutter in the two concealed DRÖNA TV cubes.',
+    shopping: [
+      link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs (×2)'),
+      link('FADO globe lamp', 'fado', 'FADO window bar lamp'),
+      link('HUMLEMOTT throw', 'humlemott', 'HUMLEMOTT knit throw'),
+      link('RÖDALM wall frame', 'roedalm', 'RÖDALM walnut frame'),
+      link('DRÖNA box 1', 'drona', 'DRÖNA TV boxes (×2)'),
+      { id: 'solhetta', label: 'SOLHETTA warm bulb pack', quantity: 1 },
+    ],
+    fengShui: fs(
+      'Balances all five elements in one move: terracotta Fire, ash/walnut Wood, anthracite Metal/Earth at the bistro table, and widened sofa circulation.',
+      'Full Living Harmony · Heated focal lounge paired with an everyday two-seat dining nook.',
+      [
+        { name: 'Wood', state: 'Frames & composite' },
+        { name: 'Fire', state: 'Layered 2700K glow' },
+        { name: 'Earth', state: 'Grounded & decluttered' },
+        { name: 'Metal', state: 'Anthracite & bar' },
+        { name: 'Water', state: '16-in center flow' },
+      ],
+      ['Unifies the dark charcoal accents across TV wall, window bar, and bistro nook', 'Widens the main sofa walkway by ~9 in'],
+      ['Dim or turn off ceiling glare in evenings and rely on the round-table + bar globe lamps']
+    ),
+  },
+  {
+    key: 'living-open-host', room: 'living', group: 'Room setups', name: 'Open-floor hosting & floor pouf', badge: 'No bulky coffee table',
+    previewImage: 'previews/living-open-host.jpg',
+    renderNote: 'Open-floor hosting setup swapping the large coffee table for dual black GLADOM tray tables, ALSEDA floor pouf, FADO bar glow, and KYRRE stools.',
+    description: 'Clears the tight center rug by replacing the bulky 49-in wood coffee table with two movable black GLADOM tray side tables and a woven ALSEDA pouf, plus a bar globe lamp and three stackable KYRRE stools around the round table.',
+    stats: [['$182', 'Full hosting bundle'], ['5 seats', '3 stools + pouf + sofa'], ['+8 ft²', 'Freed center rug']],
+    note: 'Store the existing wood coffee table or move it elsewhere if trialing this open rug layout; both GLADOM tables tuck to the walls in seconds.',
+    shopping: [
+      link('Round-table chairs', 'kyrreStool', 'KYRRE birch stools (×3)'),
+      link('GLADOM center tray table', 'gladomTable', 'GLADOM serving tray table'),
+      link('GLADOM side tray table', 'gladomTable', 'GLADOM chaise side table'),
+      link('ALSEDA woven pouf', 'alsedaPouf', 'ALSEDA banana-fiber pouf'),
+      link('FADO globe lamp', 'fado', 'FADO window bar lamp'),
+      { id: 'solhetta', label: 'SOLHETTA warm bulb pack', quantity: 1 },
+    ],
+    fengShui: fs(
+      'Removes the heavy rectangular Wood barrier blocking the chaise legroom, letting entry-to-hall qi glide freely across the tan woven rug.',
+      'Peak Open Circulation · Flexible modular tables + organic woven floor seating.',
+      [
+        { name: 'Wood', state: 'Birch stools & fiber' },
+        { name: 'Fire', state: 'Globe accent glow' },
+        { name: 'Earth', state: 'Open rug & pouf' },
+        { name: 'Metal', state: 'Slim tray tables' },
+        { name: 'Water', state: 'Wide open center' },
+      ],
+      ['Adds casual pouf seating for guests plus 3 tucked dining stools', 'Zero shin-bumping edges between the sectional and TV shelf'],
+      ['Lift the GLADOM tray tops directly to carry snacks from the kitchen counter']
+    ),
+  },
+  {
+    key: 'living-reading-corner', room: 'living', group: 'Room setups', name: 'Scandi tripod lamp & café nook', badge: 'Reading corner + ash chairs',
+    previewImage: 'previews/living-reading-corner.jpg',
+    renderNote: 'Scandinavian reading-corner setup pairing a LAUTERS ash tripod floor lamp, black GLADOM side tray table, and curved LISABO ash cafe chairs.',
+    description: 'Turns the open west end of the green sectional into a warm reading corner anchored by a tall ash LAUTERS tripod floor lamp behind the sofa, a black GLADOM coffee side table within arm’s reach, and natural-ash LISABO chairs at the round table.',
+    stats: [['$397', 'Full Scandi bundle'], ['53 in', 'LAUTERS lamp height'], ['~16 in', 'Sofa-to-table gap']],
+    note: 'Tuck the tripod lamp legs neatly behind the sofa back so the hall pass-through beside the hall closet stays wide open.',
+    shopping: [
+      link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs (×2)'),
+      link('LAUTERS floor lamp', 'lautersLamp', 'LAUTERS ash tripod lamp'),
+      link('GLADOM side tray table', 'gladomTable', 'GLADOM side drink table'),
+      link('HUMLEMOTT throw', 'humlemott', 'HUMLEMOTT knit throw'),
+      link('RÖDALM wall frame', 'roedalm', 'RÖDALM walnut frame'),
+      link('DRÖNA box 1', 'drona', 'DRÖNA TV boxes (×2)'),
+      { id: 'solhetta', label: 'SOLHETTA warm bulb pack', quantity: 1 },
+    ],
+    fengShui: fs(
+      'Guards the exposed hall-side end of the sectional with a tall ash tripod light pillar, anchoring the sofa while repeating warm wood grain toward the round table.',
+      'Anchored Sofa End · Balances exposed hall corner with warm vertical Fire + Wood.',
+      [
+        { name: 'Wood', state: 'Strong ash & walnut' },
+        { name: 'Fire', state: 'Tall reading glow' },
+        { name: 'Earth', state: 'Woven rug & throw' },
+        { name: 'Metal', state: 'Slim tray stand' },
+        { name: 'Water', state: 'Protected sofa corner' },
+      ],
+      ['Brings overhead-free warm reading light right to the west sofa cushion', 'Gives drinks a dedicated perch right beside the arm without crossing the coffee table'],
+      ['Route the LAUTERS cord cleanly along the sofa baseboard away from the hall route']
+    ),
+  },
+];
 
 const fixedDiningChairs = [
   {
@@ -596,7 +838,8 @@ export function reviseOptions(source) {
       ? p.parts.filter((part) => !['hamper', 'bin'].includes(part.type) && part !== activeHamper && intersects(part.bounds, activeHamper.bounds)).map(({ name }) => name)
       : [];
     return p;
-  }), ...livingRefreshOptions, livingCurrent, livingMediaBoxes,
+  }), ...livingSetups, ...designerDiningChairs, ...specialRoundSeating,
+  ...livingRefreshOptions, livingCurrent, livingMediaBoxes,
   ...fixedDiningChairs, ...diningAlternatives, livingSeating,
   bathBamboo, bathShelves, bathSlatted, bathWall, bathDoorHooks, bathCurrent, ...annexOptions];
 }

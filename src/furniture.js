@@ -868,6 +868,24 @@ function chairFabric(color, ribbed = false) {
 
 export function livingObjects(key) {
   if (DINING_CHAIRS[key]) return [roundTableSeating(key)];
+  if (key === 'living-dining-kyrre') return [roundTableStools()];
+  if (key === 'living-dining-nilsove') return [roundTableNilsove()];
+  if (key === 'living-bistro-lounge') return [roundTableSeating('living-dining-odger')];
+  if (key === 'living-open-host') {
+    return [
+      roundTableStools(),
+      makeGladomTable('GLADOM center tray table', .72, -2.18),
+      makeGladomTable('GLADOM side tray table', -.72, -1.15),
+      makeAlsedaPouf(.02, -2.28),
+    ];
+  }
+  if (key === 'living-reading-corner') {
+    return [
+      roundTableSeating('living-dining-lisabo'),
+      makeLautersLamp(.15, -.18),
+      makeGladomTable('GLADOM side tray table', -.72, -1.15),
+    ];
+  }
 
   if (key === 'living-media-boxes') {
     const boxes = interactiveGroup('TV cubby boxes');
@@ -1021,12 +1039,14 @@ function roundLivingPart(parent, topRadius, bottomRadius, height, raw, finish) {
 export function livingFurnishings(key) {
   const root = new THREE.Group();
   const { floor: { west }, floorZ, sofa, coffee, tv, tvShelf, round } = living;
-  const refreshed = livingRefreshOptions.some((option) => option.key === key);
-  const evening = key === 'living-evening-glow';
-  const openCenter = key === 'living-open-center';
+  const isSetup = ['living-bistro-lounge', 'living-open-host', 'living-reading-corner'].includes(key);
+  const refreshed = isSetup || livingRefreshOptions.some((option) => option.key === key);
+  const evening = key === 'living-evening-glow' || key === 'living-bistro-lounge' || key === 'living-open-host';
+  const openCenter = key === 'living-open-center' || isSetup;
   const entryTrial = key === 'living-entry-rack';
-  const warmDecor = key === 'living-warm-reset';
+  const warmDecor = key === 'living-warm-reset' || key === 'living-bistro-lounge' || key === 'living-reading-corner';
   const reorganizedCords = key === 'living-clear-cords';
+  const omitCoffee = key === 'living-open-host';
   const tidyMedia = warmDecor || entryTrial;
   const screen = interactiveGroup('Living room TV');
   const rug = interactiveGroup('Living room rug');
@@ -1037,7 +1057,8 @@ export function livingFurnishings(key) {
   const pine = material('#976b45', .68);
   const part = commonPart;
   const tvStand = interactiveGroup(LIVING_TV_SHELF_NAME);
-  root.add(tvStand, screen, rug, table, dining, lamp, bar);
+  root.add(tvStand, screen, rug, dining, lamp, bar);
+  if (!omitCoffee) root.add(table);
   const shelfFinish = cubeShelfFinish();
   const addShelfBoard = (w, h, d, x, y, z) => part(tvStand, unit(d), unit(h), unit(w),
     [tv.x + unit(x), tvShelf.y + unit(z), floorZ + unit(y)], shelfFinish);
@@ -1090,10 +1111,12 @@ export function livingFurnishings(key) {
 
   const coffeePosition = openCenter ? shiftedCoffee : coffee;
   const { x: coffeeX, y: coffeeY } = coffeePosition;
-  part(table, coffee.depth, .04, coffee.width, [coffeeX, coffeeY, -.862], material('#a97647', .62), .014);
-  part(table, .58, .027, 1.10, [coffeeX, coffeeY, floorZ + .106], pine, .006);
-  for (const x of [coffeeX - .53, coffeeX + .53]) for (const y of [coffeeY - .27, coffeeY + .27]) {
-    part(table, .044, .34, .044, [x, y, floorZ + .172], pine);
+  if (!omitCoffee) {
+    part(table, coffee.depth, .04, coffee.width, [coffeeX, coffeeY, -.862], material('#a97647', .62), .014);
+    part(table, .58, .027, 1.10, [coffeeX, coffeeY, floorZ + .106], pine, .006);
+    for (const x of [coffeeX - .53, coffeeX + .53]) for (const y of [coffeeY - .27, coffeeY + .27]) {
+      part(table, .044, .34, .044, [x, y, floorZ + .172], pine);
+    }
   }
 
   // White round Eames DSW dining table with splayed beech legs, black Eiffel struts, and small lamp
@@ -1568,6 +1591,90 @@ function diningChairModel(key, spec) {
     const back = chairPanel(chair, w - .065, .182, .033, fabric, { radius: .067, topWidth: .97, bend: .023, crest: .015 });
     back.position.set(0, h - .108, backZ + .008);
     back.rotation.x = .12;
+  } else if (key === 'living-dining-tobias') {
+    const chrome = material('#d8dee2', .18, .85);
+    const glass = new THREE.MeshStandardMaterial({
+      color: '#eef4f7', roughness: .09, metalness: .06, transparent: true, opacity: .34, side: THREE.DoubleSide,
+    });
+    const r = .012;
+    const baseZ = rear - .03;
+    const legTopY = seat - .026;
+    for (const side of [-1, 1]) {
+      const x = side * (sw * .46);
+      bentTube(chair, [
+        [x, r, baseZ], [x, r, front + .035], [x, legTopY * .52, front + .018],
+        [x, legTopY, front + .05], [x, legTopY, rear * .55],
+      ], r, chrome);
+    }
+    between(chair, [-sw * .46, r, baseZ], [sw * .46, r, baseZ], r, chrome);
+    between(chair, [-sw * .46, legTopY, front + .06], [sw * .46, legTopY, front + .06], .009, chrome);
+    between(chair, [-sw * .46, legTopY, rear * .48], [sw * .46, legTopY, rear * .48], .009, chrome);
+    const pan = chairPanel(chair, sw, sd, .011, glass, {
+      radius: .048, topWidth: .99, bottomWidth: .95, bend: -.012, lip: .028,
+    });
+    pan.position.set(0, seat - .014, -.025);
+    pan.rotation.x = -Math.PI / 2;
+    const backHeight = h - seat - .015;
+    const back = chairPanel(chair, sw * .95, backHeight, .011, glass, {
+      radius: .038, topWidth: .92, bottomWidth: .98, bend: .028,
+    });
+    back.position.set(0, seat + backHeight / 2, backZ + .01);
+    back.rotation.x = .13;
+  } else if (key === 'living-dining-odger') {
+    const charcoal = material('#2f3337', .62);
+    const hub = material('#25282c', .52, .18);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      between(chair, [sx * (w * .45), .011, sz * (d * .42)], [sx * (w * .24), seat - .04, sz * (d * .22)], .015, charcoal);
+    }
+    const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(sw * .32, sw * .28, .024, 24), hub);
+    baseRing.position.set(0, seat - .036, -.01);
+    chair.add(baseRing);
+    const pan = chairPanel(chair, sw, sd, .024, charcoal, {
+      radius: .075, topWidth: .95, bottomWidth: .92, bend: -.022, lip: .022,
+    });
+    pan.position.set(0, seat - .016, -.03);
+    pan.rotation.x = -Math.PI / 2;
+    const backHeight = h - seat + .03;
+    const back = chairPanel(chair, w * .97, backHeight, .022, charcoal, {
+      radius: .088, topWidth: .86, bottomWidth: .98, bend: .058, crest: .018,
+    });
+    back.position.set(0, seat + backHeight / 2 - .025, backZ);
+    back.rotation.x = .14;
+  } else if (key === 'living-dining-lisabo') {
+    const ash = material('#d7be97', .58);
+    for (const sx of [-1, 1]) {
+      timberPost(chair, [sx * legX, 0, front + .01], [sx * (sw * .44), seat - .022, front + .06], .028, ash);
+      timberPost(chair, [sx * legX, 0, rear - .01], [sx * (w * .45), h - .02, backZ + .01], .028, ash);
+      between(chair, [sx * (legX - .004), seat - .036, front + .055], [sx * (w * .44), seat - .036, rear * .42], .014, ash);
+    }
+    between(chair, [-sw * .42, seat - .036, front + .06], [sw * .42, seat - .036, front + .06], .014, ash);
+    const pan = chairPanel(chair, sw, sd, .022, ash, {
+      radius: .056, topWidth: .97, bottomWidth: .93, bend: -.012, lip: .018,
+    });
+    pan.position.set(0, seat - .014, -.028);
+    pan.rotation.x = -Math.PI / 2;
+    const rail = chairPanel(chair, w * .98, .125, .018, ash, {
+      radius: .024, topWidth: .99, bottomWidth: .96, bend: .048, crest: .01,
+    });
+    rail.position.set(0, h - .068, backZ - .01);
+    rail.rotation.x = .15;
+  } else if (key === 'living-dining-perjohan') {
+    const pine = material('#d2b07d', .62);
+    const legR = .018;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      timberPost(chair, [sx * (w * .45), 0, sz * (d * .44)], [sx * (w * .39), h - .03, sz * (d * .35)], .032, pine);
+    }
+    between(chair, [-w * .40, h * .50, 0], [w * .40, h * .50, 0], .012, pine);
+    const shelf = rounded(chair, w * .84, .016, d * .78, 0, h * .55, 0, pine, .004);
+    shelf.userData.surface = 'woodwork';
+    for (const sx of [-1, 1]) {
+      box(chair, .018, h * .40, d * .76, sx * (w * .41), h * .75, 0, pine);
+    }
+    const topSeat = chairPanel(chair, w, d, .026, pine, {
+      radius: .018, bend: 0, holes: [{ x: 0, y: 0, w: .095, h: .026 }],
+    });
+    topSeat.position.set(0, h - .013, 0);
+    topSeat.rotation.x = -Math.PI / 2;
   } else {
     const sandsberg = key === 'living-dining-sandsberg';
     const tube = sandsberg ? .0095 : .012;
@@ -1599,6 +1706,154 @@ function diningChairModel(key, spec) {
   return chair;
 }
 
+export function roundTableStools() {
+  const group = interactiveGroup('Round-table chairs');
+  const birch = material('#d6ba8e', .56);
+  const w = unit(16.5), d = unit(18.75), h = unit(17.75);
+  const buildStool = () => {
+    const stool = new THREE.Group();
+    for (const ang of [0, 2 * Math.PI / 3, 4 * Math.PI / 3]) {
+      const tx = Math.sin(ang) * .115, tz = -Math.cos(ang) * .115;
+      const bx = Math.sin(ang) * .185, bz = -Math.cos(ang) * .185;
+      bentTube(stool, [
+        [bx, .012, bz], [bx * .82, h * .54, bz * .82], [tx, h - .022, tz],
+      ], .014, birch);
+    }
+    const seat = chairPanel(stool, .32, .32, .024, birch, {
+      radius: .095, topWidth: .95, bottomWidth: .58, bend: 0,
+    });
+    seat.position.set(0, h - .012, .01);
+    seat.rotation.x = -Math.PI / 2;
+    fitChairSize(stool, w, h, d);
+    return stool;
+  };
+  const { x, y, floorZ } = { ...living.round, floorZ: living.floorZ };
+  const radius = .44;
+  for (const ang of [0, -Math.PI / 2, Math.PI]) {
+    const stool = buildStool();
+    const px = x + Math.cos(ang) * radius;
+    const py = y + Math.sin(ang) * radius;
+    stool.position.set(...scanPlace(px, py, floorZ));
+    const dx = -Math.sin(ang), dz = -Math.cos(ang);
+    stool.rotation.set(0, Math.atan2(-dx, -dz), 0);
+    group.add(stool);
+  }
+  return enableShadows(group);
+}
+
+export function roundTableNilsove() {
+  const group = interactiveGroup('Round-table chairs');
+  const rattan = material('#b98f5a', .78);
+  const caneRim = material('#9d7443', .74);
+  const whiteSteel = material('#ecebe6', .42, .25);
+  const w = unit(22.5), d = unit(22.5), h = unit(32.25);
+  const seatY = unit(17), sw = unit(16.5), sd = unit(15.75);
+  const buildChair = () => {
+    const chair = new THREE.Group();
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      between(chair, [sx * (w * .40), .010, sz * (d * .38)], [sx * (sw * .40), seatY - .025, sz * (sd * .36)], .011, whiteSteel);
+    }
+    between(chair, [-sw * .38, .16, -sd * .32], [sw * .38, .16, -sd * .32], .009, whiteSteel);
+    between(chair, [-sw * .38, .16, sd * .32], [sw * .38, .16, sd * .32], .009, whiteSteel);
+    const cushion = rounded(chair, sw, .034, sd, 0, seatY - .014, -.02, rattan, .014);
+    cushion.userData.surface = 'rug';
+    const back = chairPanel(chair, w * .95, h - seatY + .02, .022, rattan, {
+      radius: .085, topWidth: .96, bottomWidth: .90, bend: .095, crest: .015,
+    });
+    back.position.set(0, seatY + (h - seatY) / 2 - .01, .28 * d);
+    back.rotation.x = .12;
+    for (const sx of [-1, 1]) {
+      bentTube(chair, [
+        [sx * (w * .45), seatY + .01, -.28 * d], [sx * (w * .47), seatY + .18, -.12 * d],
+        [sx * (w * .45), seatY + .24, .18 * d], [sx * (w * .36), h - .05, .31 * d],
+      ], .014, caneRim);
+    }
+    fitChairSize(chair, w, h, d);
+    return chair;
+  };
+  const { x, y } = living.round;
+  const center = scanPlace(x, y, living.floorZ);
+  const r = .82;
+  for (const ang of [-50 * Math.PI / 180, -130 * Math.PI / 180]) {
+    const chair = buildChair();
+    const pos = scanPlace(x + Math.cos(ang) * r, y + Math.sin(ang) * r, living.floorZ);
+    chair.position.set(...pos);
+    chair.rotation.set(0, Math.atan2(-(center[0] - pos[0]), -(center[2] - pos[2])), 0);
+    group.add(chair);
+  }
+  return enableShadows(group);
+}
+
+function makeGladomTable(name, x, y) {
+  const group = interactiveGroup(name);
+  const steel = material('#222528', .48, .28);
+  const radius = unit(8.75);
+  const height = unit(20.625);
+  const z = living.floorZ;
+  const disk = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, .012, 36), steel);
+  disk.position.set(...scanPlace(x, y, z + height - .018));
+  group.add(disk);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, .009, 10, 36), steel);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(...scanPlace(x, y, z + height - .006));
+  group.add(rim);
+  for (let i = 0; i < 4; i++) {
+    const ang = (i * Math.PI) / 2 + Math.PI / 4;
+    const lx = x + Math.cos(ang) * (radius - .012);
+    const ly = y + Math.sin(ang) * (radius - .012);
+    between(group, scanPlace(lx, ly, z + .008), scanPlace(lx, ly, z + height - .008), .008, steel);
+  }
+  const d = (radius - .012) * Math.SQRT2;
+  between(group, scanPlace(x - d * .5, y - d * .5, z + .055), scanPlace(x + d * .5, y + d * .5, z + .055), .007, steel);
+  between(group, scanPlace(x - d * .5, y + d * .5, z + .055), scanPlace(x + d * .5, y - d * .5, z + .055), .007, steel);
+  return enableShadows(group);
+}
+
+function makeAlsedaPouf(x, y) {
+  const group = interactiveGroup('ALSEDA woven pouf');
+  const fiber = material('#b8925a', .90);
+  const cord = material('#9c7742', .88);
+  const r = unit(11.8125);
+  const h = unit(7.0);
+  const z = living.floorZ;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r * .94, h * .92, 36), fiber);
+  body.scale.set(1, 1, 1);
+  body.position.set(...scanPlace(x, y, z + h * .48));
+  body.userData.surface = 'rug';
+  group.add(body);
+  const belly = new THREE.Mesh(new THREE.TorusGeometry(r * .90, .035, 12, 36), cord);
+  belly.rotation.x = Math.PI / 2;
+  belly.position.set(...scanPlace(x, y, z + h * .48));
+  belly.userData.surface = 'rug';
+  group.add(belly);
+  return enableShadows(group);
+}
+
+function makeLautersLamp(x, y) {
+  const group = interactiveGroup('LAUTERS floor lamp');
+  const ash = material('#cbb085', .62);
+  const brass = material('#b49260', .30, .65);
+  const shade = new THREE.MeshStandardMaterial({
+    color: '#fff1da', emissive: '#ffbf78', emissiveIntensity: .36, roughness: .88,
+  });
+  const footR = unit(11.5);
+  const totalH = unit(53);
+  const hubZ = unit(38);
+  const z = living.floorZ;
+  for (let i = 0; i < 3; i++) {
+    const ang = (i * 2 * Math.PI) / 3 + .35;
+    between(group,
+      scanPlace(x + Math.cos(ang) * footR, y + Math.sin(ang) * footR, z + .012),
+      scanPlace(x + Math.cos(ang) * .028, y + Math.sin(ang) * .028, z + hubZ),
+      .015, ash);
+  }
+  between(group, scanPlace(x, y, z + hubZ), scanPlace(x, y, z + totalH - .25), .012, brass);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(.175, .21, .28, 32, 1, false), shade);
+  drum.position.set(...scanPlace(x, y, z + totalH - .14));
+  group.add(drum);
+  return enableShadows(group);
+}
+
 export function roundTableSeating(key = 'living-seating') {
   const pair = interactiveGroup('Round-table chairs');
   const spec = DINING_CHAIRS[key];
@@ -1607,7 +1862,7 @@ export function roundTableSeating(key = 'living-seating') {
   for (const direction of [-1, 1]) {
     const chair = direction < 0 ? model : model.clone();
     if (spec.fixed) {
-      const offset = diameter / 2 + unit(spec.depth) / 2 + .018;
+      const offset = diameter / 2 + unit(spec.depth) / 2 + .018 - (spec.tuck || 0);
       chair.position.set(...scanPlace(x + direction * offset, y, living.floorZ));
       chair.rotation.set(0, direction > 0 ? 0 : Math.PI, 0);
     } else {

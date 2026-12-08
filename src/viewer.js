@@ -1323,7 +1323,12 @@ function layoutList() {
     button.dataset.warning = String(Boolean(item.closetConflicts?.length));
     button.setAttribute('aria-current', String(state.selected.key === item.key));
     let thumb;
-    if (!item.customGlyph && (!published || item.room === 'bedroom')) {
+    if (item.previewImage) {
+      thumb = new Image();
+      thumb.loading = 'lazy';
+      thumb.alt = '';
+      thumb.src = asset(item.previewImage);
+    } else if (!item.customGlyph && (!published || item.room === 'bedroom')) {
       thumb = new Image();
       thumb.alt = '';
       thumb.src = asset(`${item.room === 'bedroom' ? item.key : item.room}-thumb.webp`);
@@ -1922,7 +1927,7 @@ function select(item, force = false) {
   history.replaceState(null, '', `#${params}`);
   showDetails();
   showStep();
-  setTab(changingRooms || (state.tab === 'renders' && !item.renderKey) ? '3d' : state.tab);
+  setTab(changingRooms || (state.tab === 'renders' && !(item.renderKey || item.previewImage)) ? '3d' : state.tab);
 }
 
 function showDetails() {
@@ -1943,6 +1948,7 @@ function showDetails() {
     $('turn-shortcut').hidden = true;
     all('[data-tab="renders"]')[0].hidden = true;
     $('shopping').hidden = true;
+    if ($('preview-card')) $('preview-card').hidden = true;
     if ($('fs-badge')) $('fs-badge').hidden = true;
     if ($('fengshui-card')) $('fengshui-card').hidden = true;
     if ($('spec-nav-fs')) $('spec-nav-fs').hidden = true;
@@ -1956,6 +1962,14 @@ function showDetails() {
   $('layout-group').textContent = p.badge || p.group;
   $('layout-group').classList.toggle('caption-strong', Boolean(p.closetConflicts?.length));
   $('description').textContent = p.description;
+  const previewCard = $('preview-card');
+  if (previewCard) {
+    previewCard.hidden = !p.previewImage;
+    if (p.previewImage) {
+      $('preview-card-img').src = asset(p.previewImage);
+      $('preview-card-img').alt = `${p.name} concept look`;
+    }
+  }
   $('details-title').textContent = room() === 'bedroom' ? 'Layout measurements' : 'At a glance';
   $('fit-note').textContent = [p.note,
     !p.turn && p.closetConflicts?.length ? `Closet reserve overlaps: ${p.closetConflicts.join(', ')}.` : '',
@@ -2004,17 +2018,29 @@ function showDetails() {
   $('move-guide').hidden = !p.turn;
   $('turn-shortcut').hidden = !p.turn;
   $('move-clear').textContent = p.turn?.clearFirst || '';
-  all('[data-tab="renders"]')[0].hidden = !p.renderKey;
+  const rendersTab = all('[data-tab="renders"]')[0];
+  rendersTab.hidden = !(p.renderKey || p.previewImage);
+  rendersTab.textContent = p.previewImage && !p.renderKey ? 'Concept look' : 'Renders';
   replayAnim($('layout-title'));
   replayAnim($('stats'));
   showShopping();
 }
 
 function renderImage() {
-  if (!state.selected.renderKey) return;
+  const p = state.selected;
+  const renderViews = document.querySelector('.render-views');
+  if (p.previewImage && !p.renderKey) {
+    if (renderViews) renderViews.hidden = true;
+    const image = $('render-image');
+    image.src = asset(p.previewImage);
+    image.alt = `${p.name} concept preview.`;
+    return;
+  }
+  if (!p.renderKey) return;
+  if (renderViews) renderViews.hidden = false;
   const image = $('render-image');
-  image.src = asset(`${state.selected.renderKey}-${state.render}.webp`);
-  image.alt = `${state.selected.name}, ${state.render === 'bed' ? 'from the bed' : 'elevated view'}. Blender room reconstruction.`;
+  image.src = asset(`${p.renderKey}-${state.render}.webp`);
+  image.alt = `${p.name}, ${state.render === 'bed' ? 'from the bed' : 'elevated view'}. Blender room reconstruction.`;
 }
 
 function showStep() {
@@ -2068,7 +2094,11 @@ function setTab(name) {
   if (name !== 'plan') stopTurn();
   if (state.tab === '3d' && name !== '3d') flight = null;
   state.tab = name;
-  $('viewer-label').textContent = { '3d': state.editorActive ? 'Freeform studio' : 'Room view', plan: 'Measured plan', renders: 'Blender images' }[name];
+  $('viewer-label').textContent = {
+    '3d': state.editorActive ? 'Freeform studio' : 'Room view',
+    plan: 'Measured plan',
+    renders: state.selected.previewImage && !state.selected.renderKey ? 'Concept preview' : 'Blender images',
+  }[name];
   const spatial = name === '3d';
   $('viewport').hidden = !spatial;
   $('shop-markers').hidden = !spatial;
@@ -2534,6 +2564,10 @@ window.addEventListener('resize', () => {
 });
 $('preview-turn').addEventListener('click', () => {
   startTurn();
+  if ($('stage').getBoundingClientRect().top < 10) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+});
+$('preview-card')?.addEventListener('click', () => {
+  setTab('renders');
   if ($('stage').getBoundingClientRect().top < 10) $('viewer').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 });
 $('replay-turn').addEventListener('click', startTurn);

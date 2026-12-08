@@ -9,7 +9,7 @@ import { living } from '../src/common-measurements.js';
 import { annexOptions, annexRooms } from '../src/annex-data.js';
 import { annexScene, annexWorld } from '../src/annex.js';
 import { livingRefreshOptions } from '../src/living-refresh.js';
-import { applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
+import { applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableNilsove, roundTableSeating, roundTableStools, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
 import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
 import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
@@ -88,6 +88,17 @@ test('round-table chairs match the listed size, face the table and leave space a
       if (spec.fixed) assert.ok(bounds.max.x < behindTable, key);
     }
   }
+  const kyrre = roundTableStools();
+  assert.equal(kyrre.children.length, 3, 'KYRRE seating should arrange three tuck-under stools');
+  const nilsove = roundTableNilsove();
+  assert.equal(nilsove.children.length, 2, 'NILSOVE bistro corner should place two armchairs');
+  for (const chair of nilsove.children) {
+    const toTable = center.clone().sub(chair.position).normalize();
+    const chairFront = new Vector3(0, 0, -1).applyQuaternion(chair.quaternion);
+    assert.ok(chairFront.dot(toTable) > .99, 'NILSOVE chairs should face the round table center');
+    const bounds = new Box3().setFromObject(chair, true);
+    assert.ok(bounds.max.x < behindTable, 'NILSOVE cafe chairs stay on living-room side clear of north doors');
+  }
 });
 
 test('all bedroom layouts resolve to reconstructed geometry and all product links resolve to known stores', async () => {
@@ -99,6 +110,18 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   assert.equal(defaultBedroom.tvType, 'existing');
   assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['nysjoen']);
   assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 11);
+  const newLivingKeys = [
+    'living-bistro-lounge', 'living-open-host', 'living-reading-corner',
+    'living-dining-odger', 'living-dining-lisabo', 'living-dining-tobias',
+    'living-dining-perjohan', 'living-dining-kyrre', 'living-dining-nilsove',
+  ];
+  for (const key of newLivingKeys) {
+    const opt = layouts.find((item) => item.key === key);
+    assert.ok(opt, `Missing new living option ${key}`);
+    assert.ok(opt.previewImage?.startsWith('previews/'), `Expected previewImage on ${key}`);
+    const bytes = await readFile(new URL(opt.previewImage, assets));
+    assert.ok(bytes.length > 5000, `Expected non-empty preview image for ${key}`);
+  }
   for (const p of layouts) {
     assert.ok(p.fengShui?.verdict, `Missing Feng Shui notes on ${p.key}`);
     assert.equal(p.fengShui.elements.length, 5, `Expected 5 Wu Xing elements on ${p.key}`);
