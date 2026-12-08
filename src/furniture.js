@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, BEDSIDE_DRAWER, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
-import { entryRack, livingRefreshOptions, refreshTray } from './living-refresh.js';
+import { entryRack, livingRefreshOptions, shiftedCoffee } from './living-refresh.js';
 import { bath, CUBE_SHELF, living, livingEntry, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
 const inch = 0.0254;
@@ -1022,12 +1022,14 @@ export function livingFurnishings(key) {
   const evening = key === 'living-evening-glow';
   const openCenter = key === 'living-open-center';
   const entryTrial = key === 'living-entry-rack';
-  const warmDecor = refreshed && !entryTrial;
+  const warmDecor = key === 'living-warm-reset';
+  const reorganizedCords = key === 'living-clear-cords';
+  const tidyMedia = warmDecor || entryTrial;
   const screen = interactiveGroup('Living room TV');
   const rug = interactiveGroup('Living room rug');
-  const table = interactiveGroup(openCenter ? 'GLADOM tray table' : 'Coffee table');
+  const table = interactiveGroup('Coffee table');
   const dining = interactiveGroup('Round hall table');
-  const lamp = interactiveGroup(evening ? 'FADO globe lamp' : 'Existing table lamp');
+  const lamp = interactiveGroup('Existing table lamp');
   const bar = interactiveGroup('Window bar table');
   const pine = material('#976b45', .68);
   const part = commonPart;
@@ -1081,14 +1083,12 @@ export function livingFurnishings(key) {
     cushion.rotation.z = -.24;
   }
 
-  if (openCenter) {
-    buildLivingTrayTable(table);
-  } else {
-    part(table, coffee.depth, .04, coffee.width, [coffee.x, coffee.y, -.862], material('#a97647', .62), .014);
-    part(table, .58, .027, 1.10, [coffee.x, coffee.y, floorZ + .106], pine, .006);
-    for (const x of [coffee.x - .53, coffee.x + .53]) for (const y of [coffee.y - .27, coffee.y + .27]) {
-      part(table, .044, .34, .044, [x, y, floorZ + .172], pine);
-    }
+  const coffeePosition = openCenter ? shiftedCoffee : coffee;
+  const { x: coffeeX, y: coffeeY } = coffeePosition;
+  part(table, coffee.depth, .04, coffee.width, [coffeeX, coffeeY, -.862], material('#a97647', .62), .014);
+  part(table, .58, .027, 1.10, [coffeeX, coffeeY, floorZ + .106], pine, .006);
+  for (const x of [coffeeX - .53, coffeeX + .53]) for (const y of [coffeeY - .27, coffeeY + .27]) {
+    part(table, .044, .34, .044, [x, y, floorZ + .172], pine);
   }
 
   // White round Eames DSW dining table with splayed beech legs, black Eiffel struts, and small lamp
@@ -1117,16 +1117,18 @@ export function livingFurnishings(key) {
   const shadeFinish = new THREE.MeshStandardMaterial({
     color: '#fff1da', emissive: '#ffbf78', emissiveIntensity: refreshed ? .27 : .04, roughness: .86,
   });
+  roundLivingPart(lamp, .065, .072, .014, [lampX, lampY, lampBottom + .007], steel);
+  between(lamp, scanPlace(lampX, lampY, lampBottom), scanPlace(lampX, lampY, lampBottom + .26), .008, steel);
+  roundLivingPart(lamp, .088, .096, .165, [lampX, lampY, lampBottom + .288], shadeFinish);
   if (evening) {
-    roundLivingPart(lamp, .089, .098, .024, [lampX, lampY, lampBottom + .012], whiteTop);
+    const accentLamp = interactiveGroup('FADO globe lamp');
+    const x = west + .37, y = .61, base = floorZ + .907;
+    roundLivingPart(accentLamp, .089, .098, .024, [x, y, base + .012], whiteTop);
     const globe = new THREE.Mesh(new THREE.SphereGeometry(.98 * unit(5), 32, 24), shadeFinish);
     globe.scale.y = .84;
-    globe.position.set(...scanPlace(lampX, lampY, lampBottom + unit(4.8)));
-    lamp.add(globe);
-  } else {
-    roundLivingPart(lamp, .065, .072, .014, [lampX, lampY, lampBottom + .007], steel);
-    between(lamp, scanPlace(lampX, lampY, lampBottom), scanPlace(lampX, lampY, lampBottom + .26), .008, steel);
-    roundLivingPart(lamp, .088, .096, .165, [lampX, lampY, lampBottom + .288], shadeFinish);
+    globe.position.set(...scanPlace(x, y, base + unit(4.8)));
+    accentLamp.add(globe);
+    root.add(accentLamp);
   }
 
   // Window-wall black metal counter-height bar table with 2 tucked stools (Image 5 & common-west-wall)
@@ -1145,9 +1147,10 @@ export function livingFurnishings(key) {
     for (const dx of [-.12, .12]) for (const dy of [-.12, .12]) {
       part(stool, .020, .59, .020, [west + .36 + dx, sy + dy, floorZ + .30], steel);
     }
+    if (openCenter) stool.position.z -= .069;
     part(stool, .24, .016, .016, [west + .36 + .12, sy, floorZ + .20], steel);
   }
-  root.add(...livingPhotoFurniture(refreshed, entryTrial));
+  root.add(...livingPhotoFurniture(tidyMedia, entryTrial, reorganizedCords));
   if (warmDecor) root.add(...livingRefreshDecor());
   for (const child of root.children) {
     if (child === rug) child.userData.walkThrough = true;
@@ -1156,28 +1159,7 @@ export function livingFurnishings(key) {
   return root.children.slice();
 }
 
-function buildLivingTrayTable(table) {
-  const { x, y, diameterIn, heightIn } = refreshTray;
-  const z = living.floorZ;
-  const radius = unit(diameterIn / 2) / .98;
-  const height = unit(heightIn) / .98;
-  const steel = material('#e8e4d9', .47, .16);
-  const deck = material('#f2eee3', .52, .12);
-  const rise = height - .017;
-  roundLivingPart(table, radius, radius, .019, [x, y, z + rise], steel);
-  roundLivingPart(table, radius - .006, radius - .006, .010, [x, y, z + rise + .006], deck);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(.98 * (radius - .004), .004, 8, 48), steel);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.set(...scanPlace(x, y, z + height - .004));
-  table.add(rim);
-  for (const dx of [-.131, .131]) for (const dy of [-.131, .131]) {
-    commonPart(table, .016, rise, .016, [x + dx, y + dy, z + rise / 2], steel, .003);
-  }
-  commonPart(table, .277, .016, .017, [x, y, z + .088], steel, .002);
-  commonPart(table, .017, .016, .277, [x, y, z + .088], steel, .002);
-}
-
-function livingPhotoFurniture(tidied, entryTrial) {
+function livingPhotoFurniture(tidied, entryTrial, reorganizedCords) {
   const { floor: { west, south }, floorZ: z } = living;
   const charcoal = material('#292c2b', .66);
   const softBlack = material('#2e3732', .93);
@@ -1227,9 +1209,10 @@ function livingPhotoFurniture(tidied, entryTrial) {
   part(vacuum, .095, .22, .12, [vacuumX, vacuumY - .11, z + .96], charcoal, .021);
 
   const network = interactiveGroup('Wi-Fi router');
-  const routerX = entryTrial ? living.tv.x - .54 : -.61;
-  const routerY = entryTrial ? living.tvShelf.y + .045 : south + .215;
-  const routerZ = entryTrial ? z + .505 : z + .065;
+  const routerInShelf = entryTrial || reorganizedCords;
+  const routerX = routerInShelf ? living.tv.x - .54 : -.61;
+  const routerY = routerInShelf ? living.tvShelf.y + .045 : south + .215;
+  const routerZ = routerInShelf ? z + .505 : z + .065;
   part(network, .138, .044, .218, [routerX, routerY, routerZ], charcoal, .01);
   for (const x of [routerX - .082, routerX + .082]) {
     between(network, scanPlace(x, routerY - .047, routerZ + .008), scanPlace(x, routerY - .047, routerZ + .078), .007, softBlack);
@@ -1245,7 +1228,7 @@ function livingPhotoFurniture(tidied, entryTrial) {
   cables.userData.walkThrough = true;
   const routes = [
     [[vacuumX, dockY, z + .76], [vacuumX, dockY - .015, z + .21], [vacuumX - .115, dockY, z + .21]],
-    ...(tidied ? [
+    ...(tidied || routerInShelf ? [
       [[routerX, routerY - .08, routerZ], [routerX, south + .026, routerZ], [routerX, south + .026, z + .05],
         [vacuumX - .115, south + .026, z + .05], [vacuumX - .115, south + .031, z + .20]],
     ] : [
@@ -1289,15 +1272,26 @@ function livingPhotoFurniture(tidied, entryTrial) {
   part(monitor, .393, .214, .005, [deskX - .067, deskY - .15, z + 1.014], material('#253136', .32));
 
   const wheel = interactiveGroup('Racing wheel and pedals');
-  part(wheel, .20, .085, .152, [deskX + .07, deskY + .23, z + .795], charcoal, .012);
+  const controlsY = deskY - .15;
+  part(wheel, .20, .085, .152, [deskX + .103, controlsY, z + .795], charcoal, .012);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.124, .014, 10, 32), charcoal);
-  ring.rotation.set(0, Math.PI / 2, -.35);
-  ring.position.set(...scanPlace(deskX + .17, deskY + .23, z + .922));
+  ring.rotation.set(-.16, 0, 0);
+  ring.name = 'Steering wheel rim';
+  ring.position.set(...scanPlace(deskX + .17, controlsY, z + .922));
+  between(wheel, scanPlace(deskX + .11, controlsY, z + .811), scanPlace(deskX + .166, controlsY, z + .922), .024, metal);
   wheel.add(ring);
-  part(wheel, .105, .064, .027, [deskX + .17, deskY + .23, z + .922], charcoal, .005);
-  part(wheel, .238, .074, .237, [deskX + .03, deskY + .23, z + .042], charcoal, .008);
+  part(wheel, .105, .064, .027, [deskX + .17, controlsY, z + .922], charcoal, .005);
+  part(wheel, .238, .074, .237, [deskX + .03, controlsY, z + .042], charcoal, .008);
 
-  return [mat, ac, entryTrial ? buildEntryRack() : shoeRack, coatRack, vacuum, dock, network, cables, console, desk, monitor, wheel];
+  const pieces = [mat, ac, entryTrial ? buildEntryRack() : shoeRack, coatRack, vacuum, dock, network, cables, console, desk, monitor, wheel];
+  if (reorganizedCords) {
+    const holder = interactiveGroup('Cable holder');
+    const x = living.tv.x - .6615;
+    const y = living.tvShelf.y - living.tvShelf.depth / 2 + .020;
+    part(holder, .025, .021, .076, [x, y, z + .47], ivory, .005);
+    pieces.push(holder);
+  }
+  return pieces;
 }
 
 function buildEntryRack() {
@@ -1644,7 +1638,7 @@ function tilePlane(root, w, h, step, raw, angles, mosaic = false, whiteTile = fa
   map.anisotropy = 4;
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(w * .98, h * .98),
-    new THREE.MeshStandardMaterial({ map, roughness: whiteTile ? .28 : (mosaic ? .42 : .26), metalness: .04, side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({ map, roughness: whiteTile ? .28 : (mosaic ? .42 : .26), metalness: .04, side: THREE.FrontSide })
   );
   mesh.position.set(...scanPlace(...raw));
   mesh.rotation.set(...angles);
@@ -1838,8 +1832,14 @@ export function modeledBathroom() {
 
   // Towel bar, baseboard heater, TP holder on backWall, and warm oatmeal bath mat in front of shower curb
   const towelY = .52;
-  for (const y of [towelY - .24, towelY + .24]) commonPart(backWall, .055, .07, .074, [back - .035, y, floorZ + 1.14], white, .009);
-  between(backWall, scanPlace(back - .071, towelY - .235, floorZ + 1.14), scanPlace(back - .071, towelY + .235, floorZ + 1.14), .010, material('#cbd5d6', .15));
+  const towelRail = new THREE.Group();
+  towelRail.name = 'Wall towel rail';
+  backWall.add(towelRail);
+  for (const y of [towelY - .24, towelY + .24]) {
+    commonPart(towelRail, .055, .07, .016, [back - .01, y, floorZ + 1.14], white, .006);
+    commonPart(towelRail, .025, .025, .087, [back - .059, y, floorZ + 1.14], hardware, .007);
+  }
+  between(towelRail, scanPlace(back - .099, towelY - .24, floorZ + 1.14), scanPlace(back - .099, towelY + .24, floorZ + 1.14), .010, material('#cbd5d6', .15));
   commonPart(backWall, .58, .104, .12, [back - .063, .46, floorZ + .052], white, .009);
   for (let i = 0; i < 9; i++) commonPart(backWall, .041, .015, .010, [back - .126, .20 + i * .058, floorZ + .082], material('#68706a'));
   commonPart(backWall, .13, .104, .09, [back - .047, .46, floorZ + .52], white, .013);

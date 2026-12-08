@@ -1,6 +1,13 @@
+export const kitchenPlan = {
+  west: -.02, east: 1.13, back: 2.62, landing: 2.075,
+  counterFace: .64, counterStart: .82, counterHeight: .909,
+  fridgeFace: .59, fridgeStart: .11, fridgeEnd: .81,
+  stoveStart: .91, stoveEnd: 1.49,
+};
+
 export const annexRooms = {
   bedroom2: { label: 'Bedroom 2', origin: [.07, 6.08, -1.285], x: [0, 2.44], z: [0, 3.46] },
-  kitchen: { label: 'Kitchen', origin: [1.52, -3.43, -1.275], x: [-.45, 1.02], z: [0, 2.62] },
+  kitchen: { label: 'Kitchen', origin: [1.52, -3.43, -1.275], x: [kitchenPlan.west, kitchenPlan.east], z: [0, kitchenPlan.back] },
 };
 
 export const annexOptions = [
@@ -11,30 +18,46 @@ export const annexOptions = [
     note: 'The scan partly covered the entry recess and door. The furniture sizes and doorway are approximate.',
   },
   {
-    room: 'bedroom2', key: 'bedroom-2-tucked', name: 'Clear the desk aisle', badge: 'Reuse the room',
-    description: 'Tuck the desk chair farther under the desk when it is idle and move the rug toward the bed. The central path stays open from the doorway to the bed.',
-    stats: [['0', 'New purchases'], ['2', 'Pieces repositioned']],
-    note: 'Check that the actual chair arms pass under the desktop. The desk, bed and AC are shown in their observed positions.',
+    room: 'bedroom2', key: 'bedroom-2-tucked', name: 'Turn the bed lengthwise', badge: '$0 rearrangement',
+    description: 'Turn the bed along the wall, move the dresser and its lamp opposite it, and tuck in the chair. The foot of the bed faces the rug. You can see the doorway from the head of the bed.',
+    stats: [['$0', 'New purchases'], ['5', 'Pieces repositioned']],
+    note: 'Check bedding clearance at the window AC. Pull the chair out and open the dresser drawers before settling on their positions.',
+  },
+  {
+    room: 'bedroom2', key: 'bedroom-2-desk-swap', name: 'Swap the desk and dresser', badge: '$0 rearrangement',
+    description: 'Put the desk, monitor and chair on the entry side of the room and move the dresser and its lamp to the opposite wall. The bed stays put and the middle stays available for getting dressed.',
+    stats: [['$0', 'New purchases'], ['2', 'Zones swapped']],
+    note: 'Check outlet reach and keep the desk cord against the wall. The door and closet recess were partly captured.',
+  },
+  {
+    room: 'bedroom2', key: 'bedroom-2-desk-cart', name: 'Desk swap with a rolling cart', badge: 'Small storage addition',
+    description: 'Keep the desk swap and park a small three-tier cart against the dresser wall. Use it for headphones, chargers and supplies to free up the desktop. It rolls over when you need it.',
+    stats: [['$29.99', 'One new piece'], ['15 × 11 in', 'Cart footprint']],
+    note: 'Try the desk swap first. Check that the dresser drawers and entry route stay clear with the cart parked.',
+    shopping: [{ id: 'raskog', mesh: 'RÅSKOG utility cart', label: 'Small RÅSKOG utility cart', quantity: 1 }],
+    bomTotal: 2999,
   },
   {
     room: 'kitchen', key: 'kitchen-current', name: 'Scan baseline', badge: 'Partial capture',
-    description: 'The scan shows a narrow aisle and the sink-end cupboards. The fridge and prep cabinet are simple volumes based on the visible layout.',
+    description: 'From the living room, the fridge is on your left. The stove sits in the same run as the lower cupboards and worktop, which turn the far corner into the sink return.',
     stats: [['~7 ft', 'Visible aisle length'], ['0', 'Additions']],
-    note: 'Parts of the side walls and appliances were missing in the scan. Measure the real cabinet, fridge and door clearances before ordering anything.',
+    note: 'The scan and room photos establish the side of the run and the sink location. Cabinet divisions and appliance widths are estimated.',
   },
   {
     room: 'kitchen', key: 'kitchen-prep', name: 'Open up the prep counter', badge: 'Reuse the room',
-    description: 'Group small items on one tray beside the sink and leave the main counter open for prep. Everything stays on the counter.',
+    description: 'Move the small counter items from the stove-side prep area to a tray on the sink return. The L counter and cooking zone stay usable.',
     stats: [['0', 'Added floor pieces'], ['1', 'Tray to reuse']],
     note: 'Try an existing shallow tray. Keep the sink and fridge door clear.',
   },
 ].map((option) => ({ ...option,
   group: annexRooms[option.room].label,
-  shopping: [],
+  shopping: option.shopping || [],
   customGlyph: true,
   fengShui: option.room === 'bedroom2' ? {
     verdict: 'Keep the middle of the room open from the doorway to the bed.',
-    command: 'The headboard rests against the side wall. Use warm light at the dresser to soften the approach to the bed.',
+    command: option.key === 'bedroom-2-tucked'
+      ? 'Try a solid headboard with a view toward the entry and check that the window AC stays clear.'
+      : 'The headboard rests against the side wall. Use warm light at the dresser to soften the approach to the bed.',
     elements: [{ name: 'Wood', state: 'Desk and headboard' }, { name: 'Fire', state: 'Dresser lamp' },
       { name: 'Earth', state: 'Rug and linens' }, { name: 'Metal', state: 'Desk frame' }, { name: 'Water', state: 'Open aisle' }],
     wins: ['Grouping furnishings along the walls leaves a clear center.'],

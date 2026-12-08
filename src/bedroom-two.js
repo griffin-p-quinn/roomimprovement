@@ -191,12 +191,54 @@ function buildFurniture(root) {
   for (const piece of rug.children) piece.castShadow = false;
 }
 
-export function bedroomTwo() {
+function storageCart(root) {
+  const cart = group(root, 'RÅSKOG utility cart', [2.228, 0, 2.72]);
+  const enamel = finish('#e7e3d9', .49);
+  const width = .2794;
+  const depth = .381;
+  for (const y of [.105, .329, .553]) {
+    box(cart, [width, .016, depth], [0, y, 0], enamel, .007);
+    for (const x of [-.13, .13]) box(cart, [.014, .056, .351], [x, y + .027, 0], enamel, .007);
+    for (const z of [-.181, .181]) box(cart, [width, .056, .015], [0, y + .027, z], enamel, .006);
+  }
+  for (const x of [-.113, .113]) {
+    for (const z of [-.15, .15]) {
+      box(cart, [.021, .537, .021], [x, .307, z], enamel, .004);
+      cylinder(cart, .024, .019, [x, .024, z], metal).rotation.z = Math.PI / 2;
+    }
+  }
+}
+
+function arrangeFurniture(furniture, key) {
+  const move = (name, x, y, z, yaw = 0) => {
+    const item = furniture.getObjectByName(name);
+    item.position.set(x, y, z);
+    item.rotation.y = yaw;
+  };
+  if (key === 'bedroom-2-tucked') {
+    move('Bed', .71, 0, 1.09, -Math.PI / 2);
+    move('Dresser', 2.19, 0, .88, Math.PI);
+    move('Dresser lamp', 2.18, .662, .71);
+    move('Desk chair', 1.91, 0, 2.31);
+    move('Area rug', 1.17, 0, 2.32);
+  }
+  if (key === 'bedroom-2-desk-swap' || key === 'bedroom-2-desk-cart') {
+    move('Desk', .281, 0, 2.135, Math.PI);
+    move('Desk monitor', .226, .738, 2.035, Math.PI);
+    move('Desk chair', .77, 0, 2.22, Math.PI);
+    move('Dresser', 2.19, 0, 1.96, Math.PI);
+    move('Dresser lamp', 2.18, .662, 1.82);
+  }
+  if (key === 'bedroom-2-desk-cart') storageCart(furniture);
+}
+
+export function bedroomTwo(key) {
   const root = new THREE.Group();
   root.name = 'Bedroom 2';
   const shell = group(root, 'Fixed room features');
   const furniture = group(root, 'Movable furnishings');
   const walls = buildShell(shell);
   buildFurniture(furniture);
+  arrangeFurniture(furniture, key);
   return { root, furniture, walls };
 }

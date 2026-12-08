@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { bedroomTwo } from './bedroom-two.js';
-import { annexRooms } from './annex-data.js';
+import { annexRooms, kitchenPlan } from './annex-data.js';
 
 export const scanMeters = (x, y, z) => [0.98 * (y - 2.70), 0.98 * (z + 1.23), 0.98 * (x + 2.97)];
 
@@ -38,68 +38,125 @@ function pot(parent, radius, height, center, material) {
 }
 
 function kitchen(key) {
+  const { west: w, east: e, back: b, landing, counterFace: face, counterStart: start,
+    counterHeight: top, fridgeFace, fridgeStart, fridgeEnd, stoveStart, stoveEnd } = kitchenPlan;
   const root = new THREE.Group();
   const furniture = new THREE.Group();
   furniture.name = 'Movable furnishings';
-  const east = group(root, 'East wall');
-  const west = group(root, 'West wall');
+  const east = group(root, 'Cabinet wall');
+  const west = group(root, 'Aisle wall');
   const near = group(root, 'Kitchen entry');
   const far = group(root, 'Sink wall');
   const walls = { left: west, right: east, near: far, far: near };
-  box(root, [1.46, .072, 2.62], [.285, -.037, 1.31], wood);
-  for (let i = 0; i < 11; i++) {
-    box(root, [.131, .007, 2.62], [-.38 + .133 * i, -.0035, 1.31],
-      finish(['#b68b62', '#b18156', '#ac7950'][i % 3])).castShadow = false;
+
+  const slab = (parent, x1, x2, z1, z2, y, height, material) =>
+    box(parent, [x2 - x1, height, z2 - z1], [(x1 + x2) / 2, y, (z1 + z2) / 2], material);
+  slab(root, w, e, 0, b, -.035, .07, wood);
+  const planks = [finish('#bb946f'), finish('#ad805a'), finish('#b48963')];
+  for (let i = 0; i < 9; i++) {
+    const width = (e - w) / 9;
+    slab(root, w + i * width, w + (i + 1) * width - .002, 0, b, -.002, .005, planks[i % 3]).castShadow = false;
   }
-  box(east, [.09, 2.38, 2.62], [1.06, 1.19, 1.31], plaster);
-  box(west, [.09, 2.38, 2.62], [-.48, 1.19, 1.31], plaster);
-  box(far, [1.56, 2.38, .09], [.28, 1.19, 2.65], plaster);
-  box(near, [1.55, .32, .08], [.28, 2.22, 0], plaster);
-  box(near, [.44, 2.05, .08], [-.23, 1.025, 0], plaster);
-  for (const x of [0, 1.01]) box(near, [.047, 2.08, .059], [x, 1.04, -.012], trim);
-  box(near, [1.06, .048, .059], [.50, 2.08, -.012], trim);
+  box(east, [.09, 2.38, b], [e + .045, 1.19, b / 2], plaster);
+  box(west, [.09, 2.38, b], [w - .045, 1.19, b / 2], plaster);
+  box(far, [e - w + .18, 2.38, .09], [(e + w) / 2, 1.19, b + .045], plaster);
+  box(near, [e - w + .13, .32, .08], [(e + w) / 2, 2.22, 0], plaster);
+  for (const x of [w, 1.015]) box(near, [.046, 2.08, .06], [x, 1.04, -.006], trim);
+  box(near, [1.09, .048, .059], [.50, 2.08, -.012], trim);
 
-  const sink = group(root, 'Sink and fitted cupboards');
-  box(sink, [1.10, .86, .53], [.437, .43, 2.352], ivory);
-  box(sink, [1.13, .045, .550], [.437, .885, 2.34], worktop);
-  box(sink, [.49, .009, .34], [.52, .909, 2.35], steel);
-  box(sink, [.39, .008, .27], [.52, .915, 2.35], dark);
-  for (const x of [.18, .71]) {
-    box(sink, [.48, .64, .03], [x, .43, 2.077], ivory);
-    box(sink, [.019, .111, .02], [x + .16, .65, 2.055], dark);
-    box(sink, [.48, .62, .33], [x, 1.97, 2.448], ivory);
-    box(sink, [.025, .11, .024], [x + .16, 1.76, 2.267], dark);
+  const fitted = group(root, 'Connected L cabinets and counter');
+  const doorPaint = finish('#eee9df', .54);
+  const handleMaterial = finish('#655a50', .49);
+  const sideDoor = (name, lo, hi, y, height, front) => {
+    const door = group(fitted, name);
+    const center = (lo + hi) / 2;
+    box(door, [.025, height, hi - lo - .009], [front, y, center], doorPaint);
+    box(door, [.009, height - .043, hi - lo - .049], [front - .016, y, center], ivory);
+    box(door, [.025, .095, .012], [front - .028, y + (height > .36 ? .09 : .0), hi - .050], handleMaterial);
+  };
+  const backDoor = (name, lo, hi, y, height, front) => {
+    const door = group(fitted, name);
+    const center = (lo + hi) / 2;
+    box(door, [hi - lo - .009, height, .025], [center, y, front], doorPaint);
+    box(door, [hi - lo - .053, height - .046, .009], [center, y, front - .016], ivory);
+    box(door, [.013, .097, .025], [hi - .049, y + .077, front - .028], handleMaterial);
+  };
+
+  slab(fitted, face + .019, e - .01, start, stoveStart, .452, .80, ivory);
+  slab(fitted, face + .019, e - .01, stoveEnd, landing, .452, .80, ivory);
+  slab(fitted, w + .018, e - .012, landing, b - .013, .434, .826, ivory);
+  slab(fitted, face + .075, e - .01, stoveEnd, landing, .055, .110, handleMaterial);
+  slab(fitted, w + .031, e - .015, landing + .063, b - .015, .055, .11, handleMaterial);
+  sideDoor('Side cabinet door', stoveEnd + .019, 1.78, .424, .57, face);
+  sideDoor('Corner cabinet door', 1.79, landing - .026, .424, .57, face);
+  sideDoor('Prep drawer front', stoveEnd + .012, landing - .025, .767, .134, face);
+  backDoor('Left sink base door', .013, .39, .447, .66, landing);
+  backDoor('Right sink base door', .398, .766, .447, .66, landing);
+  backDoor('Return base door', .771, 1.098, .447, .66, landing);
+
+  // Side worktops share the back return. The range sits flush between the two side sections.
+  slab(fitted, face - .018, e, start, stoveStart, top - .021, .042, worktop);
+  slab(fitted, face - .018, e, stoveEnd, landing - .014, top - .021, .042, worktop);
+  const sinkX = .42;
+  const basin = { left: .201, right: .639, near: 2.197, far: 2.511 };
+  slab(fitted, w, basin.left, landing - .015, b, top - .021, .042, worktop);
+  slab(fitted, basin.right, e, landing - .015, b, top - .021, .042, worktop);
+  slab(fitted, basin.left, basin.right, landing - .015, basin.near, top - .021, .042, worktop);
+  slab(fitted, basin.left, basin.right, basin.far, b, top - .021, .042, worktop);
+  const sink = group(fitted, 'Sink');
+  slab(sink, basin.left, basin.right, basin.near, basin.far, .856, .017, dark);
+  for (const x of [basin.left, basin.right]) box(sink, [.024, .060, .336], [x, .878, 2.354], steel);
+  for (const z of [basin.near, basin.far]) box(sink, [.448, .06, .024], [sinkX, .878, z], steel);
+  pot(sink, .019, .147, [sinkX, 1.000, 2.54], steel);
+  box(sink, [.028, .025, .11], [sinkX, 1.07, 2.485], steel);
+
+  const stove = group(fitted, 'Range built into the counter run');
+  const stoveMid = (stoveStart + stoveEnd) / 2;
+  slab(stove, face - .009, e - .011, stoveStart, stoveEnd, .427, .854, doorPaint);
+  slab(stove, face - .016, e - .011, stoveStart, stoveEnd, top - .012, .024, dark);
+  box(stove, [.019, .41, .466], [face - .017, .386, stoveMid], dark);
+  box(stove, [.022, .265, .377], [face - .029, .395, stoveMid], finish('#52605d', .40));
+  box(stove, [.046, .024, .47], [face - .044, .57, stoveMid], steel);
+  for (const x of [.77, .988]) for (const z of [stoveMid - .132, stoveMid + .132]) {
+    pot(stove, .085, .006, [x, top + .003, z], steel);
+    pot(stove, .066, .008, [x, top + .006, z], dark);
   }
-  pot(sink, .018, .15, [.53, .98, 2.51], steel);
-  box(sink, [.029, .026, .112], [.53, 1.05, 2.455], steel);
-  const base = group(root, 'Side prep cabinet');
-  box(base, [.45, .86, .84], [-.205, .43, 1.545], ivory);
-  box(base, [.47, .045, .86], [-.205, .88, 1.545], worktop);
-  box(base, [.031, .52, .40], [.032, .40, 1.72], ivory);
-  box(base, [.04, .022, .22], [.045, .68, 1.64], dark);
+  for (const z of [-.17, -.056, .056, .17]) {
+    const dial = pot(stove, .017, .016, [face - .031, .754, stoveMid + z], steel);
+    dial.rotation.z = Math.PI / 2;
+  }
 
-  const fridge = group(root, 'Fridge', [-.188, 0, .48]);
-  box(fridge, [.46, 1.52, .61], [0, .76, 0], ivory);
-  const hinge = group(fridge, 'Fridge door', [.239, 0, -.302]);
-  box(hinge, [.048, 1.495, .600], [.017, .755, .299], trim);
-  box(hinge, [.052, .22, .025], [.051, 1.07, .541], steel);
-  box(hinge, [.052, .007, .590], [.026, 1.14, .303], dark);
+  slab(fitted, e - .314, e, .53, b - .32, 1.92, .64, ivory);
+  for (const [lo, hi] of [[.55, .9], [1.51, 1.84], [1.846, 2.28]]) sideDoor('Side upper cabinet', lo, hi, 1.92, .575, e - .323);
+  for (const [lo, hi] of [[.91, 1.195], [1.202, 1.49]]) {
+    sideDoor('Upper cabinet above range hood', lo, hi, 1.982, .448, e - .323);
+  }
+  const hood = group(fitted, 'Range hood');
+  box(hood, [.34, .101, .575], [e - .17, 1.57, stoveMid], ivory);
+  box(hood, [.032, .037, .441], [e - .35, 1.563, stoveMid], steel);
+  slab(fitted, w + .01, e, b - .32, b, 1.955, .69, ivory);
+  for (const [lo, hi] of [[.002, .366], [.373, .741], [.748, 1.107]]) {
+    backDoor('Sink upper cabinet', lo, hi, 1.955, .61, b - .332);
+  }
 
-  const tray = group(furniture, 'Counter tray', key === 'kitchen-prep' ? [.131, .915, 2.36] : [-.152, .906, 1.58]);
-  box(tray, [.22, .019, .25], [0, .0095, 0], wood);
-  pot(tray, .035, .078, [-.039, .052, .022], ivory);
-  pot(tray, .029, .104, [.044, .068, -.064], finish('#767b5d'));
+  const fridge = group(furniture, 'Fridge', [(e + fridgeFace) / 2, 0, (fridgeStart + fridgeEnd) / 2]);
+  box(fridge, [e - fridgeFace, 1.58, fridgeEnd - fridgeStart], [0, .79, 0], ivory);
+  const hinge = group(fridge, 'Fridge door', [-(e - fridgeFace) / 2, 0, -(fridgeEnd - fridgeStart) / 2]);
+  box(hinge, [.044, 1.54, fridgeEnd - fridgeStart - .011], [-.018, .786, (fridgeEnd - fridgeStart) / 2], trim);
+  box(hinge, [.052, .229, .025], [-.048, 1.032, fridgeEnd - fridgeStart - .049], steel);
+  box(hinge, [.052, .005, fridgeEnd - fridgeStart - .018], [-.021, 1.132, (fridgeEnd - fridgeStart) / 2], dark);
+
+  const tray = group(furniture, 'Counter tray', key === 'kitchen-prep' ? [.105, top, 2.365] : [.887, top, 1.83]);
+  box(tray, [.19, .019, .24], [0, .0095, 0], wood);
+  pot(tray, .035, .078, [-.038, .052, .022], ivory);
+  pot(tray, .029, .104, [.039, .068, -.064], finish('#767b5d'));
   return { shell: root, furniture, walls, fridge, fridgeDoor: hinge };
 }
 
 export function annexScene(room, key) {
   let parts;
   if (room === 'bedroom2') {
-    const b = bedroomTwo();
-    if (key === 'bedroom-2-tucked') {
-      b.furniture.getObjectByName('Desk chair').position.x += .24;
-      b.furniture.getObjectByName('Area rug').position.z -= .105;
-    }
+    const b = bedroomTwo(key);
     parts = { shell: b.root.getObjectByName('Fixed room features'), furniture: b.furniture, walls: b.walls };
   } else {
     parts = kitchen(key);
@@ -134,6 +191,12 @@ export function annexViewpoints(room, aspect) {
   const { x, z } = annexRooms[room];
   const midX = (x[0] + x[1]) / 2;
   const midZ = (z[0] + z[1]) / 2;
+  if (room === 'kitchen') return [
+    pose([midX - 4.3 * t, 4.2 * t, midZ - 2.0 * t], [midX, .89, midZ], 40),
+    pose([.26, 1.42, -.19], [.44, 1.17, 2.14], 70),
+    pose([.29, 1.46, 2.02], [.64, 1.17, .27], 73),
+    pose([midX, 5.0 * t, midZ + .01], [midX, .08, midZ], 40),
+  ];
   return [
     pose([midX - 3.5 * t, 4.8 * t, midZ + 4.2 * t], [midX, .73, midZ], 42),
     pose([midX, 1.47, z[1] + 1.35 * t], [midX, .91, 0], 62),

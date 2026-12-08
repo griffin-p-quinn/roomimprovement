@@ -27,7 +27,7 @@ export const products = {
   sandsbergChair: product('SANDSBERG stackable dining chair, black', 'IKEA', '$15 each', '15⅜ × 18½ × 30⅜ in', 'Steel legs and a wipe-clean seat and back. IKEA Family price is $12 each Dec 1–21, 2026, while supplies last.', ikea('sandsberg-chair-black-30605423')),
   haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height. IKEA Family price is $36 each Dec 1–21, 2026, while supplies last.', ikea('hauga-chair-white-10576718')),
   teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame. IKEA Family price is $44 each Dec 1–21, 2026, while supplies last.', ikea('teodores-chair-black-80530623')),
-  raskog: product('RÅSKOG small utility cart, white', 'IKEA', '$29.99', '15 × 11 × 24 in', 'Use the small size. Three steel trays for cables, headphones and desk supplies. Lock the casters when it is parked.', ikea('raskog-utility-cart-white-00586789')),
+  raskog: { ...product('RÅSKOG small utility cart, white', 'IKEA', '$29.99', '15 × 11 × 24 in', 'Use the small size. Three steel trays for cables, headphones and desk supplies. Lock the casters when it is parked.', ikea('raskog-utility-cart-white-00586789')), cents: 2999, sku: '005.867.89' },
   kuggis: product('KUGGIS box with bamboo lid', 'IKEA', '$19.99 each', '10¼ × 13¾ × 6 in', 'Measure one cubby’s clear opening and depth. Use the boxes for cables, controllers and remotes, and leave ventilated space for powered electronics.', ikea('kuggis-box-with-lid-white-bamboo-s39561288')),
   tiskenBasket: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11 × 6¾ × 6¾ in', 'Mount inside the shower on flat, smooth tile. Keep suction cups off grout lines and follow IKEA’s load limit.', ikea('tisken-basket-with-suction-cup-white-40381253')),
   tiskenHooks: product('TISKEN suction hooks', 'IKEA', '$4.99 per pair', '2 hooks', 'For a light washcloth or hand towel on smooth wall tile near the vanity.', ikea('tisken-hook-with-suction-cup-white-70381275')),
@@ -42,8 +42,8 @@ export const products = {
 export const regions = {
   bedroom: { label: 'Bedroom', initial: 'bedroom-add-cabinet', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
   bedroom2: { label: 'Bedroom 2', initial: 'bedroom-2-current', steps: ['Overview', 'Window', 'Overhead'] },
-  kitchen: { label: 'Kitchen', initial: 'kitchen-current', steps: ['Overview', 'From the sink', 'Overhead'] },
-  living: { label: 'Living room', initial: 'living-warm-reset', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead', 'Entry'], scan: 'living-scan' },
+  kitchen: { label: 'Kitchen', initial: 'kitchen-current', steps: ['Overview', 'From doorway', 'From sink', 'Overhead'] },
+  living: { label: 'Living room', initial: 'living-open-center', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead', 'Entry'], scan: 'living-scan' },
   bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
 

@@ -16,14 +16,14 @@ const [code] = await Promise.all([
     splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', outdir: 'dist/assets', metafile: true,
   }),
   build({
-    entryPoints: { viewer: 'src/study.css', walkthrough: 'src/walkthrough.css' }, bundle: true, minify: true,
+    entryPoints: { theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css' }, bundle: true, minify: true,
     loader: { '.woff2': 'dataurl' }, outdir: 'dist/assets',
   }),
 ]);
 
 for (const [page, assets] of [
-  ['index.html', ['viewer.js', 'viewer.css', 'layouts.js']],
-  ['walkthrough.html', ['walkthrough.js', 'walkthrough.css']],
+  ['index.html', ['viewer.js', 'viewer.css', 'theme.css', 'layouts.js']],
+  ['walkthrough.html', ['walkthrough.js', 'walkthrough.css', 'theme.css']],
 ]) {
   let html = await readFile(`site/${page}`, 'utf8');
   if (!html.includes('data-published="true"')) throw new Error(`${page} must use public settings.`);
@@ -37,7 +37,7 @@ for (const [page, assets] of [
 
 // Keep the game startup small even as the planner accumulates more room assets.
 const outputs = code.metafile.outputs;
-const pending = ['dist/assets/walkthrough.js', 'dist/assets/walkthrough.css', 'dist/walkthrough.html'];
+const pending = ['dist/assets/walkthrough.js', 'dist/assets/walkthrough.css', 'dist/assets/theme.css', 'dist/walkthrough.html'];
 const visited = new Set();
 let compressedBytes = 0;
 while (pending.length) {
