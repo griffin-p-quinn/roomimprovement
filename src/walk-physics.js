@@ -1,0 +1,39 @@
+export const walkRadius = .235;
+export const shimmyRadius = .15;
+
+export function rect(a, b) {
+  return { minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[2], b[2]), maxZ: Math.max(a[2], b[2]) };
+}
+
+const inside = (x, z, area) => x >= area.minX && x <= area.maxX && z >= area.minZ && z <= area.maxZ;
+const offsets = Array.from({ length: 12 }, (_, i) => {
+  const angle = i * Math.PI / 6;
+  return [Math.cos(angle), Math.sin(angle)];
+});
+
+export function walkable(x, z, radius, floors, obstacles) {
+  if (!floors.some((floor) => inside(x, z, floor))) return false;
+  if (radius > 0 && offsets.some(([dx, dz]) => !floors.some((floor) => inside(x + dx * radius, z + dz * radius, floor)))) return false;
+  return !obstacles.some((item) => {
+    if (item.active && !item.active()) return false;
+    if (radius === 0) return inside(x, z, item);
+    const ox = Math.max(item.minX - x, 0, x - item.maxX);
+    const oz = Math.max(item.minZ - z, 0, z - item.maxZ);
+    return ox * ox + oz * oz < radius * radius;
+  });
+}
+
+export function movePlayer(player, dx, dz, radius, floors, obstacles) {
+  const count = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .044));
+  const stepX = dx / count;
+  const stepZ = dz / count;
+  for (let i = 0; i < count; i++) {
+    if (walkable(player.x + stepX, player.z + stepZ, radius, floors, obstacles)) {
+      player.x += stepX;
+      player.z += stepZ;
+    } else {
+      if (walkable(player.x + stepX, player.z, radius, floors, obstacles)) player.x += stepX;
+      if (walkable(player.x, player.z + stepZ, radius, floors, obstacles)) player.z += stepZ;
+    }
+  }
+}

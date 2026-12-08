@@ -1,24 +1,54 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { cp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 
 const rawAssets = await readdir('site/assets');
 if (rawAssets.some((name) => /scan|bath-thumb|living-thumb/i.test(name))) {
   throw new Error('The public site accepts reconstructed furniture and render assets only.');
 }
-const html = await readFile('site/index.html', 'utf8');
-if (!html.includes('data-published="true"')) throw new Error('The website must use the public viewer settings.');
 
+await rm('dist', { recursive: true, force: true });
 await cp('site', 'dist', { recursive: true });
-await Promise.all([
-  build({ entryPoints: ['src/viewer.js'], bundle: true, minify: true, outfile: 'dist/assets/viewer.js' }),
-  build({ entryPoints: ['src/study.css'], bundle: true, minify: true, loader: { '.woff2': 'dataurl' }, outfile: 'dist/assets/viewer.css' }),
+const [code] = await Promise.all([
+  build({
+    entryPoints: ['src/viewer.js', 'src/walkthrough.js'], bundle: true, minify: true,
+    splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', outdir: 'dist/assets', metafile: true,
+  }),
+  build({
+    entryPoints: { viewer: 'src/study.css', walkthrough: 'src/walkthrough.css' }, bundle: true, minify: true,
+    loader: { '.woff2': 'dataurl' }, outdir: 'dist/assets',
+  }),
 ]);
 
-let output = html;
-for (const filename of ['viewer.js', 'viewer.css', 'layouts.js']) {
-  const path = `assets/${filename}`;
-  const revision = createHash('sha256').update(await readFile(`dist/${path}`)).digest('hex').slice(0, 10);
-  output = output.replace(`"${path}"`, `"${path}?v=${revision}"`);
+for (const [page, assets] of [
+  ['index.html', ['viewer.js', 'viewer.css', 'layouts.js']],
+  ['walkthrough.html', ['walkthrough.js', 'walkthrough.css']],
+]) {
+  let html = await readFile(`site/${page}`, 'utf8');
+  if (!html.includes('data-published="true"')) throw new Error(`${page} must use public settings.`);
+  for (const filename of assets) {
+    const path = `assets/${filename}`;
+    const revision = createHash('sha256').update(await readFile(`dist/${path}`)).digest('hex').slice(0, 10);
+    html = html.replace(`"${path}"`, `"${path}?v=${revision}"`);
+  }
+  await writeFile(`dist/${page}`, html);
 }
-await writeFile('dist/index.html', output);
+
+// Keep the game startup small even as the planner accumulates more room assets.
+const outputs = code.metafile.outputs;
+const pending = ['dist/assets/walkthrough.js', 'dist/assets/walkthrough.css', 'dist/walkthrough.html'];
+const visited = new Set();
+let compressedBytes = 0;
+while (pending.length) {
+  const file = pending.pop();
+  if (visited.has(file)) continue;
+  visited.add(file);
+  compressedBytes += gzipSync(await readFile(file)).length;
+  pending.push(...(outputs[file]?.imports ?? []).filter((item) => !item.external && item.kind === 'import-statement')
+    .map((item) => item.path));
+}
+if (compressedBytes > 320 * 1024) {
+  throw new Error(`Walkthrough startup exceeds 320 KiB compressed (${Math.round(compressedBytes / 1024)} KiB).`);
+}
+console.log(`Walkthrough startup: ${Math.round(compressedBytes / 1024)} KiB gzip across ${visited.size} files.`);

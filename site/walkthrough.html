@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-published="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#222821">
+  <title>Walkthrough · Apartment Study</title>
+  <link rel="stylesheet" href="assets/walkthrough.css">
+  <script type="module" src="assets/walkthrough.js"></script>
+</head>
+<body>
+  <header class="walk-header">
+    <a href="index.html#layout=living-warm-reset" class="walk-brand" aria-label="Apartment Study, back to planner">Apartment Study</a>
+    <nav class="walk-nav" aria-label="Rooms">
+      <a href="index.html#layout=bedroom-add-cabinet">Bedroom 1</a>
+      <a href="index.html#layout=bedroom-2-current">Bedroom 2</a>
+      <a href="index.html#layout=living-warm-reset">Living room</a>
+      <a href="index.html#layout=kitchen-current">Kitchen</a>
+      <a href="index.html#layout=bath-bamboo">Bathroom</a>
+      <a href="index.html#layout=freeform">Freeform</a>
+      <a href="walkthrough.html" aria-current="page">Walkthrough</a>
+    </nav>
+  </header>
+  <main class="walk-main">
+    <div class="walk-heading">
+      <h1>Walkthrough</h1>
+      <label class="pick-room">Start in <select id="room-start" aria-label="Start in a room"></select></label>
+    </div>
+    <section class="walk-stage" aria-label="Apartment gameplay">
+      <canvas id="walk-canvas" aria-label="Walk and look around the apartment"></canvas>
+      <div class="walk-location"><strong id="walk-room">Living room</strong><span id="walk-mode">Walking</span></div>
+      <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+      <div id="action-hint" class="action-hint" hidden></div>
+      <div id="walk-status" class="walk-status" aria-live="polite"></div>
+      <div class="stick" id="stick" aria-label="Touch joystick"><i id="stick-thumb"></i></div>
+      <div class="walk-actions">
+        <button id="stance" type="button" aria-pressed="false">Shimmy</button>
+        <button id="use" type="button" disabled>Use</button>
+      </div>
+      <p class="walk-error" id="walk-error" hidden>This browser could not open the 3D scene. You can still browse the room layouts in the planner.</p>
+    </section>
+    <div class="control-bar">
+      <div class="view-buttons">
+        <button type="button" id="perspective" aria-pressed="false">First person</button>
+        <button type="button" id="lock">Capture mouse</button>
+        <button type="button" id="touch-toggle" aria-pressed="false">Touch controls</button>
+        <button type="button" id="reset-walk">Reset position</button>
+      </div>
+      <label class="height-control">Your height
+        <select id="eye-height">
+          <option value="60">5′0″</option><option value="64">5′4″</option><option value="68">5′8″</option>
+          <option value="72" selected>6′0″</option><option value="76">6′4″</option><option value="80">6′8″</option>
+        </select>
+      </label>
+    </div>
+    <p class="controls-help desktop-help"><kbd>W A S D</kbd> or arrows to move · drag or capture the mouse to look · <kbd>E</kbd> use or sit · <kbd>Shift</kbd> shimmy · <kbd>V</kbd> switch view</p>
+    <p class="controls-help touch-help">Left stick to move · swipe the scene to look · tap Use or Sit when you’re near something</p>
+  </main>
+</body>
+</html>

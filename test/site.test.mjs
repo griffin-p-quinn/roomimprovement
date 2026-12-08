@@ -6,6 +6,8 @@ import { gunzipSync } from 'node:zlib';
 import { BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { living } from '../src/common-measurements.js';
+import { annexRooms } from '../src/annex-data.js';
+import { annexScene } from '../src/annex.js';
 import { livingRefreshOptions } from '../src/living-refresh.js';
 import { applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableSeating, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
@@ -146,6 +148,9 @@ test('all room scenes have zero 3D bounding-box collisions with furniture, hampe
       root = new Group();
       if (p.room === 'living') {
         root.add(...livingFurnishings(p.key), ...livingObjects(p.key));
+      }
+      if (p.room in annexRooms) {
+        root.add(...annexScene(p.room, p.key).furniture.children.slice());
       }
       if (p.room === 'bath') {
         const bathItems = bathProducts(p.key);

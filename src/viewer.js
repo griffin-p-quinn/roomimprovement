@@ -12,6 +12,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, RIGHT_WALL_BED, scanPlace } from './apartment.js';
+import { annexRooms } from './annex-data.js';
+import { annexScene, annexWorld, cutawayAnnex } from './annex.js';
 import { livingRefreshPriceDate, usd } from './living-refresh.js';
 import { animateSwitch, applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeBedroomFengShuiDrapes, makeCloset, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset, tvPedestal, windowBedroom } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
@@ -42,17 +44,14 @@ const EDITOR_STORAGE_KEY = 'apartment-study-freeform-v1';
 
 window.roomPayloads = Object.create(null);
 const models = new Map();
+const annexShells = new Map();
 const building = new Map();
 const pending = new Map();
 const decoded = new Map();
 const roomScans = new Map();
 const shellWalls = new Map();
 const editorRoots = new Map();
-const editorHistory = {
-  bedroom: { undo: [], redo: [] },
-  living: { undo: [], redo: [] },
-  bath: { undo: [], redo: [] },
-};
+const editorHistory = Object.fromEntries(Object.keys(regions).map((key) => [key, { undo: [], redo: [] }]));
 const scanWalls = ['', 'bed-wall', 'head-wall', 'entry-wall', 'window-wall', 'ceiling', 'coffee-table'];
 let shell, scans, ghost, ghostKey, scene, camera, renderer, controls, transformControls, closetModel, livingRoom, bathroom, keyLight, boundsOverlay;
 const colliderCache = new Map();
@@ -171,6 +170,15 @@ async function layoutModel(key) {
       if (option.tvType === 'floor') root.add(tvPedestal(option.tv));
     } else {
       root = new THREE.Group();
+      if (option.room in annexRooms) {
+        const parts = annexScene(option.room, key);
+        root = parts.furniture;
+        if (!annexShells.has(option.room)) {
+          parts.shell.visible = false;
+          annexShells.set(option.room, parts);
+          scene.add(parts.shell);
+        }
+      }
       if (option.room === 'living') {
         root.add(...livingFurnishings(key), ...livingObjects(key));
       }
@@ -262,6 +270,11 @@ function updateLightingForRoom(currentRoom) {
     living: { target: [-2.6, 0.2, 3.3], pos: [-6.4, 5.8, 6.2], span: 5.2 },
     bath: { target: [-2.2, 0.2, 4.6], pos: [-3.9, 4.6, 2.4], span: 2.5 },
   };
+  if (currentRoom in annexRooms) {
+    const { x, z } = annexRooms[currentRoom];
+    const target = annexWorld(currentRoom, (x[0] + x[1]) / 2, .4, (z[0] + z[1]) / 2);
+    presets[currentRoom] = { target, pos: [target[0] - 2.4, 5.4, target[2] - 2.1], span: 3 };
+  }
   const cfg = presets[currentRoom] || presets.bedroom;
   keyLight.target.position.set(...cfg.target);
   keyLight.target.updateMatrixWorld();
@@ -437,12 +450,16 @@ function sourceLabel() {
     bedroom: 'Reconstructed layout · Click a new item',
     living: 'Reconstructed living room · Click a piece to inspect',
     bath: state.step === 4 ? 'Dotted outline shows scan-covered floor' : 'Photo-based bathroom · Dimensions estimated',
+    bedroom2: 'Reconstructed bedroom · Dimensions estimated',
+    kitchen: 'Partial kitchen scan · Dimensions estimated',
   }[room()];
   $('source-label').textContent = selectedMesh || ({ layout, scan: 'Textured Polycam scan', points: scans ? `${scans.count.toLocaleString()} scan-derived points` : 'Scan-derived points' })[state.mode];
 }
 
 function applyCutaway() {
   const p = camera.position;
+  const annex = annexShells.get(room());
+  if (annex?.shell.visible) cutawayAnnex(annex, room(), p, state.cutaway);
   const hide = {
     'bed-wall': p.z > 2.80,
     'head-wall': p.x > 3.32,
@@ -725,7 +742,7 @@ function getCachedColliders(root, envRoot) {
 function rebuildHuman() {
   const panel = $('human-panel');
   if (humanPath) { disposeGroup(humanPath); humanPath = null; }
-  const active = state.humanOn && state.tab === '3d' && state.mode === 'layout' && scene;
+  const active = state.humanOn && state.tab === '3d' && state.mode === 'layout' && scene && !(room() in annexRooms);
   if (!active) {
     if (humanRig) {
       humanRig.root.visible = false;
@@ -924,6 +941,7 @@ async function syncScene() {
         livingRoom.entryGuide.visible = edRoom === 'living';
       }
       if (bathroom) bathroom.root.visible = edRoom === 'bath';
+      for (const [key, annex] of annexShells) annex.shell.visible = key === edRoom;
       updateLightingForRoom(edRoom);
       if (closetModel) {
         closetModel.root.visible = isBedroom;
@@ -952,7 +970,7 @@ async function syncScene() {
   const mode = state.mode;
   const isBedroom = room() === 'bedroom';
   const scanKey = regions[room()].scan;
-  const useScan = !published && mode !== 'layout';
+  const useScan = !published && mode !== 'layout' && Boolean(scanKey);
   if (!models.has(key) || (isBedroom && !shell) || (useScan && !roomScans.has(scanKey))) {
     showStatus(useScan ? 'Loading the Polycam scan…' : 'Loading layout…');
   }
@@ -1001,6 +1019,7 @@ async function syncScene() {
       livingRoom.entryGuide.visible = key === 'living-entry-rack';
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
+    for (const [rKey, annex] of annexShells) annex.shell.visible = rKey === room() && mode === 'layout';
     updateLightingForRoom(room());
     if (closetModel) {
       closetModel.root.visible = isBedroom && mode === 'layout';
@@ -1965,7 +1984,10 @@ function select(item, force = false) {
 }
 
 function showDetails() {
-  $('edit-layout').hidden = state.editorActive || room() !== 'living';
+  $('edit-layout').hidden = state.editorActive || !['living', 'bedroom2', 'kitchen'].includes(room());
+  $('walk-here').hidden = state.editorActive;
+  $('walk-here').href = `walkthrough.html#room=${room()}`;
+  $('mobile-walk').href = $('walk-here').href;
   if (state.editorActive) {
     $('layout-title').textContent = 'Design your own layout';
     $('layout-group').textContent = 'Freeform Room Editor · 3D Studio';
@@ -2087,7 +2109,7 @@ function modeControls() {
   $('cutaway').hidden = !spatial;
   $('bounds-toggle').hidden = !spatial;
   if ($('human-toggle')) {
-    $('human-toggle').hidden = !spatial || state.mode !== 'layout';
+    $('human-toggle').hidden = !spatial || state.mode !== 'layout' || room() in annexRooms;
     $('human-toggle').setAttribute('aria-pressed', String(state.humanOn));
   }
   $('fullscreen').hidden = !spatial;
@@ -2182,6 +2204,10 @@ function showRoomNav() {
 $('room-tabs').addEventListener('change', (e) => {
   const name = e.target.activeTab?.dataset?.room;
   if (!name || name === navTab()) return;
+  if (name === 'walk') {
+    location.assign(`walkthrough.html#room=${room()}`);
+    return;
+  }
   if (name === 'freeform') {
     enterFreeform();
     return;
@@ -2295,9 +2321,9 @@ async function loadEditorPreset(key) {
 $('ed-load-room')?.addEventListener('click', () => loadEditorPreset(getRoomSpace(state.editorRoom).baselineKey));
 $('edit-layout').addEventListener('click', async () => {
   if (gpuError) return;
-  const key = state.selected.key;
+  const { key, room: pickedRoom } = state.selected;
   await enterFreeform();
-  if (state.editorActive && state.editorRoom === 'living') await loadEditorPreset(key);
+  if (state.editorActive && state.editorRoom === pickedRoom) await loadEditorPreset(key);
   $('viewer').scrollIntoView({ block: 'start' });
 });
 
@@ -2345,7 +2371,7 @@ $('ed-import-file')?.addEventListener('change', async (e) => {
     e.target.value = '';
   }
 });
-const ROOM_VALID_KEYS = ['bedroom', 'living', 'bath'];
+const ROOM_VALID_KEYS = Object.keys(regions);
 for (const chip of all('#filters md-filter-chip')) chip.addEventListener('click', () => {
   state.filter = chip.dataset.filter;
   queueMicrotask(() => {

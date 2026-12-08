@@ -2523,3 +2523,15 @@ html[data-polarity="dark"] .ed-danger-btn {
   color: var(--md-sys-color-on-primary-container);
   text-align: center;
 }
+
+/* Keep all rooms discoverable on a narrow screen without squeezing the labels. */
+.room-switch { min-width: 0; max-width: 760px; overflow-x: auto; }
+#room-tabs md-primary-tab { flex: 0 0 auto; white-space: nowrap; }
+.seg.ed-room-switch { flex-wrap: wrap; }
+.walk-here { display: inline-block; margin: 6px 0 0; text-decoration: none; }
+.walk-here[hidden] { display: none; }
+
+.mobile-walk { display: none; }
+@media (max-width: 720px) {
+  .mobile-walk { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .55rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 999px; font-weight: 650; font-size: 11px; color: var(--md-sys-color-on-surface); text-decoration: none; }
+}

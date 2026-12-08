@@ -8,7 +8,7 @@
   <title>Apartment Study · Boston</title>
   <link rel="stylesheet" href="assets/viewer.css">
   <script defer src="assets/layouts.js"></script>
-  <script defer src="assets/viewer.js"></script>
+  <script type="module" src="assets/viewer.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -29,14 +29,18 @@
 
       <nav class="room-switch" aria-label="Select a room">
         <md-tabs id="room-tabs" role="tablist">
-          <md-primary-tab active data-room="bedroom" role="tab">Bedroom</md-primary-tab>
+          <md-primary-tab active data-room="bedroom" role="tab">Bedroom 1</md-primary-tab>
+          <md-primary-tab data-room="bedroom2" role="tab">Bedroom 2</md-primary-tab>
           <md-primary-tab data-room="living" role="tab">Living room</md-primary-tab>
+          <md-primary-tab data-room="kitchen" role="tab">Kitchen</md-primary-tab>
           <md-primary-tab data-room="bath" role="tab">Bathroom</md-primary-tab>
           <md-primary-tab data-room="freeform" role="tab">Freeform</md-primary-tab>
+          <md-primary-tab data-room="walk" role="tab">Walkthrough</md-primary-tab>
         </md-tabs>
       </nav>
 
       <div class="header-actions">
+        <a href="walkthrough.html" id="mobile-walk" class="mobile-walk">Walkthrough</a>
         <span class="header-note" id="source-status">Reconstructed views</span>
         <md-outlined-icon-button id="theme-toggle" aria-label="Switch to dark theme" title="Toggle light or dark theme">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
@@ -86,8 +90,10 @@
               <h2>Add furniture &amp; custom dimensions</h2>
             </div>
             <div class="seg ed-room-switch" role="group" aria-label="Editable room shell">
-              <button type="button" data-ed-room="bedroom" aria-pressed="true">Bedroom</button>
+              <button type="button" data-ed-room="bedroom" aria-pressed="true">Bedroom 1</button>
+              <button type="button" data-ed-room="bedroom2" aria-pressed="false">Bedroom 2</button>
               <button type="button" data-ed-room="living" aria-pressed="false">Living room</button>
+              <button type="button" data-ed-room="kitchen" aria-pressed="false">Kitchen</button>
               <button type="button" data-ed-room="bath" aria-pressed="false">Bathroom</button>
             </div>
           </div>
@@ -403,6 +409,7 @@
           <dl id="stats"></dl>
           <p id="fit-note" class="fit-note"></p>
           <button type="button" id="edit-layout" class="human-pill-btn" hidden>Edit this layout in 3D</button>
+          <a id="walk-here" class="human-pill-btn walk-here" href="walkthrough.html">Walk this room</a>
         </div>
       </md-outlined-card>
 
