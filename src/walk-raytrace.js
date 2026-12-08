@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DenoiseMaterial, GradientEquirectTexture, WebGLPathTracer } from 'three-gpu-pathtracer';
+import { DenoiseMaterial, GradientEquirectTexture, PathTracingSceneGenerator, WebGLPathTracer } from 'three-gpu-pathtracer';
 import { GenerateMeshBVHWorker } from 'three-mesh-bvh/worker';
 
 class PhotoBVHWorker extends GenerateMeshBVHWorker {
@@ -35,7 +35,18 @@ function sceneForTracing(source, camera, practical, excluded) {
       finish.vertexColors = false;
       finishes.set(original, finish);
     }
-    const copy = new THREE.Mesh(object.geometry, finishes.get(original));
+    const originalGeometry = object.geometry;
+    let geometry = originalGeometry;
+    if (originalGeometry.hasAttribute('color')) {
+      // The tracer supplies uniform RGBA colors. The game uses RGB for its baked walls.
+      geometry = new THREE.BufferGeometry();
+      geometry.setIndex(originalGeometry.index);
+      for (const [name, attribute] of Object.entries(originalGeometry.attributes)) {
+        if (name !== 'color') geometry.setAttribute(name, attribute);
+      }
+      geometry.groups = originalGeometry.groups;
+    }
+    const copy = new THREE.Mesh(geometry, finishes.get(original));
     copy.matrixAutoUpdate = false;
     copy.matrix.copy(object.matrixWorld);
     scene.add(copy);
@@ -62,6 +73,7 @@ export function createRayStudio(canvas, mobile) {
   let worker;
   let sky;
   let denoise;
+  let builtLayout;
   function setup() {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: false,
       powerPreference: mobile ? 'low-power' : 'high-performance', preserveDrawingBuffer: true });
@@ -83,7 +95,7 @@ export function createRayStudio(canvas, mobile) {
     tracer.filterGlossyFactor = .45;
   }
 
-  async function render({ scene, camera, practical, excluded }, detailed, signal, progress, ready) {
+  async function render({ scene, camera, practical, excluded }, layout, detailed, signal, progress, ready) {
     if (!tracer) setup();
     signal.throwIfAborted();
     const longEdge = mobile ? (detailed ? 720 : 520) : (detailed ? 1440 : 1120);
@@ -92,23 +104,29 @@ export function createRayStudio(canvas, mobile) {
     denoise.threshold = detailed ? .65 : .77;
     const height = Math.max(1, Math.floor(longEdge / Math.max(1, camera.aspect)));
     renderer.setSize(Math.max(1, Math.floor(height * camera.aspect)), height, false);
-    const studio = sceneForTracing(scene, camera, practical, excluded);
-    sky?.dispose();
-    sky = studio.environment;
-    progress('Building the lighting scene…');
-    await frame();
-    signal.throwIfAborted();
-    worker = new PhotoBVHWorker();
-    const buildWorker = worker;
-    try {
-      tracer.setBVHWorker(buildWorker);
-      // Let a superseded scene finish building before reusing its renderer.
-      await tracer.setSceneAsync(studio, camera, {
-        onProgress: (value) => progress('Building the lighting scene…', value),
-      });
-    } finally {
-      buildWorker.dispose();
-      worker = undefined;
+    if (layout === builtLayout) {
+      tracer.setCamera(camera);
+    } else {
+      const studio = sceneForTracing(scene, camera, practical, excluded);
+      sky?.dispose();
+      sky = studio.environment;
+      progress('Building the lighting scene…');
+      await frame();
+      signal.throwIfAborted();
+      worker = new PhotoBVHWorker();
+      const buildWorker = worker;
+      try {
+        // The pinned tracer reuses its merged buffers. Layouts can have different vertex counts.
+        tracer._generator = new PathTracingSceneGenerator();
+        tracer.setBVHWorker(buildWorker);
+        await tracer.setSceneAsync(studio, camera, {
+          onProgress: (value) => progress('Building the lighting scene…', value),
+        });
+        builtLayout = layout;
+      } finally {
+        buildWorker.dispose();
+        worker = undefined;
+      }
     }
     signal.throwIfAborted();
 

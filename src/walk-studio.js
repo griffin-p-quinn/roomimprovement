@@ -75,7 +75,7 @@ export function openWalkStudio({ room, roomName, getView, applyLayout, currentLa
             signal.throwIfAborted();
             rayStudio = createRayStudio(canvas, mobile);
           }
-          photo = await rayStudio.render(view, quality.value === 'detail', signal, (text, amount) => {
+          photo = await rayStudio.render(view, currentLayout(), quality.value === 'detail', signal, (text, amount) => {
             if (!signal.aborted) progress(text, amount);
           }, () => { if (!signal.aborted) canvas.hidden = false; });
         } catch (error) {
