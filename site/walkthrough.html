@@ -65,10 +65,23 @@
     </div>
     <section class="walk-stage" aria-label="Apartment gameplay">
       <canvas id="walk-canvas" aria-label="Walk and look around the apartment"></canvas>
+      <canvas id="layout-transition" aria-hidden="true" hidden></canvas>
       <div class="walk-location">
         <strong id="walk-room">Living room</strong>
         <span id="walk-layout-name">Warm reset</span>
         <span id="walk-mode">Walking</span>
+        <div id="layout-estimate" hidden>
+          <dl class="layout-estimate" aria-live="polite" aria-atomic="true">
+            <div><dt>Total cost</dt><dd id="layout-cost"></dd></div>
+            <div><dt>Assembly</dt><dd id="layout-assembly"></dd></div>
+          </dl>
+          <details id="estimate-details">
+            <summary>Price sources</summary>
+            <ul id="estimate-items"></ul>
+            <p id="estimate-note"></p>
+            <a id="estimate-reference" target="_blank" rel="noopener">Assembly timing guide</a>
+          </details>
+        </div>
       </div>
       <div id="crosshair" class="crosshair" aria-hidden="true"></div>
       <div id="action-hint" class="action-hint" hidden></div>
@@ -88,6 +101,7 @@
         <button type="button" id="reset-walk">Reset position</button>
         <button type="button" id="capture-photo" aria-haspopup="dialog" disabled>Take photo</button>
       </div>
+      <a class="design-link" href="design-study.html">Design study ↗</a>
       <details class="walk-settings">
         <summary>Settings</summary>
         <div class="settings-panel">

@@ -7,7 +7,9 @@ const ikea = (slug) => `https://www.ikea.com/us/en/p/${slug}/`;
 const walmart = (id) => `https://www.walmart.com/ip/${id}`;
 const target = (id) => `https://www.target.com/p/-/A-${id}`;
 
-const product = (name, store, price, size, detail, url) => ({ name, store, price, size, detail, url });
+const product = (name, store, price, size, detail, url) => ({
+  name, store, price, size, detail, url, cents: Math.round(Number.parseFloat(price.slice(1)) * 100),
+});
 
 export const products = {
   ...livingRefreshProducts,
@@ -23,7 +25,7 @@ export const products = {
   gunde: product('GUNDE folding chair, black', 'IKEA', '$14.99 each', '16⅛ × 17¾ × 30¾ in', 'The smallest footprint in the comparison. The seat is 14⅝ in wide. IKEA Family price is $11.99 each Dec 1–21, 2026, while supplies last.', ikea('gunde-folding-chair-black-00217797')),
   vihals: product('VIHALS folding chair, green', 'IKEA', '$25 each', '16⅞ × 18½ × 31½ in', 'Shaped, wipe-clean seat. Its 17¾-in seat height is about 12 in below your tabletop. IKEA Family price is $20 each Dec 1–21, 2026, while supplies last.', ikea('vihals-folding-chair-green-00592752')),
   upholsteredFrosvi: product('FRÖSVI upholstered folding chair, white/light gray', 'IKEA', '$50 each', '16⅞ × 19¼ × 30¾ in', 'Padded seat and back with a solid beech frame and an 18⅞-in seat height. IKEA Family price is $40 each Dec 1–21, 2026, while supplies last.', ikea('froesvi-folding-chair-white-knisa-light-gray-50534335')),
-  paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$54.96 per pair', '18½ × 18½ × 30.1 in listed overall size', 'Fabric-padded seats and backs with black steel frames. The listing gives conflicting seat widths and depths, so the cushion shape is based on the product photos. The listed 16-in seat height is about 13½ in below your tabletop.', walmart(14184670404)),
+  paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$49.97 per pair', '18½ × 18½ × 30.1 in listed overall size', 'Fabric-padded seats and backs with black steel frames. The listing gives conflicting seat widths and depths, so the cushion shape is based on the product photos. The listed 16-in seat height is about 13½ in below your tabletop.', walmart(14184670404)),
   sandsbergChair: product('SANDSBERG stackable dining chair, black', 'IKEA', '$15 each', '15⅜ × 18½ × 30⅜ in', 'Steel legs and a wipe-clean seat and back. IKEA Family price is $12 each Dec 1–21, 2026, while supplies last.', ikea('sandsberg-chair-black-30605423')),
   haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height. IKEA Family price is $36 each Dec 1–21, 2026, while supplies last.', ikea('hauga-chair-white-10576718')),
   teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame. IKEA Family price is $44 each Dec 1–21, 2026, while supplies last.', ikea('teodores-chair-black-80530623')),
@@ -32,23 +34,23 @@ export const products = {
   tiskenBasket: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11 × 6¾ × 6¾ in', 'Mount inside the shower on flat, smooth tile. Keep suction cups off grout lines and follow IKEA’s load limit.', ikea('tisken-basket-with-suction-cup-white-40381253')),
   tiskenHooks: product('TISKEN suction hooks', 'IKEA', '$4.99 per pair', '2 hooks', 'For a light washcloth or hand towel on smooth wall tile near the vanity.', ikea('tisken-hook-with-suction-cup-white-70381275')),
   enudden: product('ENUDDEN over-door towel hooks', 'IKEA', '$9.99', '13¾ × 5⅛ in · 1½-in door thickness', 'Slip the rack over the bathroom door for hand towels and a robe. Confirm the thickness and top gap, then check the door fully closes and opens with towels on the hooks.', ikea('enudden-hanger-for-door-white-60251665')),
-  bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$79.99', '24½ × 9 × 67 in', 'Bamboo cabinet with louvered doors and an open shelf. Check the tank lid, shutoff and anchor location against the assembly instructions.', target(87512284)),
+  bambooOtt: product('Costway Bamboo Louvered Over-the-Toilet Cabinet', 'Target', '$84.99', '24½ × 9 × 67 in', 'Bamboo cabinet with louvered doors and an open shelf. Check the tank lid, shutoff and anchor location against the assembly instructions.', target(87512284)),
   slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$72.99', '22.4 × 7.4 × 66.9 in', 'A shallow freestanding cabinet with slatted doors and a tip-over restraint. Measure tank height and check access to the water shutoff.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139'),
   froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering 6.8 ft³ of closed drawers beside your existing oak dresser when the desk and dresser slide left along the North wall.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
-  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, White', 'IKEA', '$195.00', '30¾ × 19⅝ × 74¾ in', 'White 2-door wardrobe with clothes rail and top shelf ($195). Sliding the desk and existing oak dresser left opens a 17.0-in clear bay ahead of the wardrobe so both 15⅜-in doors open 90°+ while keeping all your oak drawers.', ikea('brimnes-wardrobe-with-2-doors-white-30574799')),
+  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, White', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'White 2-door wardrobe with clothes rail and top shelf. Sliding the desk and existing oak dresser left opens a 17.0-in clear bay ahead of the wardrobe so both 15⅜-in doors open 90°+ while keeping all your oak drawers.', ikea('brimnes-wardrobe-with-2-doors-white-30574799')),
   mackapaerRack: product('IKEA MACKAPÄR Coat Rack & Shoe Storage Unit, White', 'IKEA', '$79.99', '30¾ × 12⅝ × 78¾ in', 'Slim open white steel coat rail with two bottom shoe shelves and side hooks ($79.99). Only 12⅝ in deep with zero swinging doors—drops straight into the open NE corner beside your unmoved oak dresser (15.9 in clear gap).', ikea('mackapaer-coat-rack-with-shoe-storage-unit-white-50530988')),
   kleppstadWardrobe: product('IKEA KLEPPSTAD 2-Door Wardrobe, White', 'IKEA', '$149.99', '31¼ × 21⅝ × 69¼ in', 'Budget-friendly crisp white 2-door wardrobe ($149.99) with a full-width clothes rail and top shelf. Pairs cleanly with the compact white STORKLINTA 3-drawer chest in a bright white matching suite.', ikea('kleppstad-wardrobe-with-2-doors-white-90586803')),
-  storklinta3White: product('IKEA STORKLINTA 3-Drawer Dresser, White', 'IKEA', '$149.99', '27½ × 18⅞ × 29½ in', 'Compact 3-drawer white chest ($149.99) that replaces the wider oak dresser under the TV to keep closed folded-clothes storage while opening 22.5 in of clear door swing for a NE wardrobe.', ikea('storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291')),
-  kyrreStool: product('KYRRE birch bentwood stool', 'IKEA', '$19.99 each', '16½ × 18¾ × 17¾ in', 'Lightweight triangular three-legged birch stool that slides completely underneath the 32-in round table when not in use, keeping the hall route completely open.', ikea('kyrre-stool-birch-50399804')),
+  storklinta3White: product('IKEA STORKLINTA 3-Drawer Dresser, White', 'IKEA', '$129.99', '27½ × 18⅞ × 29½ in', 'Compact 3-drawer white chest that replaces the wider oak dresser under the TV to keep closed folded-clothes storage while opening 22.5 in of clear door swing for a NE wardrobe.', ikea('storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291')),
+  kyrreStool: product('KYRRE birch bentwood stool', 'IKEA', '$19.99 each', '16½ × 18¾ × 17¾ in', 'Lightweight triangular three-legged birch stool that slides completely underneath the 32-in round table when not in use, keeping the hall route completely open.', ikea('kyrre-stool-birch-60416925')),
   tobiasChair: product('TOBIAS clear cantilever chair', 'IKEA', '$115 each', '21⅝ × 22 × 32¼ in', 'Transparent polycarbonate shell on a springy chrome-plated tubular steel frame. Visually disappears in the narrow hallway nook while letting daylight pass right through.', ikea('tobias-chair-clear-chrome-plated-80349671')),
-  odgerChair: product('ODGER sculpted shell chair, anthracite', 'IKEA', '$95 each', '17¾ × 20⅛ × 31⅞ in', 'Curved wood-plastic composite seat and wrap-around backrest on four splayed legs. Slim 17¾-in width tucks cleanly across the round table without crowding either bedroom doorway.', ikea('odger-chair-anthracite-70359997')),
-  lisaboChair: product('LISABO curved-back ash chair', 'IKEA', '$125 each', '18 × 20 × 31½ in', 'Clear-lacquered ash veneer seat with a softly curved birch backrest that echoes the warm oak floors and round table legs.', ikea('lisabo-chair-ash-70389504')),
+  odgerChair: product('ODGER sculpted shell chair, anthracite', 'IKEA', '$125 each', '17¾ × 20⅛ × 31⅞ in', 'Curved wood-plastic composite seat and wrap-around backrest on four splayed legs. Slim 17¾-in width tucks cleanly across the round table without crowding either bedroom doorway.', ikea('odger-chair-anthracite-50457313')),
+  lisaboChair: product('LISABO curved-back ash chair', 'IKEA', '$80 each', '18 × 20 × 31½ in', 'Clear-lacquered ash veneer seat with a softly curved birch backrest that echoes the warm oak floors and round table legs.', ikea('lisabo-chair-ash-00457235')),
   nilsoveChair: product('NILSOVE woven rattan armchair, white', 'IKEA', '$119.99 each', '22½ × 22½ × 32¼ in', 'Hand-woven natural rattan and bamboo bucket seat with integrated armrests on white steel legs. Angled on the living-room side of the table for a relaxed bistro corner.', ikea('nilsove-chair-with-armrests-rattan-white-50434312')),
-  perjohanStool: product('PERJOHAN pine storage stool', 'IKEA', '$34.99 each', '19¼ × 11 × 17¾ in', 'Compact solid-pine backless bench seat with a handy under-seat cubby shelf. At 11 in deep, two slide right against the table base with zero doorway protrusion.', ikea('perjohan-stool-with-storage-pine-80485338')),
+  perjohanStool: product('PERJOHAN pine storage stool', 'IKEA', '$49.99 each', '19¼ × 11 × 17¾ in', 'Compact solid-pine backless bench seat with a handy under-seat cubby shelf. At 11 in deep, two slide right against the table base with zero doorway protrusion.', ikea('perjohan-stool-with-storage-pine-80485338')),
   gladomTable: product('GLADOM removable tray table, black', 'IKEA', '$19.99 each', '17½ in Ø × 20⅝ in', 'Featherweight matte-black steel round side table with a lift-off serving tray top. Easy to carry over to the chaise or tuck beside a reading spot.', ikea('gladom-tray-table-black-50411990')),
-  alsedaPouf: product('ALSEDA woven banana-fiber pouf', 'IKEA', '$49.99', '23⅝ in Ø × 7 in', 'Low hand-woven natural banana-fiber floor cushion that adds casual extra guest seating or an ottoman footrest right on the living room rug.', ikea('alseda-stool-banana-fiber-24302')),
-  lautersLamp: product('LAUTERS tripod floor lamp, ash/white', 'IKEA', '$69.99', '24 in Ø × 53 in', 'Solid-ash tripod floor lamp with a warm textured white shade tucked cleanly behind the sectional sofa to cast soft evening reading light.', ikea('lauters-floor-lamp-ash-white-00405048')),
+  alsedaPouf: product('ALSEDA woven banana-fiber pouf', 'IKEA', '$64.99', '23⅝ in Ø × 7 in', 'Low hand-woven natural banana-fiber floor cushion that adds casual extra guest seating or an ottoman footrest right on the living room rug.', ikea('alseda-stool-banana-fiber-20033919')),
+  lautersLamp: product('LAUTERS tripod floor lamp, ash/white', 'IKEA', '$79.99', '24 in Ø × 53 in', 'Solid-ash tripod floor lamp with a warm textured white shade tucked cleanly behind the sectional sofa to cast soft evening reading light.', ikea('lauters-floor-lamp-ash-white-00405048')),
 };
 
 export const regions = {
@@ -174,8 +176,8 @@ export const BEDROOM_LAYOUT_YAWS = {
   'bedroom-right-wall': { Bed: -90, 'Existing 8-cube shelf': -90 },
 };
 
-const link = (mesh, id, label) => ({ mesh, id, label });
-const bins = link('Under-bed bins', 'bins', 'Under-bed bins');
+const link = (mesh, id, label, quantity) => ({ mesh, id, label, quantity });
+const bins = link('Under-bed bins', 'bins', 'Under-bed bins', 4);
 const floorStand = link('Floor TV stand', 'stand', 'FITUEYES swivel floor TV stand');
 const previous = 'The Blender images show the earlier study. The interactive layout has the updated hamper, closet and TV details.';
 
@@ -281,7 +283,7 @@ const bedroomProposals = [
     stats: [['$39.98', 'Two KUGGIS boxes with lids'], ['10¼ × 13¾ × 6 in', 'Each box'], ['0 in', 'Added floor depth']],
     sweeps: existingStorageSweeps,
     note: 'Measure the inside of one cubby. Pull the box forward to lift the lid. The six existing fabric bins stay in use.',
-    tvType: 'existing', shopping: [link(null, 'kuggis', 'KUGGIS lidded boxes')],
+    tvType: 'existing', shopping: [link(null, 'kuggis', 'KUGGIS lidded boxes', 2)],
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
@@ -291,7 +293,7 @@ const bedroomProposals = [
     sweeps: [[51.3, 17.8, 47.25, 23.5], ...existingStorageSweeps.slice(1)],
     note: 'Closed shelf space is estimated at 7–7½ ft³ before electronics. Roll the chair slightly back and then left to open the cabinet doors. Tape the footprints and check the TV’s weight and feet, AC airflow and PC vents.',
     tvType: 'existing', customTv: [70.67, 10.99, 36.2, 10], tvSurface: TV_STORAGE.height, replacesOak: true,
-    shopping: [link(TV_STORAGE.name, 'bestaFrame', 'BESTÅ tall TV frame'), link(null, 'bestaDoors', '2 × LAPPVIKEN doors'), link(null, 'bestaHinges', '2 × BESTÅ hinge packs'), link(null, 'bestaShelves', '2 × BESTÅ shelves')],
+    shopping: [link(TV_STORAGE.name, 'bestaFrame', 'BESTÅ tall TV frame'), link(null, 'bestaDoors', 'LAPPVIKEN doors', 2), link(null, 'bestaHinges', 'BESTÅ hinge packs', 2), link(null, 'bestaShelves', 'BESTÅ shelves', 2)],
     fengShui: fs(
       'A low cabinet gives the TV and clothes one place along the window wall.',
       'The bed and desk keep their current orientation.',
@@ -303,7 +305,7 @@ const bedroomProposals = [
   {
     key: 'bedroom-wardrobe', base: 'underbed', name: 'White BRIMNES wardrobe + keep oak dresser', group: 'Creative', badge: 'Keeps oak drawers · 16.0 in door gap',
     description: 'Slide your desk and oak dresser ~7–10 in left along the North wall so the white BRIMNES 2-door wardrobe ($195) fits in the NE corner with 16.0 in of clear front swing—keeping both your existing drawers and your horizontal 8-cube at the bed foot.',
-    stats: [['$195', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Clear BRIMNES door swing'], ['+1 rail', 'Hanger rail + keeps oak drawers']],
+    stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Clear BRIMNES door swing'], ['+1 rail', 'Hanger rail + keeps oak drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...footShelfSweeps, [92.6, 0.5, 15.4, 30.75]],
     note: 'Without shifting the oak dresser left, the wardrobe leaves only an 8.9-in squeeze gap beside the oak chest. Shifting the desk to the NW corner and the oak dresser to u = 56.0–92.0 in opens full 90°+ door swing while keeping every drawer.',
     tvType: 'existing', customTv: [65.7, 11.0, 36.2, 10], horizontalCube: true,
@@ -319,7 +321,7 @@ const bedroomProposals = [
   {
     key: 'bedroom-wardrobe-upright', base: 'underbed', name: 'White BRIMNES + keep oak (upright cubes)', group: 'Creative', badge: 'Keeps oak + opens bed aisle',
     description: 'Same shifted North-wall desk and oak dresser with the white BRIMNES 2-door wardrobe ($195), plus turning the 8-cube organizer upright at the foot of the bed to open a wider walk-around path near the closet.',
-    stats: [['$195', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Clear BRIMNES door swing'], ['+1 rail', 'Full hanging + oak drawers']],
+    stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Clear BRIMNES door swing'], ['+1 rail', 'Full hanging + oak drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...uprightFootSweeps, [92.6, 0.5, 15.4, 30.75]],
     note: 'Turning the 8-cube upright trades one lower cubby tier height for clearer walking flow between the foot of the bed, desk chair, and closet while keeping all oak drawers.',
     tvType: 'existing', customTv: [65.7, 11.0, 36.2, 10],
@@ -351,7 +353,7 @@ const bedroomProposals = [
   {
     key: 'bedroom-kleppstad-storklinta', base: 'underbed', name: 'White KLEPPSTAD wardrobe + STORKLINTA 3-drawer', group: 'Creative', badge: 'Matching white suite · 22.5 in swing',
     description: 'Swap the bulky oak chest for a crisp white 3-drawer STORKLINTA dresser ($149.99) under the TV and add a matching white KLEPPSTAD 2-door wardrobe ($149.99) in the NE corner—22.5 in clear ahead of its doors.',
-    stats: [['$299.98', 'KLEPPSTAD + STORKLINTA 3-drawer'], ['22.5 in', 'Clear KLEPPSTAD door swing'], ['3 drawers', 'Closed drawers + full rail']],
+    stats: [['$279.98', 'KLEPPSTAD + STORKLINTA 3-drawer'], ['22.5 in', 'Clear KLEPPSTAD door swing'], ['3 drawers', 'Closed drawers + full rail']],
     sweeps: [[56.0, 20.175, 27.5, 11.0], ...footShelfSweeps, [90.4, 0.5, 15.6, 31.25]],
     note: 'Replaces the oak chest with another closed dresser (never a bare stand) while brightening the North wall in a cohesive matte white pair with generous 22.5-in door clearance.',
     tvType: 'existing', customTv: [61.5, 11.0, 36.2, 10], tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 3-Drawer White', replacesOak: true, horizontalCube: true,
@@ -387,7 +389,7 @@ const livingSeating = {
   description: 'Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
   stats: [['$56','IKEA Family pair, Dec 1–21, 2026'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']],
   note: 'Use the sofa-side chair for everyday seating. Unfold the doorway-side chair for meals, then put it away to free up the hall near the bedrooms.',
-  shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs')],
+  shopping: [link('Round-table chairs','chairs','FRÖSVI folding chairs', 2)],
   fengShui: fs(
     'Turns an empty surface into a social Wood-element dining nook—just fold the north doorway-side chair between meals to avoid pinching hall flow.',
     'Functional Dining Activation · Needs light touch around north bedroom doors.',
@@ -424,8 +426,8 @@ const designerDiningChairs = [
     previewImage: 'previews/living-dining-odger.jpg',
     renderNote: 'Concept preview showing sculpted anthracite ODGER shell chairs flanking the white round Eiffel table.',
     description: 'Two sculpted anthracite wood-composite shell chairs with a supportive wrap-around curve and four splayed legs. Slim 17¾-in seats flank the table cleanly without pinching the hall.',
-    stats: [['$190', 'Pair ($95 each)'], ['17¾ × 20⅛ in', 'Footprint per chair'], ['16⅞ in', 'Seat height']],
-    shopping: [link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs')],
+    stats: [['$250', 'Pair ($125 each)'], ['17¾ × 20⅛ in', 'Footprint per chair'], ['16⅞ in', 'Seat height']],
+    shopping: [link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs', 2)],
     fengShui: fs(
       'Gentle organic curves soften the hall junction while anthracite anchors the white tabletop and beech legs.',
       'Clean E–W Bistro Flank · Keeps both north bedroom doorways open.',
@@ -445,8 +447,8 @@ const designerDiningChairs = [
     previewImage: 'previews/living-dining-lisabo.jpg',
     renderNote: 'Concept preview showing natural-ash LISABO bentwood cafe chairs around the white round table.',
     description: 'Two Scandinavian ash-veneer dining chairs with wide curved bentwood backrests and splayed tapered legs. Ties the existing coffee table and oak floorboards into the hall nook.',
-    stats: [['$250', 'Pair ($125 each)'], ['18 × 20 in', 'Footprint per chair'], ['18⅛ in', 'Seat height']],
-    shopping: [link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs')],
+    stats: [['$160', 'Pair ($80 each)'], ['18 × 20 in', 'Footprint per chair'], ['18⅛ in', 'Seat height']],
+    shopping: [link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs', 2)],
     fengShui: fs(
       'Adds strong, warm Wood energy and soft steam-bent curves to break up the hallway rectangle.',
       'Warm Scandinavian Bistro · Natural ash echoes oak floor and beech table legs.',
@@ -467,7 +469,7 @@ const designerDiningChairs = [
     renderNote: 'Concept preview showing transparent polycarbonate TOBIAS cantilever chairs with chrome legs.',
     description: 'Two transparent polycarbonate cantilever chairs on gleaming chrome tubular frames. Because light passes straight through the shells, the narrow hallway stays airy and open.',
     stats: [['$230', 'Pair ($115 each)'], ['21⅝ × 22 in', 'Cantilever stance'], ['17⅜ in', 'Seat height']],
-    shopping: [link('Round-table chairs', 'tobiasChair', 'TOBIAS clear chairs')],
+    shopping: [link('Round-table chairs', 'tobiasChair', 'TOBIAS clear chairs', 2)],
     fengShui: fs(
       'Transparent shells keep visual sightlines wide open from the sofa through the hallway doors.',
       'Zero Visual Mass · Polished chrome lifts dim hallway corners.',
@@ -487,8 +489,8 @@ const designerDiningChairs = [
     previewImage: 'previews/living-dining-perjohan.jpg',
     renderNote: 'Concept preview showing solid-pine PERJOHAN stools with open under-seat storage trays.',
     description: 'Two compact 11-in deep solid-pine stools with open under-seat storage shelves and integrated carry handles. Shallow enough to live permanently beside the round table.',
-    stats: [['$69.98', 'Pair ($34.99 each)'], ['19¼ × 11 in', 'Ultra-slim footprint'], ['2×', 'Open cubby shelves']],
-    shopping: [link('Round-table chairs', 'perjohanStool', 'PERJOHAN storage stools')],
+    stats: [['$99.98', 'Pair ($49.99 each)'], ['19¼ × 11 in', 'Ultra-slim footprint'], ['2×', 'Open cubby shelves']],
+    shopping: [link('Round-table chairs', 'perjohanStool', 'PERJOHAN storage stools', 2)],
     fengShui: fs(
       'Backless low silhouette removes shoulder-height clutter while warm knotty pine grounds the hallway entry.',
       'Compact Utility Seating · Stashes mail or laptop sleeves cleanly off the tabletop.',
@@ -517,7 +519,7 @@ const specialRoundSeating = [
     description: 'Arrange three triangular birch bentwood stools around the south, west, and east edges of the 32-in round table. They slide nearly flush under the white tabletop for 3-person dining with zero hall pinch.',
     stats: [['$59.97', 'Trio ($19.99 each)'], ['3 seats', 'Tucked under rim'], ['17¾ in', 'Stool height']],
     note: 'Stools rotate neatly between the splayed beech Eiffel legs; stack all three in a corner in seconds if you need full party clearance.',
-    shopping: [link('Round-table chairs', 'kyrreStool', 'KYRRE birch stools (×3)')],
+    shopping: [link('Round-table chairs', 'kyrreStool', 'KYRRE birch stools', 3)],
     fengShui: fs(
       'Eliminates tall chair backs near the two bedroom doors so energy flows smoothly from the living room to both bedrooms.',
       'Zero Backrest Wall-Break · Seats three without protruding into either door swing.',
@@ -539,7 +541,7 @@ const specialRoundSeating = [
     description: 'Instead of opposing stiff dining chairs, angle two hand-woven rattan armchairs along the southwest and southeast arc facing the living room and window daylight like a Paris café booth.',
     stats: [['$239.98', 'Pair ($119.99 each)'], ['Cafe arc', 'Angled SE & SW'], ['Armrests', 'Lounge-ready']],
     note: 'Placing both armchairs on the living-room side leaves both north bedroom doors 100% unobstructed while turning the corner into an inviting morning coffee perch.',
-    shopping: [link('Round-table chairs', 'nilsoveChair', 'NILSOVE rattan armchairs (×2)')],
+    shopping: [link('Round-table chairs', 'nilsoveChair', 'NILSOVE rattan armchairs', 2)],
     fengShui: fs(
       'Rattan weave adds rich organic Earth + Wood texture while seating you facing diagonally into the bright living space.',
       'Café Command Angle · Users sit supported with full sightline of the entry and windows.',
@@ -562,14 +564,14 @@ const livingSetups = [
     previewImage: 'previews/living-bistro-lounge.jpg',
     renderNote: 'Complete curated living room setup pairing anthracite ODGER dining chairs with warm throw, print, globe lamp, and opened center.',
     description: 'A cohesive apartment-wide upgrade: sculptured anthracite ODGER chairs at the round table, the coffee table shifted forward for wide chaise legroom, a terracotta throw, walnut wall art, concealed TV bins, and a frosted FADO globe lamp on the window bar.',
-    stats: [['$280', 'Full room bundle'], ['~16 in', 'Sofa-to-table gap'], ['2700 K', 'Layered warm lamps']],
+    stats: [['$337.44', 'Full room bundle'], ['~16 in', 'Sofa-to-table gap'], ['2700 K', 'Layered warm lamps']],
     note: 'Confirm the bar cord reaches the west wall outlet safely and keep daily clutter in the two concealed DRÖNA TV cubes.',
     shopping: [
-      link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs (×2)'),
+      link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs', 2),
       link('FADO globe lamp', 'fado', 'FADO window bar lamp'),
       link('HUMLEMOTT throw', 'humlemott', 'HUMLEMOTT knit throw'),
       link('RÖDALM wall frame', 'roedalm', 'RÖDALM walnut frame'),
-      link('DRÖNA box 1', 'drona', 'DRÖNA TV boxes (×2)'),
+      link('DRÖNA box 1', 'drona', 'DRÖNA TV boxes', 2),
       { id: 'solhetta', label: 'SOLHETTA warm bulb pack', quantity: 1 },
     ],
     fengShui: fs(
@@ -591,10 +593,10 @@ const livingSetups = [
     previewImage: 'previews/living-open-host.jpg',
     renderNote: 'Open-floor hosting setup swapping the large coffee table for dual black GLADOM tray tables, ALSEDA floor pouf, FADO bar glow, and KYRRE stools.',
     description: 'Clears the tight center rug by replacing the bulky 49-in wood coffee table with two movable black GLADOM tray side tables and a woven ALSEDA pouf, plus a bar globe lamp and three stackable KYRRE stools around the round table.',
-    stats: [['$182', 'Full hosting bundle'], ['5 seats', '3 stools + pouf + sofa'], ['+8 ft²', 'Freed center rug']],
+    stats: [['$197.42', 'Full hosting bundle'], ['5 seats', '3 stools + pouf + sofa'], ['+8 ft²', 'Freed center rug']],
     note: 'Store the existing wood coffee table or move it elsewhere if trialing this open rug layout; both GLADOM tables tuck to the walls in seconds.',
     shopping: [
-      link('Round-table chairs', 'kyrreStool', 'KYRRE birch stools (×3)'),
+      link('Round-table chairs', 'kyrreStool', 'KYRRE birch stools', 3),
       link('GLADOM center tray table', 'gladomTable', 'GLADOM serving tray table'),
       link('GLADOM side tray table', 'gladomTable', 'GLADOM chaise side table'),
       link('ALSEDA woven pouf', 'alsedaPouf', 'ALSEDA banana-fiber pouf'),
@@ -620,15 +622,15 @@ const livingSetups = [
     previewImage: 'previews/living-reading-corner.jpg',
     renderNote: 'Scandinavian reading-corner setup pairing a LAUTERS ash tripod floor lamp, black GLADOM side tray table, and curved LISABO ash cafe chairs.',
     description: 'Turns the open west end of the green sectional into a warm reading corner anchored by a tall ash LAUTERS tripod floor lamp behind the sofa, a black GLADOM coffee side table within arm’s reach, and natural-ash LISABO chairs at the round table.',
-    stats: [['$397', 'Full Scandi bundle'], ['53 in', 'LAUTERS lamp height'], ['~16 in', 'Sofa-to-table gap']],
+    stats: [['$317.43', 'Full Scandi bundle'], ['53 in', 'LAUTERS lamp height'], ['~16 in', 'Sofa-to-table gap']],
     note: 'Tuck the tripod lamp legs neatly behind the sofa back so the hall pass-through beside the hall closet stays wide open.',
     shopping: [
-      link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs (×2)'),
+      link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs', 2),
       link('LAUTERS floor lamp', 'lautersLamp', 'LAUTERS ash tripod lamp'),
       link('GLADOM side tray table', 'gladomTable', 'GLADOM side drink table'),
       link('HUMLEMOTT throw', 'humlemott', 'HUMLEMOTT knit throw'),
       link('RÖDALM wall frame', 'roedalm', 'RÖDALM walnut frame'),
-      link('DRÖNA box 1', 'drona', 'DRÖNA TV boxes (×2)'),
+      link('DRÖNA box 1', 'drona', 'DRÖNA TV boxes', 2),
       { id: 'solhetta', label: 'SOLHETTA warm bulb pack', quantity: 1 },
     ],
     fengShui: fs(
@@ -652,19 +654,19 @@ const fixedDiningChairs = [
     key: 'living-dining-sandsberg', name: 'SANDSBERG dining chairs', badge: 'Lowest-cost fixed chair',
     description: 'Two black steel-and-plastic dining chairs with permanent legs. The narrow footprint fits the round table, and the pair stacks if you ever want the floor space back.',
     stats: [['$24', 'IKEA Family pair, Dec 1–21, 2026'], ['$30', 'Pair at regular price'], ['15⅜ × 18½ in', 'Footprint per chair']],
-    shopping: [link('Round-table chairs', 'sandsbergChair', 'SANDSBERG dining chairs')],
+    shopping: [link('Round-table chairs', 'sandsbergChair', 'SANDSBERG dining chairs', 2)],
   },
   {
     key: 'living-dining-hauga', name: 'HAUGA solid pine dining chairs', badge: 'Wood ladder backs',
     description: 'Two white pine chairs with ladder backs. The 15¾-in width suits the small table, and the white finish picks up the tabletop.',
     stats: [['$72', 'IKEA Family pair, Dec 1–21, 2026'], ['$90', 'Pair at regular price'], ['15¾ × 19¼ in', 'Footprint per chair']],
-    shopping: [link('Round-table chairs', 'haugaChair', 'HAUGA dining chairs')],
+    shopping: [link('Round-table chairs', 'haugaChair', 'HAUGA dining chairs', 2)],
   },
   {
     key: 'living-dining-teodores', name: 'TEODORES dining chairs', badge: 'Shaped seat',
     description: 'Two fixed-frame chairs with curved seats and backs. The chairs are wider and deeper than SANDSBERG and stack when you need extra floor space.',
     stats: [['$88', 'IKEA Family pair, Dec 1–21, 2026'], ['$110', 'Pair at regular price'], ['18⅛ × 21¼ in', 'Footprint per chair']],
-    shopping: [link('Round-table chairs', 'teodoresChair', 'TEODORES dining chairs')],
+    shopping: [link('Round-table chairs', 'teodoresChair', 'TEODORES dining chairs', 2)],
   },
 ].map((option) => ({
   room: 'living', group: 'Dining nook',
@@ -680,25 +682,25 @@ const diningAlternatives = [
     key: 'living-dining-gunde', name: 'GUNDE folding chairs', badge: 'Smallest and cheapest',
     description: 'Two compact black folding chairs for the round table. GUNDE is the easiest pair to carry and store, with a 14⅝ in seat.',
     stats: [['$23.98', 'IKEA Family pair, Dec 1–21, 2026'], ['$29.98', 'Pair at regular price'], ['16⅛ × 17¾ in', 'Open footprint per chair']],
-    shopping: [link('Round-table chairs', 'gunde', 'GUNDE folding chairs')],
+    shopping: [link('Round-table chairs', 'gunde', 'GUNDE folding chairs', 2)],
   },
   {
     key: 'living-dining-vihals', name: 'VIHALS folding chairs', badge: 'Shaped seat',
     description: 'Shaped, wipe-clean chairs in muted green to pick up the sectional color. The seats are ¾ in wider and 2¾ in deeper than GUNDE’s.',
     stats: [['$40', 'IKEA Family pair, Dec 1–21, 2026'], ['$50', 'Pair at regular price'], ['16⅞ × 18½ in', 'Open footprint per chair']],
-    shopping: [link('Round-table chairs', 'vihals', 'VIHALS folding chairs')],
+    shopping: [link('Round-table chairs', 'vihals', 'VIHALS folding chairs', 2)],
   },
   {
     key: 'living-dining-padded', name: 'Mainstays padded folding chairs', badge: 'Padded seat and back',
     description: 'Two padded steel folding chairs for longer dinners. The manufacturer’s listed 16 in seat height gives a lower seat at your round table.',
-    stats: [['$54.96', 'Walmart listing for two'], ['18½ × 18½ in', 'Published open footprint per chair'], ['~13½ in', 'Seat to tabletop']],
+    stats: [['$49.97', 'Walmart listing for two'], ['18½ × 18½ in', 'Published open footprint per chair'], ['~13½ in', 'Seat to tabletop']],
     shopping: [link('Round-table chairs', 'paddedChairs', 'Mainstays padded pair')],
   },
   {
     key: 'living-dining-upholstered', name: 'Upholstered FRÖSVI folding chairs', badge: 'Higher padded seat',
     description: 'Light-gray padded seats and backs on white beech frames. The 18⅞ in seat height gives a more upright dining position at your round table.',
     stats: [['$80', 'IKEA Family pair, Dec 1–21, 2026'], ['$100', 'Pair at regular price'], ['16⅞ × 19¼ in', 'Open footprint per chair']],
-    shopping: [link('Round-table chairs', 'upholsteredFrosvi', 'FRÖSVI upholstered pair')],
+    shopping: [link('Round-table chairs', 'upholsteredFrosvi', 'FRÖSVI upholstered chairs', 2)],
   },
 ].map((option) => ({ ...livingSeating, ...option }));
 
@@ -707,7 +709,7 @@ const livingMediaBoxes = {
   description: 'Use two white KUGGIS boxes with bamboo lids in the bottom row of your existing TV organizer. Store controllers, remotes and cables. Leave other cubes open for electronics or display.',
   stats: [['$39.98', 'Two boxes with lids'], ['10¼ × 13¾ × 6 in', 'Each box'], ['0 in', 'Added floor depth']],
   note: 'Measure the clear opening and usable depth in one of your actual cubes before ordering.',
-  shopping: [link('TV cubby boxes', 'kuggis', 'KUGGIS lidded boxes')],
+  shopping: [link('TV cubby boxes', 'kuggis', 'KUGGIS lidded boxes', 2)],
   fengShui: fs('The bamboo lids pick up the warm tones in the coffee table.', 'Small items live below the TV.',
     [{ name: 'Wood', state: 'Bamboo lids' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Concealed storage' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
     ['Keeps small items together in furniture you already own'], ['Keep powered devices in ventilated cubes']),
@@ -737,7 +739,7 @@ const livingCurrent = {
 const bathBamboo = {
   key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Feng Shui Pick',
   description: 'Bamboo over-the-toilet cabinet with louvered doors and an open lower shelf.',
-  stats: [['$79.99', 'Costway bamboo'], ['~32½ in', 'Modeled tank clearance'], ['24½ × 9 in', 'Footprint']],
+  stats: [['$84.99', 'Costway bamboo'], ['~32½ in', 'Modeled tank clearance'], ['24½ × 9 in', 'Footprint']],
   note: 'Natural bamboo Wood/Earth balances the blue tile’s strong Water element, louvered doors hide drain clutter, and the adjustable rear crossbar clears baseboard heat and shutoffs.',
   shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')],
   fengShui: fs(

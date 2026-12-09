@@ -3,6 +3,8 @@ import { reviseOptions } from './apartment.js';
 import { annexScene } from './annex.js';
 import { bathProducts, livingFurnishings, livingObjects } from './furniture.js';
 import { bedroomLayoutModel } from './room-model.js';
+import { assemblyRange, assemblySource, estimateLayout } from './walk-estimates.js';
+import { usd } from './living-refresh.js';
 
 let catalog;
 export function walkLayouts() {
@@ -12,7 +14,9 @@ export function walkLayouts() {
       script.src = new URL('assets/layouts.js', document.baseURI).href;
       script.onload = () => {
         script.remove();
-        if (window.roomData?.options) resolve(reviseOptions(window.roomData.options));
+        if (window.roomData?.options) resolve(reviseOptions(window.roomData.options).map((option) => ({
+          ...option, estimate: estimateLayout(option),
+        })));
         else reject(new Error('Room layouts are unavailable.'));
       };
       script.onerror = () => {
@@ -49,4 +53,29 @@ export async function layoutFurniture({ room, key, ...option }) {
   const tray = parts.furniture.getObjectByName('Counter tray');
   disposeTree(parts.fridge);
   return new THREE.Group().add(tray);
+}
+
+export function renderWalkEstimate(estimate, { panel, total, assembly, details, list, note, reference }) {
+  panel.hidden = !estimate;
+  if (!estimate) return;
+  total.textContent = estimate.cents ? `~${usd(estimate.cents)}` : '$0';
+  assembly.textContent = assemblyRange(estimate);
+  details.open = false;
+  details.hidden = !estimate.lines.length;
+  note.textContent = estimate.includesUnverified
+    ? 'Includes a saved price*. Before tax and delivery. Assembly excludes moving furniture.'
+    : 'US prices checked Dec 8, 2026. Before tax and delivery. Assembly excludes moving furniture.';
+  reference.href = assemblySource;
+  list.replaceChildren(...estimate.lines.map(({ url, label, quantity, cents, unverified }) => {
+    const row = document.createElement('li');
+    const link = document.createElement('a');
+    const value = document.createElement('span');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = quantity > 1 ? `${quantity} × ${label}` : label;
+    value.textContent = `${usd(cents)}${unverified ? '*' : ''}`;
+    row.append(link, value);
+    return row;
+  }));
 }

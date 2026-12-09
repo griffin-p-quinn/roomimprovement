@@ -13,13 +13,15 @@ await cp('site', 'dist', { recursive: true });
 const [code] = await Promise.all([
   build({
     entryPoints: {
-      viewer: 'src/viewer.js', walkthrough: 'src/walkthrough.js',
+      viewer: 'src/viewer.js', walkthrough: 'src/walkthrough.js', 'design-study': 'src/design-study.js',
       'walk-bvh-worker': 'node_modules/three-mesh-bvh/src/workers/generateMeshBVH.worker.js',
     }, bundle: true, minify: true,
     splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', outdir: 'dist/assets', metafile: true,
   }),
   build({
-    entryPoints: { theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css' }, bundle: true, minify: true,
+    entryPoints: {
+      theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css', 'design-study': 'src/design-study.css',
+    }, bundle: true, minify: true,
     loader: { '.woff2': 'dataurl' }, outdir: 'dist/assets',
   }),
 ]);
@@ -27,6 +29,7 @@ const [code] = await Promise.all([
 for (const [page, assets] of [
   ['index.html', ['viewer.js', 'viewer.css', 'theme.css', 'layouts.js']],
   ['walkthrough.html', ['walkthrough.js', 'walkthrough.css', 'theme.css']],
+  ['design-study.html', ['design-study.js', 'design-study.css', 'theme.css']],
 ]) {
   let html = await readFile(`site/${page}`, 'utf8');
   if (!html.includes('data-published="true"')) throw new Error(`${page} must use public settings.`);

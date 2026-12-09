@@ -90,6 +90,12 @@ function start() {
   const layoutPrev = byId('layout-prev');
   const layoutNext = byId('layout-next');
   const layoutBadge = byId('walk-layout-name');
+  const transitionCanvas = byId('layout-transition');
+  const estimateUI = {
+    panel: byId('layout-estimate'), total: byId('layout-cost'), assembly: byId('layout-assembly'),
+    details: byId('estimate-details'), list: byId('estimate-items'), note: byId('estimate-note'),
+    reference: byId('estimate-reference'),
+  };
   const status = byId('walk-status');
   const action = byId('use');
   const hint = byId('action-hint');
@@ -131,6 +137,9 @@ function start() {
   let phoneBlend = 0;
   let catalog = null;
   let layoutJobId = 0;
+  let renderEstimate;
+  let layoutMotion;
+  const transitionDuration = 720;
   const initialParams = new URLSearchParams(location.hash.slice(1));
   const initialRoom = initialParams.get('room');
   let pendingInitialLayout = initialParams.get('layout');
@@ -173,7 +182,9 @@ function start() {
     layoutSelect.value = currentKey;
     layoutSelect.disabled = options.length <= 1;
     layoutPrev.disabled = layoutNext.disabled = options.length < 2;
-    layoutBadge.textContent = options.find((option) => option.key === currentKey)?.name || 'Walkthrough baseline';
+    const selected = options.find((option) => option.key === currentKey);
+    layoutBadge.textContent = selected?.name || 'Walkthrough baseline';
+    renderEstimate(selected?.estimate, estimateUI);
   }
 
   function refreshLayoutUI() {
@@ -203,7 +214,7 @@ function start() {
       const { layoutFurniture } = await import('./walk-layouts.js');
       const furniture = await layoutFurniture(option);
       if (id !== layoutJobId) return false;
-      const moved = applyLayout(option, furniture);
+      const moved = applyLayout(option, furniture, !silent);
       refreshLayoutUI();
       syncPlannerLinks();
       if (!silent) note(moved ? `Moved clear for ${option.name}.` : option.name);
@@ -236,6 +247,7 @@ function start() {
   }
 
   function reset(room) {
+    finishLayoutMotion();
     clearInput();
     const roomId = Object.hasOwn(walkStarts, room) ? room : 'living';
     const start = walkStarts[roomId];
@@ -254,7 +266,7 @@ function start() {
   }
 
   function use() {
-    if (phonePhase) return;
+    if (phonePhase || layoutMotion) return;
     if (seated) {
       if (!walkable(positionBeforeSit.x, positionBeforeSit.z, shimmyRadius, floors, obstacles)) {
         note('There is something in the way of standing up.');
@@ -295,6 +307,7 @@ function start() {
   }
 
   function turn(yaw, pitch) {
+    if (layoutMotion) return;
     player.yaw += yaw;
     player.pitch = THREE.MathUtils.clamp(player.pitch + pitch, -1.19, 1.06);
   }
@@ -387,7 +400,7 @@ function start() {
     const slim = slimGoal === 1;
     shimmyBlend = damping(shimmyBlend, slimGoal, 12);
     if (Math.abs(shimmyBlend - slimGoal) < .004) shimmyBlend = slimGoal;
-    const speed = seated || phonePhase ? 0 : slim ? .84 : 1.58;
+    const speed = seated || phonePhase || layoutMotion ? 0 : slim ? .84 : 1.58;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     velocity.x = damping(velocity.x, (cos * x - sin * z) * speed, magnitude > .055 ? 16 : 23);
@@ -441,7 +454,7 @@ function start() {
     hint.hidden = !label;
     const verb = seated ? 'Stand' : interactTarget?.seat ? 'Sit' : 'Use';
     if (action.textContent !== verb) action.textContent = verb;
-    action.disabled = !label;
+    action.disabled = !label || Boolean(layoutMotion);
 
     const sitGoal = seated ? 1 : 0;
     sitBlend = damping(sitBlend, sitGoal, 13);
@@ -457,6 +470,15 @@ function start() {
     avatar.pose(figure, seatPose, sitBlend, shimmyBlend, stride, reduced ? 0 : strideStrength, scale, floorLevel, phoneBlend);
     updateCamera(scale);
     const movingProps = animateProps(dt, immediate);
+    if (layoutMotion) {
+      const elapsed = Math.max(0, now - layoutMotion.start);
+      if (elapsed >= transitionDuration) finishLayoutMotion();
+      else {
+        const t = elapsed / transitionDuration;
+        layoutMotion.pose(t * t * (3 - 2 * t));
+        transitionCanvas.style.opacity = String(1 - THREE.MathUtils.smoothstep(elapsed, 35, layoutMotion.reveal));
+      }
+    }
     renderer.render(scene, camera);
     if (!third && phoneBlend > 0) {
       phone.position.set(.091 + .054 * (1 - phoneBlend), -.077 - .28 * (1 - phoneBlend), -.27);
@@ -478,7 +500,7 @@ function start() {
       phonePhase = undefined;
       capture.disabled = false;
     }
-    const easing = movingProps || sitBlend !== sitGoal || Math.abs(shimmyBlend - slimGoal) > .004 ||
+    const easing = layoutMotion || movingProps || sitBlend !== sitGoal || Math.abs(shimmyBlend - slimGoal) > .004 ||
       phonePhase === 'raising' || phonePhase === 'lowering' ||
       practical.position.distanceToSquared(practicalTarget) > .001 || Math.abs(floorLevel - floorTarget) > .001;
     if (!document.hidden && (easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012 || Math.hypot(velocity.x, velocity.z) > .01))) {
@@ -666,9 +688,23 @@ function start() {
     };
   }
 
-  function applyLayout(option, furniture) {
+  function finishLayoutMotion() {
+    if (!layoutMotion) return;
+    layoutMotion.pose(1);
+    layoutMotion = undefined;
+    transitionCanvas.hidden = true;
+    transitionCanvas.width = transitionCanvas.height = 0;
+  }
+
+  function applyLayout(option, furniture, animate) {
     const { room, key } = option;
+    finishLayoutMotion();
     const added = home.prepareLayout(room, furniture);
+    if (animate && room !== activeRoom()) {
+      home.installLayout(room, key, furniture, added);
+      wake();
+      return false;
+    }
     const replaced = new Set(home.furnishings[room]);
     const other = obstacles.filter((item) => !replaced.has(item));
     const roomFloors = floors.filter((floor) => floor.room === room);
@@ -676,7 +712,23 @@ function start() {
     const safe = nearestWalkable(position, roomFloors, floors, [...other, ...added]);
     if (!safe) throw new Error('There is no clear place to stand in that layout.');
     const moved = Math.hypot(player.x - safe.x, player.z - safe.z) > .01;
+    const motion = animate && !reduced && !photoDialog.open && !phonePhase && !document.hidden && canvas.width && canvas.height
+      ? home.prepareLayoutMotion(room, furniture) : null;
+    if (motion) {
+      renderer.render(scene, camera);
+      transitionCanvas.width = canvas.width;
+      transitionCanvas.height = canvas.height;
+      transitionCanvas.getContext('2d')?.drawImage(canvas, 0, 0);
+      transitionCanvas.style.opacity = '1';
+      transitionCanvas.hidden = false;
+    }
     home.installLayout(room, key, furniture, added);
+    if (motion) {
+      layoutMotion = { pose: motion, start: performance.now(), reveal: moved ? 360 : 260 };
+      motion(0);
+      clearInput();
+      velocity.x = velocity.z = 0;
+    }
     Object.assign(player, safe);
     figure.x = player.x;
     figure.z = player.z;
@@ -685,6 +737,7 @@ function start() {
     avatar.pose(figure, null, 0, false, stride, 0, Number(byId('eye-height').value) / 72, floorLevel, phoneBlend);
     updateCamera(Number(byId('eye-height').value) / 72);
     renderer.render(scene, camera);
+    wake();
     return moved;
   }
 
@@ -718,6 +771,7 @@ function start() {
   capture.disabled = false;
   capture.addEventListener('click', () => {
     if (phonePhase) return;
+    finishLayoutMotion();
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     clearInput();
     capture.disabled = true;
@@ -728,7 +782,8 @@ function start() {
 
   async function initCatalog() {
     try {
-      const { walkLayouts } = await import('./walk-layouts.js');
+      const { walkLayouts, renderWalkEstimate } = await import('./walk-layouts.js');
+      renderEstimate = renderWalkEstimate;
       catalog = await walkLayouts();
       const targetKey = pendingInitialLayout;
       pendingInitialLayout = null;

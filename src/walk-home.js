@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { matchFurniture, movableFurniture } from './walk-motion.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitchenPlan } from './annex-data.js';
 import { annexScene, annexWorld, scanMeters } from './annex.js';
@@ -169,7 +170,7 @@ function originalBedroom(root, furnishings) {
 }
 
 // Bake static geometry into material batches per room. Interactive leaves and screens stay separate.
-function batchStatic(zone, dynamic, surfaces, floorMaterials) {
+function batchStatic(zone, dynamic, surfaces, floorMaterials, room = zone.userData.room || '') {
   zone.updateWorldMatrix(true, true);
   const toLocal = zone.matrixWorld.clone().invert();
   const batches = new Map();
@@ -177,7 +178,6 @@ function batchStatic(zone, dynamic, surfaces, floorMaterials) {
   const wallMaterials = new Map();
   const removable = [];
   const world = new THREE.Vector3();
-  const room = zone.userData.room || '';
   const floorY = walkFloorY[room] || 0;
   zone.traverseVisible((object) => {
     if (!object.isMesh || Array.isArray(object.material)) return;
@@ -503,8 +503,12 @@ export function buildWalkHome(scene, surfaces) {
       }
     `);
   };
-  function finishZone(root) {
-    batchStatic(root, dynamic, surfaces, floorMaterials);
+  function finishZone(root, layout = false) {
+    // Batch each movable piece on its own so its transform survives scene optimization.
+    const pieces = layout ? movableFurniture(root) : [];
+    for (const item of pieces) batchStatic(item, dynamic, surfaces, floorMaterials, root.userData.room);
+    const separate = pieces.length ? new Set([...dynamic, ...pieces]) : dynamic;
+    batchStatic(root, separate, surfaces, floorMaterials);
     root.traverse((object) => {
       const material = object.material;
       if (object.isMesh && material?.isMeshStandardMaterial && !floorMaterials.has(material)) {
@@ -512,7 +516,8 @@ export function buildWalkHome(scene, surfaces) {
       }
     });
   }
-  for (const root of [...Object.values(roots), ceilings, ...Object.values(layoutRoots)]) finishZone(root);
+  for (const root of [...Object.values(roots), ceilings]) finishZone(root);
+  for (const root of Object.values(layoutRoots)) finishZone(root, true);
 
   function prepareLayout(room, root) {
     root.userData.room = room;
@@ -587,6 +592,10 @@ export function buildWalkHome(scene, surfaces) {
     }
   }
 
+  function prepareLayoutMotion(room, root) {
+    return matchFurniture(layoutRoots[room], root);
+  }
+
   function installLayout(room, key, root, added) {
     const old = layoutRoots[room];
     const removed = new Set(furnishings[room]);
@@ -602,7 +611,7 @@ export function buildWalkHome(scene, surfaces) {
     addLights(room, root);
     addFurnitureSeats(room, root);
     groundDetails(root, room);
-    finishZone(root);
+    finishZone(root, true);
     scene.add(root);
     old.removeFromParent();
     const retained = new Set();
@@ -652,6 +661,6 @@ export function buildWalkHome(scene, surfaces) {
     floors, obstacles, interactions, furnishings, layoutKeys,
     ceilingHeights: ceilingCenter,
     get version() { return version; },
-    prepareLayout, installLayout, foregroundDepth, animateProps,
+    prepareLayout, prepareLayoutMotion, installLayout, foregroundDepth, animateProps,
   };
 }

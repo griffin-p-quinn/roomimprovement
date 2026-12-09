@@ -9,6 +9,7 @@ import { applyBedroomLayout, makeBedroomDresser, makeCubeShelf, makeGamingPC, ma
 import { makeModel } from '../src/room-model.js';
 import { buildWalkHome, homeNavigation, walkStarts } from '../src/walk-home.js';
 import { layoutFurniture } from '../src/walk-layouts.js';
+import { assemblyRange, estimateLayout } from '../src/walk-estimates.js';
 import { movePlayer, nearestWalkable, shimmyRadius, walkRadius, walkable } from '../src/walk-physics.js';
 
 test('walkthrough starts are safe and every room is connected through the modeled door openings', () => {
@@ -93,6 +94,25 @@ test('movePlayer corner-assist slides smoothly into narrow doorways without tunn
   assert.ok(walled.x < 2, 'Should never tunnel past a thin wall');
 });
 
+test('walkthrough estimates count every unit, including bundles and reused furniture', async () => {
+  const window = {};
+  const assets = new URL('../site/assets/', import.meta.url);
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const estimates = Object.fromEntries(reviseOptions(window.roomData.options)
+    .map((option) => [option.key, estimateLayout(option)]));
+  for (const { cents, min, max } of Object.values(estimates)) {
+    assert.ok(Number.isInteger(cents) && cents >= 0);
+    assert.ok(max >= min && min >= 0);
+  }
+  assert.equal(estimates['living-open-host'].cents, 19742, 'A trio and two separate tray-table lines');
+  assert.equal(estimates['bedroom-wardrobe'].cents, 22391, 'Wardrobe plus four bins');
+  assert.equal(estimates['bedroom-cube-media'].cents, 19000, 'Includes both doors and all fittings');
+  assert.equal(assemblyRange(estimates['bedroom-cube-media']), '1–2 hr');
+  assert.equal(estimates['bedroom-2-tucked'].cents, 0);
+  assert.equal(assemblyRange(estimates['bedroom-2-tucked']), 'None');
+  assert.ok(estimates['living-dining-nilsove'].includesUnverified);
+});
+
 test('all walkthrough room layouts install cleanly and preserve hallway connectivity', async () => {
   const window = {};
   const assets = new URL('../site/assets/', import.meta.url);
@@ -151,8 +171,23 @@ test('all walkthrough room layouts install cleanly and preserve hallway connecti
       const [sx, , sz] = walkStarts[option.room].point;
       const safe = nearestWalkable({ x: sx, z: sz }, roomFloors, floors, [...other, ...added]);
       assert.ok(safe, `${option.key} should leave a walkable spot`);
+      const isBedTurn = option.key === 'bedroom-2-tucked';
+      const pose = isBedTurn ? home.prepareLayoutMotion(option.room, furniture) : null;
       home.installLayout(option.room, option.key, furniture, added);
       assert.equal(home.layoutKeys[option.room], option.key);
+      if (pose) {
+        const bed = furniture.getObjectByName('Bed');
+        const end = bed.quaternion.clone();
+        const endPosition = bed.position.clone();
+        assert.ok(bed.children.some((child) => child.isMesh), 'The batched bed must still hold its geometry');
+        pose(0);
+        assert.ok(Math.abs(bed.quaternion.angleTo(end) - Math.PI / 2) < .001);
+        pose(.5);
+        assert.ok(Math.abs(bed.quaternion.angleTo(end) - Math.PI / 4) < .001);
+        pose(1);
+        assert.ok(bed.quaternion.equals(end));
+        assert.ok(bed.position.equals(endPosition));
+      }
     }
 
     // Verify Living room seating & full-room setups never seal off the hall route to Bedroom 1 or Bedroom 2.
