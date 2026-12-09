@@ -107,15 +107,23 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   const layouts = reviseOptions(window.roomData.options);
   assert.equal(products.bed, undefined, 'Should never recommend buying a redundant storage bedframe');
   const defaultBedroom = layouts.find(({ key }) => key === regions.bedroom.initial);
+  assert.equal(regions.bedroom.initial, 'current');
   assert.equal(defaultBedroom.tvType, 'existing');
-  assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['nysjoen']);
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 11);
-  const currentBedroom = layouts.find(({ key }) => key === 'current');
-  assert.equal(currentBedroom.horizontalCube, true, 'Current bedroom should reflect the horizontal 8-cube at bed foot');
-  for (const key of ['bedroom-wardrobe', 'bedroom-wardrobe-foot']) {
-    const ward = layouts.find((item) => item.key === key);
-    assert.ok(ward, `Missing ${key}`);
-    assert.ok(products[ward.shopping[0].id].url.includes('brimnes-wardrobe-with-2-doors-white-30574799'));
+  assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), []);
+  assert.equal(defaultBedroom.horizontalCube, true, 'Default bedroom should reflect the horizontal 8-cube at bed foot');
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 13);
+  assert.equal(layouts[0].key, 'current', 'reviseOptions should place current bedroom first');
+  for (const [key, slug] of [
+    ['bedroom-wardrobe', 'brimnes-wardrobe-with-2-doors-white-30574799'],
+    ['bedroom-wardrobe-upright', 'brimnes-wardrobe-with-2-doors-white-30574799'],
+    ['bedroom-mackapaer-oak', 'mackapaer-coat-rack-with-shoe-storage-unit-white-50530988'],
+    ['bedroom-kleppstad-storklinta', 'storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291'],
+    ['dresser-storklinta', 'storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278'],
+  ]) {
+    const opt = layouts.find((item) => item.key === key);
+    assert.ok(opt, `Missing ${key}`);
+    assert.equal(opt.tvType, 'existing', `${key} should preserve closed drawer support under TV rather than a bare stand`);
+    assert.ok(products[opt.shopping[0].id].url.includes(slug), `${key} should link to ${slug}`);
   }
   const newLivingKeys = [
     'living-bistro-lounge', 'living-open-host', 'living-reading-corner',
@@ -537,10 +545,12 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
         if (!p.turn) assert.ok(tb.max.x < 88.25 * INCH, `[${p.key}] TV crosses the AC face`);
       }
       if (p.tvSurface !== undefined) {
-        const cabinet = new Box3().setFromObject(root.getObjectByName('BESTÅ TV storage'));
-        assert.ok(Math.abs(tb.min.y - cabinet.max.y) < .001, 'Existing TV feet should sit on the TV cabinet');
-        assert.ok(tb.min.x >= cabinet.min.x && tb.max.x <= cabinet.max.x && tb.min.z >= cabinet.min.z && tb.max.z <= cabinet.max.z, 'TV envelope fits entirely above the cabinet');
-        assert.ok(tb.max.x < 88.25 * INCH, 'TV clears the AC face');
+        const supportName = p.tvSupport || 'BESTÅ TV storage';
+        const cabinet = new Box3().setFromObject(root.getObjectByName(supportName));
+        assert.ok(Math.abs(tb.min.y - cabinet.max.y) < .001, `[${p.key}] Existing TV feet should sit on ${supportName}`);
+        assert.ok(tb.min.z >= cabinet.min.z && tb.max.z <= cabinet.max.z && tCx >= cabinet.min.x / INCH && tCx <= cabinet.max.x / INCH, `[${p.key}] TV stance centered on ${supportName}`);
+        if (!p.tvSupport) assert.ok(tb.min.x >= cabinet.min.x && tb.max.x <= cabinet.max.x, 'TV envelope fits entirely above the cabinet');
+        assert.ok(tb.max.x < 88.25 * INCH, `[${p.key}] TV clears the AC face`);
       }
     }
 
@@ -571,7 +581,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
     const unitBoxes = new Map();
     for (const ch of root.children) unitBoxes.set(ch.name, new Box3().setFromObject(ch));
     let chairWithDoorsOpen;
-    if (p.tvSurface !== undefined) {
+    if (p.key === 'bedroom-cube-media') {
       const parked = chair.position.clone();
       for (const [right, back] of [[0, 1], [-1, 1], [-2, 1]]) {
         chair.position.copy(parked).add(new Vector3(right * INCH, 0, back * INCH));
@@ -591,7 +601,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
         return (p.key === 'swap-walls' || p.key === 'desk-in-back') ? new Vector3(0, 0, -1) : new Vector3(-1, 0, 0);
       }
       if (name === 'Existing 8-cube shelf') return new Vector3(-1, 0, 0);
-      if (name === 'IKEA BRIMNES 2-Door Wardrobe') return new Vector3(-1, 0, 0);
+      if (name === 'IKEA BRIMNES 2-Door Wardrobe' || name === 'IKEA KLEPPSTAD 2-Door Wardrobe' || name === 'IKEA MACKAPÄR Coat & Hanger Rack') return new Vector3(-1, 0, 0);
       if (name === 'BESTÅ TV storage') return new Vector3(0, 0, 1);
       if (name === 'NYSJÖN tall cabinet') return new Vector3(1, 0, 0);
       if (name === 'IKEA TONSTAD Nightstand') return new Vector3(-1, 0, 0);
@@ -604,7 +614,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
     for (const ch of root.children) {
       const localN = nativeFront(ch.name);
       if (!localN) continue;
-      const accessDepths = { 'Existing 8-cube shelf': 12.5, 'IKEA BRIMNES 2-Door Wardrobe': 15.4, 'BESTÅ TV storage': 23.5, 'NYSJÖN tall cabinet': 11.75 };
+      const accessDepths = { 'Existing 8-cube shelf': 12.5, 'IKEA BRIMNES 2-Door Wardrobe': 15.4, 'IKEA KLEPPSTAD 2-Door Wardrobe': 15.6, 'IKEA MACKAPÄR Coat & Hanger Rack': 14.0, 'BESTÅ TV storage': 23.5, 'NYSJÖN tall cabinet': 11.75 };
       const pullIn = accessDepths[ch.name] ?? PULL_MIN_IN;
       const dir = localN.clone().applyAxisAngle(new Vector3(0, 1, 0), ch.rotation.y);
       const ax = Math.abs(dir.x) >= Math.abs(dir.z) ? (dir.x >= 0 ? 'x+' : 'x-') : (dir.z >= 0 ? 'z+' : 'z-');

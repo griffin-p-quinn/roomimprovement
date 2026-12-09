@@ -279,7 +279,7 @@ export function buildWalkHome(scene, surfaces) {
   bathRoot.position.x = .98 * (bathOffset + 2.70 * (bathScale - 1));
   const bathFurniture = zone('Bathroom furnishings', 'bath');
   const layoutRoots = { living: livingFurniture, bedroom: b1Furniture, bedroom2: b2Parts.furniture, kitchen: tray, bath: bathFurniture };
-  const layoutKeys = { living: 'living-warm-reset', bedroom: '', bedroom2: 'bedroom-2-current', kitchen: 'kitchen-current', bath: 'bath-current' };
+  const layoutKeys = { living: 'living-warm-reset', bedroom: 'current', bedroom2: 'bedroom-2-current', kitchen: 'kitchen-current', bath: 'bath-current' };
 
   const ceilingLight = fromScan(-.62, -1.80, 2.297);
   mesh(livingRoot, wallTrim, ...ceilingLight, .27, .045, .27);

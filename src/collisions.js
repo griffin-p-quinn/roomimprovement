@@ -150,6 +150,7 @@ const BEDROOM_ALLOWED_PAIRS = new Set([
   'Floor TV stand|TV & support',
   'Furinno Classic 43-inch TV stand|TV & support',
   'Costway JZ10095 four-drawer chest|TV & support',
+  'IKEA STORKLINTA 3-Drawer White|TV & support',
   'IKEA STORKLINTA wide six-drawer|TV & support',
   'IKEA STORKLINTA slim five-drawer|TV & support',
   'Bed|Under-bed bins',

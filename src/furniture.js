@@ -791,7 +791,7 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(chest, true, true));
   }
 
-  if (option.key === 'bedroom-wardrobe' || option.key === 'bedroom-wardrobe-foot') {
+  if (option.key === 'bedroom-wardrobe' || option.key === 'bedroom-wardrobe-upright') {
     const ward = interactiveGroup('IKEA BRIMNES 2-Door Wardrobe');
     const whiteMat = material('#eeece6', .56);
     const recessMat = material('#d8d4cb', .68);
@@ -810,6 +810,68 @@ export function makeBedroomDresser(option) {
       box(ward, .012, .16, .012, wuC - wd / 2 - .008, unit(38.0), pullZ, metalPull);
     }
     items.push(enableShadows(ward, true, true));
+  }
+
+  if (option.key === 'bedroom-mackapaer-oak') {
+    const rack = interactiveGroup('IKEA MACKAPÄR Coat & Hanger Rack');
+    const whiteSteel = material('#eeece6', .46, .22);
+    const meshDark = material('#dcd7cd', .64, .12);
+    const chromeBar = material('#adb3b8', .25, .75);
+    const wd = unit(12.625), ww = unit(30.75), wh = unit(78.75);
+    const tube = unit(0.95);
+    // Open powder-coated steel side uprights & crossbars centered at (0, y, 0), facing -x
+    for (const sz of [-1, 1]) {
+      const zPost = sz * (ww / 2 - tube / 2);
+      for (const sx of [-1, 1]) {
+        const xPost = sx * (wd / 2 - tube / 2);
+        box(rack, tube, wh, tube, xPost, wh / 2, zPost, whiteSteel);
+      }
+      for (const barY of [unit(4.0), unit(13.5), unit(52.0), unit(65.5), wh - tube / 2]) {
+        box(rack, wd - tube, tube, tube, 0, barY, zPost, whiteSteel);
+      }
+    }
+    // Lower shoe shelves, top shelf, rear hook rail & hanging garment bar
+    for (const shelfY of [unit(4.0), unit(13.5), wh - tube / 2]) {
+      box(rack, wd - tube * 1.4, unit(0.75), ww - tube * 2, 0, shelfY, 0, meshDark);
+    }
+    box(rack, unit(0.6), unit(1.2), ww - tube * 2, wd / 2 - tube / 2, unit(52.0), 0, whiteSteel);
+    for (let h = -2; h <= 2; h++) {
+      box(rack, unit(1.4), unit(0.7), unit(0.55), wd / 2 - tube * 1.4, unit(51.6), h * unit(5.6), chromeBar);
+    }
+    between(rack, [-unit(0.8), unit(65.5), -(ww / 2 - tube)], [-unit(0.8), unit(65.5), ww / 2 - tube], unit(0.45), chromeBar);
+    items.push(enableShadows(rack, true, true));
+  }
+
+  if (option.key === 'bedroom-kleppstad-storklinta') {
+    const chest = interactiveGroup('IKEA STORKLINTA 3-Drawer White');
+    const whiteMat = material('#eeece6', .56);
+    const recessMat = material('#d8d4cb', .68);
+    const cw = unit(27.5), cd = unit(18.875), ch = unit(29.5), plinth = unit(1.8);
+    const face = cd / 2;
+    box(chest, cw - .02, plinth, cd - .02, 0, plinth / 2, 0, recessMat);
+    box(chest, cw - .004, ch - plinth - .02, cd - .012, 0, (ch + plinth - .02) / 2, 0, whiteMat);
+    box(chest, cw, .022, cd, 0, ch - .011, 0, whiteMat);
+    const rowH = (ch - plinth - .036) / 3;
+    for (let row = 0; row < 3; row++) {
+      const y = plinth + (row + .5) * rowH + .006;
+      rounded(chest, cw - .03, rowH - .012, .016, 0, y, face - .008, whiteMat, .003);
+      box(chest, .11, .012, .008, 0, y + rowH * .28, face + .002, recessMat);
+    }
+    items.push(enableShadows(chest, true, true));
+
+    const klep = interactiveGroup('IKEA KLEPPSTAD 2-Door Wardrobe');
+    const knobMat = material('#4a4e54', .42, .45);
+    const kd = unit(21.625), kw = unit(31.25), kh = unit(69.25), kBase = unit(2.6);
+    box(klep, kd - .02, kBase, kw - .02, 0, kBase / 2, 0, recessMat);
+    box(klep, kd - .016, kh - kBase, kw, .008, kBase + (kh - kBase) / 2, 0, whiteMat);
+    const kDoorH = kh - kBase - .018;
+    const kDoorW = (kw - .016) / 2;
+    for (let i = 0; i < 2; i++) {
+      const dz = i === 0 ? -kDoorW / 2 - .003 : kDoorW / 2 + .003;
+      rounded(klep, .018, kDoorH, kDoorW, -kd / 2 + .009, kBase + kDoorH / 2 + .006, dz, whiteMat, .002);
+      box(klep, .016, .022, .022, -kd / 2 - .006, unit(36.0), i === 0 ? -.038 : .038, knobMat);
+    }
+    items.push(enableShadows(klep, true, true));
   }
 
   return items;
