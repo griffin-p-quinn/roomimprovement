@@ -1,32 +1,6 @@
-import { annexOptions } from './annex-data.js';
-import { livingRefreshOptions } from './living-refresh.js';
+import { rooms } from './roomstack-layouts.js';
 import { assemblyRange, estimateLayout, purchaseTotal } from './walk-estimates.js';
 
-const rooms = {
-  bedroom2: {
-    title: 'Bedroom 2', floor: '02', posters: ['bedroom', 'bedroom-after', 'bedroom'],
-    layouts: ['bedroom-2-current', 'bedroom-2-tucked', 'bedroom-2-desk-cart']
-      .map((key) => annexOptions.find((option) => option.key === key)),
-    pieces: [
-      ['Bed', 'Bed', 'Check the headboard against the window AC after rotating the bed.'],
-      ['Dresser', 'Dresser', 'Allow room in front for the drawers and for someone to stand there.'],
-      ['Desk chair', 'Chair', 'The chair can tuck partway in. Compare the remaining path beside it.'],
-    ],
-  },
-  living: {
-    title: 'Living room', floor: '01', posters: ['living', 'shifted', 'living'],
-    layouts: [
-      { key: 'living-current', name: 'Current living room', shopping: [], stats: [['~7 in', 'Sofa-to-table gap']],
-        description: 'The measured reconstruction of the entry and seating area.', note: 'Verify smaller furnishings in person.' },
-      ...['living-open-center', 'living-warm-reset'].map((key) => livingRefreshOptions.find((option) => option.key === key)),
-    ],
-    pieces: [
-      ['Coffee table', 'Coffee table', 'Moving the table trades room at the TV for a wider gap at the sofa.'],
-      ['Sectional sofa', 'Sectional', 'Keep the hall end open so you can reach the seating from the entry.'],
-      ['Living room TV', 'Screen', 'Check the view from the chaise and the route in front of the TV.'],
-    ],
-  },
-};
 const systems = {
   roomstack: { name: 'Roomstack', caption: 'Navigate by room', nav: ['Building', 'Floor layouts', 'Enter room'] },
   registration: { name: 'Registration', caption: 'Navigate by change', nav: ['Change log', 'Overlay', 'Eye level'] },
@@ -42,8 +16,7 @@ const container = byId('comparison');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const search = new URLSearchParams(location.search);
 const embedded = search.get('embed') === '1';
-const roomstackPage = document.documentElement.dataset.experience === 'roomstack';
-const slots = roomstackPage || embedded ? ['primary'] : ['primary', 'secondary'];
+const slots = embedded ? ['primary'] : ['primary', 'secondary'];
 const demo = embedded && search.get('demo') === '1';
 const previews = new Map();
 let scene, referenceOnly = !window.WebGL2RenderingContext;
@@ -62,12 +35,12 @@ const room = Object.hasOwn(rooms, search.get('room')) ? search.get('room') : 'be
 const layout = rooms[room].layouts.find(({ key }) => key === search.get('layout')) || rooms[room].layouts[1];
 const state = {
   room, layout: layout.key,
-  primary: roomstackPage ? 'roomstack' : systemFrom('system', 'roomstack'),
+  primary: systemFrom('system', 'roomstack'),
   secondary: systemFrom('against', 'registration'),
-  colors: { primary: roomstackPage ? 'forest' : paletteFrom('primary', 'forest'), secondary: paletteFrom('secondary', 'electric') },
+  colors: { primary: paletteFrom('primary', 'forest'), secondary: paletteFrom('secondary', 'electric') },
   screen: screens.includes(search.get('screen')) ? search.get('screen') : 'home',
-  view: roomstackPage || embedded || search.get('view') === 'solo' ? 'solo' : 'pair',
-  device: !roomstackPage && search.get('device') === 'phone' ? 'phone' : 'desktop',
+  view: embedded || search.get('view') === 'solo' ? 'solo' : 'pair',
+  device: search.get('device') === 'phone' ? 'phone' : 'desktop',
 };
 document.documentElement.classList.toggle('embedded', embedded);
 
@@ -90,8 +63,7 @@ const hours = [[7, 'Morning'], [12, 'Noon'], [17, 'Golden hour'], [22, 'Night']]
 
 function nav(system) {
   return `<nav aria-label="${systems[system].name} screens">${systems[system].nav.map((label, index) =>
-    roomstackPage && index === 2 ? `<a class="launch-walk">${label} ↗</a>`
-      : `<button type="button" data-screen="${screens[index]}">${label}</button>`).join('')}</nav>`;
+    `<button type="button" data-screen="${screens[index]}">${label}</button>`).join('')}</nav>`;
 }
 
 function stage(slot, system) {
@@ -133,7 +105,6 @@ const templates = {
       <div class="building-info">
         <label>Layout <select class="arrangements"></select></label>
         ${receipt()}
-        ${roomstackPage ? '<p class="estimate-scope">Before tax and delivery. Assembly excludes moving furniture.</p>' : ''}
       </div>
     </div>`,
   registration: (slot) => `
@@ -265,11 +236,9 @@ function update() {
     : layout.stats.find(([value]) => !value.includes('$')) || layout.stats[0];
   container.dataset.view = state.view;
   container.dataset.device = state.device;
-  if (!roomstackPage) {
-    byId('room').value = state.room;
-    options(byId('layout'), data.layouts.map(({ key, name }) => [key, name]), state.layout);
-    byId('secondary').disabled = state.view === 'solo';
-  }
+  byId('room').value = state.room;
+  options(byId('layout'), data.layouts.map(({ key, name }) => [key, name]), state.layout);
+  byId('secondary').disabled = state.view === 'solo';
   for (const button of document.querySelectorAll('.lab-tools button')) {
     button.setAttribute('aria-pressed', button.dataset.view === state.view || button.dataset.device === state.device);
   }
@@ -292,7 +261,7 @@ function update() {
     copy('.room-title', data.title);
     copy('h2', system === 'parts' ? part[1] : system === 'registration' ? layout.name
       : system === 'sunroom' && state.screen === 'home' ? 'Rooms in the light.' : data.title);
-    copy('.description', system === 'parts' ? part[2] : state.screen === 'home' && !roomstackPage ? description[system] : layout.description);
+    copy('.description', system === 'parts' ? part[2] : state.screen === 'home' ? description[system] : layout.description);
     copy('.object-stamp', view.inRoom || state.screen === 'walk' ? data.title : part[1]);
     copy('.change-number', String(index).padStart(2, '0'));
     copy('.camera-label', referenceOnly ? 'Room reference' : system === 'registration' ? 'Drag the seam' : reduce.matches ? '' : 'Drag to look · arrow keys also work');
@@ -306,7 +275,6 @@ function update() {
     open.href = state.screen === 'walk' ? `walkthrough.html#room=${state.room}&layout=${state.layout}`
       : `index.html#layout=${state.layout}&access=1`;
     if (embedded) open.target = '_top';
-    if (roomstackPage) q('.launch-walk').href = `walkthrough.html#room=${state.room}&layout=${state.layout}`;
     options(q('.arrangements'), data.layouts.map(({ key, name }) => [key, name]), state.layout);
     q('.poster').style.backgroundImage = `url("assets/design/${data.posters[index]}.webp")`;
     for (const button of shell.querySelectorAll('[data-screen]')) {
@@ -350,10 +318,8 @@ function update() {
   if (!embedded) {
     const url = new URL(location.href);
     const params = { room: state.room, layout: state.layout, screen: state.screen };
-    if (!roomstackPage) {
-      Object.assign(params, { system: state.primary, against: state.secondary, view: state.view, device: state.device });
-      for (const [slot, name] of Object.entries(paletteParams)) params[name] = state.colors[slot];
-    }
+    Object.assign(params, { system: state.primary, against: state.secondary, view: state.view, device: state.device });
+    for (const [slot, name] of Object.entries(paletteParams)) params[name] = state.colors[slot];
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
     history.replaceState(history.state, '', url);
   }
@@ -369,34 +335,32 @@ function chooseRoom(value) {
   }
 }
 
-if (!roomstackPage) {
-  const entries = Object.entries(systems).map(([key, config]) => [key, config.name]);
-  for (const slot of ['primary', 'secondary']) {
-    options(byId(slot), entries, state[slot]);
-    byId(slot).addEventListener('change', (event) => { state[slot] = event.target.value; update(); });
-    const picker = byId(`${slot}-palettes`);
-    for (const [key, label] of Object.entries(palettes)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.paletteChoice = key;
-      button.textContent = label;
-      picker.append(button);
-    }
-    picker.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-palette-choice]');
-      if (!button) return;
-      state.colors[slot] = button.dataset.paletteChoice;
-      update();
-    });
+const entries = Object.entries(systems).map(([key, config]) => [key, config.name]);
+for (const slot of ['primary', 'secondary']) {
+  options(byId(slot), entries, state[slot]);
+  byId(slot).addEventListener('change', (event) => { state[slot] = event.target.value; update(); });
+  const picker = byId(`${slot}-palettes`);
+  for (const [key, label] of Object.entries(palettes)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.paletteChoice = key;
+    button.textContent = label;
+    picker.append(button);
   }
-  options(byId('room'), Object.entries(rooms).map(([key, data]) => [key, data.title]), state.room);
-  byId('room').addEventListener('change', (event) => { chooseRoom(event.target.value); update(); });
-  byId('layout').addEventListener('change', (event) => { state.layout = event.target.value; update(); });
-  for (const button of document.querySelectorAll('.lab-tools button')) button.addEventListener('click', () => {
-    Object.assign(state, button.dataset);
+  picker.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-palette-choice]');
+    if (!button) return;
+    state.colors[slot] = button.dataset.paletteChoice;
     update();
   });
 }
+options(byId('room'), Object.entries(rooms).map(([key, data]) => [key, data.title]), state.room);
+byId('room').addEventListener('change', (event) => { chooseRoom(event.target.value); update(); });
+byId('layout').addEventListener('change', (event) => { state.layout = event.target.value; update(); });
+for (const button of document.querySelectorAll('.lab-tools button')) button.addEventListener('click', () => {
+  Object.assign(state, button.dataset);
+  update();
+});
 container.addEventListener('change', ({ target }) => {
   if (!target.classList.contains('arrangements')) return;
   state.layout = target.value;

@@ -1,40 +1,111 @@
 <!doctype html>
-<html lang="en" data-published="true" data-experience="roomstack">
+<html lang="en" data-published="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#143831">
-  <meta name="description" content="Explore the Apartment Study room stack, check purchase totals and assembly estimates, and open the full planner or playable walkthrough.">
+  <meta name="theme-color" content="#102920">
+  <meta name="description" content="Rotate live apartment cutaways, swipe through rearrangements, or walk across a room from a fixed camera.">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOklEQVR42mOQUtWgKWIYtWDUAlpY8OLoFLLRSLOA+IAe9BYQDJBRC0YjeTSSR7AFo/XBaKti1AIqIQANp2OqNaMfIQAAAABJRU5ErkJggg==">
   <title>Roomstack · Apartment Study</title>
   <link rel="stylesheet" href="assets/theme.css">
-  <link rel="stylesheet" href="assets/design-lab.css">
-  <script type="module" src="assets/design-lab.js"></script>
+  <link rel="stylesheet" href="assets/roomstack.css">
+  <script type="module" src="assets/roomstack.js"></script>
 </head>
 <body>
-  <a class="skip" href="#compare">Skip to rooms</a>
-  <header class="roomstack-header">
-    <h1>Apartment Study</h1>
+  <a class="skip" href="#rooms">Skip to room gallery</a>
+  <header class="site-top">
+    <a class="wordmark" href="roomstack.html" aria-label="Roomstack home"><span class="room-mark" aria-hidden="true"></span> Roomstack</a>
     <nav aria-label="Apartment Study">
       <a href="index.html">Planner</a>
       <a href="walkthrough.html">Walkthrough</a>
       <a href="design-study.html#roomstack">Design study</a>
     </nav>
   </header>
-  <main id="compare" tabindex="-1">
-    <div id="comparison" data-view="solo" data-device="desktop">
-      <section class="specimen" aria-label="Roomstack">
-        <div class="viewport" data-preview="primary"></div>
-      </section>
-    </div>
-    <p id="selection" role="status" class="sr-only"></p>
-    <section class="roomstack-rooms" aria-labelledby="other-rooms">
-      <h2 id="other-rooms">More rooms in the planner</h2>
-      <nav aria-label="More rooms">
-        <a href="index.html#layout=current">Bedroom 1 ↗</a>
-        <a href="index.html#layout=kitchen-current">Kitchen ↗</a>
-        <a href="index.html#layout=bath-current">Bathroom ↗</a>
-      </nav>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="intro">
+        <p class="label">Apartment Study</p>
+        <h1 id="hero-title">A little<br> more <em>room.</em></h1>
+        <p>Turn the apartment in your hands. Try a different arrangement, or step into the model and see what fits.</p>
+        <div class="intro-actions">
+          <button type="button" class="primary play" data-play disabled><span class="play-glyph" aria-hidden="true"></span><span data-play-label>Play the cutaway</span></button>
+          <a class="browse" href="#rooms">Browse layouts <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="layout-estimate">
+          <dl aria-label="Layout estimate">
+            <div><dt>New purchases</dt><dd id="stack-cost"></dd></div>
+            <div><dt>Est. assembly</dt><dd id="stack-time"></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <figure id="theatre" class="theatre" data-ready="false" data-playing="false">
+        <div class="theatre-art" aria-hidden="true">
+          <div class="halo"></div>
+          <div class="survey"></div>
+          <span class="arc"></span>
+          <span class="arc arc-inner"></span>
+          <span class="glint glint-one"></span>
+          <span class="glint glint-two"></span>
+        </div>
+        <div class="scene-header">
+          <span class="scene-tag"><i aria-hidden="true"></i><span><span id="scene-room">Living room</span><b id="scene-layout">Shift the coffee table</b></span></span>
+          <button class="quiet" id="motion" type="button" aria-pressed="false">Pause motion</button>
+        </div>
+        <div id="view" class="view" tabindex="0" role="group" aria-label="Interactive apartment cutaway" aria-describedby="view-instructions">
+          <img class="poster" id="poster" src="assets/design/stack-living-open.jpg" alt="Reference view of the selected layout">
+          <canvas id="stack-canvas" aria-hidden="true"></canvas>
+        </div>
+        <figcaption class="scene-footer">
+          <p id="view-instructions">Drag to rotate · arrows also work</p>
+          <div class="orbit-controls" aria-label="Camera rotation">
+            <button type="button" data-turn="-1" aria-label="Rotate left">↶</button>
+            <button type="button" id="reset-camera">Reset view</button>
+            <button type="button" data-turn="1" aria-label="Rotate right">↷</button>
+          </div>
+          <div class="move-controls" aria-label="Move player" hidden>
+            <button type="button" data-move="left" aria-label="Walk left">←</button>
+            <button type="button" data-move="up" aria-label="Walk up">↑</button>
+            <button type="button" data-move="down" aria-label="Walk down">↓</button>
+            <button type="button" data-move="right" aria-label="Walk right">→</button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="rooms" class="rooms" aria-labelledby="rooms-title">
+      <header class="rooms-header">
+        <div><h2 id="rooms-title">Choose a layout</h2><p>Swipe the cards or use the arrows.</p></div>
+        <div class="gallery-tools" aria-label="Layout gallery">
+          <button type="button" id="previous-scene" aria-label="Previous layout">←</button>
+          <button type="button" id="next-scene" aria-label="Next layout">→</button>
+        </div>
+      </header>
+      <ol id="scene-list" class="scene-list" aria-label="Room layouts"></ol>
+      <noscript><p>The interactive gallery needs JavaScript. <a href="index.html">Open the room planner</a>.</p></noscript>
+      <div class="layout-details">
+        <div class="details-copy">
+          <p class="label" id="detail-room">Living room</p>
+          <h3 id="detail-title">Shift the coffee table</h3>
+          <p id="detail-description"></p>
+          <p class="estimate-note">Before tax and delivery. Assembly excludes moving furniture.</p>
+        </div>
+        <div class="layout-links">
+          <a class="primary" id="walk-layout" href="walkthrough.html">Full walkthrough ↗</a>
+          <a id="plan-layout" href="index.html">Open in planner ↗</a>
+        </div>
+      </div>
+      <p id="scene-status" role="status" class="sr-only"></p>
     </section>
   </main>
+  <footer class="site-bottom">
+    <span>More rooms in the planner</span>
+    <nav aria-label="More rooms">
+      <a href="index.html#layout=current">Bedroom 1 ↗</a>
+      <a href="index.html#layout=kitchen-current">Kitchen ↗</a>
+      <a href="index.html#layout=bath-current">Bathroom ↗</a>
+    </nav>
+  </footer>
 </body>
 </html>
