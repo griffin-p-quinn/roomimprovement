@@ -42,6 +42,11 @@ test('walkthrough starts are safe and every room is connected through the modele
   for (const { point: [tx, , tz], label } of Object.values(walkStarts)) {
     assert.ok(queue.some(([a, b]) => Math.hypot(x + a * step - tx, z + b * step - tz) < .12), `No route to ${label}`);
   }
+  const [bx, , bz] = walkStarts.bedroom.point;
+  assert.ok(walkable(bx, bz, walkRadius, floors, obstacles), 'Bedroom 1 entry should be clear at normal walk radius');
+  const hallSide = { x: -.12, z: 1.54 };
+  movePlayer(hallSide, .70, 0, walkRadius, floors, obstacles);
+  assert.ok(hallSide.x > .40, 'Walking straight from hall into Bedroom 1 should work cleanly at normal walk radius');
 });
 
 test('shimmy passes a narrow doorway that blocks walking, and movement cannot jump through a wall', () => {

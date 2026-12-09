@@ -33,7 +33,7 @@ const startingPoint = (point, look) => ({ point, yaw: Math.atan2(look[0] - point
 
 export const walkStarts = {
   living: { label: 'Living room', ...startingPoint(fromScan(-1.19, -2.65), fromScan(.62, -2.05)) },
-  bedroom: { label: 'Bedroom 1', ...startingPoint([.40, 0, 1.48], [2.46, 0, 1.71]) },
+  bedroom: { label: 'Bedroom 1', ...startingPoint([.44, 0, 1.54], [2.46, 0, 1.71]) },
   bedroom2: { label: 'Bedroom 2', ...startingPoint(bedroom2(.78, 0, 2.70), bedroom2(1.25, 0, 1.32)) },
   kitchen: { label: 'Kitchen', ...startingPoint(kitchen(.305, 0, .79), kitchen(.326, 0, 2.3)) },
   bath: { label: 'Bathroom', ...startingPoint(fromBath(1.36, 0.91), fromBath(2.10, .64)) },
@@ -80,6 +80,7 @@ export function homeNavigation() {
     localRect(kitchen, kitchenPlan.west, kitchenPlan.east, kitchenPlan.landing - .038, kitchenPlan.back),
     localRect((x, _, z) => fromBath(x, z), 1.065, 1.675, .065, .55),
     localRect((x, _, z) => fromBath(x, z), 1.85, 2.18, .18, .65),
+    rect([0, 0, 1.931], [.406, 0, 2.775]),
   ];
   const furnishings = {
     living: [
@@ -89,9 +90,9 @@ export function homeNavigation() {
       scanRect(-.687, .096, 1.228, 2.01),
     ],
     bedroom: [
-      rect([.045, 0, .015], [1.57, 0, .62]), rect([.66, 0, .76], [1.18, 0, 1.20]),
-      rect([1.38, 0, 1.27], [3.452, 0, 2.754]), rect([1.60, 0, .035], [2.50, 0, .45]),
-      rect([2.852, 0, .037], [3.23, 0, .788]),
+      rect([.045, 0, .015], [1.57, 0, .62]), rect([.765, 0, .356], [1.425, 0, .975]),
+      rect([.851, 0, 1.295], [1.242, 0, 2.769]), rect([1.38, 0, 1.27], [3.452, 0, 2.754]),
+      rect([1.60, 0, .035], [2.50, 0, .45]), rect([.089, 0, .660], [.521, 0, .958]),
     ],
     bedroom2: [
       localRect(bedroom2, .045, 2.02, .16, 1.54),
@@ -116,6 +117,25 @@ function originalBedroom(root, furnishings) {
   mesh(root, walls, -.036, 1.18, .614, .073, 2.36, 1.228);
   mesh(root, walls, -.036, 1.18, 2.353, .073, 2.36, .844);
   mesh(root, walls, -.036, 2.216, 1.578, .073, .288, .70);
+  // Built-in SW closet alcove (x = 0..0.406 m, z = 1.931..2.775 m) with shelf, rod, and bifold doors
+  mesh(root, walls, .203, 1.18, 1.931, .406, 2.36, .055);
+  mesh(root, walls, .406, 2.17, 2.353, .055, .38, .844);
+  mesh(root, wallTrim, .412, .99, 1.956, .048, 1.98, .048);
+  mesh(root, wallTrim, .412, .99, 2.667, .048, 1.98, .048);
+  mesh(root, wallTrim, .412, 1.98, 2.312, .052, .052, .76);
+  mesh(root, white, .19, 1.72, 2.35, .34, .03, .76);
+  mesh(root, dark, .20, 1.62, 2.35, .022, .022, .76);
+  const closetHinge = new THREE.Group();
+  closetHinge.position.set(.406, 0, 2.667);
+  root.add(closetHinge);
+  const closetFold = new THREE.Group();
+  closetFold.position.z = -.355;
+  closetHinge.add(closetFold);
+  for (const leaf of [closetHinge, closetFold]) {
+    mesh(leaf, white, 0, .99, -.177, .028, 1.96, .351);
+    mesh(leaf, wallTrim, .016, .99, -.177, .006, 1.76, .27);
+  }
+  mesh(closetFold, wood, .024, .98, -.28, .02, .02, .02);
   mesh(root, white, 2.04, 1.409, .013, 1.06, 1.24, .063);
   mesh(root, glass, 2.04, 1.42, .051, .94, 1.06, .018);
   mesh(root, white, 2.04, 1.49, .063, .94, .052, .021);
@@ -139,10 +159,13 @@ function originalBedroom(root, furnishings) {
     mesh(furnishings, wood, 2.05, .139 + .206 * i, .457, .834, .173, .048);
     mesh(furnishings, dark, 2.05, .150 + .206 * i, .489, .138, .014, .021);
   }
-  mesh(furnishings, dark, .922, .411, .976, .46, .110, .42);
-  mesh(furnishings, dark, .922, .65, 1.16, .49, .55, .105);
-  mesh(furnishings, dark, .922, .189, .976, .075, .35, .077);
-  mesh(furnishings, white, 3.04, .50, .409, .385, 1.0, .745);
+  mesh(furnishings, dark, 1.095, .411, .665, .46, .110, .42);
+  mesh(furnishings, dark, 1.095, .65, .849, .49, .55, .105);
+  mesh(furnishings, dark, 1.095, .189, .665, .075, .35, .077);
+  mesh(furnishings, white, 1.046, .386, 2.032, .391, .772, 1.473);
+  for (const zOff of [-.51, -.17, .17, .51]) mesh(furnishings, dark, 1.04, .21, 2.032 + zOff, .32, .30, .31);
+  mesh(furnishings, wood, .305, .33, .809, .43, .66, .297);
+  return { closetHinge, closetFold };
 }
 
 // Bake static geometry into material batches per room. Interactive leaves and screens stay separate.
@@ -239,7 +262,7 @@ export function buildWalkHome(scene, surfaces) {
   livingFurniture.add(...livingFurnishings('living-warm-reset'));
   const b1 = zone('Bedroom 1', 'bedroom');
   const b1Furniture = zone('Bedroom 1 furnishings', 'bedroom');
-  originalBedroom(b1, b1Furniture);
+  const b1Closet = originalBedroom(b1, b1Furniture);
   const b2 = zone('Bedroom 2', 'bedroom2');
   const b2Parts = annexScene('bedroom2', 'bedroom-2-current');
   b2.add(b2Parts.shell);
@@ -323,7 +346,7 @@ export function buildWalkHome(scene, surfaces) {
   }
 
   addSeat('living', 'Sectional', fromScan(-.68, -1.28), fromScan(.09, -1.24, .42), Math.PI / 2);
-  addSeat('bedroom', 'Bedroom 1 bed', [1.04, 0, 1.71], [1.54, .53, 1.76], Math.PI / 2);
+  addSeat('bedroom', 'Bedroom 1 bed', [1.75, 0, 1.05], [1.75, .53, 1.48], Math.PI);
   addSeat('bedroom2', 'Bedroom 2 bed', bedroom2(1.23, 0, 1.88), bedroom2(1.33, .54, 1.36), Math.PI / 2);
   addSeat('bedroom2', 'Desk chair', bedroom2(1.18, 0, 2.25), bedroom2(1.66, .46, 2.20), Math.PI);
 
@@ -403,7 +426,7 @@ export function buildWalkHome(scene, surfaces) {
     },
   });
 
-  const makeDoor = (name, rawX, rawY, doorWidth) => {
+  const makeDoor = (name, rawX, rawY, doorWidth, openFlat = false) => {
     const hinge = new THREE.Group();
     const p = fromScan(rawX, rawY);
     hinge.position.set(...p);
@@ -412,9 +435,12 @@ export function buildWalkHome(scene, surfaces) {
     mesh(hinge, dark, -doorWidth + .083, .94, .028, .071, .036, .04);
     livingRoot.add(hinge);
     const closedBox = rect([p[0] - .033, 0, p[2]], [p[0] + .034, 0, p[2] + doorWidth]);
-    const openBox = rect([p[0], 0, p[2] - .032], [p[0] + doorWidth, 0, p[2] + .032]);
+    const openAngle = openFlat ? Math.PI * 1.46 : Math.PI;
+    const openBox = openFlat
+      ? rect([p[0] - .02, 0, p[2] - doorWidth], [p[0] + .10, 0, p[2] + .02])
+      : rect([p[0], 0, p[2] - .032], [p[0] + doorWidth, 0, p[2] + .032]);
     let open = true;
-    hinge.rotation.y = Math.PI;
+    hinge.rotation.y = openAngle;
     const motion = hingeTarget(hinge);
     const settled = () => Math.abs(hinge.rotation.y - motion.angle) < .05;
     obstacles.push({ ...closedBox, active: () => !open || !settled() }, { ...openBox, active: () => open || !settled() });
@@ -424,14 +450,33 @@ export function buildWalkHome(scene, surfaces) {
         if (Math.hypot(player.x - p[0], player.z - p[2]) < doorWidth + .14 &&
             player.x > p[0] - .25 && player.z > p[2] - .18) return 'Step clear of the door to move it.';
         open = !open;
-        motion.angle = open ? Math.PI : Math.PI / 2;
+        motion.angle = open ? openAngle : Math.PI / 2;
         version++;
         return `${name} ${open ? 'open' : 'closed'}.`;
       },
     });
   };
-  makeDoor('Bedroom 1 door', -1.70, 2.685, .68);
+  makeDoor('Bedroom 1 door', -1.70, 2.685, .68, true);
   makeDoor('Bedroom 2 door', .179, 2.659, .72);
+
+  let closetOpen = false;
+  const closetLeafMotion = hingeTarget(b1Closet.closetHinge);
+  const closetFoldMotion = hingeTarget(b1Closet.closetFold);
+  const closetOpenBox = rect([.406, 0, 2.40], [.76, 0, 2.69]);
+  obstacles.push({ ...closetOpenBox, active: () => closetOpen });
+  interactions.push({
+    name: 'Bedroom 1 closet', kind: 'hinge', point: [.56, 0, 2.31], label: () => `${closetOpen ? 'Close' : 'Open'} Bedroom 1 closet`,
+    activate: ({ x, z }) => {
+      if (!closetOpen && !walkable(x, z, shimmyRadius, floors, [...obstacles, closetOpenBox])) {
+        return 'Step clear of the closet door to open it.';
+      }
+      closetOpen = !closetOpen;
+      closetLeafMotion.angle = closetOpen ? Math.PI * .42 : 0;
+      closetFoldMotion.angle = closetOpen ? -Math.PI * .84 : 0;
+      version++;
+      return `Bedroom 1 closet ${closetOpen ? 'open' : 'closed'}.`;
+    },
+  });
 
   const ceilings = zone('Ceilings');
   const ceilingCenter = { living: 2.325, bedroom: 2.371, bedroom2: 2.296, kitchen: 2.295, bath: 2.182 };

@@ -36,7 +36,7 @@ export const products = {
   slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$72.99', '22.4 × 7.4 × 66.9 in', 'A shallow freestanding cabinet with slatted doors and a tip-over restraint. Measure tank height and check access to the water shutoff.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139'),
   froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering more storage (6.8 ft³) than the current oak dresser in 8½ in less width, staying completely clear of the AC unit and desk.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
-  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, Black', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Adds a clothes rail and shelf. Check door swing and an anchor point in the alcove before ordering.', ikea('brimnes-wardrobe-with-2-doors-black-40576137')),
+  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, White', 'IKEA', '$195.00', '30¾ × 19⅝ × 74¾ in', 'White 2-door wardrobe with clothes rail and top shelf ($195). Needs a 15⅜-in door swing in front: keeping the existing oak dresser leaves only an 8.9-in gap that stops the window-side door at ~35–47°, whereas swapping the oak for a floor TV stand opens both doors 90°+. Confirm an anchoring point in the NE corner before ordering.', ikea('brimnes-wardrobe-with-2-doors-white-30574799')),
   kyrreStool: product('KYRRE birch bentwood stool', 'IKEA', '$19.99 each', '16½ × 18¾ × 17¾ in', 'Lightweight triangular three-legged birch stool that slides completely underneath the 32-in round table when not in use, keeping the hall route completely open.', ikea('kyrre-stool-birch-50399804')),
   tobiasChair: product('TOBIAS clear cantilever chair', 'IKEA', '$115 each', '21⅝ × 22 × 32¼ in', 'Transparent polycarbonate shell on a springy chrome-plated tubular steel frame. Visually disappears in the narrow hallway nook while letting daylight pass right through.', ikea('tobias-chair-clear-chrome-plated-80349671')),
   odgerChair: product('ODGER sculpted shell chair, anthracite', 'IKEA', '$95 each', '17¾ × 20⅛ × 31⅞ in', 'Curved wood-plastic composite seat and wrap-around backrest on four splayed legs. Slim 17¾-in width tucks cleanly across the round table without crowding either bedroom doorway.', ikea('odger-chair-anthracite-70359997')),
@@ -93,7 +93,7 @@ const footShelfBounds = {
   ...BASE_BEDROOM_OVERRIDE,
   'Desk chair': [30.1, 14.0, 26.0, 24.4],
   'Existing 8-cube shelf': [33.5, 51.0, 15.4, 58.0],
-  'Laundry hamper': [1.0, 26.0, 17.0, 11.7],
+  'Laundry hamper': [3.5, 26.0, 17.0, 11.7],
   'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
 };
 const uprightFootBounds = {
@@ -103,7 +103,10 @@ const uprightFootBounds = {
 };
 
 export const BEDROOM_LAYOUT_OVERRIDES = {
-  current: existingTvBounds,
+  current: {
+    ...footShelfBounds,
+    'TV & support': existingTvBounds['TV & support'],
+  },
   'window-bed': { [BEDSIDE_DRAWER.name]: windowBedsideDrawer },
   underbed: { ...existingTvBounds, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
   'bedroom-add-cabinet': { ...existingTvBounds, [NARROW_STORAGE.name]: NARROW_STORAGE.bounds },
@@ -129,13 +132,16 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'TV & support': [53.6, 5.5, 34.14, 10.98],
     [TV_STORAGE.name]: TV_STORAGE.bounds,
   },
-  'bedroom-cube-trial': { ...footShelfBounds, 'TV & support': existingTvBounds['TV & support'] },
   'dresser-storklinta': {
     ...uprightFootBounds,
     'IKEA STORKLINTA 6-Drawer Dark': [108.5, 1.3, 18.875, 27.5],
   },
   'bedroom-wardrobe': {
     ...uprightFootBounds,
+    'IKEA BRIMNES 2-Door Wardrobe': [108.0, 0.5, 19.625, 30.75],
+  },
+  'bedroom-wardrobe-foot': {
+    ...footShelfBounds,
     'IKEA BRIMNES 2-Door Wardrobe': [108.0, 0.5, 19.625, 30.75],
   },
 };
@@ -174,16 +180,23 @@ const windowLayout = {
   ),
 };
 
+const footShelfSweeps = [[21, 51, 12.5, 58], bedsideDrawerSweep(currentBedsideDrawer)];
+const uprightFootSweeps = [[21, 78.5, 12.5, 30.4], footShelfSweeps[1]];
+const existingStorageSweeps = [[63.1, 17.8, 36, 12], [99.8, .5, 12.5, 30.4], footShelfSweeps[1]];
+
 const bedroomUpdates = {
   current: {
     name: 'Current bedroom',
-    badge: 'Baseline',
-    description: 'Your headboard points roughly east, based on your reading. The wall directions in this study use that orientation.',
-    note: 'The bedside fabric drawers are modeled at about 12 in wide. The oak drawers are estimated at 4–5.4 ft³. The cube shelf and space under the bed also count toward existing storage.',
+    badge: 'Horizontal 8-cube at bed foot',
+    description: 'Your current setup places the 8-cube organizer horizontally (58 in long × 30.4 in tall) at the foot of the bed, leaving the NE corner beyond the oak dresser open (28.9 × 40 in to the corner).',
+    stats: [['58 in', 'Horizontal 8-cube at bed foot'], ['28.9 in', 'Open NE corner beside oak'], ['4.0–5.4 ft³', 'Estimated oak drawers']],
+    sweeps: [existingStorageSweeps[0], ...footShelfSweeps],
+    note: 'The 58-in horizontal 8-cube closes off the foot-of-bed squeeze gap near the closet, while freeing the NE corner. With the oak dresser still in place, a white BRIMNES 2-door wardrobe fits physically in that NE corner (108.0..127.6 in), but leaves only an 8.9-in gap to the oak dresser—cramping the window-side wardrobe door.',
     tvType: 'existing',
+    horizontalCube: true,
     fengShui: fs(
-      'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Held back by the 58" vertical cube corner and cool North-wall lack of warm light.',
-      'Good Bed Flow · Head due East toward South/North solid flank; left monitor mirror covers West door.',
+      'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Placing the 8-cube horizontally at the bed foot removes the 58" vertical blade from the NE corner and frees a 29-in alcove.',
+      'Good Bed Flow · Head due East toward solid flank; walk around the desk side of the horizontal cubes.',
       [
         { name: 'Wood', state: 'Strong East' },
         { name: 'Fire', state: 'Low South' },
@@ -191,15 +204,11 @@ const bedroomUpdates = {
         { name: 'Metal', state: 'Strong' },
         { name: 'Water', state: 'Strong North' },
       ],
-      ['East-facing headboard and a diagonal view toward the entry', 'The window wall gives the desk daylight', 'Oatmeal blackout drapes + lidded bamboo hamper + pothos already cure key Qi leaks'],
-      ['Keep the opening to the closet clear', 'Use warm evening lighting near the desk']
+      ['Opens up the back-right NE corner beside the oak dresser', 'Low 30.4-in horizontal cube keeps sightlines airy across the bed'],
+      ['Keep the desk chair tucked when walking past the cubes', 'Use warm evening lighting near the desk']
     ),
   },
 };
-
-const footShelfSweeps = [[21, 51, 12.5, 58], bedsideDrawerSweep(currentBedsideDrawer)];
-const uprightFootSweeps = [[21, 78.5, 12.5, 30.4], footShelfSweeps[1]];
-const existingStorageSweeps = [[63.1, 17.8, 36, 12], [99.8, .5, 12.5, 30.4], footShelfSweeps[1]];
 
 const bedroomProposals = [
   {
@@ -285,29 +294,36 @@ const bedroomProposals = [
     ),
   },
   {
-    key: 'bedroom-wardrobe', base: 'underbed', name: 'BRIMNES wardrobe + floor TV stand', group: 'Creative', badge: 'Trades drawers for hanging space',
-    description: 'Replace the oak dresser with a BRIMNES clothes rail and shelf in the corner. Move the upright cube shelf to the foot of the bed and use it with under-bed bins for folded clothes.',
-    stats: [['−4–5.4 ft³', 'Estimated drawer storage removed'], ['+1 rail', 'New hanging space'], ['$288.90', 'Wardrobe, floor stand and four bins']],
+    key: 'bedroom-wardrobe', base: 'underbed', name: 'BRIMNES white wardrobe + upright cubes', group: 'Creative', badge: 'Trades drawers for hanging space',
+    description: 'Swap the oak dresser for a white BRIMNES 2-door wardrobe ($195) in the free NE corner with the TV on a floor stand. Turning the 8-cube shelf upright at the foot of the bed opens the closet approach.',
+    stats: [['$195', 'White BRIMNES (305.747.99)'], ['+1 rail', 'Full hanging + top shelf'], ['$283.91', 'Wardrobe, floor stand and four bins']],
     sweeps: [...uprightFootSweeps, [92.6, 0.5, 15.4, 30.75]],
-    note: 'The model still flags the closet approach beside the upright cube shelf as blocked. Check the closet access, wardrobe door swing and anchor point before committing to this layout.',
+    note: 'Removing the oak dresser gives both 15⅜-in BRIMNES doors full 90°+ swing. The model still flags the closet approach beside the upright cube shelf as tight—verify closet access and wall anchoring before ordering.',
     tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true,
-    shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe'), floorStand, bins],
+    shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe (white)'), floorStand, bins],
     fengShui: fs(
-      'Closed hanging storage concentrates clothing in one corner and leaves the TV freestanding.',
-      'Wardrobe doors face the bedroom aisle.',
+      'Crisp white closed hanging storage brightens the NE corner while freeing full door-swing clearance without the oak dresser.',
+      'Wardrobe doors face cleanly into the bedroom aisle.',
       [{ name: 'Wood', state: 'Structured' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Strong' }, { name: 'Water', state: 'Balanced' }],
-      ['Adds a second clothes rail and a shelf', 'Keeps the bed, desk and existing cube organizer'],
-      ['Check how much folded storage you need', 'Leave room to stand in front of the wardrobe doors']
+      ['Adds a second clothes rail and shelf in the open NE corner', 'Full 15⅜-in wardrobe door clearance once oak dresser is removed'],
+      ['Turn the 8-cube upright if you want an open passage past the closet', 'Use the wall anchor bracket included with BRIMNES']
     ),
   },
   {
-    key: 'bedroom-cube-trial', base: 'underbed', name: 'Horizontal cube shelf at the foot', group: 'Rearrangements', badge: 'Tight entry route',
-    description: 'Compare the cube shelf on its side at the foot of the bed. Its 58-in length extends across the normal approach from the door.',
-    stats: [['58 in', 'Shelf length'], ['30.4 in', 'Shelf height on its side']],
-    sweeps: [existingStorageSweeps[0], ...footShelfSweeps],
-    note: 'This position blocks the modeled route to the bed even after pulling the chair back. Try the upright placement in the dresser and wardrobe options to free the approach.',
-    tvType: 'existing', horizontalCube: true, shopping: [bins],
-    fengShui: bedroomUpdates.current.fengShui,
+    key: 'bedroom-wardrobe-foot', base: 'underbed', name: 'White BRIMNES + keep horizontal cubes', group: 'Creative', badge: 'Keeps current horizontal cubes',
+    description: 'Place the white BRIMNES 2-door wardrobe ($195) into the open NE corner while keeping your 8-cube organizer horizontal at the foot of the bed. Replace the oak dresser with a swivel floor TV stand so both wardrobe doors swing completely open.',
+    stats: [['$195', 'White BRIMNES (305.747.99)'], ['30¾ × 19⅝ in', 'Fits NE corner with 10+ in ahead'], ['$283.91', 'Wardrobe, floor stand and four bins']],
+    sweeps: [...footShelfSweeps, [92.6, 0.5, 15.4, 30.75]],
+    note: 'Fits cleanly in the NE corner when the oak dresser is replaced by the floor TV stand (both 15⅜-in doors open freely into a ~35-in bay ahead of the TV). If you tried keeping the oak dresser (63.1–99.1 in), only 8.9 in remains beside the wardrobe—its front/window door would hit the dresser before opening halfway.',
+    tvType: 'floor', tv: BEDROOM_FLOOR_TV, replacesOak: true, horizontalCube: true,
+    shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe (white)'), floorStand, bins],
+    fengShui: fs(
+      'Pairs full hanging wardrobe storage in the open NE corner with your current low horizontal 8-cube foot setup.',
+      'Full Wardrobe Swing · Swapping the oak dresser avoids a dead-end door clash.',
+      [{ name: 'Wood', state: 'Structured' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
+      ['No need to flip your loaded 8-cube shelf upright', 'Full 15⅜-in door clearance past the floor TV stand'],
+      ['Keep the desk chair tucked slightly to preserve the path around the cubes', 'Anchor BRIMNES directly into the east/NE stud wall']
+    ),
   },
 ];
 

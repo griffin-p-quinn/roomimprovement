@@ -791,21 +791,21 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(chest, true, true));
   }
 
-  if (option.key === 'bedroom-wardrobe') {
+  if (option.key === 'bedroom-wardrobe' || option.key === 'bedroom-wardrobe-foot') {
     const ward = interactiveGroup('IKEA BRIMNES 2-Door Wardrobe');
-    const charMat = material('#25272b', .64);
-    const recessMat = material('#1a1c1f', .74);
-    const metalPull = material('#b49260', .30, .68);
-    const wd = unit(19.6), ww = unit(30.75), wh = unit(74.75), legH = unit(2.8);
-    const wuC = unit(108.0 + 19.6 / 2), wvC = unit(0.5 + 30.75 / 2);
+    const whiteMat = material('#eeece6', .56);
+    const recessMat = material('#d8d4cb', .68);
+    const metalPull = material('#9ea4aa', .32, .65);
+    const wd = unit(19.625), ww = unit(30.75), wh = unit(74.75), legH = unit(2.8);
+    const wuC = unit(108.0 + 19.625 / 2), wvC = unit(0.5 + 30.75 / 2);
     // Plinth & main tall cabinet body (doors face -x into bedroom center)
     box(ward, wd - .02, legH, ww - .02, wuC, legH / 2, wvC, recessMat);
-    box(ward, wd - .016, wh - legH, ww, wuC + .008, legH + (wh - legH) / 2, wvC, charMat);
+    box(ward, wd - .016, wh - legH, ww, wuC + .008, legH + (wh - legH) / 2, wvC, whiteMat);
     const doorH = wh - legH - .018;
     const doorW = (ww - .018) / 2;
     for (let i = 0; i < 2; i++) {
       const dz = wvC + (i === 0 ? -doorW / 2 - .003 : doorW / 2 + .003);
-      rounded(ward, .018, doorH, doorW, wuC - wd / 2 + .009, legH + doorH / 2 + .006, dz, charMat, .002);
+      rounded(ward, .018, doorH, doorW, wuC - wd / 2 + .009, legH + doorH / 2 + .006, dz, whiteMat, .002);
       const pullZ = wvC + (i === 0 ? -.034 : .034);
       box(ward, .012, .16, .012, wuC - wd / 2 - .008, unit(38.0), pullZ, metalPull);
     }

@@ -110,6 +110,13 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   assert.equal(defaultBedroom.tvType, 'existing');
   assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), ['nysjoen']);
   assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 11);
+  const currentBedroom = layouts.find(({ key }) => key === 'current');
+  assert.equal(currentBedroom.horizontalCube, true, 'Current bedroom should reflect the horizontal 8-cube at bed foot');
+  for (const key of ['bedroom-wardrobe', 'bedroom-wardrobe-foot']) {
+    const ward = layouts.find((item) => item.key === key);
+    assert.ok(ward, `Missing ${key}`);
+    assert.ok(products[ward.shopping[0].id].url.includes('brimnes-wardrobe-with-2-doors-white-30574799'));
+  }
   const newLivingKeys = [
     'living-bistro-lounge', 'living-open-host', 'living-reading-corner',
     'living-dining-odger', 'living-dining-lisabo', 'living-dining-tobias',
@@ -338,7 +345,7 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
       assert.deepEqual(Object.keys(ev.zones).sort(), ['Arms', 'Head', 'Legs', 'Pelvis', 'Shoulders']);
       assert.ok(Number.isFinite(ev.minClearIn));
       if (sc.id === 'entry-to-bed') {
-        assert.equal(sim.blocked, key === 'bedroom-cube-trial', `${key} unexpected bed access result`);
+        assert.equal(sim.blocked, Boolean(p.horizontalCube), `${key} unexpected bed access result`);
         assert.deepEqual(ev.collisions, [], `${key} 6'0" bed recline should not clip wall/bed: ${JSON.stringify(ev.collisions)}`);
       }
       if (key === 'current' && sc.id === 'entry-to-desk') {
@@ -352,7 +359,7 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
       const hits = detectCollisions('bedroom', computeSceneBoxes('bedroom', root));
       assert.ok(hits.every(({ a, b }) => a !== chair.name && b !== chair.name), `${key} chair clips when pulled back and rolled right`);
       const moved = planHumanSimulation('bedroom', p, 'entry-to-bed', root, true);
-      assert.equal(moved.blocked, key === 'bedroom-cube-trial', `${key} unexpected bed access with chair moved`);
+      assert.equal(moved.blocked, Boolean(p.horizontalCube), `${key} unexpected bed access with chair moved`);
     }
   }
 
@@ -390,7 +397,7 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   assert.equal(winSqueezeSweep.clipFrames, 0, `window-bed Squeeze clips: ${winSqueezeSweep.worstZone} vs ${winSqueezeSweep.worstObstacle}`);
 
   // Verify pelvis-pivoted bed mount never plunges feet below floor and Freeform headboard detection works at 0° & 180°
-  const curOpt = layouts.find((l) => l.key === 'current');
+  const curOpt = layouts.find((l) => l.key === 'underbed');
   const curRoot = makeModelGroup(baseline.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' && name !== 'Desk & monitors'));
   curRoot.add(makeStandingDesk(), makeGamingPC(), makeSecretlabTitanChair(), makeLaundryHamper());
   curRoot.children.forEach(placePivot);
