@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191812">
-  <meta name="description" content="The playable Apartment Study and four 2026 redesigns you can compare using real room models.">
+  <meta name="description" content="Four new ways to explore the playable Apartment Study, with live 3D demonstrations.">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOklEQVR42mOQUtWgKWIYtWDUAlpY8OLoFLLRSLOA+IAe9BYQDJBRC0YjeTSSR7AFo/XBaKti1AIqIQANp2OqNaMfIQAAAABJRU5ErkJggg==">
   <title>Room to Move · Apartment Study</title>
   <link rel="stylesheet" href="assets/theme.css">
@@ -21,7 +21,7 @@
       <div class="cover-type">
         <p class="stamp">Apartment Study / Portfolio proposals</p>
         <h1 id="cover-title" tabindex="-1">Room to<br><em>move.</em></h1>
-        <p>Apartment Study reconstructs real rooms so you can try a change, check the cost and clearance, then walk through it in 3D. Four redesigns show how that work could become a portfolio.</p>
+        <p>Apartment Study reconstructs real rooms so you can try a change, check the cost and clearance, then walk through it in 3D. Try four different ways the portfolio could help you explore the work.</p>
         <a class="tag-button" href="design-lab.html">Compare the four designs <span aria-hidden="true">↗</span></a>
       </div>
       <figure class="cover-film">
@@ -32,119 +32,66 @@
       </figure>
     </section>
 
-    <section class="slide threshold" id="threshold" aria-labelledby="threshold-title" hidden>
-      <div class="scene">
-        <video data-film muted playsinline loop preload="none" poster="assets/design/bedroom.webp" aria-label="The bed rotates in the same first-person room view">
-          <source src="assets/design/room-change.mp4" type="video/mp4">
-        </video>
-        <div class="scene-copy">
-          <p class="stamp">01 / Playable front door</p>
-          <h2 id="threshold-title" tabindex="-1">Threshold</h2>
-          <p>Land inside the apartment. Change the room from where you stand.</p>
-          <a class="tag-button" href="design-lab.html?system=threshold&amp;against=evidence&amp;screen=walk">Try Threshold ↗</a>
-        </div>
-        <div class="scene-control" aria-label="Prototype room controls">
-          <button type="button" class="film-toggle">Pause video</button>
-          <button type="button" data-seek="0">Before</button>
-          <button type="button" data-seek="2.15">After</button>
-        </div>
+    <section class="slide concept stack-concept" id="roomstack" aria-labelledby="stack-title" hidden>
+      <div class="concept-copy">
+        <p class="stamp">Navigate by room</p>
+        <h2 id="stack-title" tabindex="-1">Roomstack</h2>
+        <p>Make the apartment itself the navigation. Tap a room and the camera travels between suspended cutaways. From there, pull up that room’s plans or step inside.</p>
+        <p class="phone-note"><b>Phone</b> The directory stays beside the cutaway with two large floor buttons.</p>
+        <a class="tag-button" href="design-lab.html?system=roomstack&amp;against=sunroom">Compare Roomstack ↗</a>
+        <p class="source"><a href="https://tympanus.net/codrops/2026/11/05/mathias-adolfsson-portfolio/">Mathias Adolfsson’s 2026 build notes</a></p>
       </div>
-      <div class="proposal threshold-proposal">
-        <div><span>Site map</span><p>Front door → Walkthrough → Room notes. A doorway opens each chapter. Compare pins keep the same eye-level framing.</p></div>
-        <div><span>Design system</span><p>Graphite and safety orange. Oversized Manrope, translucent viewpoint controls and a short camera settle on each doorway.</p></div>
-        <div><span>On a phone</span><p>Start with the film, then offer tap-to-enter and a room map. Keep movement and Layouts within thumb reach.</p></div>
-        <p class="reference">Use a playable entrance with direct access to the work. <a href="https://winners.webbyawards.com/2026/websites-and-mobile-sites/features-design/technical-achievement/370083/brunos-portfolio">Bruno Simon · 2026 Webby</a></p>
-      </div>
+      <iframe title="Roomstack live demonstration" data-src="design-lab.html?embed=1&amp;demo=1&amp;system=roomstack"></iframe>
     </section>
 
-    <section class="slide evidence" id="evidence" aria-labelledby="evidence-title" hidden>
-      <div class="evidence-layout">
-        <div class="evidence-head">
-          <p class="stamp">02 / Plan &amp; clearance</p>
-          <h2 id="evidence-title" tabindex="-1">The Evidence Room</h2>
-          <p>Every change earns its place with a dimension or an opening check.</p>
-        </div>
-        <figure class="drawing">
-          <div class="floor-drawing" aria-label="Diagram of the Bedroom 2 bed turn">
-            <div class="plan-outline">
-              <div class="ac-marker">AC</div>
-              <div class="plan-desk">Desk</div>
-              <div class="plan-bed"><span></span><b>Bed</b></div>
-              <div class="clearance-line"><span>~5 in</span></div>
-              <div class="plan-door" aria-hidden="true"></div>
-            </div>
-          </div>
-          <figcaption><label for="bed-turn">Scrub the bed turn</label><input id="bed-turn" type="range" min="0" max="100" value="0" aria-valuetext="Scan baseline"></figcaption>
-        </figure>
-        <aside class="instrument">
-          <span class="stamp">BEDROOM 2 / SECTION A</span>
-          <strong id="evidence-phase">Original layout</strong>
-          <p>Turn the bed along the side wall. The target leaves about five modeled inches in front of the window AC.</p>
-          <dl><div><dt>Target AC gap</dt><dd>~5 in</dd></div><div><dt>New purchases</dt><dd>$0</dd></div></dl>
-          <a href="design-lab.html?system=evidence&amp;against=threshold&amp;screen=plan&amp;layout=bedroom-2-tucked">Try Evidence Room ↗</a>
-        </aside>
+    <section class="slide concept registration-concept" id="registration" aria-labelledby="registration-title" hidden>
+      <div class="concept-copy">
+        <p class="stamp">Navigate by change</p>
+        <h2 id="registration-title" tabindex="-1">Registration</h2>
+        <p>Every change gets a frame. Pull the seam across two live room models with the camera held in place. See exactly what moved before reading the cost or opening the full planner.</p>
+        <p class="phone-note"><b>Phone</b> Swipe the seam with a thumb. The cost and fit note sit directly below the image.</p>
+        <a class="tag-button" href="design-lab.html?system=registration&amp;against=parts&amp;screen=plan">Compare Registration ↗</a>
+        <p class="source"><a href="https://tympanus.net/codrops/2026/03/18/building-seamless-3d-transitions-with-webflow-gsap-and-three-js/">2026 persistent-scene study</a></p>
       </div>
-      <div class="proposal">
-        <div><span>Site map</span><p>Apartment plan → Inspect a room → Test an opening → Match the game view.</p></div>
-        <div><span>Design system</span><p>Survey grid, black rules, acid-green selection and a monospace measurement scale. Furniture and dimensions share one selection.</p></div>
-        <div><span>On a phone</span><p>Keep the room under your fingers. A two-height sheet holds findings and a single large scrub control.</p></div>
-        <p class="reference">Put the annotation where the visitor is looking. <a href="https://andrewreff.com/projects/a-portfolio-that-talks-back">Andy Reff · 2026 case study</a></p>
-      </div>
+      <iframe title="Registration live demonstration" data-src="design-lab.html?embed=1&amp;demo=1&amp;system=registration&amp;screen=plan"></iframe>
     </section>
 
-    <section class="slide field" id="field-notes" aria-labelledby="field-title" hidden>
-      <div class="field-masthead"><div><p class="stamp">03 / Case-study issue</p><h2 id="field-title" tabindex="-1">Field Notes</h2></div><span>Living room<br>01. Coffee table</span></div>
-      <figure class="sheet-spread">
-        <div class="field-story"><strong><span>7</span>→<span>16</span><sup> in</sup></strong><p>One coffee-table move makes the sofa easier to reach.</p><a href="design-lab.html?system=field&amp;against=exchange&amp;room=living&amp;screen=plan&amp;layout=living-open-center">Try Field Notes ↗</a></div>
-        <div class="field-photo">
-          <img src="assets/design/living.webp" alt="Living room before shifting the coffee table">
-          <img src="assets/design/shifted.webp" alt="Living room with the coffee table shifted toward the TV">
-          <span id="field-stage">Before</span>
-        </div>
-        <figcaption class="field-control"><button type="button" data-spread="before" aria-pressed="true">01 Before</button><button type="button" data-spread="after" aria-pressed="false">02 After</button></figcaption>
-      </figure>
-      <div class="proposal">
-        <div><span>Site map</span><p>Cover story → Room chapters → Process archive → Play the same moment. Each story ends with the actual option link.</p></div>
-        <div><span>Design system</span><p>Warm newsprint, vermilion rules, Instrument Serif headlines and oversized measurements. Paired images use the same viewpoint.</p></div>
-        <div><span>On a phone</span><p>Single-column story, large before-and-after buttons, and the notes immediately below each image.</p></div>
-        <p class="reference">Use the camera to take the reader through the argument. <a href="https://tympanus.net/codrops/2026/04/28/more-than-a-portfolio-building-a-scroll-driven-3d-world-with-something-to-say/">Joseph Santamaria · 2026 build article</a></p>
+    <section class="slide concept parts-concept" id="parts-counter" aria-labelledby="parts-title" hidden>
+      <div class="concept-copy">
+        <p class="stamp">Navigate by object</p>
+        <h2 id="parts-title" tabindex="-1">Parts Counter</h2>
+        <p>Start with the piece you actually care about. Pull a bed, dresser, or chair onto the bench, separate its modeled pieces, then see how it sits in the room.</p>
+        <p class="phone-note"><b>Phone</b> Pick a piece from the three-button index above the workbench.</p>
+        <a class="tag-button" href="design-lab.html?system=parts&amp;against=roomstack&amp;screen=plan">Compare Parts Counter ↗</a>
+        <p class="source"><a href="https://github.com/brunosimon/folio-2025">Bruno Simon’s source and devlogs</a></p>
       </div>
+      <iframe title="Parts Counter live demonstration" data-src="design-lab.html?embed=1&amp;demo=1&amp;system=parts&amp;screen=plan"></iframe>
     </section>
 
-    <section class="slide exchange" id="layout-exchange" aria-labelledby="exchange-title" hidden>
-      <div class="exchange-header">
-        <div><p class="stamp">04 / Compare and decide</p><h2 id="exchange-title" tabindex="-1">Layout Exchange</h2></div>
-        <p>Pin two options. See the purchase cost and work before you make a change. <a href="design-lab.html?system=exchange&amp;against=field&amp;room=living&amp;screen=plan">Try Layout Exchange ↗</a></p>
+    <section class="slide concept sun-concept" id="sunroom" aria-labelledby="sun-title" hidden>
+      <div class="concept-copy">
+        <p class="stamp">Navigate by hour</p>
+        <h2 id="sun-title" tabindex="-1">Sunroom</h2>
+        <p>Use the clock to explore the same room in different light. Slide from morning blue to an evening lamp. Keep your chosen hour as you go from the layout to eye level.</p>
+        <p class="phone-note"><b>Phone</b> Four large time stops let you jump to morning, noon, golden hour, or night.</p>
+        <a class="tag-button" href="design-lab.html?system=sunroom&amp;against=roomstack">Compare Sunroom ↗</a>
+        <p class="source"><a href="https://tympanus.net/codrops/2026/06/26/engineering-the-web-experience-behind-shopifys-spring-26-edition-everywhere/">Shopify’s Spring ’26 lighting study</a></p>
       </div>
-      <div class="exchange-app">
-        <div class="filters" aria-label="Filter layouts"><button type="button" data-filter="all" aria-pressed="true">All layouts</button><button type="button" data-filter="budget" aria-pressed="false">Under $100</button><button type="button" data-filter="assembly" aria-pressed="false">No assembly</button></div>
-        <div class="layout-samples">
-          <article data-sample="shift" data-price="0" data-build="0"><img src="assets/design/shifted.webp" alt="Shifted coffee table"><h3>Shift the table</h3><p>$0 <span>None</span></p><button type="button" aria-pressed="true" data-pin>Pin for comparison</button></article>
-          <article data-sample="warm" data-price="57.45" data-build="5"><img src="assets/design/living.webp" alt="Warm reset"><h3>Warm reset</h3><p>$57.45 <span>5–25 min</span></p><button type="button" aria-pressed="true" data-pin>Pin for comparison</button></article>
-          <article data-sample="read" data-price="317.43" data-build="50"><img src="assets/design/reading.webp" alt="Reading corner with floor lamp"><h3>Reading corner</h3><p>$317.43 <span>50–105 min</span></p><button type="button" aria-pressed="false" data-pin>Pin for comparison</button></article>
-        </div>
-        <div class="compare-tray" aria-live="polite"><b>Comparison</b><span id="pinned-layouts"></span><output id="price-difference"></output></div>
-      </div>
-      <div class="proposal">
-        <div><span>Site map</span><p>Layout catalog → Compare two → Inspect fit → Walk either option. Pins persist when switching rooms or filters.</p></div>
-        <div><span>Design system</span><p>Lavender index, plum type, lime selection and tabular prices. The persistent tray gives comparison a single home.</p></div>
-        <div><span>On a phone</span><p>Horizontal room filters and a single-column card catalog. Open the pinned pair in a stacked comparison sheet.</p></div>
-        <p class="reference">Give each option its own presence inside a clear index. <a href="https://guillaumecolombel.fr/">Guillaume Colombel · 2026 portfolio</a></p>
-      </div>
+      <iframe title="Sunroom live demonstration" data-src="design-lab.html?embed=1&amp;demo=1&amp;system=sunroom"></iframe>
     </section>
 
-    <section class="slide closing" id="recommendation" aria-labelledby="closing-title" hidden>
+    <section class="slide closing" id="comparison" aria-labelledby="closing-title" hidden>
       <div class="closing-copy">
-        <p class="stamp">Review / Same room, four designs</p>
-        <h2 id="closing-title" tabindex="-1">Try the same room.<br><em>Choose the experience.</em></h2>
-        <p>Start with the bedroom, turn the bed and visit the walkthrough in both previews. Switch to phone width and check which direction still makes the work easiest to understand.</p>
+        <p class="stamp">Compare the site</p>
+        <h2 id="closing-title" tabindex="-1">Same rooms.<br><em>Different starting points.</em></h2>
+        <p>Pick any pair and switch between their homepages, planners and walkthroughs. Both show the same room and arrangement. Use Phone to see how each one adapts.</p>
         <a class="tag-button" href="design-lab.html">Open the live comparison ↗</a>
       </div>
       <ol class="closure-links">
-        <li><button type="button" data-jump="threshold"><b>Threshold</b><span>Best entry for a portfolio visitor</span></button></li>
-        <li><button type="button" data-jump="evidence"><b>The Evidence Room</b><span>Best proof of the technical work</span></button></li>
-        <li><button type="button" data-jump="field-notes"><b>Field Notes</b><span>Best case-study format</span></button></li>
-        <li><button type="button" data-jump="layout-exchange"><b>Layout Exchange</b><span>Best comparison workflow</span></button></li>
+        <li><button type="button" data-jump="roomstack"><b>Roomstack</b><span>Go straight to the room</span></button></li>
+        <li><button type="button" data-jump="registration"><b>Registration</b><span>See what moved</span></button></li>
+        <li><button type="button" data-jump="parts-counter"><b>Parts Counter</b><span>Start with one object</span></button></li>
+        <li><button type="button" data-jump="sunroom"><b>Sunroom</b><span>See how the light changes</span></button></li>
       </ol>
     </section>
   </main>

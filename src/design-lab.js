@@ -2,333 +2,424 @@ import { annexOptions } from './annex-data.js';
 import { livingRefreshOptions, usd } from './living-refresh.js';
 import { assemblyRange, estimateLayout } from './walk-estimates.js';
 
+const rooms = {
+  bedroom2: {
+    title: 'Bedroom 2', floor: '02', posters: ['bedroom', 'bedroom-after', 'bedroom'],
+    layouts: ['bedroom-2-current', 'bedroom-2-tucked', 'bedroom-2-desk-cart']
+      .map((key) => annexOptions.find((option) => option.key === key)),
+    pieces: [
+      ['Bed', 'Bed', 'Check the headboard against the window AC after rotating the bed.'],
+      ['Dresser', 'Dresser', 'Allow room in front for the drawers and for someone to stand there.'],
+      ['Desk chair', 'Chair', 'The chair can tuck partway in. Compare the remaining path beside it.'],
+    ],
+  },
+  living: {
+    title: 'Living room', floor: '01', posters: ['living', 'shifted', 'living'],
+    layouts: [
+      { key: 'living-current', name: 'Current living room', shopping: [], stats: [['~7 in', 'Sofa-to-table gap']],
+        description: 'The measured reconstruction of the entry and seating area.', note: 'Verify smaller furnishings in person.' },
+      ...['living-open-center', 'living-warm-reset'].map((key) => livingRefreshOptions.find((option) => option.key === key)),
+    ],
+    pieces: [
+      ['Coffee table', 'Coffee table', 'Moving the table trades room at the TV for a wider gap at the sofa.'],
+      ['Sectional sofa', 'Sectional', 'Keep the hall end open so you can reach the seating from the entry.'],
+      ['Living room TV', 'Screen', 'Check the view from the chaise and the route in front of the TV.'],
+    ],
+  },
+};
+const systems = {
+  roomstack: { name: 'Roomstack', caption: 'Navigate by room', nav: ['Building', 'Floor layouts', 'Enter room'] },
+  registration: { name: 'Registration', caption: 'Navigate by change', nav: ['Change log', 'Overlay', 'Eye level'] },
+  parts: { name: 'Parts Counter', caption: 'Navigate by object', nav: ['Index', 'On the bench', 'In the room'] },
+  sunroom: { name: 'Sunroom', caption: 'Navigate by hour', nav: ['Today', 'Light study', 'Spend a minute'] },
+};
+const former = { threshold: 'roomstack', evidence: 'registration', exchange: 'parts', field: 'sunroom' };
+const screens = ['home', 'plan', 'walk'];
 const byId = (id) => document.getElementById(id);
 const container = byId('comparison');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const search = new URLSearchParams(location.search);
+const embedded = search.get('embed') === '1';
+const demo = embedded && search.get('demo') === '1';
 const previews = new Map();
-const labels = { bedroom2: 'Bedroom 2', living: 'Living room' };
-const rooms = {
-  bedroom2: ['bedroom-2-current', 'bedroom-2-tucked', 'bedroom-2-desk-cart']
-    .map((key) => annexOptions.find((option) => option.key === key)),
-  living: [{ key: 'living-current', name: 'Current living room', shopping: [],
-    description: 'A measured reconstruction of the sectional, entry, window bar and hall tables.',
-    note: 'The shell and large furniture are measured. Check smaller objects and placements in person.',
-    stats: [['~7 in', 'Sofa-to-table gap']] },
-    ...['living-open-center', 'living-warm-reset'].map((key) => livingRefreshOptions.find((option) => option.key === key))],
-};
+let scene, referenceOnly = !window.WebGL2RenderingContext;
 
-const systems = {
-  threshold: { name: 'Threshold', caption: 'Playable front door', title: 'Come on in.', sub: 'A playable apartment at full scale.',
-    nav: ['Entrance', 'Layouts', 'Explore'], stage: 'Look around', action: 'Step inside' },
-  evidence: { name: 'Evidence Room', caption: 'Architectural drawing set', title: 'A room, on record.', sub: 'Measured rooms, working clearances and a record of the changes.',
-    nav: ['Project', 'Drawing set', 'Eye level'], stage: 'Measured model', action: 'Open drawing set' },
-  field: { name: 'Field Notes', caption: 'Interactive design journal', title: 'The space between.', sub: 'A journal of ordinary rooms and the changes that make them easier to live in.',
-    nav: ['Cover', 'Read the room', 'On location'], stage: 'Before / after', action: 'Read the first chapter' },
-  exchange: { name: 'Layout Exchange', caption: 'Room editions and costs', title: 'Make it fit.', sub: 'An index of room arrangements you can price, test and walk through.',
-    nav: ['Index', 'Compare options', 'Try it'], stage: 'Room viewer', action: 'Browse the editions' },
-};
-const screenKeys = ['home', 'plan', 'walk'];
-const query = new URLSearchParams(location.search);
-const initialRoom = Object.hasOwn(rooms, query.get('room')) ? query.get('room') : 'bedroom2';
-const initialLayout = rooms[initialRoom].some(({ key }) => query.get('layout') === key)
-  ? query.get('layout') : rooms[initialRoom][0].key;
-const state = {
-  room: initialRoom, layout: initialLayout, scrub: 1,
-  screen: screenKeys.includes(query.get('screen')) ? query.get('screen') : 'home',
-  primary: Object.hasOwn(systems, query.get('system')) ? query.get('system') : 'threshold',
-  secondary: Object.hasOwn(systems, query.get('against')) ? query.get('against') : 'evidence',
-  view: query.get('view') === 'solo' ? 'solo' : 'pair',
-  device: query.get('device') === 'phone' ? 'phone' : 'desktop',
-};
-
-const posters = {
-  'bedroom-2-current': 'bedroom', 'bedroom-2-tucked': 'bedroom-after', 'bedroom-2-desk-cart': 'bedroom',
-  'living-current': 'living', 'living-open-center': 'shifted', 'living-warm-reset': 'living',
-};
-const hero = {
-  threshold: ['The apartment', 'Choose a layout', 'Inside the room'],
-  evidence: ['Project abstract', 'Fit & clearance', 'View at eye level'],
-  field: ['A case study', 'Furniture in motion', 'The room at eye level'],
-  exchange: ['Layout index', 'Compare editions', 'Try this edition'],
-};
-const cameraHints = {
-  threshold: 'Drag or use arrow keys to look around',
-  evidence: 'Drag or use arrow keys to adjust the view',
-  field: 'Drag or scrub to shift the camera',
-  exchange: 'Drag or use arrow keys to turn the room',
-};
-
-function selectOptions(select, options, value) {
-  select.replaceChildren(...options.map(([key, label]) => new Option(label, key, false, value === key)));
+function systemFrom(key, otherwise) {
+  const value = search.get(key);
+  return Object.hasOwn(systems, value) ? value : Object.hasOwn(former, value) ? former[value] : otherwise;
 }
 
-const resize = new ResizeObserver(() => scenes?.invalidate());
-const intersects = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    const preview = previews.get(entry.target.dataset.slot);
-    if (preview?.stage === entry.target) preview.visible = entry.isIntersecting;
-  }
-  scenes?.invalidate();
-});
-let scenes;
-let fallback = typeof WebGL2RenderingContext === 'undefined';
+const room = Object.hasOwn(rooms, search.get('room')) ? search.get('room') : 'bedroom2';
+const layout = rooms[room].layouts.find(({ key }) => key === search.get('layout')) || rooms[room].layouts[1];
+const state = {
+  room, layout: layout.key,
+  primary: systemFrom('system', 'roomstack'),
+  secondary: systemFrom('against', 'registration'),
+  screen: screens.includes(search.get('screen')) ? search.get('screen') : 'home',
+  view: embedded || search.get('view') === 'solo' ? 'solo' : 'pair',
+  device: search.get('device') === 'phone' ? 'phone' : 'desktop',
+};
+document.documentElement.classList.toggle('embedded', embedded);
 
-function addCameraInput(preview) {
-  const { stage } = preview;
-  let drag;
-  function aim(event) {
-    if (motion.matches || fallback) return;
-    const rect = stage.getBoundingClientRect();
-    const clamp = (value) => Math.min(1, Math.max(-1, value));
-    preview.pointerX = clamp(drag ? drag.x + (event.clientX - drag.startX) / 115
-      : ((event.clientX - rect.left) / rect.width - .5) * 2);
-    preview.pointerY = clamp(drag ? drag.y + (event.clientY - drag.startY) / 115
-      : ((event.clientY - rect.top) / rect.height - .5) * 2);
-    scenes?.invalidate();
+const resize = new ResizeObserver(() => scene?.invalidate());
+const intersects = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    const view = previews.get(target.dataset.slot);
+    if (view?.stage === target) view.visible = isIntersecting;
   }
-  const arrow = { ArrowLeft: [-.35, 0], ArrowRight: [.35, 0], ArrowUp: [0, -.3], ArrowDown: [0, .3] };
-  stage.addEventListener('keydown', (event) => {
-    if (motion.matches || fallback || !Object.hasOwn(arrow, event.key)) return;
-    event.preventDefault();
-    const [x, y] = arrow[event.key];
-    preview.pointerX = Math.min(1, Math.max(-1, preview.pointerX + x));
-    preview.pointerY = Math.min(1, Math.max(-1, preview.pointerY + y));
-    scenes?.invalidate();
-  });
+  scene?.invalidate();
+});
+const clip = (value, min, max) => Math.max(min, Math.min(max, value));
+const description = {
+  roomstack: 'An apartment you navigate like a building.',
+  registration: 'One viewpoint. Two layouts. Move the seam.',
+  parts: 'Start with the piece that gets in the way.',
+  sunroom: 'See how the same room feels across the day.',
+};
+const hours = [[7, 'Morning'], [12, 'Noon'], [17, 'Golden hour'], [22, 'Night']];
+
+function nav(system) {
+  return `<nav aria-label="${systems[system].name} screens">${systems[system].nav.map((label, index) =>
+    `<button type="button" data-screen="${screens[index]}">${label}</button>`).join('')}</nav>`;
+}
+
+function stage(slot, system) {
+  const copy = {
+    roomstack: '<div class="ruler" aria-hidden="true"></div>',
+    registration: `<div class="wipe-layer"><canvas class="before" aria-hidden="true"></canvas><div class="before-poster"></div></div>
+      <span class="before-label">Original</span><span class="after-label">Proposed</span>
+      <input class="wipe" type="range" min="0" max="100" value="47" aria-label="Position of the original and proposed divider">
+      <div class="seam" aria-hidden="true"><b>‹ ›</b></div>`,
+    parts: '<div class="bench-lines" aria-hidden="true"></div><span class="object-stamp"></span>',
+    sunroom: '<div class="solar-dial" aria-hidden="true"><span></span></div><output class="clock" aria-hidden="true"></output>',
+  };
+  return `<figure class="stage" data-slot="${slot}">
+    <div class="poster"></div><canvas class="frame" aria-hidden="true"></canvas>${copy[system]}
+    <figcaption class="camera-label"></figcaption>
+  </figure>`;
+}
+
+function receipt() {
+  return `<aside class="receipt"><dl>
+    <div><dt class="fit-label"></dt><dd class="fit-value"></dd></div>
+    <div><dt>New purchases</dt><dd class="cost"></dd></div>
+    <div><dt>Assembly</dt><dd class="assembly"></dd></div>
+  </dl><p class="note"></p><a class="production"></a></aside>`;
+}
+
+function floorButtons() {
+  return Object.entries(rooms).map(([key, { floor, title }]) =>
+    `<button type="button" data-room="${key}"><b>${floor}</b><span>${title}</span></button>`).join('');
+}
+
+const templates = {
+  roomstack: (slot) => `
+    <div class="building-banner"><span>Apartment Study</span><strong>ROOM<span>STACK</span></strong></div>
+    <div class="tower-layout">
+      <aside class="elevator"><div class="floor-buttons" aria-label="Select a floor">${floorButtons()}</div>${nav('roomstack')}</aside>
+      ${stage(slot, 'roomstack')}
+      <div class="floor-name"><span class="eyebrow">Selected room</span><h2></h2><p class="description"></p></div>
+    </div>
+    <div class="building-info"><label>Floor arrangement <select class="arrangements"></select></label>${receipt()}</div>`,
+  registration: (slot) => `
+    <div class="registration-bar"><span class="reg-mark" aria-hidden="true">⨁</span><span>Apartment Study<br><b>Change log</b></span>${nav('registration')}</div>
+    <header class="proof-header"><b class="change-number" aria-hidden="true"></b><div><h2></h2><p class="description"></p></div></header>
+    ${stage(slot, 'registration')}
+    <div class="file-footer"><label>Change to compare <select class="arrangements"></select></label>${receipt()}</div>`,
+  parts: (slot) => `
+    <div class="counter-sign"><b>PARTS <span>COUNTER</span></b><small>Apartment Study<br>Furniture index</small></div>
+    <div class="counter-nav">${nav('parts')}<label>Arrangement <select class="arrangements"></select></label></div>
+    <div class="bench">
+      <div class="part-index" aria-label="Select a piece"></div>${stage(slot, 'parts')}
+      <div class="part-ticket"><p class="eyebrow">Working note / <span class="room-title"></span></p><h2></h2><p class="description"></p><div class="bench-buttons">
+        <button type="button" data-spread>Separate parts</button><button type="button" data-context>Show in layout</button>
+      </div></div>
+    </div>${receipt()}`,
+  sunroom: (slot) => `
+    <div class="sun-header"><span>Apartment Study</span>${nav('sunroom')}</div>
+    <div class="sun-title"><span class="eyebrow">Ambient light study</span><h2></h2><p class="description"></p></div>
+    ${stage(slot, 'sunroom')}
+    <section class="time-panel" aria-label="Time of day">
+      <div class="hour-stops">${hours.map(([hour, label]) => `<button type="button" data-hour="${hour}"><b>${hour}:00</b><span>${label}</span></button>`).join('')}</div>
+      <label for="${slot}-hours" class="sr-only">Time of day</label>
+      <input id="${slot}-hours" class="hour-range" type="range" min="6" max="23" step=".25" value="17">
+    </section>
+    <div class="sun-details"><label>Room arrangement <select class="arrangements"></select></label>${receipt()}</div>`,
+};
+
+function options(select, records, current) {
+  if (!select) return;
+  select.replaceChildren(...records.map(([key, title]) => new Option(title, key, false, current === key)));
+}
+
+function pointStage(view) {
+  const { stage } = view;
+  const registration = view.system === 'registration';
+  function move(event, pointer) {
+    if (referenceOnly || reduce.matches) return;
+    view.targetX = clip(pointer.x + (event.clientX - pointer.startX) / 120, -1.15, 1.15);
+    view.targetY = clip(pointer.y + (event.clientY - pointer.startY) / 125, -1, 1);
+    scene?.invalidate();
+  }
+  let drag;
   stage.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('a, button, input')) return;
-    drag = { x: preview.pointerX, y: preview.pointerY, startX: event.clientX, startY: event.clientY };
+    if (event.target.closest('input, button') || registration || reduce.matches || referenceOnly) return;
+    drag = { x: view.targetX, y: view.targetY, startX: event.clientX, startY: event.clientY };
     stage.setPointerCapture(event.pointerId);
   });
-  stage.addEventListener('pointermove', (event) => {
-    if (drag || event.pointerType === 'mouse') aim(event);
-  });
-  for (const name of ['pointerup', 'pointercancel']) {
-    stage.addEventListener(name, () => { drag = null; });
-  }
+  stage.addEventListener('pointermove', (event) => { if (drag) move(event, drag); });
   stage.addEventListener('pointerleave', () => {
-    if (drag) return;
-    preview.pointerX = 0;
-    preview.pointerY = 0;
-    scenes?.invalidate();
+    if (!drag && view.system === 'roomstack') {
+      view.targetX = view.targetY = 0;
+      scene?.invalidate();
+    }
+  });
+  for (const key of ['pointercancel', 'pointerup']) stage.addEventListener(key, () => { drag = null; });
+  const arrows = { ArrowRight: [.27, 0], ArrowLeft: [-.27, 0], ArrowUp: [0, -.24], ArrowDown: [0, .24] };
+  stage.addEventListener('keydown', (event) => {
+    if (event.target !== stage || reduce.matches || referenceOnly || !Object.hasOwn(arrows, event.key)) return;
+    event.preventDefault();
+    const [x, y] = arrows[event.key];
+    view.targetX = clip(view.targetX + x, -1.15, 1.15);
+    view.targetY = clip(view.targetY + y, -1, 1);
+    scene?.invalidate();
   });
 }
 
-function renderPreview(slot) {
-  const system = state[slot];
-  const config = systems[system];
+function mount(slot) {
   const viewport = container.querySelector(`[data-preview="${slot}"]`);
-  const old = previews.get(slot);
-  if (old) {
-    resize.unobserve(old.stage);
-    intersects.unobserve(old.stage);
+  const prior = previews.get(slot);
+  if (prior) {
+    resize.unobserve(prior.stage);
+    intersects.unobserve(prior.stage);
   }
-
-  viewport.innerHTML = `
-    <article class="shell" data-system="${system}" data-screen="${state.screen}" aria-label="${config.name}">
-      <header class="frame-head">
-        <span class="brand"><i aria-hidden="true"></i>Apartment Study</span>
-        <nav aria-label="${config.name} pages">${config.nav.map((page, i) =>
-          `<button data-screen-button="${screenKeys[i]}" type="button">${page}</button>`).join('')}</nav>
-      </header>
-      <div class="body-grid">
-        <div class="headline">
-          <p class="eyebrow"></p>
-          <h2></h2>
-          <p class="intro"></p>
-          <button class="enter" type="button" data-enter>${config.action} <span aria-hidden="true">↗</span></button>
-        </div>
-        <figure class="stage" data-slot="${slot}">
-          <div class="stage-poster"></div>
-          <canvas aria-hidden="true"></canvas>
-          <div class="depth-frame" aria-hidden="true"></div>
-          <div class="stage-tag"><i aria-hidden="true"></i><span></span></div>
-          <div class="stage-mark" aria-hidden="true"></div>
-          <figcaption class="camera-hint">${cameraHints[system]}</figcaption>
-        </figure>
-        <div class="choices" aria-label="${config.name} layout choices">
-          <span class="choice-label"></span>
-          <div class="layout-buttons"></div>
-          <div class="timeline">
-            <label for="${slot}-scrub">Original <span>Proposed</span></label>
-            <input id="${slot}-scrub" type="range" min="0" max="100" value="100" aria-label="Scrub between original and proposed layout">
-          </div>
-        </div>
-        <aside class="inspector">
-          <p class="inspector-title"></p>
-          <dl class="metrics">
-            <div><dt class="fit-label"></dt><dd class="fit-value"></dd></div>
-            <div><dt>New purchases</dt><dd class="cost"></dd></div>
-            <div><dt>Assembly</dt><dd class="assembly"></dd></div>
-          </dl>
-          <p class="fit-note"></p>
-          <a class="production-link"></a>
-        </aside>
-      </div>
-    </article>`;
+  const system = state[slot];
+  viewport.innerHTML = `<article class="shell" data-system="${system}" aria-label="${systems[system].name}">${templates[system](slot)}</article>`;
   const shell = viewport.firstElementChild;
   const stage = shell.querySelector('.stage');
-  const canvas = stage.querySelector('canvas');
-  const preview = { shell, system, stage, canvas, context: canvas.getContext('2d'),
-    screen: state.screen, visible: true, x: 0, y: 0, pointerX: 0, pointerY: 0, scrub: state.scrub };
-  viewport.previousElementSibling.querySelector('[data-caption]').textContent = config.caption;
-  previews.set(slot, preview);
+  const view = { shell, stage, system, canvas: stage.querySelector('.frame'), before: stage.querySelector('.before'),
+    visible: true, x: 0, y: 0, targetX: 0, targetY: 0, spread: 0, targetSpread: 0,
+    time: 17, targetTime: 17, inRoom: false, objectIndex: 0, wipe: 47 };
+  viewport.previousElementSibling.querySelector('[data-caption]').textContent = systems[system].caption;
+  previews.set(slot, view);
   resize.observe(stage);
   intersects.observe(stage);
-  addCameraInput(preview);
+  pointStage(view);
 }
 
-function refresh() {
-  const layouts = rooms[state.room];
-  const layout = layouts.find(({ key }) => key === state.layout);
-  const baseline = layouts[0].key;
-  const fit = layout.key === 'bedroom-2-tucked' ? ['~5 in', 'AC clearance'] : layout.stats[0];
-  const estimate = estimateLayout(layout);
-  state.scrub = layout.key === baseline ? 1 : state.scrub;
+function wipeTo(view, percent) {
+  const input = view.shell.querySelector('.wipe');
+  view.wipe = Math.round(percent);
+  input.value = view.wipe;
+  view.stage.style.setProperty('--wipe', `${view.wipe}%`);
+  input.setAttribute('aria-valuetext', `${view.wipe}% original, ${100 - view.wipe}% proposed`);
+}
+
+function daylight(view) {
+  const hour = view.targetTime;
+  const time = `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.round((hour % 1) * 60)).padStart(2, '0')}`;
+  view.shell.querySelector('.clock').textContent = time;
+  view.shell.querySelector('.hour-range').value = hour;
+  view.shell.querySelector('.hour-range').setAttribute('aria-valuetext', time);
+  view.shell.style.setProperty('--hour-progress', (hour - 6) / 17);
+  view.shell.dataset.light = hour < 10 ? 'morning' : hour < 16 ? 'noon' : hour < 20 ? 'golden' : 'night';
+  for (const btn of view.shell.querySelectorAll('[data-hour]')) btn.setAttribute('aria-pressed', Number(btn.dataset.hour) === hour);
+}
+
+function update() {
+  const data = rooms[state.room];
+  const index = data.layouts.findIndex(({ key }) => state.layout === key);
+  const layout = data.layouts[index];
+  const { cents, min, max } = estimateLayout(layout);
+  const otherRoom = state.room === 'bedroom2' ? 'living' : 'bedroom2';
+  const baseline = data.layouts[0].key;
+  const metric = layout.key === 'bedroom-2-tucked' ? ['~5 in', 'AC clearance'] : layout.stats[0];
   container.dataset.view = state.view;
   container.dataset.device = state.device;
-  byId('secondary').disabled = state.view === 'solo';
-  byId('play-change').disabled = !scenes || fallback || motion.matches;
-  selectOptions(byId('layout'), layouts.map(({ key, name }) => [key, name]), state.layout);
-  for (const button of document.querySelectorAll('[data-view], [data-device]')) {
+  byId('room').value = state.room;
+  options(byId('layout'), data.layouts.map(({ key, name }) => [key, name]), state.layout);
+  for (const button of document.querySelectorAll('.lab-tools button')) {
     button.setAttribute('aria-pressed', button.dataset.view === state.view || button.dataset.device === state.device);
   }
-
+  byId('secondary').disabled = state.view === 'solo';
   for (const slot of ['primary', 'secondary']) {
-    if (previews.get(slot)?.system !== state[slot]) renderPreview(slot);
-    const preview = previews.get(slot);
-    const { shell, system, stage } = preview;
-    const config = systems[system];
-    preview.screen = state.screen;
-    preview.scrub = state.scrub;
+    if (embedded && slot === 'secondary') continue;
+    if (previews.get(slot)?.system !== state[slot]) mount(slot);
+    const view = previews.get(slot);
+    const { shell, system, stage } = view;
+    const q = (selector) => shell.querySelector(selector);
+    const copy = (selector, value) => { const target = q(selector); if (target) target.textContent = value; };
+    const part = data.pieces[view.objectIndex];
+    view.object = part[0];
     shell.dataset.screen = state.screen;
-    const screenIndex = screenKeys.indexOf(state.screen);
-    const setText = (selector, value) => { shell.querySelector(selector).textContent = value; };
-    setText('.eyebrow', state.screen === 'home' ? hero[system][0] : `${labels[state.room]} / ${hero[system][screenIndex]}`);
-    setText('h2', state.screen === 'home' ? config.title : state.screen === 'walk' ? labels[state.room] : layout.name);
-    setText('.intro', state.screen === 'home' ? config.sub : layout.description);
-    setText('.stage-tag span', `${config.stage} · ${labels[state.room]}`);
-    setText('.stage-mark', fit[0]);
-    setText('.choice-label', system === 'exchange' ? 'Room editions' : 'Room layouts');
-    setText('.inspector-title', state.screen === 'home' ? layout.name : 'Layout details');
-    setText('.fit-label', fit[1]);
-    setText('.fit-value', fit[0]);
-    setText('.cost', estimate.cents ? usd(estimate.cents) : '$0');
-    setText('.assembly', assemblyRange(estimate));
-    setText('.fit-note', layout.note);
-    const open = shell.querySelector('.production-link');
-    open.textContent = state.screen === 'walk' ? 'Open the full walkthrough ↗' : 'Open the full planner ↗';
-    open.href = state.screen === 'walk'
-      ? `walkthrough.html#room=${state.room}&layout=${state.layout}`
+    stage.dataset.ready = referenceOnly ? 'false' : stage.dataset.ready || 'false';
+    stage.tabIndex = referenceOnly || reduce.matches ? -1 : 0;
+    stage.setAttribute('aria-label', `${data.title}, ${layout.name}`);
+    copy('.room-title', data.title);
+    copy('h2', system === 'parts' ? part[1] : system === 'registration' ? layout.name
+      : system === 'sunroom' && state.screen === 'home' ? 'Rooms in the light.' : data.title);
+    copy('.description', system === 'parts' ? part[2] : state.screen === 'home' ? description[system] : layout.description);
+    copy('.object-stamp', view.inRoom || state.screen === 'walk' ? data.title : part[1]);
+    copy('.change-number', String(index).padStart(2, '0'));
+    copy('.camera-label', referenceOnly ? 'Room reference' : system === 'registration' ? 'Drag the seam' : reduce.matches ? '' : 'Drag to look · arrow keys also work');
+    copy('.fit-value', metric[0]);
+    copy('.fit-label', metric[1]);
+    copy('.cost', cents ? usd(cents) : '$0');
+    copy('.assembly', assemblyRange({ min, max }));
+    copy('.note', layout.note);
+    const open = q('.production');
+    open.textContent = state.screen === 'walk' ? 'Full walkthrough ↗' : 'Full planner ↗';
+    open.href = state.screen === 'walk' ? `walkthrough.html#room=${state.room}&layout=${state.layout}`
       : `index.html#layout=${state.layout}&access=1`;
-    shell.querySelector('.enter').hidden = state.screen !== 'home';
-    for (const button of shell.querySelectorAll('[data-screen-button]')) {
-      button.setAttribute('aria-pressed', button.dataset.screenButton === state.screen);
+    if (embedded) open.target = '_top';
+    options(q('.arrangements'), data.layouts.map(({ key, name }) => [key, name]), state.layout);
+    q('.poster').style.backgroundImage = `url("assets/design/${data.posters[index]}.webp")`;
+    for (const button of shell.querySelectorAll('[data-screen]')) {
+      button.setAttribute('aria-pressed', button.dataset.screen === state.screen);
     }
-
-    const buttons = shell.querySelector('.layout-buttons');
-    if (buttons.dataset.room !== state.room) {
-      buttons.dataset.room = state.room;
-      buttons.replaceChildren(...layouts.map(({ key, name }, i) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.layout = key;
-        const index = document.createElement('span');
-        index.textContent = String(i + 1).padStart(2, '0');
-        index.setAttribute('aria-hidden', 'true');
-        button.append(index, name);
-        return button;
-      }));
+    for (const button of shell.querySelectorAll('[data-room]')) {
+      button.setAttribute('aria-pressed', button.dataset.room === state.room);
     }
-    for (const button of buttons.children) button.setAttribute('aria-pressed', button.dataset.layout === state.layout);
-    shell.querySelector('.timeline').hidden = layout.key === baseline || system !== 'field' || fallback;
-    shell.querySelector('input').value = Math.round(state.scrub * 100);
-    shell.querySelector('input').setAttribute('aria-valuetext', `${Math.round(state.scrub * 100)}% toward proposed layout`);
-    stage.querySelector('.stage-poster').style.backgroundImage = `url("assets/design/${posters[layout.key]}.webp")`;
-    stage.dataset.ready = fallback ? 'false' : stage.dataset.ready || 'false';
-    stage.tabIndex = fallback || motion.matches || !scenes ? -1 : 0;
-    stage.setAttribute('aria-label', `${labels[state.room]}, ${layout.name}`);
-    setText('.camera-hint', fallback ? 'Room reference image' : motion.matches ? 'Reduced motion' : cameraHints[system]);
+    if (system === 'parts') {
+      const indexBar = q('.part-index');
+      if (indexBar.dataset.room !== state.room) {
+        indexBar.dataset.room = state.room;
+        indexBar.replaceChildren(...data.pieces.map(([, name], i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.object = i;
+          const number = document.createElement('b');
+          number.textContent = String(i + 1).padStart(2, '0');
+          number.setAttribute('aria-hidden', 'true');
+          button.append(number, name);
+          return button;
+        }));
+      }
+      for (const btn of indexBar.children) btn.setAttribute('aria-pressed', Number(btn.dataset.object) === view.objectIndex);
+      q('[data-spread]').hidden = referenceOnly || state.screen === 'walk';
+      q('[data-context]').hidden = referenceOnly || state.screen === 'walk';
+      q('[data-spread]').textContent = view.targetSpread ? 'Assemble parts' : 'Separate parts';
+      q('[data-context]').textContent = view.inRoom ? 'Back to the bench' : 'Show in layout';
+    }
+    if (system === 'sunroom') {
+      daylight(view);
+      q('.time-panel').hidden = referenceOnly;
+    }
+    if (system === 'registration') {
+      q('.before-poster').style.backgroundImage = `url("assets/design/${data.posters[0]}.webp")`;
+      wipeTo(view, view.wipe);
+    }
   }
-
-  byId('selection').textContent = `${labels[state.room]}, ${layout.name}, ${state.screen === 'plan' ? 'Planner' : state.screen === 'walk' ? 'Walkthrough' : 'Home'}`;
-  scenes?.show(state.room, state.layout, baseline);
-  scenes?.invalidate();
-  const url = new URL(location.href);
-  for (const [key, value] of Object.entries({ system: state.primary, against: state.secondary, room: state.room,
-    layout: state.layout, screen: state.screen, view: state.view, device: state.device })) {
-    url.searchParams.set(key, value);
+  byId('selection').textContent = `${data.title}, ${layout.name}, ${['Home', 'Planner', 'Walkthrough'][screens.indexOf(state.screen)]}`;
+  scene?.setState({ ...state, baseline, otherRoom, otherLayout: rooms[otherRoom].layouts[0].key });
+  if (!embedded) {
+    const url = new URL(location.href);
+    const params = { system: state.primary, against: state.secondary, room: state.room, layout: state.layout,
+      screen: state.screen, view: state.view, device: state.device };
+    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    history.replaceState(history.state, '', url);
   }
-  history.replaceState(history.state, '', url);
 }
 
-selectOptions(byId('room'), Object.entries(labels), state.room);
-const systemOptions = Object.entries(systems).map(([key, { name }]) => [key, name]);
-for (const slot of ['primary', 'secondary']) selectOptions(byId(slot), systemOptions, state[slot]);
-for (const key of ['primary', 'secondary', 'room', 'layout']) {
-  byId(key).addEventListener('change', (event) => {
-    state[key] = event.currentTarget.value;
-    if (key === 'room') state.layout = rooms[state.room][0].key;
-    state.scrub = 1;
-    refresh();
-  });
+function chooseRoom(value) {
+  if (state.room === value) return;
+  state.room = value;
+  state.layout = rooms[value].layouts[1].key;
+  for (const view of previews.values()) {
+    view.objectIndex = 0;
+    view.targetSpread = 0;
+  }
 }
-for (const button of document.querySelectorAll('[data-view], [data-device]')) {
-  button.addEventListener('click', () => {
-    Object.assign(state, button.dataset);
-    refresh();
-  });
+
+const entries = Object.entries(systems).map(([key, config]) => [key, config.name]);
+for (const slot of ['primary', 'secondary']) {
+  options(byId(slot), entries, state[slot]);
+  byId(slot).addEventListener('change', (event) => { state[slot] = event.target.value; update(); });
 }
-byId('play-change').addEventListener('click', () => {
-  if (state.layout === rooms[state.room][0].key) state.layout = rooms[state.room][1].key;
-  state.scrub = 1;
-  refresh();
-  scenes?.replay();
+options(byId('room'), Object.entries(rooms).map(([key, data]) => [key, data.title]), state.room);
+byId('room').addEventListener('change', (event) => { chooseRoom(event.target.value); update(); });
+byId('layout').addEventListener('change', (event) => { state.layout = event.target.value; update(); });
+for (const button of document.querySelectorAll('.lab-tools button')) button.addEventListener('click', () => {
+  Object.assign(state, button.dataset);
+  update();
+});
+container.addEventListener('change', ({ target }) => {
+  if (!target.classList.contains('arrangements')) return;
+  state.layout = target.value;
+  update();
 });
 container.addEventListener('click', (event) => {
   const button = event.target.closest('button');
-  if (!button) return;
-  if (button.dataset.screenButton) state.screen = button.dataset.screenButton;
-  if (button.dataset.layout && button.dataset.layout !== state.layout) {
-    state.layout = button.dataset.layout;
-    state.scrub = 1;
+  const viewport = button?.closest('[data-preview]');
+  if (!viewport) return;
+  const view = previews.get(viewport.dataset.preview);
+  if (button.dataset.screen) state.screen = button.dataset.screen;
+  if (button.dataset.room) chooseRoom(button.dataset.room);
+  if (button.dataset.object) {
+    view.objectIndex = Number(button.dataset.object);
+    view.inRoom = false;
   }
-  if (button.hasAttribute('data-enter')) {
-    state.screen = button.closest('.shell').dataset.system === 'threshold' ? 'walk' : 'plan';
-    refresh();
-    button.closest('.shell').querySelector('[aria-pressed="true"]').focus();
-    return;
+  if (button.hasAttribute('data-spread')) {
+    view.inRoom = false;
+    view.targetSpread = view.targetSpread ? 0 : 1;
   }
-  refresh();
+  if (button.hasAttribute('data-context')) view.inRoom = !view.inRoom;
+  if (button.dataset.hour) view.targetTime = Number(button.dataset.hour);
+  update();
 });
-container.addEventListener('input', (event) => {
-  state.scrub = Number(event.target.value) / 100;
-  for (const preview of previews.values()) {
-    preview.scrub = state.scrub;
-    const range = preview.shell.querySelector('input');
-    range.value = event.target.value;
-    range.setAttribute('aria-valuetext', `${range.value}% toward proposed layout`);
+container.addEventListener('input', ({ target }) => {
+  if (target.type !== 'range') return;
+  const view = previews.get(target.closest('[data-preview]').dataset.preview);
+  if (target.classList.contains('wipe')) {
+    wipeTo(view, Number(target.value));
+  } else {
+    view.targetTime = Number(target.value);
+    daylight(view);
+    scene?.invalidate();
   }
-  scenes?.invalidate();
-});
-motion.addEventListener('change', () => {
-  for (const preview of previews.values()) preview.pointerX = preview.pointerY = 0;
-  refresh();
 });
 
-refresh();
-if (!fallback) {
-  import('./design-lab-scenes.js').then(({ makeScenes }) => {
-    scenes = makeScenes(() => previews.values(), motion, () => {
-      fallback = true;
-      refresh();
-    }, () => {
-      fallback = false;
-      refresh();
-    });
-    refresh();
-  }).catch(() => {
-    fallback = true;
-    refresh();
-  });
+function showcase() {
+  if (!demo || reduce.matches || referenceOnly) return;
+  const view = previews.get('primary');
+  setTimeout(() => {
+    if (document.hidden || reduce.matches) return;
+    if (view.system === 'roomstack') chooseRoom(state.room === 'living' ? 'bedroom2' : 'living');
+    if (view.system === 'parts') view.targetSpread = 1;
+    if (view.system === 'sunroom') view.targetTime = 22;
+    if (view.system === 'registration') {
+      const initial = view.wipe;
+      const started = performance.now();
+      function sweep(now) {
+        if (reduce.matches || view.stage.matches(':focus-within')) return;
+        const amount = Math.min(1, (now - started) / 900);
+        wipeTo(view, initial + (78 - initial) * (1 - (1 - amount) ** 3));
+        if (amount < 1) requestAnimationFrame(sweep);
+      }
+      requestAnimationFrame(sweep);
+    }
+    update();
+  }, 1000);
 }
+
+if (embedded) window.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.target.closest('a, button, select, input') || !['Space', 'ArrowLeft', 'ArrowRight'].includes(event.code)) return;
+  event.preventDefault();
+  window.parent.postMessage({ deckDirection: event.shiftKey || event.code === 'ArrowLeft' ? -1 : 1 }, location.origin);
+});
+reduce.addEventListener('change', update);
+update();
+if (!referenceOnly) import('./design-lab-scenes.js').then(({ makeScenes }) => {
+  scene = makeScenes(() => previews.values(), reduce, () => {
+    referenceOnly = true;
+    update();
+  }, () => {
+    referenceOnly = false;
+    update();
+  });
+  update();
+  showcase();
+}).catch(() => {
+  referenceOnly = true;
+  update();
+});
