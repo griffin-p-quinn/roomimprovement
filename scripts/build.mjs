@@ -31,6 +31,7 @@ for (const [page, assets] of [
   ['walkthrough.html', ['walkthrough.js', 'walkthrough.css', 'theme.css']],
   ['design-study.html', ['design-study.js', 'design-study.css', 'theme.css']],
   ['design-lab.html', ['design-lab.js', 'design-lab.css', 'theme.css']],
+  ['roomstack.html', ['design-lab.js', 'design-lab.css', 'theme.css']],
 ]) {
   let html = await readFile(`site/${page}`, 'utf8');
   if (!html.includes('data-published="true"')) throw new Error(`${page} must use public settings.`);

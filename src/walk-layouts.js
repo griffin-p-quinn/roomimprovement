@@ -3,7 +3,7 @@ import { reviseOptions } from './apartment.js';
 import { annexScene } from './annex.js';
 import { bathProducts, livingFurnishings, livingObjects } from './furniture.js';
 import { bedroomLayoutModel } from './room-model.js';
-import { assemblyRange, assemblySource, estimateLayout } from './walk-estimates.js';
+import { assemblyRange, assemblySource, estimateLayout, purchaseTotal } from './walk-estimates.js';
 import { usd } from './living-refresh.js';
 
 let catalog;
@@ -58,7 +58,7 @@ export async function layoutFurniture({ room, key, ...option }) {
 export function renderWalkEstimate(estimate, { panel, total, assembly, details, list, note, reference }) {
   panel.hidden = !estimate;
   if (!estimate) return;
-  total.textContent = estimate.cents ? `~${usd(estimate.cents)}` : '$0';
+  total.textContent = purchaseTotal(estimate);
   assembly.textContent = assemblyRange(estimate);
   details.open = false;
   details.hidden = !estimate.lines.length;

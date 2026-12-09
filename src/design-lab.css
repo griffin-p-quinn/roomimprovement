@@ -193,7 +193,7 @@ select { min-width: 0; max-width: 100%; border: 1px solid currentColor; border-r
 .building-banner > span { font: 700 .74rem var(--mono); }
 .building-banner strong { font-size: clamp(2.2rem, 8.1cqw, 5rem); letter-spacing: -.1em; line-height: .86; }
 .building-banner strong span { color: var(--brand-secondary); }
-.tower-layout { display: grid; grid-template-columns: minmax(84px, 20%) 1fr; grid-template-areas: 'rail tower' 'rail title'; }
+.tower-layout { display: grid; grid-template-columns: minmax(84px, 20%) 1fr; grid-template-areas: 'rail tower' 'rail title' 'info info'; }
 .elevator { grid-area: rail; background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 1.4rem; }
 .elevator nav, .floor-buttons { flex-direction: column; align-items: stretch; padding: .38rem; }
 .floor-buttons button { width: 100%; border-block-end: 1px solid var(--rail-rule); }
@@ -208,8 +208,7 @@ select { min-width: 0; max-width: 100%; border: 1px solid currentColor; border-r
   background: repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 33.3%), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 25%); }
 .floor-name { grid-area: title; background: var(--panel); color: var(--panel-ink); padding: 1rem 3cqw; }
 .floor-name .description { margin-top: .55rem; }
-.building-info { border-top: 1px solid var(--info-rule); padding: 1rem 3cqw; display: grid; gap: .75rem; }
-[data-system="roomstack"][data-screen="walk"] .tower-layout { grid-template-areas: 'rail tower' 'rail title'; }
+.building-info { grid-area: info; border-top: 1px solid var(--info-rule); padding: 1rem 3cqw; display: grid; gap: .75rem; }
 [data-system="roomstack"][data-screen="walk"] .stage { height: clamp(260px, 56cqw, 480px); }
 
 [data-system="registration"] { --bg: #f6f5ee; --fg: #1f1c19; --accent: #fc501e; --on: #220a05; --line: #2b2521; }
@@ -340,3 +339,67 @@ select { min-width: 0; max-width: 100%; border: 1px solid currentColor; border-r
 .embedded .stage { height: clamp(200px, calc(100vh - 330px), 515px); }
 .embedded .building-banner strong, .embedded .counter-sign > b { font-size: clamp(1.85rem, 7cqw, 3rem); }
 .embedded :is(.building-info, .file-footer, .sun-details, [data-system="parts"] > .receipt) { display: none; }
+
+[data-experience="roomstack"] { background: #0b2923; color: #f8e5b5; }
+[data-experience="roomstack"] #comparison[data-view="solo"] { grid-template-columns: minmax(0, 1fr); }
+.roomstack-header {
+  width: min(1680px, calc(100% - clamp(24px, 6vw, 100px)));
+  margin-inline: auto;
+  min-height: 62px;
+  padding-block: .5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+.roomstack-header h1 { font-size: 1rem; }
+.roomstack-header nav, .roomstack-rooms nav { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; }
+.roomstack-header a, .roomstack-rooms a { font-size: .8rem; text-underline-offset: .22em; }
+[data-experience="roomstack"] .shell { border: 1px solid #8d9c7b; }
+[data-experience="roomstack"] .tower-layout {
+  grid-template-columns: minmax(200px, 23%) minmax(0, 1fr);
+  grid-template-areas: 'rail tower' 'info tower' 'info title';
+  grid-template-rows: auto 1fr auto;
+}
+[data-experience="roomstack"] .elevator { gap: .45rem; }
+[data-experience="roomstack"] .elevator nav { flex-flow: row wrap; }
+[data-experience="roomstack"] .floor-buttons { flex-direction: row; align-items: stretch; }
+[data-experience="roomstack"] .floor-buttons button { flex: 1 1 0; }
+.launch-walk {
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .62rem;
+  min-height: 42px;
+  color: var(--on);
+  background: var(--accent);
+  font-size: .73rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.launch-walk:hover { text-decoration: underline; }
+[data-experience="roomstack"] .building-info {
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  background: #163b32;
+  padding: 1.1rem clamp(.7rem, 2cqw, 1.8rem);
+  border-right: 1px solid var(--line);
+}
+[data-experience="roomstack"] .receipt dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-experience="roomstack"] .receipt dl div:first-child { grid-column: 1 / -1; }
+[data-experience="roomstack"] .receipt dd { font-size: clamp(1rem, 1.65cqw, 1.5rem); }
+.estimate-scope { color: #dce6cb; font-size: .69rem; }
+[data-experience="roomstack"] .stage { height: clamp(360px, 63svh, 740px); }
+.roomstack-rooms { padding: 1.1rem 0 1.5rem; }
+.roomstack-rooms h2 { font-size: .88rem; margin-block: 0 .48rem; }
+@container (max-width: 620px) {
+  [data-experience="roomstack"] .tower-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'rail' 'tower' 'title' 'info';
+  }
+  [data-experience="roomstack"] .elevator, [data-experience="roomstack"] .building-info { border-right: 0; }
+  [data-experience="roomstack"] .stage { height: clamp(320px, 47svh, 465px); }
+  [data-experience="roomstack"] .receipt dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-experience="roomstack"] .receipt dl div:first-child { grid-column: auto; }
+}

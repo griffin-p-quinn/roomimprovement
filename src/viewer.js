@@ -15,7 +15,8 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, reviseOptions, scanPlace } from './apartment.js';
 import { annexRooms } from './annex-data.js';
 import { annexScene, annexWorld, cutawayAnnex } from './annex.js';
-import { livingRefreshPriceDate, usd } from './living-refresh.js';
+import { usd } from './living-refresh.js';
+import { assemblyRange, estimateLayout, purchaseTotal } from './walk-estimates.js';
 import { animateSwitch, bathProducts, livingFurnishings, livingObjects, makeBedroomFengShuiDrapes, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
@@ -28,7 +29,7 @@ const $ = (id) => document.getElementById(id);
 const all = (query) => [...document.querySelectorAll(query)];
 const data = window.roomData;
 const published = document.documentElement.dataset.published === 'true';
-const options = reviseOptions(data.options);
+const options = reviseOptions(data.options).map((option) => ({ ...option, estimate: estimateLayout(option) }));
 const original = options.find(({ key }) => key === 'current');
 const assets = new URL('assets/', document.baseURI);
 const asset = (name) => {
@@ -50,7 +51,7 @@ function applyTheme(polarity) {
   const dark = polarity === 'dark';
   document.documentElement.dataset.polarity = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#151210' : '#faf6f3';
+  if (meta) meta.content = dark ? '#101f1a' : '#f3f5eb';
   $('theme-toggle')?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
 }
 
@@ -1380,7 +1381,12 @@ function layoutList() {
     title.textContent = item.name;
     const family = document.createElement('small');
     family.textContent = item.badge || item.group;
-    words.append(title, family);
+    const estimate = document.createElement('small');
+    estimate.className = 'layout-cost-line';
+    const time = assemblyRange(item.estimate);
+    const assembly = time === 'None' ? 'No assembly' : time === 'Not estimated' ? 'Assembly TBD' : `${time} assembly`;
+    estimate.append(purchaseTotal(item.estimate), item.estimate.includesUnverified ? '*' : '', ' · ', assembly);
+    words.append(title, family, estimate);
     button.append(thumb, words);
     button.addEventListener('click', () => select(item));
     list.append(button);
@@ -1467,11 +1473,12 @@ function showShopping() {
   const offers = state.selected.shopping;
   $('shopping').hidden = !offers.length;
   if ($('spec-nav-shop')) $('spec-nav-shop').hidden = !offers.length;
-  const bom = state.selected.bomTotal;
-  $('shop-total').hidden = !bom;
-  $('shop-total').textContent = bom
-    ? `${usd(bom)} estimated subtotal · ${livingRefreshPriceDate} · before tax and shipping`
-    : '';
+  const estimate = state.selected.estimate;
+  $('shop-total').hidden = !offers.length;
+  const priceNote = estimate.includesUnverified ? ' · Includes a saved price*' : '';
+  const time = assemblyRange(estimate);
+  const assembly = time === 'None' ? 'No assembly' : `Est. assembly ${time.toLowerCase()}`;
+  $('shop-total').textContent = `${purchaseTotal(estimate)} total before tax and delivery · ${assembly}${priceNote}`;
   for (const { id, label, mesh, quantity } of offers) {
     const button = document.createElement('button');
     button.className = 'shop-button';
@@ -1978,6 +1985,9 @@ function showDetails() {
     : `walkthrough.html#room=${room()}&layout=${encodeURIComponent(state.selected.key)}`;
   $('walk-here').href = walkHref;
   if ($('nav-walk')) $('nav-walk').href = walkHref;
+  const stackParams = new URLSearchParams({ room: room() });
+  if (!state.editorActive) stackParams.set('layout', state.selected.key);
+  $('nav-roomstack').href = `roomstack.html?${stackParams}`;
   if (state.editorActive) {
     $('layout-title').textContent = 'Design your own layout';
     $('layout-title').title = 'Design your own layout';

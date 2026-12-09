@@ -48,6 +48,9 @@ body {
   white-space: nowrap;
 }
 
+.brand { color: inherit; text-decoration: none; }
+.brand:hover .brand-sub { text-decoration: underline; }
+
 .walk-link {
   display: inline-flex;
   align-items: center;
@@ -1020,12 +1023,23 @@ html[data-polarity="dark"] .product-popover {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.layout-button .layout-cost-line {
+  color: inherit;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.layout-cost-note {
+  margin: .55rem 0 0;
+  font-size: .69rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .layout-button[aria-current="true"] small {
   color: var(--md-sys-color-on-primary-container);
   opacity: 0.85;
 }
 
-.layout-button[data-warning="true"] small {
+.layout-button[data-warning="true"] small:not(.layout-cost-line) {
   color: var(--warning-ink);
   font-weight: 700;
 }

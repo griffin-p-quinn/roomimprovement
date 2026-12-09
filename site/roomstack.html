@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-published="true" data-experience="roomstack">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#143831">
+  <meta name="description" content="Explore the Apartment Study room stack, check purchase totals and assembly estimates, and open the full planner or playable walkthrough.">
+  <title>Roomstack · Apartment Study</title>
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/design-lab.css">
+  <script type="module" src="assets/design-lab.js"></script>
+</head>
+<body>
+  <a class="skip" href="#compare">Skip to rooms</a>
+  <header class="roomstack-header">
+    <h1>Apartment Study</h1>
+    <nav aria-label="Apartment Study">
+      <a href="index.html">Planner</a>
+      <a href="walkthrough.html">Walkthrough</a>
+      <a href="design-study.html#roomstack">Design study</a>
+    </nav>
+  </header>
+  <main id="compare" tabindex="-1">
+    <div id="comparison" data-view="solo" data-device="desktop">
+      <section class="specimen" aria-label="Roomstack">
+        <div class="viewport" data-preview="primary"></div>
+      </section>
+    </div>
+    <p id="selection" role="status" class="sr-only"></p>
+    <section class="roomstack-rooms" aria-labelledby="other-rooms">
+      <h2 id="other-rooms">More rooms in the planner</h2>
+      <nav aria-label="More rooms">
+        <a href="index.html#layout=current">Bedroom 1 ↗</a>
+        <a href="index.html#layout=kitchen-current">Kitchen ↗</a>
+        <a href="index.html#layout=bath-current">Bathroom ↗</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

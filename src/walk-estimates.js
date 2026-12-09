@@ -1,4 +1,5 @@
 import { products } from './apartment.js';
+import { usd } from './living-refresh.js';
 
 export const assemblySource = 'https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/';
 
@@ -14,16 +15,23 @@ const assemblyMinutes = {
   kleppstadWardrobe: [60, 120], storklinta3White: [60, 120], kyrreStool: [8, 15],
   tobiasChair: [10, 20], odgerChair: [5, 10], lisaboChair: [10, 20],
   nilsoveChair: [10, 20], perjohanStool: [15, 30], gladomTable: [8, 15], lautersLamp: [15, 25],
+  grejig: [1, 5],
+  // Sold ready to use, or accounted for by the BESTÅ frame estimate above.
+  bins: [0, 0], kuggis: [0, 0], humlemott: [0, 0], alsedaPouf: [0, 0],
+  chairs: [0, 0], gunde: [0, 0], vihals: [0, 0], paddedChairs: [0, 0], upholsteredFrosvi: [0, 0],
+  bestaDoors: [0, 0], bestaHinges: [0, 0], bestaShelves: [0, 0],
 };
 
 // Use the catalog budget for items without a confirmed current US listing price.
 const unverifiedPrices = new Set(['nilsoveChair']);
 
 export function estimateLayout(option) {
-  const estimate = { cents: 0, min: 0, max: 0, includesUnverified: false, lines: [] };
+  const estimate = { cents: 0, min: 0, max: 0, includesUnverified: false, missingAssembly: false, lines: [] };
   for (const { id, label, quantity = 1 } of option.shopping) {
     const { cents, url } = products[id];
-    const [min, max] = assemblyMinutes[id] || [0, 0];
+    const time = assemblyMinutes[id];
+    const [min, max] = time || [0, 0];
+    estimate.missingAssembly ||= !time;
     const unverified = unverifiedPrices.has(id);
     estimate.cents += cents * quantity;
     estimate.min += min * quantity;
@@ -34,7 +42,12 @@ export function estimateLayout(option) {
   return estimate;
 }
 
-export function assemblyRange({ min, max }) {
+export function purchaseTotal({ cents }) {
+  return cents ? usd(cents) : '$0';
+}
+
+export function assemblyRange({ min, max, missingAssembly }) {
+  if (missingAssembly) return 'Not estimated';
   if (!max) return 'None';
   const floor = Math.max(1, Math.floor(min / 5) * 5);
   const ceil = Math.ceil(max / 5) * 5;

@@ -100,9 +100,10 @@ test('walkthrough estimates count every unit, including bundles and reused furni
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const estimates = Object.fromEntries(reviseOptions(window.roomData.options)
     .map((option) => [option.key, estimateLayout(option)]));
-  for (const { cents, min, max } of Object.values(estimates)) {
+  for (const { cents, min, max, missingAssembly } of Object.values(estimates)) {
     assert.ok(Number.isInteger(cents) && cents >= 0);
     assert.ok(max >= min && min >= 0);
+    assert.equal(missingAssembly, false);
   }
   assert.equal(estimates['living-open-host'].cents, 19742, 'A trio and two separate tray-table lines');
   assert.equal(estimates['bedroom-wardrobe'].cents, 22391, 'Wardrobe plus four bins');
@@ -110,6 +111,8 @@ test('walkthrough estimates count every unit, including bundles and reused furni
   assert.equal(assemblyRange(estimates['bedroom-cube-media']), '1–2 hr');
   assert.equal(estimates['bedroom-2-tucked'].cents, 0);
   assert.equal(assemblyRange(estimates['bedroom-2-tucked']), 'None');
+  assert.equal(assemblyRange(estimates['living-entry-rack']), '1–5 min');
+  assert.equal(assemblyRange(estimates['living-dining-upholstered']), 'None');
   assert.ok(estimates['living-dining-nilsove'].includesUnverified);
 });
 

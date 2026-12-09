@@ -17,7 +17,7 @@ function applyTheme(polarity) {
   const dark = polarity === 'dark';
   document.documentElement.dataset.polarity = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#151210' : '#faf6f3';
+  if (meta) meta.content = dark ? '#101f1a' : '#f3f5eb';
   const button = byId('theme-toggle');
   if (button) button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
 }
@@ -198,6 +198,9 @@ function start() {
     const plannerHash = key ? `#layout=${encodeURIComponent(key)}` : `#room=${encodeURIComponent(room)}`;
     const plannerHref = `index.html${plannerHash}`;
     byId('check-openings').href = `${plannerHref}&access=1`;
+    const stackParams = new URLSearchParams({ room });
+    if (key) stackParams.set('layout', key);
+    byId('walk-roomstack').href = `roomstack.html?${stackParams}`;
     document.querySelector('.walk-brand')?.setAttribute('href', plannerHref);
     document.querySelector('.planner-shortcut')?.setAttribute('href', plannerHref);
     const navLink = document.querySelector(`.walk-nav a[data-room="${room}"]`);

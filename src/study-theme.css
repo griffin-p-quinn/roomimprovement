@@ -15,7 +15,7 @@
 
 /* =====================================================================
    MATERIAL 3 DESIGN SYSTEM TOKENS
-   Palette: Obsidian & Bronze | Default Polarity: Light | Shape: Expressive Pill
+   Palette: Forest & Brass | Default Polarity: Light | Shape: Expressive Pill
    ===================================================================== */
 :root,
 html[data-polarity="light"] {
@@ -24,34 +24,34 @@ html[data-polarity="light"] {
   --font-sans: Manrope, system-ui, -apple-system, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
 
-  --md-sys-color-primary: #834d26;
+  --md-sys-color-primary: #295747;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #ffdbc6;
-  --md-sys-color-on-primary-container: #2e1500;
-  --md-sys-color-secondary: #755847;
+  --md-sys-color-primary-container: #f0d599;
+  --md-sys-color-on-primary-container: #162f26;
+  --md-sys-color-secondary: #5e6547;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #ffdbc6;
-  --md-sys-color-on-secondary-container: #2b1609;
+  --md-sys-color-secondary-container: #f0d599;
+  --md-sys-color-on-secondary-container: #243326;
   --md-sys-color-tertiary: #2d6a4f;
   --md-sys-color-on-tertiary: #ffffff;
   --md-sys-color-tertiary-container: #b7ebd0;
   --md-sys-color-on-tertiary-container: #002114;
 
-  --md-sys-color-surface: #faf6f3;
-  --md-sys-color-surface-dim: #ded6d1;
-  --md-sys-color-surface-bright: #faf6f3;
+  --md-sys-color-surface: #f3f5eb;
+  --md-sys-color-surface-dim: #d9e0d3;
+  --md-sys-color-surface-bright: #f3f5eb;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f4efec;
-  --md-sys-color-surface-container: #eee9e5;
-  --md-sys-color-surface-container-high: #e8e2de;
-  --md-sys-color-surface-container-highest: #e2dcd8;
+  --md-sys-color-surface-container-low: #eaf0e1;
+  --md-sys-color-surface-container: #e2eadb;
+  --md-sys-color-surface-container-high: #d9e4d2;
+  --md-sys-color-surface-container-highest: #d1decb;
 
-  --md-sys-color-on-surface: #1e1b18;
-  --md-sys-color-on-surface-variant: #50453e;
-  --md-sys-color-outline: #82756c;
-  --md-sys-color-outline-variant: #d4c4ba;
+  --md-sys-color-on-surface: #172a22;
+  --md-sys-color-on-surface-variant: #3d5045;
+  --md-sys-color-outline: #65786a;
+  --md-sys-color-outline-variant: #bfcbb9;
   --md-sys-color-shadow: #000000;
-  --md-sys-color-surface-tint: #834d26;
+  --md-sys-color-surface-tint: #295747;
 
   /* Expressive Pill M3 Component Shapes */
   --md-filled-button-container-shape: 9999px;
@@ -63,48 +63,48 @@ html[data-polarity="light"] {
   --md-assist-chip-container-shape: 9999px;
   --md-outlined-card-container-shape: 26px;
   --app-stage-radius: 24px;
-  --stage-backdrop: radial-gradient(circle at 50% 34%, #efe9e3 0%, #e4ddd5 62%, #d8cfc6 100%);
-  --glass-bg: rgba(250, 246, 243, 0.84);
-  --glass-border: rgba(130, 117, 108, 0.28);
-  --warning-bg: rgba(131, 77, 38, 0.10);
-  --warning-ink: #834d26;
+  --stage-backdrop: radial-gradient(circle at 50% 34%, #eef2e3 0%, #d8e3d4 62%, #c1d0bf 100%);
+  --glass-bg: rgba(243, 245, 235, 0.9);
+  --glass-border: rgba(82, 111, 96, 0.32);
+  --warning-bg: rgba(163, 112, 36, 0.14);
+  --warning-ink: #785221;
 }
 
 html[data-polarity="dark"] {
-  --md-sys-color-primary: #f6ba91;
-  --md-sys-color-on-primary: #4c2604;
-  --md-sys-color-primary-container: #673a15;
-  --md-sys-color-on-primary-container: #ffdbc6;
-  --md-sys-color-secondary: #e4bfa9;
-  --md-sys-color-on-secondary: #432b1c;
-  --md-sys-color-secondary-container: #5b4130;
-  --md-sys-color-on-secondary-container: #ffdbc6;
+  --md-sys-color-primary: #efbf68;
+  --md-sys-color-on-primary: #1a2f26;
+  --md-sys-color-primary-container: #574320;
+  --md-sys-color-on-primary-container: #ffe8bc;
+  --md-sys-color-secondary: #bed1b2;
+  --md-sys-color-on-secondary: #22392c;
+  --md-sys-color-secondary-container: #304639;
+  --md-sys-color-on-secondary-container: #ffe8bc;
   --md-sys-color-tertiary: #8bd6b7;
   --md-sys-color-on-tertiary: #003824;
   --md-sys-color-tertiary-container: #115139;
   --md-sys-color-on-tertiary-container: #b7ebd0;
 
-  --md-sys-color-surface: #151210;
-  --md-sys-color-surface-dim: #151210;
-  --md-sys-color-surface-bright: #3c3835;
-  --md-sys-color-surface-container-lowest: #100d0b;
-  --md-sys-color-surface-container-low: #1e1a18;
-  --md-sys-color-surface-container: #221e1c;
-  --md-sys-color-surface-container-high: #2d2826;
-  --md-sys-color-surface-container-highest: #383330;
+  --md-sys-color-surface: #101f1a;
+  --md-sys-color-surface-dim: #101f1a;
+  --md-sys-color-surface-bright: #30483d;
+  --md-sys-color-surface-container-lowest: #0b1713;
+  --md-sys-color-surface-container-low: #152820;
+  --md-sys-color-surface-container: #1b3229;
+  --md-sys-color-surface-container-high: #233b31;
+  --md-sys-color-surface-container-highest: #2c483b;
 
-  --md-sys-color-on-surface: #eae0da;
-  --md-sys-color-on-surface-variant: #d4c4ba;
-  --md-sys-color-outline: #9d8e85;
-  --md-sys-color-outline-variant: #50453e;
+  --md-sys-color-on-surface: #f5eedb;
+  --md-sys-color-on-surface-variant: #cad7c5;
+  --md-sys-color-outline: #98ac98;
+  --md-sys-color-outline-variant: #455b4f;
   --md-sys-color-shadow: #000000;
-  --md-sys-color-surface-tint: #f6ba91;
+  --md-sys-color-surface-tint: #efbf68;
 
-  --stage-backdrop: radial-gradient(circle at 50% 34%, #2c2623 0%, #1c1816 68%, #13100e 100%);
-  --glass-bg: rgba(21, 18, 16, 0.84);
-  --glass-border: rgba(246, 186, 145, 0.22);
-  --warning-bg: rgba(246, 186, 145, 0.14);
-  --warning-ink: #f6ba91;
+  --stage-backdrop: radial-gradient(circle at 50% 34%, #315346 0%, #1a3229 68%, #0d211a 100%);
+  --glass-bg: rgba(16, 34, 27, 0.91);
+  --glass-border: rgba(239, 191, 104, 0.32);
+  --warning-bg: rgba(239, 191, 104, 0.14);
+  --warning-ink: #efbf68;
 }
 
 .site-header {
