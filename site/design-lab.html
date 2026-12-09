@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-published="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181a1c">
+  <meta name="description" content="Compare four interactive site designs using the same Apartment Study rooms, layouts and screens.">
+  <title>Design comparison · Apartment Study</title>
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/design-lab.css">
+  <script type="module" src="assets/design-lab.js"></script>
+</head>
+<body>
+  <a class="skip" href="#compare">Skip to previews</a>
+  <header class="lab-header">
+    <a class="back" href="design-study.html">← Room to Move</a>
+    <h1>One apartment.<br><em>Four ways in.</em></h1>
+    <p>Compare four takes on the same homepage, planner and walkthrough. Changes made in either preview apply to both.</p>
+  </header>
+  <main id="compare" tabindex="-1">
+    <div class="lab-tools">
+      <div class="toggle-set" aria-label="Comparison mode">
+        <button type="button" data-view="pair" aria-pressed="true">Side by side</button>
+        <button type="button" data-view="solo" aria-pressed="false">Single</button>
+      </div>
+      <div class="toggle-set" aria-label="Preview width">
+        <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-device="phone" aria-pressed="false">Phone</button>
+      </div>
+      <div class="lab-fields">
+        <label>Room <select id="room"></select></label>
+        <label>Layout <select id="layout"></select></label>
+        <button id="play-change" type="button" disabled>Play layout change <span aria-hidden="true">↻</span></button>
+      </div>
+    </div>
+    <div id="comparison" data-view="pair" data-device="desktop">
+      <section class="specimen" aria-label="First design preview">
+        <div class="specimen-meta"><label>Design A <select id="primary"></select></label><span data-caption></span></div>
+        <div class="viewport" data-preview="primary"></div>
+      </section>
+      <section class="specimen" aria-label="Second design preview">
+        <div class="specimen-meta"><label>Design B <select id="secondary"></select></label><span data-caption></span></div>
+        <div class="viewport" data-preview="secondary"></div>
+      </section>
+    </div>
+    <p class="sr-only" id="selection" role="status"></p>
+    <section class="references" aria-labelledby="ref-title">
+      <h2 id="ref-title">2026 reference notes</h2>
+      <dl>
+        <div><dt>Give the space a purpose</dt><dd>Bruno Simon gives visitors a world to move through and direct ways to reach the work. Threshold uses the front door to make the room itself the introduction. <a href="https://winners.webbyawards.com/2026/websites-and-mobile-sites/features-design/technical-achievement/370083/brunos-portfolio">2026 Webby</a> · <a href="https://github.com/brunosimon/folio-2025">Source and devlogs</a></dd></div>
+        <div><dt>Put the proof at the point of interest</dt><dd>Andy Reff uses annotations and a second cursor to direct attention to his work. Evidence Room pairs a plan and a specific fit check with the layout being tested. <a href="https://andrewreff.com/projects/a-portfolio-that-talks-back">Maker’s case study</a></dd></div>
+        <div><dt>Use camera motion to reveal an argument</dt><dd>Joseph Santamaria built a 3D world around a scroll-driven narrative. Field Notes moves the camera and furniture together as you scrub the before and after. <a href="https://tympanus.net/codrops/2026/04/28/more-than-a-portfolio-building-a-scroll-driven-3d-world-with-something-to-say/">Maker’s build article</a></dd></div>
+        <div><dt>Give each entry its own presence</dt><dd>Guillaume Colombel’s portfolio shifts the visual atmosphere around an index of commissioned work. Layout Exchange uses an index to give alternative room arrangements their own entrances while keeping each option easy to scan. <a href="https://guillaumecolombel.fr/">Portfolio</a></dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer class="lab-footer"><a href="design-study.html">Project presentation ↗</a><a href="index.html">Production planner ↗</a><a href="walkthrough.html">Production walkthrough ↗</a></footer>
+</body>
+</html>

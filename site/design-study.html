@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191812">
-  <meta name="description" content="Four interactive design proposals for a playable apartment. Explore motion, room evidence, a case study and a layout comparison tool.">
+  <meta name="description" content="The playable Apartment Study and four 2026 redesigns you can compare using real room models.">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOklEQVR42mOQUtWgKWIYtWDUAlpY8OLoFLLRSLOA+IAe9BYQDJBRC0YjeTSSR7AFo/XBaKti1AIqIQANp2OqNaMfIQAAAABJRU5ErkJggg==">
   <title>Room to Move · Apartment Study</title>
   <link rel="stylesheet" href="assets/theme.css">
@@ -14,15 +14,15 @@
 <body>
   <header class="deck-top">
     <a href="#apartment-study" aria-label="Room to Move, presentation cover"><b>ROOM<span class="brand-slash">/</span>TO MOVE</b></a>
-    <a class="deck-exit" href="walkthrough.html">Live walkthrough <span aria-hidden="true">↗</span></a>
+    <a class="deck-exit" href="design-lab.html">Compare designs <span aria-hidden="true">↗</span></a>
   </header>
   <main id="slides">
     <section class="slide cover" id="apartment-study" aria-labelledby="cover-title">
       <div class="cover-type">
         <p class="stamp">Apartment Study / Portfolio proposals</p>
         <h1 id="cover-title" tabindex="-1">Room to<br><em>move.</em></h1>
-        <p>One reconstructed apartment. Four ways to turn the work into a portfolio site people can explore.</p>
-        <button class="tag-button" type="button" data-jump="threshold">Enter the first concept <span aria-hidden="true">↗</span></button>
+        <p>Apartment Study reconstructs real rooms so you can try a change, check the cost and clearance, then walk through it in 3D. Four redesigns show how that work could become a portfolio.</p>
+        <a class="tag-button" href="design-lab.html">Compare the four designs <span aria-hidden="true">↗</span></a>
       </div>
       <figure class="cover-film">
         <video data-film muted loop playsinline preload="metadata" poster="assets/design/bedroom.webp" aria-label="Real gameplay recording of the Bedroom 2 layout change">
@@ -41,7 +41,7 @@
           <p class="stamp">01 / Playable front door</p>
           <h2 id="threshold-title" tabindex="-1">Threshold</h2>
           <p>Land inside the apartment. Change the room from where you stand.</p>
-          <a class="tag-button" href="walkthrough.html#room=bedroom2&amp;layout=bedroom-2-current">Enter Bedroom 2 ↗</a>
+          <a class="tag-button" href="design-lab.html?system=threshold&amp;against=evidence&amp;screen=walk">Try Threshold ↗</a>
         </div>
         <div class="scene-control" aria-label="Prototype room controls">
           <button type="button" class="film-toggle">Pause video</button>
@@ -53,7 +53,7 @@
         <div><span>Site map</span><p>Front door → Walkthrough → Room notes. A doorway opens each chapter. Compare pins keep the same eye-level framing.</p></div>
         <div><span>Design system</span><p>Graphite and safety orange. Oversized Manrope, translucent viewpoint controls and a short camera settle on each doorway.</p></div>
         <div><span>On a phone</span><p>Start with the film, then offer tap-to-enter and a room map. Keep movement and Layouts within thumb reach.</p></div>
-        <p class="reference">Precedents give visitors something to do on entry. <a href="https://www.awwwards.com/sites/lusion-v3">Lusion v3</a> <a href="https://winners.webbyawards.com/2026/websites-and-mobile-sites/features-design/technical-achievement/370083/brunos-portfolio">Bruno’s Portfolio</a></p>
+        <p class="reference">Use a playable entrance with direct access to the work. <a href="https://winners.webbyawards.com/2026/websites-and-mobile-sites/features-design/technical-achievement/370083/brunos-portfolio">Bruno Simon · 2026 Webby</a></p>
       </div>
     </section>
 
@@ -81,21 +81,21 @@
           <strong id="evidence-phase">Original layout</strong>
           <p>Turn the bed along the side wall. The target leaves about five modeled inches in front of the window AC.</p>
           <dl><div><dt>Target AC gap</dt><dd>~5 in</dd></div><div><dt>New purchases</dt><dd>$0</dd></div></dl>
-          <a href="index.html#layout=bedroom-2-tucked&amp;access=1">Open measured layout ↗</a>
+          <a href="design-lab.html?system=evidence&amp;against=threshold&amp;screen=plan&amp;layout=bedroom-2-tucked">Try Evidence Room ↗</a>
         </aside>
       </div>
       <div class="proposal">
         <div><span>Site map</span><p>Apartment plan → Inspect a room → Test an opening → Match the game view.</p></div>
         <div><span>Design system</span><p>Survey grid, black rules, acid-green selection and a monospace measurement scale. Furniture and dimensions share one selection.</p></div>
         <div><span>On a phone</span><p>Keep the room under your fingers. A two-height sheet holds findings and a single large scrub control.</p></div>
-        <p class="reference">Precedent for pairing place and interpretation. <a href="https://winners.webbyawards.com/2023/websites-and-mobile-sites/general-desktop-mobile-sites/architecture-art-design/238947/persepolis-reimagined">Persepolis Reimagined</a></p>
+        <p class="reference">Put the annotation where the visitor is looking. <a href="https://andrewreff.com/projects/a-portfolio-that-talks-back">Andy Reff · 2026 case study</a></p>
       </div>
     </section>
 
     <section class="slide field" id="field-notes" aria-labelledby="field-title" hidden>
       <div class="field-masthead"><div><p class="stamp">03 / Case-study issue</p><h2 id="field-title" tabindex="-1">Field Notes</h2></div><span>Living room<br>01. Coffee table</span></div>
       <figure class="sheet-spread">
-        <div class="field-story"><strong><span>7</span>→<span>16</span><sup> in</sup></strong><p>One coffee-table move makes the sofa easier to reach.</p><a href="index.html#layout=living-open-center">Read the layout ↗</a></div>
+        <div class="field-story"><strong><span>7</span>→<span>16</span><sup> in</sup></strong><p>One coffee-table move makes the sofa easier to reach.</p><a href="design-lab.html?system=field&amp;against=exchange&amp;room=living&amp;screen=plan&amp;layout=living-open-center">Try Field Notes ↗</a></div>
         <div class="field-photo">
           <img src="assets/design/living.webp" alt="Living room before shifting the coffee table">
           <img src="assets/design/shifted.webp" alt="Living room with the coffee table shifted toward the TV">
@@ -107,14 +107,14 @@
         <div><span>Site map</span><p>Cover story → Room chapters → Process archive → Play the same moment. Each story ends with the actual option link.</p></div>
         <div><span>Design system</span><p>Warm newsprint, vermilion rules, Instrument Serif headlines and oversized measurements. Paired images use the same viewpoint.</p></div>
         <div><span>On a phone</span><p>Single-column story, large before-and-after buttons, and the notes immediately below each image.</p></div>
-        <p class="reference">Precedent for typography as navigation and evidence. <a href="https://locomotive.ca/en/work/pangram-pangram-foundry">Pangram Pangram Foundry</a></p>
+        <p class="reference">Use the camera to take the reader through the argument. <a href="https://tympanus.net/codrops/2026/04/28/more-than-a-portfolio-building-a-scroll-driven-3d-world-with-something-to-say/">Joseph Santamaria · 2026 build article</a></p>
       </div>
     </section>
 
     <section class="slide exchange" id="layout-exchange" aria-labelledby="exchange-title" hidden>
       <div class="exchange-header">
         <div><p class="stamp">04 / Compare and decide</p><h2 id="exchange-title" tabindex="-1">Layout Exchange</h2></div>
-        <p>Pin two options. See the purchase cost and work before you make a change.</p>
+        <p>Pin two options. See the purchase cost and work before you make a change. <a href="design-lab.html?system=exchange&amp;against=field&amp;room=living&amp;screen=plan">Try Layout Exchange ↗</a></p>
       </div>
       <div class="exchange-app">
         <div class="filters" aria-label="Filter layouts"><button type="button" data-filter="all" aria-pressed="true">All layouts</button><button type="button" data-filter="budget" aria-pressed="false">Under $100</button><button type="button" data-filter="assembly" aria-pressed="false">No assembly</button></div>
@@ -129,16 +129,16 @@
         <div><span>Site map</span><p>Layout catalog → Compare two → Inspect fit → Walk either option. Pins persist when switching rooms or filters.</p></div>
         <div><span>Design system</span><p>Lavender index, plum type, lime selection and tabular prices. The persistent tray gives comparison a single home.</p></div>
         <div><span>On a phone</span><p>Horizontal room filters and a single-column card catalog. Open the pinned pair in a stacked comparison sheet.</p></div>
-        <p class="reference">Precedent for making object comparison feel like design. <a href="https://cssdesignawards.com/blog/website-of-the-year-2019-winners/330/">MA by Retail 710 &amp; AQuest</a></p>
+        <p class="reference">Give each option its own presence inside a clear index. <a href="https://guillaumecolombel.fr/">Guillaume Colombel · 2026 portfolio</a></p>
       </div>
     </section>
 
     <section class="slide closing" id="recommendation" aria-labelledby="closing-title" hidden>
       <div class="closing-copy">
-        <p class="stamp">Recommendation / First release</p>
-        <h2 id="closing-title" tabindex="-1">Build Threshold.<br><em>Back it with evidence.</em></h2>
-        <p>Start with a single playable bedroom and one visible layout swap. Open the Evidence Room as the inspector so visitors can check the fit and cost without starting over.</p>
-        <a class="tag-button" href="walkthrough.html#room=bedroom2&amp;layout=bedroom-2-current">See today’s walkthrough ↗</a>
+        <p class="stamp">Review / Same room, four designs</p>
+        <h2 id="closing-title" tabindex="-1">Try the same room.<br><em>Choose the experience.</em></h2>
+        <p>Start with the bedroom, turn the bed and visit the walkthrough in both previews. Switch to phone width and check which direction still makes the work easiest to understand.</p>
+        <a class="tag-button" href="design-lab.html">Open the live comparison ↗</a>
       </div>
       <ol class="closure-links">
         <li><button type="button" data-jump="threshold"><b>Threshold</b><span>Best entry for a portfolio visitor</span></button></li>
