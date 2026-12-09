@@ -14,8 +14,10 @@
   <a class="skip" href="#compare">Skip to previews</a>
   <header class="lab-header">
     <a class="back" href="design-study.html">← Room to Move</a>
-    <h1>Choose how<br><em>to explore.</em></h1>
-    <p>Compare a building, a change log, a workbench and a daylight study. Both previews stay on the same room and layout.</p>
+    <h1 data-design-copy>Choose how<br> <em>to explore.</em></h1>
+    <p data-design-copy>Compare a building, a change log, a workbench and a daylight study. Both previews stay on the same room and layout.</p>
+    <h1 data-color-copy hidden>Roomstack<br> <em>in color.</em></h1>
+    <p data-color-copy hidden>Pick a palette for each preview. Both stay on the same room, layout and screen.</p>
   </header>
   <main id="compare" tabindex="-1">
     <div class="lab-tools">
@@ -27,6 +29,7 @@
         <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
         <button type="button" data-device="phone" aria-pressed="false">Phone</button>
       </div>
+      <a class="color-link" data-design-copy href="design-lab.html?system=roomstack&amp;against=roomstack&amp;palette=forest&amp;againstPalette=chalk">Compare Roomstack colors ↗</a>
       <div class="lab-fields">
         <label>Room <select id="room"></select></label>
         <label>Layout <select id="layout"></select></label>
@@ -34,11 +37,19 @@
     </div>
     <div id="comparison" data-view="pair" data-device="desktop">
       <section class="specimen" aria-label="First design preview">
-        <div class="specimen-meta"><label>Design A <select id="primary"></select></label><span data-caption></span></div>
+        <div class="specimen-meta">
+          <label>Design A <select id="primary"></select></label>
+          <span data-caption></span>
+          <div class="palette-picker" id="primary-palettes" role="group" aria-label="Design A color palette" hidden></div>
+        </div>
         <div class="viewport" data-preview="primary"></div>
       </section>
       <section class="specimen" aria-label="Second design preview">
-        <div class="specimen-meta"><label>Design B <select id="secondary"></select></label><span data-caption></span></div>
+        <div class="specimen-meta">
+          <label>Design B <select id="secondary"></select></label>
+          <span data-caption></span>
+          <div class="palette-picker" id="secondary-palettes" role="group" aria-label="Design B color palette" hidden></div>
+        </div>
         <div class="viewport" data-preview="secondary"></div>
       </section>
     </div>

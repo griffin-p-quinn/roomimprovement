@@ -33,6 +33,8 @@ const systems = {
   parts: { name: 'Parts Counter', caption: 'Navigate by object', nav: ['Index', 'On the bench', 'In the room'] },
   sunroom: { name: 'Sunroom', caption: 'Navigate by hour', nav: ['Today', 'Light study', 'Spend a minute'] },
 };
+const palettes = { electric: 'Electric', forest: 'Forest & Brass', chalk: 'Chalk & Vermilion' };
+const paletteParams = { primary: 'palette', secondary: 'againstPalette' };
 const former = { threshold: 'roomstack', evidence: 'registration', exchange: 'parts', field: 'sunroom' };
 const screens = ['home', 'plan', 'walk'];
 const byId = (id) => document.getElementById(id);
@@ -49,12 +51,18 @@ function systemFrom(key, otherwise) {
   return Object.hasOwn(systems, value) ? value : Object.hasOwn(former, value) ? former[value] : otherwise;
 }
 
+function paletteFrom(slot, fallback) {
+  const value = search.get(paletteParams[slot]);
+  return Object.hasOwn(palettes, value) ? value : fallback;
+}
+
 const room = Object.hasOwn(rooms, search.get('room')) ? search.get('room') : 'bedroom2';
 const layout = rooms[room].layouts.find(({ key }) => key === search.get('layout')) || rooms[room].layouts[1];
 const state = {
   room, layout: layout.key,
   primary: systemFrom('system', 'roomstack'),
   secondary: systemFrom('against', 'registration'),
+  colors: { primary: paletteFrom('primary', 'electric'), secondary: paletteFrom('secondary', 'forest') },
   screen: screens.includes(search.get('screen')) ? search.get('screen') : 'home',
   view: embedded || search.get('view') === 'solo' ? 'solo' : 'pair',
   device: search.get('device') === 'phone' ? 'phone' : 'desktop',
@@ -207,6 +215,17 @@ function mount(slot) {
   pointStage(view);
 }
 
+function applyPalette(slot, view) {
+  const picker = byId(`${slot}-palettes`);
+  const isRoomstack = view.system === 'roomstack';
+  picker.hidden = !isRoomstack;
+  if (!isRoomstack) return;
+  view.shell.dataset.palette = state.colors[slot];
+  for (const button of picker.children) {
+    button.setAttribute('aria-pressed', button.dataset.paletteChoice === state.colors[slot]);
+  }
+}
+
 function wipeTo(view, percent) {
   const input = view.shell.querySelector('.wipe');
   view.wipe = Math.round(percent);
@@ -242,10 +261,14 @@ function update() {
     button.setAttribute('aria-pressed', button.dataset.view === state.view || button.dataset.device === state.device);
   }
   byId('secondary').disabled = state.view === 'solo';
+  const colorComparison = state.primary === 'roomstack' && state.secondary === 'roomstack';
+  for (const element of document.querySelectorAll('[data-color-copy]')) element.hidden = !colorComparison;
+  for (const element of document.querySelectorAll('[data-design-copy]')) element.hidden = colorComparison;
   for (const slot of ['primary', 'secondary']) {
     if (embedded && slot === 'secondary') continue;
     if (previews.get(slot)?.system !== state[slot]) mount(slot);
     const view = previews.get(slot);
+    applyPalette(slot, view);
     const { shell, system, stage } = view;
     const q = (selector) => shell.querySelector(selector);
     const copy = (selector, value) => { const target = q(selector); if (target) target.textContent = value; };
@@ -316,6 +339,7 @@ function update() {
     const url = new URL(location.href);
     const params = { system: state.primary, against: state.secondary, room: state.room, layout: state.layout,
       screen: state.screen, view: state.view, device: state.device };
+    for (const [slot, name] of Object.entries(paletteParams)) params[name] = state.colors[slot];
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
     history.replaceState(history.state, '', url);
   }
@@ -335,6 +359,20 @@ const entries = Object.entries(systems).map(([key, config]) => [key, config.name
 for (const slot of ['primary', 'secondary']) {
   options(byId(slot), entries, state[slot]);
   byId(slot).addEventListener('change', (event) => { state[slot] = event.target.value; update(); });
+  const picker = byId(`${slot}-palettes`);
+  for (const [key, label] of Object.entries(palettes)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.paletteChoice = key;
+    button.textContent = label;
+    picker.append(button);
+  }
+  picker.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-palette-choice]');
+    if (!button) return;
+    state.colors[slot] = button.dataset.paletteChoice;
+    update();
+  });
 }
 options(byId('room'), Object.entries(rooms).map(([key, data]) => [key, data.title]), state.room);
 byId('room').addEventListener('change', (event) => { chooseRoom(event.target.value); update(); });

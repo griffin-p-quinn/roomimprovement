@@ -41,7 +41,44 @@ select { min-width: 0; max-width: 100%; border: 1px solid currentColor; border-r
 #comparison[data-device="phone"][data-view="solo"] { grid-template-columns: minmax(0, 390px); }
 .specimen, .viewport { min-width: 0; }
 .viewport { container-type: inline-size; }
-.specimen-meta { min-height: 3.75rem; display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+.specimen-meta {
+  min-height: 3.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .15rem .5rem;
+  padding-block: .55rem;
+}
+.color-link { font-size: .73rem; font-weight: 800; text-underline-offset: .2em; }
+.palette-picker { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .3rem; }
+.specimen-meta:has(.palette-picker:not([hidden])) { min-height: 6.4rem; }
+@media (min-width: 676px) {
+  #comparison[data-view="pair"]:has(.palette-picker:not([hidden])) .specimen-meta { min-height: 6.4rem; }
+}
+.palette-picker button {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  border: 1px solid #616258;
+  border-radius: 3px;
+  background: #252620;
+  color: #f7f4ec;
+  padding: .42rem .48rem;
+  min-height: 42px;
+  text-align: start;
+  font-size: .69rem;
+  font-weight: 750;
+}
+.palette-picker button[aria-pressed="true"] { border-color: #eeeadd; background: #f5efe4; color: #1b1c17; }
+.palette-picker button::before {
+  content: '';
+  display: block;
+  flex: 0 0 16px;
+  height: 16px;
+  border: 1px solid #756b5b;
+  border-radius: 50%;
+  background: linear-gradient(130deg, var(--bg) 50%, var(--accent) 50%);
+}
 .specimen-meta > span { font-size: .7rem; text-align: end; }
 .shell {
   --bg: #eee;
@@ -102,34 +139,76 @@ select { min-width: 0; max-width: 100%; border: 1px solid currentColor; border-r
 .production { font-size: .74rem; font-weight: 800; text-underline-offset: .18em; display: inline-block; padding-block: .35rem; }
 .shell label { font-size: .71rem; font-weight: 800; display: grid; gap: .3rem; }
 
-[data-system="roomstack"] {
+[data-system="roomstack"], [data-palette-choice="electric"] {
   --bg: #20208d;
   --fg: #f0f68c;
   --accent: #edfa74;
   --on: #201f7e;
   --line: #9c9ae4;
-  color-scheme: dark;
+  --brand-secondary: #c5b9ef;
+  --rail: #15155f;
+  --rail-rule: #8d8ccb;
+  --stage-glow: #7270e9;
+  --stage-mid: #302fb2;
+  --grid: #cfcaff45;
+  --panel: #c9c7ff;
+  --panel-ink: #211f7b;
+  --info-rule: #7775c8;
 }
+[data-system="roomstack"] { color-scheme: dark; }
+[data-system="roomstack"][data-palette="forest"], [data-palette-choice="forest"] {
+  --bg: #143831;
+  --fg: #f8e5b5;
+  --accent: #efbf68;
+  --on: #1a2f26;
+  --line: #8d9c7b;
+  --brand-secondary: #b5c7a6;
+  --rail: #0b2923;
+  --rail-rule: var(--line);
+  --stage-glow: #527566;
+  --stage-mid: #254e42;
+  --grid: #cde5be65;
+  --panel: #dfebd6;
+  --panel-ink: #18372a;
+  --info-rule: var(--line);
+}
+[data-system="roomstack"][data-palette="chalk"], [data-palette-choice="chalk"] {
+  --bg: #f5eee2;
+  --fg: #302522;
+  --accent: #a72e1d;
+  --on: #fff5e9;
+  --line: #8e6e5f;
+  --brand-secondary: #a72e1d;
+  --rail: #e7d9c6;
+  --rail-rule: var(--line);
+  --stage-glow: #fffaf0;
+  --stage-mid: #e8d6c5;
+  --grid: #a0756265;
+  --panel: #f6d2bc;
+  --panel-ink: #562618;
+  --info-rule: var(--line);
+}
+[data-system="roomstack"][data-palette="chalk"] { color-scheme: light; }
 .building-banner { padding: .82rem 3cqw; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .5rem; border-bottom: 1px solid var(--line); }
 .building-banner > span { font: 700 .74rem var(--mono); }
 .building-banner strong { font-size: clamp(2.2rem, 8.1cqw, 5rem); letter-spacing: -.1em; line-height: .86; }
-.building-banner strong span { color: #c5b9ef; }
+.building-banner strong span { color: var(--brand-secondary); }
 .tower-layout { display: grid; grid-template-columns: minmax(84px, 20%) 1fr; grid-template-areas: 'rail tower' 'rail title'; }
-.elevator { grid-area: rail; background: #15155f; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 1.4rem; }
+.elevator { grid-area: rail; background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 1.4rem; }
 .elevator nav, .floor-buttons { flex-direction: column; align-items: stretch; padding: .38rem; }
-.floor-buttons button { width: 100%; border-block-end: 1px solid #8d8ccb; }
+.floor-buttons button { width: 100%; border-block-end: 1px solid var(--rail-rule); }
 .floor-buttons b { display: block; font: 400 clamp(1.7rem, 5.4cqw, 3.5rem)/1 var(--mono); letter-spacing: -.12em; margin-block: .25rem; }
 .elevator nav button { line-height: 1.15; }
 [data-system="roomstack"] .stage {
   grid-area: tower;
-  background: radial-gradient(ellipse at 45% 44%, #7270e9, #302fb2 59%, #20208d 90%);
+  background: radial-gradient(ellipse at 45% 44%, var(--stage-glow), var(--stage-mid) 59%, var(--bg) 90%);
   height: clamp(340px, 79cqw, 620px);
 }
 .ruler { position: absolute; inset: 0; opacity: .6; pointer-events: none; z-index: -1; transform: translate(calc(var(--pan-x, 0) * 8px), calc(var(--pan-y, 0) * 6px)) scale(1.045);
-  background: repeating-linear-gradient(0deg, #cfcaff45 0 1px, transparent 1px 33.3%), repeating-linear-gradient(90deg, #cfcaff43 0 1px, transparent 1px 25%); }
-.floor-name { grid-area: title; background: #c9c7ff; color: #211f7b; padding: 1rem 3cqw; }
+  background: repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 33.3%), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 25%); }
+.floor-name { grid-area: title; background: var(--panel); color: var(--panel-ink); padding: 1rem 3cqw; }
 .floor-name .description { margin-top: .55rem; }
-.building-info { border-top: 1px solid #7775c8; padding: 1rem 3cqw; display: grid; gap: .75rem; }
+.building-info { border-top: 1px solid var(--info-rule); padding: 1rem 3cqw; display: grid; gap: .75rem; }
 [data-system="roomstack"][data-screen="walk"] .tower-layout { grid-template-areas: 'rail tower' 'rail title'; }
 [data-system="roomstack"][data-screen="walk"] .stage { height: clamp(260px, 56cqw, 480px); }
 
