@@ -943,6 +943,7 @@ export function livingObjects(key) {
     for (const col of [0, 1]) {
       const x = tx + unit(-longIn / 2 + outerIn + (col + .5) * cell + col * dividerIn);
       const bin = liddedCubeBox();
+      bin.name = `Lidded cubby box ${col + 1}`;
       bin.scale.setScalar(.98);
       bin.rotation.y = Math.PI / 2;
       bin.position.set(...scanPlace(x, ty + unit(.4), floorZ + unit(outerIn)));

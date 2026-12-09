@@ -15,7 +15,7 @@ const affected = [
   [/BESTÅ TV storage/, 'TV cabinet doors', 'door', [0, 1], 90, 2],
   [/NYSJÖN/, 'Tall cabinet door', 'door', [1, 0], 90, 1],
   [/STÄLL|Shoe cabinet/i, 'Shoe cabinet flaps', 'slide', [0, 1], 7, 2, true],
-  [/DRÖNA box|TV cubby boxes/, null, 'slide', [1, 0], 12, 1, true],
+  [/DRÖNA box|Lidded cubby box/, null, 'slide', [1, 0], 12, 1, true],
   [/^Vanity$/, 'Vanity doors', 'door', [1, 0], 90, 2, true],
   [/Bamboo over-toilet cabinet|White slatted cabinet/, 'Over-toilet cabinet doors', 'door', [1, 0], 90, 2, true, .61],
   [/^Fridge door$/, 'Fridge door', 'door', [-1, 0], 90, 1],
@@ -92,7 +92,7 @@ export function auditFurnitureAccess(roots, entries) {
       const { owner, label, kind, travel } = operation;
       const obstacles = entries.filter(({ name }) => name !== owner && name !== 'Area rug' && name !== 'Living room rug' &&
         !(owner === 'Under-bed bins' && name === 'Bed') &&
-        !(owner === 'Fridge door' && name === 'Fridge'));
+        !(item.parent?.name && name === item.parent.name));
       let available = 0;
       let blocker;
       const samples = Math.ceil(travel / (kind === 'door' ? 4 : .5));
