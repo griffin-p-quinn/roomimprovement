@@ -2390,3 +2390,14 @@ html[data-polarity="dark"] .ed-danger-btn {
 @media (max-width: 720px) {
   .walk-link { padding: 0 10px; font-size: 11px; }
 }
+
+.furniture-access { margin: .75rem 0; border-block: 1px solid var(--md-sys-color-outline-variant); }
+.furniture-access summary { min-height: 44px; padding: .65rem 0; cursor: pointer; font-weight: 760; }
+.access-panel-inner { padding: 0 0 .65rem; }
+.access-panel-inner label { display: flex; min-height: 44px; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.access-panel-inner input { accent-color: var(--md-sys-color-primary); width: 1.13rem; height: 1.13rem; }
+.access-panel-inner select { min-height: 43px; max-width: 100%; min-width: 0; font: inherit; color: inherit; background: var(--md-sys-color-surface); border-color: var(--md-sys-color-outline-variant); border-radius: .55rem; padding: .25rem; }
+.access-panel-inner ul { margin: .45rem 0; padding: 0; list-style: none; font-size: .78rem; }
+.access-panel-inner li { display: flex; gap: .15rem .65rem; justify-content: space-between; flex-wrap: wrap; padding: .35rem 0; }
+.access-panel-inner li[data-blocked="true"] span { color: var(--md-sys-color-primary); font-weight: 750; }
+.access-panel-inner p { margin: .35rem 0; font-size: .76rem; }

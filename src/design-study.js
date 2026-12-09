@@ -1,70 +1,144 @@
 const slides = [...document.querySelectorAll('.slide')];
-const count = document.querySelector('#slide-count');
 const dots = document.querySelector('#slide-dots');
+const count = document.querySelector('#slide-count');
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
-const media = document.querySelector('#room-demo');
-const caption = document.querySelector('#demo-caption');
-const play = document.querySelector('.demo-play');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
-let clip;
-let mediaJob = 0;
-let mediaUrl;
-let playbackTimer;
-let endFrame = false;
+let phaseTimer;
+let fieldTimer;
+let animationFrame;
+const legacy = { 'room-in-motion': 'threshold', journal: 'field-notes', measured: 'evidence',
+  'after-hours': 'threshold', 'layout-index': 'layout-exchange' };
 
-const frameSource = (after) => `assets/design/bedroom${after ? '-after' : ''}.webp`;
-
-function showFrame(after) {
-  clearTimeout(playbackTimer);
-  mediaJob++;
-  if (mediaUrl) URL.revokeObjectURL(mediaUrl);
-  mediaUrl = undefined;
-  endFrame = after;
-  media.src = frameSource(after);
-  media.alt = after ? 'Bedroom 2 with the bed turned lengthwise' : 'Bedroom 2 in its original layout';
-  caption.textContent = after ? 'Bed lengthwise' : 'Scan baseline';
-  play.textContent = reducedMotion.matches
-    ? (after ? 'Show baseline' : 'Show changed layout')
-    : (after ? 'Replay layout change ↻' : 'Play layout change ▶');
+const videos = [...document.querySelectorAll('[data-film]')];
+const manuallyPaused = new WeakSet();
+for (const video of videos) {
+  const section = video.closest('.slide');
+  const toggle = section.querySelector('.film-toggle');
+  const label = () => { toggle.textContent = video.paused ? 'Play video' : 'Pause video'; };
+  const play = () => {
+    video.muted = true;
+    video.play().catch(label);
+  };
+  toggle.addEventListener('click', () => {
+    if (video.paused) {
+      manuallyPaused.delete(video);
+      play();
+    } else {
+      manuallyPaused.add(video);
+      video.pause();
+    }
+  });
+  for (const button of section.querySelectorAll('[data-seek]')) {
+    button.addEventListener('click', () => {
+      manuallyPaused.add(video);
+      video.pause();
+      const seek = () => { video.currentTime = Number(button.dataset.seek); };
+      if (video.readyState) seek();
+      else {
+        video.addEventListener('loadedmetadata', seek, { once: true });
+        video.load();
+      }
+    });
+  }
+  video.addEventListener('play', label);
+  video.addEventListener('pause', label);
+  video.addEventListener('error', label);
+  label();
 }
 
-async function playChange() {
-  if (reducedMotion.matches) {
-    showFrame(!endFrame);
-    return;
+const range = document.querySelector('#bed-turn');
+const outline = document.querySelector('.plan-outline');
+const phase = document.querySelector('#evidence-phase');
+
+function setTurn(value) {
+  range.value = value;
+  outline.style.setProperty('--turn', String(value / 100));
+  const state = value === 0 ? 'Original layout' : value === 100 ? 'Bed lengthwise' : 'Turning the bed';
+  if (phase.textContent !== state) {
+    phase.textContent = state;
+    range.setAttribute('aria-valuetext', state);
   }
-  showFrame(false);
-  const job = ++mediaJob;
-  try {
-    clip ||= fetch('assets/design/bedroom-turn.webp').then((response) => {
-      if (!response.ok) throw new Error('Layout clip unavailable');
-      return response.blob();
-    });
-    const blob = await clip;
-    if (job !== mediaJob) return;
-    mediaUrl = URL.createObjectURL(blob);
-    const url = mediaUrl;
-    const ready = new Image();
-    ready.src = url;
-    await ready.decode();
-    if (job !== mediaJob) return;
-    media.src = url;
-    media.alt = 'The bed and dresser move into the lengthwise layout';
-    caption.textContent = 'Turning the bed';
-    play.textContent = 'Restart layout change ↻';
-    playbackTimer = setTimeout(() => showFrame(true), 1800);
-  } catch {
-    clip = undefined;
-    if (job === mediaJob) showFrame(true);
+}
+
+function animateTurn() {
+  setTurn(0);
+  phaseTimer = setTimeout(() => {
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 1050);
+      setTurn(Math.round(100 * t * t * (3 - 2 * t)));
+      if (t < 1) animationFrame = requestAnimationFrame(tick);
+    };
+    animationFrame = requestAnimationFrame(tick);
+  }, 440);
+}
+
+range.addEventListener('input', () => {
+  clearTimeout(phaseTimer);
+  cancelAnimationFrame(animationFrame);
+  setTurn(Number(range.value));
+});
+
+const field = document.querySelector('#field-notes');
+const fieldStage = document.querySelector('#field-stage');
+const spreadButtons = [...document.querySelectorAll('[data-spread]')];
+function changeSpread(stage) {
+  field.dataset.spread = stage;
+  fieldStage.textContent = stage === 'before' ? 'Before' : 'After';
+  for (const button of spreadButtons) button.setAttribute('aria-pressed', String(button.dataset.spread === stage));
+}
+for (const button of spreadButtons) button.addEventListener('click', () => {
+  clearTimeout(fieldTimer);
+  changeSpread(button.dataset.spread);
+});
+
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const samples = new Map([...document.querySelectorAll('[data-sample]')].map((card) => [card.dataset.sample, card]));
+let pinned = ['shift', 'warm'];
+function updateComparison() {
+  const chosen = pinned.map((id) => samples.get(id));
+  document.querySelector('#pinned-layouts').textContent = chosen.map((card) => card.querySelector('h3').textContent).join(' / ') || 'Choose two layouts';
+  document.querySelector('#price-difference').textContent = chosen.length === 2
+    ? `${currency.format(Math.abs(Number(chosen[0].dataset.price) - Number(chosen[1].dataset.price)))} difference`
+    : 'Add a layout to compare';
+  for (const [id, card] of samples) {
+    const button = card.querySelector('[data-pin]');
+    const isPinned = pinned.includes(id);
+    button.setAttribute('aria-pressed', String(isPinned));
+    button.textContent = isPinned ? 'Pinned' : 'Pin';
+    button.setAttribute('aria-label', `${isPinned ? 'Unpin' : 'Pin'} ${card.querySelector('h3').textContent}`);
+  }
+}
+for (const [id, card] of samples) card.querySelector('[data-pin]').addEventListener('click', () => {
+  pinned = pinned.includes(id) ? pinned.filter((value) => value !== id) : [...pinned.slice(-1), id];
+  updateComparison();
+});
+const filters = [...document.querySelectorAll('[data-filter]')];
+for (const button of filters) button.addEventListener('click', () => {
+  for (const other of filters) other.setAttribute('aria-pressed', String(button === other));
+  for (const card of samples.values()) {
+    const { filter } = button.dataset;
+    card.hidden = filter === 'budget' && Number(card.dataset.price) >= 100 || filter === 'assembly' && Number(card.dataset.build) > 0;
+  }
+});
+updateComparison();
+
+function syncMotion() {
+  const target = slides[current];
+  for (const video of videos) {
+    if (target.contains(video) && !reduce.matches && !document.hidden && !manuallyPaused.has(video)) video.play().catch(() => {});
+    else video.pause();
   }
 }
 
 function show(index, focus = true) {
   const target = slides[index];
   if (!target) return;
-  if (slides[current].id === 'room-in-motion') showFrame(false);
+  clearTimeout(phaseTimer);
+  clearTimeout(fieldTimer);
+  cancelAnimationFrame(animationFrame);
   current = index;
   for (const [i, slide] of slides.entries()) {
     slide.hidden = i !== current;
@@ -75,11 +149,23 @@ function show(index, focus = true) {
   previous.disabled = current === 0;
   next.disabled = current === slides.length - 1;
   if (location.hash !== `#${target.id}`) history.replaceState(null, '', `#${target.id}`);
-  window.scrollTo(0, 0);
-  if (focus) target.querySelector('h1, h2').focus({ preventScroll: true });
+  if (focus) {
+    window.scrollTo(0, 0);
+    target.querySelector('h1, h2').focus({ preventScroll: true });
+  }
+  syncMotion();
+  if (target.id === 'evidence') {
+    if (reduce.matches) setTurn(0);
+    else animateTurn();
+  }
+  if (target === field) {
+    changeSpread('before');
+    if (!reduce.matches) fieldTimer = setTimeout(() => changeSpread('after'), 1450);
+  }
 }
 
-function showById(id, focus) {
+function showById(requested, focus) {
+  const id = legacy[requested] || requested;
   const index = slides.findIndex((slide) => slide.id === id);
   show(index >= 0 ? index : 0, focus);
 }
@@ -91,31 +177,28 @@ for (const [index, slide] of slides.entries()) {
   dot.addEventListener('click', () => show(index));
   dots.append(dot);
 }
-
-for (const button of document.querySelectorAll('[data-slide]')) {
-  button.addEventListener('click', () => showById(button.dataset.slide));
+for (const button of document.querySelectorAll('[data-jump]')) {
+  button.addEventListener('click', () => showById(button.dataset.jump));
 }
 previous.addEventListener('click', () => show(current - 1));
 next.addEventListener('click', () => show(current + 1));
-play.addEventListener('click', playChange);
-reducedMotion.addEventListener('change', () => showFrame(false));
-document.querySelector('.sample-button').addEventListener('click', (event) => {
-  const button = event.currentTarget;
-  const isTurned = button.getAttribute('aria-pressed') === 'true';
-  button.setAttribute('aria-pressed', String(!isTurned));
-  document.querySelector('.measured').classList.toggle('bed-turned', !isTurned);
-  button.textContent = isTurned ? 'Rotate bed' : 'Restore layout';
+reduce.addEventListener('change', () => {
+  clearTimeout(phaseTimer);
+  clearTimeout(fieldTimer);
+  cancelAnimationFrame(animationFrame);
+  syncMotion();
 });
+document.addEventListener('visibilitychange', syncMotion);
 window.addEventListener('hashchange', () => showById(location.hash.slice(1)));
 window.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.repeat) return;
-  if (event.code === 'Space' && !event.target.closest('button, a, input, select')) {
+  const interactive = event.target.closest('button, a, input, select');
+  if (event.code === 'Space' && !interactive) {
     event.preventDefault();
     show(current + (event.shiftKey ? -1 : 1));
-  } else if (event.code === 'ArrowRight' || event.code === 'ArrowLeft') {
+  } else if ((event.code === 'ArrowRight' || event.code === 'ArrowLeft') && !event.target.closest('input, select')) {
     event.preventDefault();
     show(current + (event.code === 'ArrowRight' ? 1 : -1));
   }
 });
-showFrame(false);
 showById(location.hash.slice(1), false);

@@ -5,6 +5,8 @@ import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
 import { BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
+import { auditFurnitureAccess } from '../src/furniture-access.js';
+import { makeDryingRack, measureChairTuck } from '../src/bedroom-setup.js';
 import { living } from '../src/common-measurements.js';
 import { annexOptions, annexRooms } from '../src/annex-data.js';
 import { annexScene, annexWorld } from '../src/annex.js';
@@ -12,7 +14,7 @@ import { livingRefreshOptions } from '../src/living-refresh.js';
 import { applyBedroomLayout, bathProducts, livingFurnishings, livingObjects, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, roundTableNilsove, roundTableSeating, roundTableStools, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { EDITOR_STYLES, INCH, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, serializeFreeformItems } from '../src/editor.js';
 import { buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from '../src/human.js';
-import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 
 const assets = new URL('../site/assets/', import.meta.url);
 
@@ -560,9 +562,15 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
       const db = new Box3().setFromObject(desk), cb = new Box3().setFromObject(chair);
       const dCx = (db.min.x + db.max.x) / 2 / INCH, dCz = (db.min.z + db.max.z) / 2 / INCH;
       const cCx = (cb.min.x + cb.max.x) / 2 / INCH, cCz = (cb.min.z + cb.max.z) / 2 / INCH;
-      const monC = highCentroid(desk, 33);
       const backC = highCentroid(chair, 24);
-      const deskFront = new Vector3(dCx - monC[0], 0, dCz - monC[1]).normalize();
+      const deskFront = new Vector3(0, 0, 1).applyQuaternion(desk.getWorldQuaternion(new Quaternion()));
+      const desktop = desk.getObjectByName('Standing desktop');
+      const desktopCenter = desktop.getWorldPosition(new Vector3());
+      for (const name of ['Main monitor', 'Secondary monitor']) {
+        const screen = desk.getObjectByName(name);
+        assert.ok(screen.getWorldPosition(new Vector3()).sub(desktopCenter).dot(deskFront) < 0,
+          `[${p.key}] ${name} should stay on the back half of the desk`);
+      }
       const chairFront = new Vector3(cCx - backC[0], 0, cCz - backC[1]).normalize();
       assert.ok(deskFront.dot(new Vector3(cCx - dCx, 0, cCz - dCz).normalize()) >= 0.55, `[${p.key}] Desk not facing chair`);
       assert.ok(chairFront.dot(new Vector3(dCx - cCx, 0, dCz - cCz).normalize()) >= 0.55, `[${p.key}] Chair not facing desk`);
@@ -644,4 +652,34 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
       }
     }
   }
+});
+
+
+test('drawers stop at the first obstruction and half-tucking checks the real desk parts', async () => {
+  const root = new Group();
+  const dresser = new Group();
+  dresser.name = 'Existing oak dresser';
+  dresser.add(new Mesh(new BoxGeometry(.9, .85, .42), new MeshBasicMaterial()));
+  dresser.position.y = .425;
+  root.add(dresser);
+  const obstruction = { name: 'Bed', box: new Box3(new Vector3(-.5, 0, .31), new Vector3(.5, .32, .85)) };
+  const [clear] = auditFurnitureAccess([root], []);
+  const [blocked] = auditFurnitureAccess([root], [obstruction]);
+  assert.equal(clear.available, 12);
+  assert.equal(blocked.obstacle, 'Bed');
+  assert.ok(blocked.available >= 2 && blocked.available < 5, 'The obstruction limits the lower drawers');
+  assert.equal(blocked.target.length, 4);
+
+  const raw = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window: raw });
+  const current = reviseOptions(raw.roomData.options).find(({ key }) => key === 'current');
+  const bedroom = await testBedroomModel(current, await loadPayload('current'));
+  bedroom.getObjectByName('Desk chair').position.z += 5 * INCH;
+  const move = measureChairTuck(bedroom, computeSceneBoxes('bedroom', bedroom));
+  assert.ok(move.travel > 2 * INCH, 'The chair can roll farther into the desk knee space');
+  assert.ok(Math.abs(move.overlap - move.halfDepth) < .1 * INCH, 'About half the projected chair depth tucks in');
+  move.chair.position.copy(move.position);
+  assert.equal(detectCollisions('bedroom', computeSceneBoxes('bedroom', bedroom)).length, 0);
+  bedroom.add(makeDryingRack());
+  assert.ok(computeSceneBoxes('bedroom', bedroom).some(({ name }) => name === 'Drying rack'));
 });

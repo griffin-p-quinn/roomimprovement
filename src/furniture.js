@@ -1,3 +1,4 @@
+import { deskDisplays } from './bedroom-setup.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, BEDSIDE_DRAWER, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
@@ -449,8 +450,6 @@ export function makeStandingDesk() {
   const topMat = material('#7b5234', .58);
   const legMat = material('#1e2226', .40, .50);
   const padMat = material('#22262c', .85);
-  const screenCase = material('#1c2024', .45, .15);
-  const screenGlass = material('#13191e', .18, .12);
   const keyMat = material('#2d323a', .65);
 
   // Footprint [10.8, 1.0, 49.5, 24.0]: leaves 10.8 in on left for Gaming PC tower & 3.8 in right-leg gap to oak dresser (u=63.1)
@@ -460,7 +459,7 @@ export function makeStandingDesk() {
   const w = unit(wIn), d = unit(dIn);
 
   // Desktop slab (y = 28.5..29.7 in)
-  rounded(desk, w, unit(1.2), d, uMid, unit(29.1), vMid, topMat, .009);
+  rounded(desk, w, unit(1.2), d, uMid, unit(29.1), vMid, topMat, .009).name = 'Standing desktop';
   // Under-frame crossbar
   box(desk, w - unit(8.0), unit(1.5), unit(1.8), uMid, unit(27.75), vMid, legMat);
 
@@ -478,21 +477,7 @@ export function makeStandingDesk() {
   rounded(desk, unit(13.0), unit(0.62), unit(4.5), unit(uMin + wIn / 2 - 3.6), unit(30.1), unit(18.3), keyMat, .004);
   rounded(desk, unit(2.1), unit(0.7), unit(3.6), unit(uMin + wIn / 2 + 8.5), unit(30.15), unit(18.6), keyMat, .006);
 
-  // Dual 22.5-in monitors on rear dual-arm stand (stay strictly inside 49.5 in width)
-  box(desk, unit(5.6), unit(0.45), unit(4.4), uMid, unit(29.92), unit(5.6), legMat);
-  box(desk, unit(1.6), unit(13.5), unit(1.6), uMid, unit(36.7), unit(5.0), legMat);
-  box(desk, unit(25.0), unit(0.9), unit(1.1), uMid, unit(41.2), unit(6.0), legMat);
-  for (const offsetU of [-11.5, 11.5]) {
-    const mx = uMid + unit(offsetU);
-    const mz = unit(8.4);
-    const tilt = offsetU < 0 ? 0.14 : -0.14;
-    const panel = new THREE.Group();
-    panel.position.set(mx, unit(41.2), mz);
-    panel.rotation.y = tilt;
-    box(panel, unit(21.2), unit(12.6), unit(0.9), 0, 0, 0, screenCase);
-    box(panel, unit(20.4), unit(11.8), unit(0.14), 0, 0, unit(0.46), screenGlass);
-    desk.add(panel);
-  }
+  desk.add(deskDisplays());
 
   // Compact warm 2700K amber frosted dome desk lamp on right desktop corner (y = 29.7..32.8 in, Fire element cure)
   const brassLamp = material('#c89d54', 0.28, 0.72);

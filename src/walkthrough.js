@@ -197,6 +197,7 @@ function start() {
     const key = home.layoutKeys[room];
     const plannerHash = key ? `#layout=${encodeURIComponent(key)}` : `#room=${encodeURIComponent(room)}`;
     const plannerHref = `index.html${plannerHash}`;
+    byId('check-openings').href = `${plannerHref}&access=1`;
     document.querySelector('.walk-brand')?.setAttribute('href', plannerHref);
     document.querySelector('.planner-shortcut')?.setAttribute('href', plannerHref);
     const navLink = document.querySelector(`.walk-nav a[data-room="${room}"]`);

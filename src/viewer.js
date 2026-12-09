@@ -1,3 +1,4 @@
+import { furnitureAccessPanel } from './access-panel.js';
 import '@material/web/button/filled-button.js';
 import '@material/web/button/filled-tonal-button.js';
 import '@material/web/button/outlined-button.js';
@@ -77,6 +78,42 @@ let flight, requested = 0, firstView = true, gpuError = false, selectedMesh = nu
 let pointerStart, presented, movement, activeProduct, productTrigger, planHit;
 let gizmoDragging = false, lastGizmoDragTime = 0, dragStartSnapshot = null;
 let doorAngle = 1;
+let jumpToFurnitureAccess = new URLSearchParams(location.hash.slice(1)).get('access') === '1';
+const accessPanel = furnitureAccessPanel($('furniture-access'), (geometryChanged) => {
+  if (geometryChanged) {
+    colliderCache.clear();
+    updateBoundsOverlay();
+    if (state.humanOn) rebuildHuman();
+  }
+  invalidate(geometryChanged);
+});
+
+function updateFurnitureAccess() {
+  const roomId = room();
+  const root = activeRoot();
+  if (!scene || !root || state.editorActive || state.mode !== 'layout' || state.tab !== '3d' || movement) {
+    accessPanel.update(null);
+    return;
+  }
+  const fixed = roomId === 'bath' ? [bathroom?.root] : [];
+  const kitchen = roomId === 'kitchen' ? annexShells.get('kitchen') : null;
+  if (kitchen) fixed.push(kitchen.shell.getObjectByName('Connected L cabinets and counter'));
+  const blockers = kitchen
+    ? ['Range built into the counter run', 'Aisle wall'].map((name) => kitchen.shell.getObjectByName(name)).filter(Boolean)
+      .map((item) => ({ name: item.name, box: new THREE.Box3().setFromObject(item) }))
+    : [];
+  const getEntries = () => computeSceneBoxes(roomId, root, { closetOpen: state.closetOpen }).concat(blockers);
+  const rackContacts = () => detectCollisions(roomId, getEntries())
+    .filter(({ a, b }) => a === 'Drying rack' || b === 'Drying rack')
+    .map(({ a, b }) => a === 'Drying rack' ? b : a);
+  accessPanel.update({ room: roomId, root, fixed, getEntries, rackContacts, scene });
+  if (jumpToFurnitureAccess) {
+    jumpToFurnitureAccess = false;
+    const details = $('furniture-access');
+    details.open = true;
+    requestAnimationFrame(() => details.scrollIntoView({ block: 'center' }));
+  }
+}
 
 function applyRealTextures(root, roomId = '') {
   if (!root || !surfaces) return;
@@ -469,6 +506,7 @@ function loop(now) {
       movement = null;
       $('stage').dataset.motion = 'false';
       updateBoundsOverlay();
+      updateFurnitureAccess();
     }
   }
   if (closetModel?.root.visible) {
@@ -844,6 +882,7 @@ function showStatus(message = '') {
 }
 
 async function syncScene() {
+  accessPanel.update(null);
   const id = ++requested;
   if (state.tab !== '3d') { showStatus(); return; }
   if (gpuError) { showStatus(room() === 'bedroom' ? '3D is unavailable in this browser session. Use Floor plan.' : '3D is unavailable in this browser session. Shopping details are available below.'); return; }
@@ -1000,6 +1039,7 @@ async function syncScene() {
         $('stage').dataset.motion = 'true';
       }
     }
+    if (!movement) updateFurnitureAccess();
     showStatus();
     resize();
     invalidate(true);
@@ -2093,6 +2133,7 @@ function modeControls() {
 }
 
 function setTab(name) {
+  if (name !== '3d') accessPanel.update(null);
   if (name !== 'plan') stopTurn();
   if (state.tab === '3d' && name !== '3d') flight = null;
   state.tab = name;
@@ -2457,6 +2498,7 @@ $('closet-toggle').addEventListener('click', () => {
   if (closetModel) closetModel.pad.visible = closetModel.perimeter.visible = state.closetOpen;
   modeControls();
   updateBoundsOverlay();
+  if (state.tab === '3d' && state.mode === 'layout') accessPanel.refresh();
   if (state.humanOn) rebuildHuman();
   if (state.tab === 'plan') drawPlan();
 });

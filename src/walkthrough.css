@@ -280,7 +280,8 @@ kbd { font: inherit; font-weight: 720; color: var(--md-sys-color-primary); }
 #estimate-details li { display: flex; justify-content: space-between; gap: .5rem; padding: .22rem 0; }
 #estimate-details li span { margin: 0; white-space: nowrap; }
 #estimate-details p { margin: .5rem 0 .26rem; max-width: 31ch; }
-.design-link { margin-left: auto; align-self: center; font-size: .82rem; font-weight: 750; text-underline-offset: .19em; }
+#check-openings { margin-inline-start: auto; }
+.design-link { align-self: center; font-size: .82rem; font-weight: 750; text-underline-offset: .19em; }
 @media (pointer: coarse) {
   #estimate-details summary { padding-block: .45rem; }
 }

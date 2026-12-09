@@ -5,7 +5,7 @@ import { kitchenPlan } from './annex-data.js';
 import { annexScene, annexWorld, scanMeters } from './annex.js';
 import { living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 import { applyTexturedMaterial, classifyMaterialSurface, floorContact, projectSurface } from './walk-materials.js';
-import { livingFurnishings, modeledBathroom, modeledLiving } from './furniture.js';
+import { livingFurnishings, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving } from './furniture.js';
 import { rect, shimmyRadius, walkable } from './walk-physics.js';
 
 const wood = new THREE.MeshStandardMaterial({ color: '#ad8057', roughness: .75 });
@@ -152,17 +152,12 @@ function originalBedroom(root, furnishings) {
   mesh(bed, linen, 2.015, .552, 2.022, 1.15, .043, 1.44);
   mesh(bed, white, 3.143, .588, 2.022, .39, .099, .78);
   mesh(bed, wood, 3.428, .462, 2.022, .056, .86, 1.477);
-  mesh(furnishings, wood, .806, .734, .319, 1.52, .054, .602).userData.surface = 'woodwork';
-  for (const x of [.109, 1.506]) for (const z of [.089, .552]) mesh(furnishings, dark, x, .35, z, .042, .7, .042);
-  for (const x of [.584, 1.032]) mesh(furnishings, dark, x, .954, .170, .41, .234, .064);
+  furnishings.add(makeStandingDesk(), makeSecretlabTitanChair());
   mesh(furnishings, wood, 2.05, .469, .235, .900, .938, .415);
   for (let i = 0; i < 4; i++) {
     mesh(furnishings, wood, 2.05, .139 + .206 * i, .457, .834, .173, .048);
     mesh(furnishings, dark, 2.05, .150 + .206 * i, .489, .138, .014, .021);
   }
-  mesh(furnishings, dark, 1.095, .411, .665, .46, .110, .42);
-  mesh(furnishings, dark, 1.095, .65, .849, .49, .55, .105);
-  mesh(furnishings, dark, 1.095, .189, .665, .075, .35, .077);
   mesh(furnishings, white, 1.046, .386, 2.032, .391, .772, 1.473);
   for (const zOff of [-.51, -.17, .17, .51]) mesh(furnishings, dark, 1.04, .21, 2.032 + zOff, .32, .30, .31);
   mesh(furnishings, wood, .305, .33, .809, .43, .66, .297);
