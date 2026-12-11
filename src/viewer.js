@@ -16,6 +16,7 @@ import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, re
 import { annexRooms } from './annex-data.js';
 import { annexScene, annexWorld, cutawayAnnex } from './annex.js';
 import { usd } from './living-refresh.js';
+import { createBedroomComparison, layoutFitNote } from './layout-comparison.js';
 import { getPriceHistory, renderPriceHistoryChart, sparklineSvg } from './price-history.js';
 import { assemblyRange, estimateLayout, purchaseTotal } from './walk-estimates.js';
 import { animateSwitch, bathProducts, livingFurnishings, livingObjects, makeBedroomFengShuiDrapes, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset } from './furniture.js';
@@ -45,6 +46,15 @@ const state = { selected: options.find(({ key }) => key === regions.bedroom.init
 const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
 const steps = () => regions[room()].steps;
+const showBedroomComparison = createBedroomComparison(options.filter((item) => item.room === 'bedroom'), () => state.selected, (option) => {
+  if (state.filter !== 'All' && state.filter !== option.group) {
+    state.filter = 'All';
+    showRoomNav();
+    layoutList();
+  }
+  select(option);
+  if (state.tab !== '3d') setTab('3d');
+});
 const EDITOR_STORAGE_KEY = 'apartment-study-freeform-v1';
 const THEME_KEY = 'apartment-study-theme';
 
@@ -2045,10 +2055,7 @@ function showDetails() {
     }
   }
   $('details-title').textContent = room() === 'bedroom' ? 'Layout measurements' : 'At a glance';
-  $('fit-note').textContent = [p.note,
-    !p.turn && p.closetConflicts?.length ? `Closet reserve overlaps: ${p.closetConflicts.join(', ')}.` : '',
-    p.hamperConflicts?.length ? `Current hamper spot overlaps: ${p.hamperConflicts.join(', ')}.` : '',
-  ].filter(Boolean).join(' ');
+  $('fit-note').textContent = layoutFitNote(p);
   const fs = p.fengShui;
   if ($('fs-badge')) $('fs-badge').hidden = !fs;
   if ($('fengshui-card')) $('fengshui-card').hidden = !fs;
@@ -2236,6 +2243,7 @@ function showRoomNav() {
   press('[data-ed-room]', 'edRoom', state.editorRoom);
   $('options-title').textContent = current === 'bedroom' ? 'Bedroom layouts' : `${regions[current].label} options`;
   $('filters').hidden = state.editorActive || current !== 'bedroom';
+  showBedroomComparison(!state.editorActive && current === 'bedroom');
   all('[data-tab="plan"]')[0].hidden = state.editorActive || current !== 'bedroom';
   all('[data-mode="layout"]')[0].textContent = 'Layout';
   document.querySelector('.scene-modes').hidden = published || state.editorActive;

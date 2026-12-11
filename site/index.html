@@ -71,6 +71,7 @@
                 <button type="button" id="next-layout" class="layout-cycle-btn" aria-label="Next option" title="Next option">›</button>
               </div>
             </div>
+            <button type="button" class="human-pill-btn" id="compare-bedroom" aria-haspopup="dialog" hidden>Compare bedroom layouts</button>
             <md-chip-set id="filters" class="filters" aria-label="Filter layouts">
               <md-filter-chip label="All" data-filter="All" selected></md-filter-chip>
               <md-filter-chip label="Creative" data-filter="Creative"></md-filter-chip>
@@ -469,6 +470,41 @@
       </md-outlined-card>
     </aside>
   </main>
+
+  <dialog class="layout-compare" id="bedroom-comparison" aria-labelledby="comparison-title">
+    <div class="layout-compare-panel">
+      <header class="layout-compare-header">
+        <h2 id="comparison-title">Compare bedroom layouts</h2>
+        <form method="dialog"><button type="submit" class="human-pill-btn">Close</button></form>
+      </header>
+      <table aria-describedby="comparison-note">
+        <colgroup><col class="comparison-criteria"><col><col></colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Criteria</th>
+            <th scope="col">
+              <label for="compare-first">First layout</label>
+              <div class="comparison-picker">
+                <span aria-hidden="true" id="compare-first-name"></span>
+                <select id="compare-first" autofocus></select>
+              </div>
+              <button type="button" class="human-pill-btn" id="compare-view-first">View in 3D</button>
+            </th>
+            <th scope="col">
+              <label for="compare-second">Second layout</label>
+              <div class="comparison-picker">
+                <span aria-hidden="true" id="compare-second-name"></span>
+                <select id="compare-second"></select>
+              </div>
+              <button type="button" class="human-pill-btn" id="compare-view-second">View in 3D</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="comparison-rows"></tbody>
+      </table>
+      <p id="comparison-note">Fit is modeled. Prices exclude tax and delivery. Assembly excludes moving furniture. Check pickup and delivery for your ZIP on each retailer’s site.</p>
+    </div>
+  </dialog>
 
   <div id="product-scrim" class="product-scrim" hidden></div>
   <section id="product-popover" class="product-popover" aria-labelledby="product-title" role="dialog" aria-modal="false" hidden>
