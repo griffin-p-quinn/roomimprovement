@@ -1,5 +1,12 @@
 # Apartment Study
 
+Open the [makeover gallery](https://griffin-p-quinn.github.io/roomimprovement/reveal.html?view=render#studio)
+for seven illustrated proposals across five rooms. Bedroom 2 has a
+[three-option PDF](site/assets/interiors/bedroom-2.pdf). The renders are AI styling
+concepts. Switch to **Before & after** to see each arrangement in the reconstructed
+room or **Open layout** to check the furniture list. The bathroom cutaway hides
+the door and shower enclosure for visibility. Overhead restores them.
+
 **Dec 11 update** · Bedroom 1 shows horizontal cubes and a hamper by the
 dresser. Compare all 18 options, toggle the TV sightline preview in Room or
 Floor plan, and use Furniture access for the four individual long-side bin pulls.

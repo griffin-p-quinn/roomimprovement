@@ -1,21 +1,15 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildRoom } from './roomstack-models.js';
-import { scanPlace, reviseOptions } from './apartment.js';
-import { estimateLayout, purchaseTotal } from './walk-estimates.js';
+import { scanPlace } from './apartment.js';
+import { scenes } from './reveal-scenes.js';
 
 const $ = id => document.getElementById(id);
-const scenes = [
-  ['bedroom','Bedroom 1','Walnut at dusk','current','bedroom-twin-dark-oak',-.58,
-    'Trade the oak dresser for nine drawers in two dark oak chests. The low cubes stay at the foot. Move the hamper and check the AC. The TV is a sightline preview only.'],
-  ['living','Living room','The open house','living-current','living-open-host',.79,
-    'Lift the coffee table out of the center. Two tray tables and a low pouf make room for guests, with a warm globe lamp by the windows.'],
-  ['bedroom2','Bedroom 2','The long view','bedroom-2-current','bedroom-2-tucked',.62,
-    'Turn the bed lengthwise and slide the dresser opposite it. The desk stays by the entry. Check the headboard against the AC before moving anything.'],
-];
-const layouts = reviseOptions(['current','underbed'].map(key => ({key,parts:[],tv:[74,12.3,45.3,10]})));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let index = Math.max(0,scenes.findIndex(s=>s[0]===location.hash.slice(1)));
+const initial = location.hash.slice(1);
+const mode = new URLSearchParams(location.search).get('view');
+let photos = mode ? mode === 'render' : !['bedroom', 'bedroom2', 'living'].includes(initial);
+let index = Math.max(0, scenes.findIndex(s => s.id === initial));
 let renderer, overhead = false, evening = true, animation, timer;
 const cache = new Map();
 const material = color => new T.MeshStandardMaterial({color,roughness:.79});
@@ -69,7 +63,7 @@ function light(root,pos,intensity,range,globe=false) {
   const halo=new T.Sprite(new T.SpriteMaterial({map:fade,color:'#ffac51',opacity:.56,blending:T.AdditiveBlending,depthWrite:false}));
   halo.position.copy(lamp.position);halo.scale.setScalar(.84);root.add(halo);
 }
-function dressRoom(model,room,night){
+function dressRoom(model,room,night,key){
   const {root,walls,furniture}=model;
   if(room==='bedroom'){
     // Concept finishes only. The planner remains the source of furniture footprints.
@@ -107,12 +101,31 @@ function dressRoom(model,room,night){
     if(night)for(const [x,y,z] of [[-.5,1.75,-.18],[-1.55,.61,-.18],[.91,-2.94,-.34],[1.76,-.94,-.04]]){
       light(root,scanPlace(x,y,z),1.8,2.72);
     }
-  } else {
-    art(walls[0],.022,1.46,1.78,.67,.88,Math.PI/2);
+  } else if(room==='bedroom2'){
+    const [paint,throwColor,pillow,rug] = {
+      'bedroom-2-tucked':['#819064','#79803c','#38492f','#b69b75'],
+      'bedroom-2-desk-swap':['#284558','#ce812c','#172e49','#576678'],
+      'bedroom-2-desk-cart':['#b26343','#a94d30','#512937','#9a5037'],
+    }[key];
+    walls[0].children.find(m=>m.userData.surface==='wall').material=material(paint);
+    art(walls[0],.022,1.71,1.98,.56,.69,Math.PI/2);
+    const bed=furniture.getObjectByName('Bed');
+    const textiles=bed.children.filter(o=>o.userData.surface==='textile');
+    textiles.at(-1).material=material(throwColor);
+    for(const z of [-.27,.27]){
+      const cushion=block(bed,[.17,.31,.45],[-.43,.68,z],pillow,.07);
+      cushion.rotation.z=.25;
+    }
+    furniture.getObjectByName('Area rug').children[1].material=material(rug);
     if(night){
-      light(root,[2.13,.98,.7],1.28,2.6);
+      light(root,furniture.getObjectByName('Dresser lamp').position.clone().add(new T.Vector3(-.13,.29,0)).toArray(),1.14,2.3);
       light(root,[.67,1.24,.31],.65,2.4);
     }
+  } else if(room==='kitchen'){
+    if(night)for(const z of [1.16,1.83,2.29])light(root,[.74,1.48,z],.68,1.12);
+  } else if(room==='bath'&&night){
+    light(root,scanPlace(1.4,.48,.52),1.45,2.3);
+    light(root,scanPlace(2.01,.78,.06),.81,1.87);
   }
   if(night)furniture.traverse(m=>{
     if(m.material?.emissive?.getHex())m.material.emissiveIntensity=1.3;
@@ -126,8 +139,8 @@ function stage(room,key,after){
   const {root,center,furniture}=model;
   const scene=new T.Scene();
   scene.add(root);
-  if(after)dressRoom(model,room,night);
-  const base=room==='living' ? -.01 : 0;
+  if(after)dressRoom(model,room,night,key);
+  const base=center.y;
   for(const item of furniture.children){
     const bounds=new T.Box3().setFromObject(item);
     if(bounds.isEmpty()||bounds.min.y>base+.18||bounds.max.y<base+.1)continue;
@@ -149,12 +162,13 @@ function stage(room,key,after){
     if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true;}
   });
   model.scene=scene;
+  model.shadow=keyLight.shadow;
   cache.set(id,model);
   return model;
 }
 function render(){
-  if(!renderer)return;
-  const [room,,,before,after,bearing]=scenes[index];
+  if(!renderer||photos)return;
+  const {room,before,after,bearing}=scenes[index];
   const pair=[stage(room,before,false),stage(room,after,true)];
   const {clientWidth:w,clientHeight:h}=$('scene');
   if(!w||!h)return;
@@ -167,6 +181,11 @@ function render(){
   cam.lookAt(target);cam.updateMatrixWorld();
   const bounds=new T.Box3();
   for(const model of pair){
+    if(room==='bath'){
+      // Cut the entry door and projecting shower panels away with the front wall.
+      model.furniture.getObjectByName('Bathroom door').visible=overhead;
+      model.furniture.getObjectByName('Shower enclosure').visible=overhead;
+    }
     model.walls.forEach((wall,i)=>wall.visible=!overhead&&(i===(yaw>0?0:1)||i===3));
     model.root.updateMatrixWorld(true);
     model.root.traverseVisible(o=>{
@@ -180,11 +199,14 @@ function render(){
   const span=Math.max(size.y,size.x*h/w)*.54;
   Object.assign(cam,{left:middle.x-span*w/h,right:middle.x+span*w/h,top:middle.y+span,bottom:middle.y-span});
   cam.updateProjectionMatrix();
-  pair.forEach(({scene},i)=>{
+  pair.forEach(({scene,shadow},i)=>{
     const canvas=$(i?'after':'before');
     canvas.width=renderer.domElement.width;canvas.height=renderer.domElement.height;
     renderer.render(scene,cam);
     canvas.getContext('2d').drawImage(renderer.domElement,0,0);
+    // Only the snapshots stay on screen. Release the large GPU target on mobile.
+    shadow.dispose();
+    shadow.map=null;
   });
   $('status').hidden=true;
 }
@@ -209,27 +231,56 @@ function replay(){
   }
   animation=requestAnimationFrame(tick);
 }
-function choose(i){
-  stop();index=i;
-  const [room,,title,,key,,copy]=scenes[i];
-  const proposal=layouts.find(p=>p.key===key);
-  $('number').textContent='0'+(i+1);
-  $('name').textContent=title;
-  $('about').textContent=copy;
-  $('cost').textContent=purchaseTotal(estimateLayout(proposal));
-  $('plan').href='index.html#layout='+key+'&access=1';
-  history.replaceState(null,'','#'+room);
+function choose(i, showPhoto = photos) {
+  stop();
+  index = i;
+  photos = showPhoto;
+  const item = scenes[index];
+  document.title = item.title + ' · Roomstack';
+  document.body.classList.toggle('photos', photos);
+  $('render').setAttribute('aria-pressed', photos);
+  $('compare').setAttribute('aria-pressed', !photos);
+  $('number').textContent = item.label + '   /   Makeover';
+  $('name').textContent = item.title;
+  $('about').textContent = item.copy + (item.room === 'bath'
+    ? (photos ? ' The styling image reverses the sink and toilet.' : ' Use Overhead to see the door and shower enclosure.')
+    : '');
+  $('cost').textContent = item.cost;
+  $('plan').href = item.plan;
+  $('book').hidden = item.room !== 'bedroom2';
+  $('photo').alt = item.alt;
+  $('photo').src = $('enlarge').href = item.image;
+  history.replaceState(null, '', (photos ? '?view=render' : '?view=compare') + '#' + item.id);
   document.querySelectorAll('footer button').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
+  if (photos) return;
+  if (!renderer) {
+    try {
+      renderer = new T.WebGLRenderer({alpha:true,antialias:true});
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.16;
+    } catch {
+      $('status').textContent = 'WebGL is unavailable. You can still view the styled render or open the floor plan.';
+      document.querySelectorAll('.tools button, .caption button, #split').forEach(b=>b.disabled=true);
+      return;
+    }
+  }
   render();
   slide(38);
-  if(renderer&&!reduced.matches)replay();
+  if (!reduced.matches) replay();
 }
-scenes.forEach(([,room,title],i)=>{
-  const b=document.createElement('button');
-  b.innerHTML=`<b>0${i+1}</b><span><small>${room}</small>${title}</span>`;
-  b.onclick=()=>choose(i);
+scenes.forEach(({label,title,image}, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<img alt="" src="${image}"><span><small>${label}</small>${title}</span>`;
+  b.onclick = () => {
+    choose(i);
+    if (matchMedia('(max-width: 870px)').matches) $('number').scrollIntoView();
+  };
   document.querySelector('footer').append(b);
 });
+$('render').onclick = () => choose(index,true);
+$('compare').onclick = () => choose(index,false);
 $('split').oninput=e=>{stop();slide(Number(e.target.value))};
 $('split').onpointerdown=stop;
 $('run').onclick=replay;
@@ -247,16 +298,7 @@ $('save').onclick=()=>{
   if(x>0)ctx.drawImage($('before'),0,0,x,h,0,0,x,h);
   if(x>0&&x<w){ctx.fillStyle='#f1d8a7';ctx.fillRect(x-1,0,2,h)}
   const link=document.createElement('a');
-  link.download='roomstack-'+scenes[index][0]+'.png';link.href=out.toDataURL();link.click();
+  link.download='roomstack-'+scenes[index].id+'.png';link.href=out.toDataURL();link.click();
 };
-try{
-  renderer=new T.WebGLRenderer({alpha:true,antialias:true});
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.16;
-}catch{
-  $('status').textContent='WebGL is unavailable. Open the layout in the planner for its floor plan.';
-  document.querySelectorAll('.stage button, #split').forEach(b=>b.disabled=true);
-}
 choose(index);
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(render,120)});

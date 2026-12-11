@@ -37,7 +37,7 @@ function pot(parent, radius, height, center, material) {
   return mesh;
 }
 
-function kitchen(key) {
+export function kitchen(key) {
   const { west: w, east: e, back: b, landing, counterFace: face, counterStart: start,
     counterHeight: top, fridgeFace, fridgeStart, fridgeEnd, stoveStart, stoveEnd } = kitchenPlan;
   const root = new THREE.Group();

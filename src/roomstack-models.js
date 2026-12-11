@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { BEDSIDE_DRAWER, bedroomProposals, scanPlace } from './apartment.js';
 import { bedroomTwo } from './bedroom-two.js';
+import { kitchen } from './annex.js';
 import { bath, living } from './common-measurements.js';
 import {
   applyBedroomLayout,
@@ -338,6 +339,13 @@ function buildBedroomOne(key) {
 }
 
 export function buildRoom(room, key) {
+  if (room === 'kitchen') {
+    const { shell: root, furniture, walls: { left, right, near, far } } = kitchen(key);
+    root.add(furniture);
+    return { root, furniture, walls: [left, right, far, near],
+      center: new THREE.Vector3(.55, 0, 1.31), span: 3,
+      eye: new THREE.Vector3(.32, 1.46, -.35), look: new THREE.Vector3(.65, 1, 1.95) };
+  }
   if (room === 'bedroom') return buildBedroomOne(key);
   if (room === 'bath') {
     const { root, entryWall, backWall, sinkWall, showerWall } = modeledBathroom();

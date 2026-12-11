@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#102620">
   <link rel="icon" href="data:,">
-  <title>Roomstack · Before &amp; after</title>
+  <title>Roomstack · Apartment makeovers</title>
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="assets/reveal.css">
   <script type="module" src="assets/reveal.js"></script>
@@ -17,13 +17,18 @@
 </header>
 <main>
   <section class="copy">
-    <div class="eyebrow"><span id="number"></span> &nbsp; / &nbsp; Before &amp; after</div>
+    <div class="eyebrow" id="number"></div>
     <h1 id="name"></h1>
     <p id="about"></p>
     <div class="buy"><div><strong id="cost"></strong><small>Layout estimate</small></div><a id="plan" href="index.html">Open layout <span>↗</span></a></div>
-    <small class="fine">Styling and lighting are illustrative. Prices exclude styling, tax and delivery.</small>
+    <small class="fine">AI concept renders approximate the space. Use the planner and verify fit in the room. Layout prices exclude decor, finishes, lighting upgrades, tax and delivery.</small>
+    <a id="book" href="assets/interiors/bedroom-2.pdf">All three bedroom ideas · PDF ↗</a>
   </section>
   <section class="stage" aria-label="Interactive cutaway">
+    <div class="modes" aria-label="View">
+      <button id="render">Styled render</button><button id="compare">Before &amp; after</button>
+    </div>
+    <a id="enlarge" target="_blank" rel="noopener"><img id="photo" alt=""><span>Full size ↗</span></a>
     <div class="tools">
       <button id="light" aria-pressed="true">Evening light</button>
       <button id="angle">Overhead</button>

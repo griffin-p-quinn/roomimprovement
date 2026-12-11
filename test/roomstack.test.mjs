@@ -3,12 +3,30 @@ import { access, readFile, stat } from 'node:fs/promises';
 import test from 'node:test';
 import * as THREE from 'three';
 import { rooms } from '../src/roomstack-layouts.js';
+import { scenes } from '../src/reveal-scenes.js';
 import { buildRoom } from '../src/roomstack-models.js';
 import { makePlayRig } from '../src/roomstack-play.js';
 import { assemblyRange, estimateLayout, purchaseTotal } from '../src/walk-estimates.js';
 
 const siteDir = new URL('../site/', import.meta.url);
 const buildScriptUrl = new URL('../scripts/build.mjs', import.meta.url);
+
+test('makeover gallery pairs seven distinct renders with five rooms and all Bedroom 2 proposals', async () => {
+  assert.equal(new Set(scenes.map(item => item.image)).size, 7);
+  assert.equal(new Set(scenes.map(item => item.room)).size, 5);
+  const bedroom = scenes.filter(item => item.room === 'bedroom2');
+  assert.deepEqual(bedroom.map(item => item.after), ['bedroom-2-desk-swap', 'bedroom-2-desk-cart', 'bedroom-2-tucked']);
+  assert.deepEqual(bedroom.map(item => item.cost), ['$0', '$29.99', '$0']);
+  for (const { image, after, plan } of scenes) {
+    assert.ok((await stat(new URL(image, siteDir))).size > 10000);
+    assert.ok(plan.includes('#layout=' + after + '&'));
+  }
+  for (const key of ['kitchen-current', 'kitchen-prep']) {
+    const { furniture } = buildRoom('kitchen', key);
+    const tray = furniture.getObjectByName('Counter tray');
+    assert.equal(tray.position.z > 2, key === 'kitchen-prep');
+  }
+});
 
 const PUBLIC_PAGES = [
   'index.html',
