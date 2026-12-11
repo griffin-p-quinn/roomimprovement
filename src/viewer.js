@@ -28,6 +28,8 @@ import { array, bedroomLayoutModel, geometry, makeModel, payload } from './room-
 import { applyTexturedMaterial, apartmentSurfaces, classifyMaterialSurface, projectSurface } from './walk-materials.js';
 
 const $ = (id) => document.getElementById(id);
+// The standalone planner bundles only the planner page.
+if (location.protocol === 'file:') $('open-reveal')?.remove();
 const all = (query) => [...document.querySelectorAll(query)];
 const data = window.roomData;
 const published = document.documentElement.dataset.published === 'true';

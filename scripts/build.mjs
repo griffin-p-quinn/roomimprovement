@@ -13,14 +13,14 @@ await cp('site', 'dist', { recursive: true });
 const [code] = await Promise.all([
   build({
     entryPoints: {
-      viewer: 'src/viewer.js', walkthrough: 'src/walkthrough.js', 'design-study': 'src/design-study.js', 'design-lab': 'src/design-lab.js', roomstack: 'src/roomstack.js',
+      reveal: 'src/reveal.js', viewer: 'src/viewer.js', walkthrough: 'src/walkthrough.js', 'design-study': 'src/design-study.js', 'design-lab': 'src/design-lab.js', roomstack: 'src/roomstack.js',
       'walk-bvh-worker': 'node_modules/three-mesh-bvh/src/workers/generateMeshBVH.worker.js',
     }, bundle: true, minify: true,
     splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', outdir: 'dist/assets', metafile: true,
   }),
   build({
     entryPoints: {
-      theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css', 'design-study': 'src/design-study.css', 'design-lab': 'src/design-lab.css', roomstack: 'src/roomstack.css',
+      reveal: 'src/reveal.css', theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css', 'design-study': 'src/design-study.css', 'design-lab': 'src/design-lab.css', roomstack: 'src/roomstack.css',
     }, bundle: true, minify: true,
     loader: { '.woff2': 'dataurl' }, outdir: 'dist/assets',
   }),
@@ -31,6 +31,7 @@ for (const [page, assets] of [
   ['walkthrough.html', ['walkthrough.js', 'walkthrough.css', 'theme.css']],
   ['design-study.html', ['design-study.js', 'design-study.css', 'theme.css']],
   ['design-lab.html', ['design-lab.js', 'design-lab.css', 'theme.css']],
+  ['reveal.html', ['reveal.js', 'reveal.css', 'theme.css']],
   ['roomstack.html', ['roomstack.js', 'roomstack.css', 'theme.css']],
 ]) {
   let html = await readFile(`site/${page}`, 'utf8');

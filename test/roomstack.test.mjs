@@ -14,6 +14,7 @@ const PUBLIC_PAGES = [
   'index.html',
   'walkthrough.html',
   'roomstack.html',
+  'reveal.html',
   'design-study.html',
   'design-lab.html',
 ];
@@ -61,7 +62,7 @@ function extractLocalRefs(html) {
   return refs;
 }
 
-test('all 5 public HTML pages are published, responsive, mutually navigable, and resolve all local assets', async () => {
+test('all 6 public HTML pages are published, responsive, mutually navigable, and resolve all local assets', async () => {
   const esbuildAssets = await esbuildAssetsFromBuildScript();
 
   for (const page of PUBLIC_PAGES) {
