@@ -12,6 +12,7 @@ const affected = [
   [/STORKLINTA|Costway JZ10095|Lukasik|KILBERGET|GULLABERG/, 'Chest drawers', 'slide', [0, 1], 10.875, 4],
   [/Under-bed bins/, 'Under-bed bins', 'slide', [-1, 0], 17, 1],
   [/BRIMNES|KLEPPSTAD/, 'Wardrobe doors', 'door', [-1, 0], 90, 2],
+  [/IVAR 2-Door/, 'IVAR cabinet doors', 'door', [0, 1], 90, 2],
   [/BESTÅ TV storage/, 'TV cabinet doors', 'door', [0, 1], 90, 2],
   [/NYSJÖN/, 'Tall cabinet door', 'door', [1, 0], 90, 1],
   [/STÄLL|Shoe cabinet/i, 'Shoe cabinet flaps', 'slide', [0, 1], 7, 2, true],

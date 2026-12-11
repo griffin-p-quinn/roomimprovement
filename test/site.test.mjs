@@ -113,7 +113,8 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   assert.equal(defaultBedroom.tvType, 'existing');
   assert.deepEqual(defaultBedroom.shopping.map(({ id }) => id), []);
   assert.equal(defaultBedroom.horizontalCube, true, 'Default bedroom should reflect the horizontal 8-cube at bed foot');
-  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 13);
+  assert.equal(layouts.filter(({ room }) => room === 'bedroom').length, 18);
+  assert.ok(layouts.filter(({ room, replacesOak }) => room === 'bedroom' && replacesOak).length >= 7);
   assert.equal(layouts[0].key, 'current', 'reviseOptions should place current bedroom first');
   for (const [key, slug] of [
     ['bedroom-wardrobe', 'brimnes-wardrobe-with-2-doors-white-30574799'],
@@ -589,7 +590,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
     const unitBoxes = new Map();
     for (const ch of root.children) unitBoxes.set(ch.name, new Box3().setFromObject(ch));
     let chairWithDoorsOpen;
-    if (p.key === 'bedroom-cube-media') {
+    if (p.key === 'bedroom-cube-media' || p.key === 'bedroom-besta-mackapaer') {
       const parked = chair.position.clone();
       for (const [right, back] of [[0, 1], [-1, 1], [-2, 1]]) {
         chair.position.copy(parked).add(new Vector3(right * INCH, 0, back * INCH));
@@ -610,7 +611,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
       }
       if (name === 'Existing 8-cube shelf') return new Vector3(-1, 0, 0);
       if (name === 'IKEA BRIMNES 2-Door Wardrobe' || name === 'IKEA KLEPPSTAD 2-Door Wardrobe' || name === 'IKEA MACKAPÄR Coat & Hanger Rack') return new Vector3(-1, 0, 0);
-      if (name === 'BESTÅ TV storage') return new Vector3(0, 0, 1);
+      if (name === 'BESTÅ TV storage' || name === 'IKEA IVAR 2-Door Cabinet') return new Vector3(0, 0, 1);
       if (name === 'NYSJÖN tall cabinet') return new Vector3(1, 0, 0);
       if (name === 'IKEA TONSTAD Nightstand') return new Vector3(-1, 0, 0);
       if (/^(IKEA STORKLINTA|AMERLIFE|IKEA TONSTAD|Astrid Slim)/.test(name)) {
@@ -622,7 +623,7 @@ test('all bedroom layouts pass functional orientation audit (TV sightline, desk/
     for (const ch of root.children) {
       const localN = nativeFront(ch.name);
       if (!localN) continue;
-      const accessDepths = { 'Existing 8-cube shelf': 12.5, 'IKEA BRIMNES 2-Door Wardrobe': 15.4, 'IKEA KLEPPSTAD 2-Door Wardrobe': 15.6, 'IKEA MACKAPÄR Coat & Hanger Rack': 14.0, 'BESTÅ TV storage': 23.5, 'NYSJÖN tall cabinet': 11.75 };
+      const accessDepths = { 'Existing 8-cube shelf': 12.5, 'IKEA BRIMNES 2-Door Wardrobe': 15.4, 'IKEA KLEPPSTAD 2-Door Wardrobe': 15.6, 'IKEA MACKAPÄR Coat & Hanger Rack': 14.0, 'BESTÅ TV storage': 23.5, 'NYSJÖN tall cabinet': 11.75, 'IKEA IVAR 2-Door Cabinet': 15.75 };
       const pullIn = accessDepths[ch.name] ?? PULL_MIN_IN;
       const dir = localN.clone().applyAxisAngle(new Vector3(0, 1, 0), ch.rotation.y);
       const ax = Math.abs(dir.x) >= Math.abs(dir.z) ? (dir.x >= 0 ? 'x+' : 'x-') : (dir.z >= 0 ? 'z+' : 'z-');

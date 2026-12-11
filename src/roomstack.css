@@ -89,6 +89,22 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 }
 .intro h1 em { color: var(--brass); }
 .intro > p:not(.label) { max-width: 30ch; font-size: clamp(.89rem, 1.2vw, 1.08rem); line-height: 1.65; color: #dce4cf; }
+.hero-rooms { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.hero-rooms a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #0a211c;
+  color: var(--ink);
+  font-size: .78rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.hero-rooms a:hover, .hero-rooms a[aria-current="true"] { border-color: var(--brass); }
+.hero-rooms a[aria-current="true"] { color: var(--brass); background: #293827; }
 .intro-actions, .layout-links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; margin-top: 1.25rem; }
 .primary, .browse {
   min-height: 46px;

@@ -658,6 +658,9 @@ button.glass[aria-pressed="true"] {
   position: fixed;
   z-index: 70;
   width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px;
   border-radius: 22px;
   background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 92%, transparent);
@@ -778,6 +781,194 @@ html[data-polarity="dark"] .product-popover {
 .m3-buy-btn:hover {
   opacity: 0.92;
 }
+
+/* 12-month Price History Chart & Sparklines */
+:root,
+html[data-polarity="light"] {
+  --price-good: #1b6b46;
+  --price-good-bg: rgba(27, 107, 70, 0.13);
+  --price-good-border: rgba(27, 107, 70, 0.34);
+  --price-fair: #3d5a50;
+  --price-fair-bg: rgba(61, 90, 80, 0.12);
+  --price-fair-border: rgba(61, 90, 80, 0.30);
+  --price-wait: #8c5312;
+  --price-wait-bg: rgba(181, 111, 24, 0.14);
+  --price-wait-border: rgba(181, 111, 24, 0.36);
+}
+
+html[data-polarity="dark"] {
+  --price-good: #6ee0a8;
+  --price-good-bg: rgba(110, 224, 168, 0.14);
+  --price-good-border: rgba(110, 224, 168, 0.38);
+  --price-fair: #b9cfc4;
+  --price-fair-bg: rgba(185, 207, 196, 0.13);
+  --price-fair-border: rgba(185, 207, 196, 0.32);
+  --price-wait: #f5bf60;
+  --price-wait-bg: rgba(245, 191, 96, 0.16);
+  --price-wait-border: rgba(245, 191, 96, 0.40);
+}
+
+.product-history {
+  display: grid;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+html[data-polarity="dark"] .product-history {
+  background: var(--md-sys-color-surface-container);
+}
+
+.price-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.price-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.price-badge[data-tone="good"] {
+  color: var(--price-good);
+  background: var(--price-good-bg);
+  border-color: var(--price-good-border);
+}
+
+.price-badge[data-tone="fair"] {
+  color: var(--price-fair);
+  background: var(--price-fair-bg);
+  border-color: var(--price-fair-border);
+}
+
+.price-badge[data-tone="wait"] {
+  color: var(--price-wait);
+  background: var(--price-wait-bg);
+  border-color: var(--price-wait-border);
+}
+
+.price-readout {
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
+
+.price-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.price-chart-svg[data-tone="good"] { color: var(--price-good); }
+.price-chart-svg[data-tone="fair"] { color: var(--price-fair); }
+.price-chart-svg[data-tone="wait"] { color: var(--price-wait); }
+
+.price-chart-grid {
+  stroke: var(--md-sys-color-outline-variant);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+}
+
+.price-chart-avg {
+  stroke: var(--md-sys-color-outline);
+  stroke-width: 1;
+  stroke-opacity: 0.72;
+}
+
+.price-chart-area {
+  fill: currentColor;
+  fill-opacity: 0.13;
+}
+
+.price-chart-line {
+  stroke: currentColor;
+}
+
+.price-chart-axis {
+  fill: var(--md-sys-color-on-surface-variant);
+  font: 700 8.5px/1 var(--font-sans);
+}
+
+.price-chart-point {
+  cursor: pointer;
+  outline: none;
+}
+
+.price-chart-dot {
+  fill: var(--md-sys-color-surface-container-lowest);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: r 120ms ease, fill 120ms ease;
+}
+
+.price-chart-point[data-active="true"] .price-chart-dot,
+.price-chart-point:focus-visible .price-chart-dot {
+  fill: currentColor;
+  stroke: var(--md-sys-color-surface-container-lowest);
+  stroke-width: 1.6;
+}
+
+.price-chart-point:focus-visible .price-chart-hit {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-opacity: 0.55;
+}
+
+.price-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.price-stats div {
+  min-width: 0;
+}
+
+.price-stats dt {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.price-stats dd {
+  margin: 1px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
+
+.product-popover .price-caption {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.price-sparkline {
+  display: block;
+  flex-shrink: 0;
+}
+
+.price-sparkline[data-tone="good"] { color: var(--price-good); }
+.price-sparkline[data-tone="fair"] { color: var(--price-fair); }
+.price-sparkline[data-tone="wait"] { color: var(--price-wait); }
 
 /* Stage Footer & Turn Controls */
 .viewer-footer {
@@ -1207,9 +1398,28 @@ html[data-polarity="dark"] .collision-badge[data-state="warn"] {
   color: var(--md-sys-color-on-primary-container);
 }
 
+.shop-button-title {
+  text-align: left;
+  min-width: 0;
+}
+
+.shop-button-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.shop-button-price,
 .shop-button span:last-child {
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--md-sys-color-primary);
+}
+
+.shop-button:hover .shop-button-price,
+.shop-button[aria-expanded="true"] .shop-button-price {
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .viewpoints {

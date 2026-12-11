@@ -77,7 +77,7 @@ function start() {
   }
   const audio = walkAudio();
   const home = buildWalkHome(scene, surfaces);
-  const { floors, obstacles, interactions, foregroundDepth, animateProps } = home;
+  const { floors, obstacles, interactions, foregroundDepth, animateProps, tim } = home;
   const avatar = walkAvatar(surfaces);
   const contact = floorContact(surfaces.shadow, 0, 0, 0, .64, .49);
   scene.add(avatar.root, contact);
@@ -331,7 +331,7 @@ function start() {
       const dx = item.point[0] - player.x;
       const dz = item.point[2] - player.z;
       const distance = Math.hypot(dx, dz);
-      if (distance > (item.seat ? .69 : .91)) continue;
+      if (distance > (item.range ?? (item.seat ? .69 : .91))) continue;
       const dot = (dx * dirX + dz * dirZ) / Math.max(distance, .001);
       if (dot < -.15 && distance > .35) continue;
       const score = distance - (dx * dirX + dz * dirZ) * .42;
@@ -473,6 +473,7 @@ function start() {
     const scale = Number(byId('eye-height').value) / 72;
     avatar.pose(figure, seatPose, sitBlend, shimmyBlend, stride, reduced ? 0 : strideStrength, scale, floorLevel, phoneBlend);
     updateCamera(scale);
+    tim.update(now / 1000, reduced);
     const movingProps = animateProps(dt, immediate);
     if (layoutMotion) {
       const elapsed = Math.max(0, now - layoutMotion.start);
@@ -507,7 +508,7 @@ function start() {
     const easing = layoutMotion || movingProps || sitBlend !== sitGoal || Math.abs(shimmyBlend - slimGoal) > .004 ||
       phonePhase === 'raising' || phonePhase === 'lowering' ||
       practical.position.distanceToSquared(practicalTarget) > .001 || Math.abs(floorLevel - floorTarget) > .001;
-    if (!document.hidden && (easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012 || Math.hypot(velocity.x, velocity.z) > .01))) {
+    if (!document.hidden && !photoDialog.open && (!reduced || easing || keyYaw || keyPitch || !seated && (magnitude > .055 || strideStrength > .012 || Math.hypot(velocity.x, velocity.z) > .01))) {
       previous = now;
       frame = requestAnimationFrame(render);
     }
@@ -542,7 +543,15 @@ function start() {
     try { localStorage.setItem('apartment-walk-height', height.value); } catch {}
     wake();
   });
+  function shuffleTim() {
+    const info = tim.shuffle();
+    const place = ['Bathroom', 'Kitchen', 'Living room'].includes(info.roomLabel)
+      ? `the ${info.roomLabel}` : info.roomLabel;
+    note(`Tim is in ${place}: ${info.summary}.`);
+    wake();
+  }
   byId('reset-walk').addEventListener('click', () => reset(roomPicker.value));
+  byId('shuffle-tim')?.addEventListener('click', shuffleTim);
   viewButton.addEventListener('click', changeView);
   stance.addEventListener('click', changeStance);
   action.addEventListener('click', use);
@@ -577,7 +586,7 @@ function start() {
   });
 
   const handledKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
-    'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC', 'KeyP', 'BracketLeft', 'BracketRight']);
+    'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyV', 'KeyC', 'KeyP', 'KeyT', 'BracketLeft', 'BracketRight']);
   window.addEventListener('keydown', (event) => {
     if (phonePhase || !handledKeys.has(event.code) || event.altKey || event.ctrlKey || event.metaKey ||
         event.target instanceof Element && event.target.closest('select, input, textarea, [contenteditable="true"]')) return;
@@ -588,6 +597,7 @@ function start() {
       if (event.code === 'KeyV') changeView();
       if (event.code === 'KeyC') changeStance();
       if (event.code === 'KeyP') capture.click();
+      if (event.code === 'KeyT') shuffleTim();
       if (event.code === 'BracketLeft') stepRoomLayout(-1);
       if (event.code === 'BracketRight') stepRoomLayout(1);
     }
@@ -666,7 +676,7 @@ function start() {
   window.addEventListener('blur', clearInput);
   window.addEventListener('pagehide', clearInput);
   screen.orientation?.addEventListener('change', clearInput);
-  document.addEventListener('visibilitychange', clearInput);
+  document.addEventListener('visibilitychange', () => { clearInput(); if (!document.hidden) wake(); });
   touchToggle.addEventListener('click', () => {
     clearInput();
     showTouch(touchToggle.getAttribute('aria-pressed') !== 'true');

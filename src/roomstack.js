@@ -2,14 +2,21 @@ import { rooms } from './roomstack-layouts.js';
 import { assemblyRange, estimateLayout, purchaseTotal } from './walk-estimates.js';
 
 const order = [
-  ['living-open-center', 'living-open'], ['bedroom-2-tucked', 'bedroom-tucked'],
-  ['living-warm-reset', 'living-warm'], ['bedroom-2-desk-cart', 'bedroom-cart'],
-  ['living-current', 'living-current'], ['bedroom-2-current', 'bedroom-current'],
+  ['bedroom-storklinta-wide', 'assets/current-elevated.webp'],
+  ['bath-bamboo', 'assets/design/stack-bath-bamboo.webp'],
+  ['living-bistro-lounge', 'assets/previews/living-bistro-lounge.jpg'],
+  ['bedroom-storklinta4-brimnes', 'assets/design/bedroom-after.webp'],
+  ['bath-current', 'assets/design/stack-bath-current.webp'],
+  ['living-open-host', 'assets/previews/living-open-host.jpg'],
+  ['bedroom-ivar-slim', 'assets/design/bedroom.webp'],
+  ['living-reading-corner', 'assets/previews/living-reading-corner.jpg'],
+  ['bedroom-twin-dark-oak', 'assets/current-bed.webp'],
+  ['living-open-center', 'assets/design/stack-living-open.jpg'],
 ];
 const byId = (id) => document.getElementById(id);
 const records = Object.entries(rooms).flatMap(([room, { title, layouts }]) => layouts.map((layout) => ({ room, title, layout })));
-const scenes = order.map(([key, name]) => ({
-  ...records.find(({ layout }) => key === layout.key), image: `assets/design/stack-${name}.jpg`,
+const scenes = order.map(([key, image]) => ({
+  ...records.find(({ layout }) => key === layout.key), image,
 }));
 const url = new URL(location.href);
 const requestedRoom = url.searchParams.get('room');
@@ -21,6 +28,7 @@ const canvas = byId('stack-canvas');
 const pane = byId('view');
 const instructions = byId('view-instructions');
 const list = byId('scene-list');
+const heroLinks = [...document.querySelectorAll('.hero-rooms a')];
 const galleryButton = [...document.querySelectorAll('#previous-scene, #next-scene')];
 const arrows = [...document.querySelectorAll('[data-turn], #reset-camera')];
 const playButton = document.querySelector('[data-play]');
@@ -115,6 +123,10 @@ function choose(index, scroll) {
   byId('plan-layout').href = `index.html#layout=${layout.key}&access=1`;
   byId('walk-layout').href = `walkthrough.html#room=${room}&layout=${layout.key}`;
   pane.setAttribute('aria-label', `${title}, ${layout.name}`);
+  for (const link of heroLinks) {
+    if (link.dataset.room === room) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
   for (const [i, button] of buttons.entries()) button.setAttribute('aria-pressed', String(i === active));
   if (stage && !stage.select(room, layout.key) && playing) {
     stage.play(false);
@@ -152,6 +164,14 @@ function togglePlay() {
 
 galleryButton[0].addEventListener('click', () => step(-1));
 galleryButton[1].addEventListener('click', () => step(1));
+for (const link of heroLinks) {
+  link.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const room = link.dataset.room;
+    if (scenes[active].room !== room) choose(scenes.findIndex((scene) => scene.room === room), true);
+  });
+}
 byId('reset-camera').addEventListener('click', () => stage?.reset());
 byId('motion').addEventListener('click', () => setMotion(!paused));
 motion.addEventListener('change', (event) => setMotion(event.matches));

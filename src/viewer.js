@@ -16,6 +16,7 @@ import { bathroomScanViewpoints, closet, commonViewpoints, products, regions, re
 import { annexRooms } from './annex-data.js';
 import { annexScene, annexWorld, cutawayAnnex } from './annex.js';
 import { usd } from './living-refresh.js';
+import { getPriceHistory, renderPriceHistoryChart, sparklineSvg } from './price-history.js';
 import { assemblyRange, estimateLayout, purchaseTotal } from './walk-estimates.js';
 import { animateSwitch, bathProducts, livingFurnishings, livingObjects, makeBedroomFengShuiDrapes, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
@@ -1432,6 +1433,17 @@ function showProduct(id, event) {
   $('product-price').textContent = p.price;
   $('product-size').textContent = p.size;
   $('product-note').textContent = p.detail;
+  const history = getPriceHistory(id);
+  const historyEl = $('product-history');
+  if (historyEl) {
+    if (history) {
+      historyEl.hidden = false;
+      renderPriceHistoryChart(historyEl, history);
+    } else {
+      historyEl.hidden = true;
+      historyEl.replaceChildren();
+    }
+  }
   $('product-date').textContent = `Price snapshot · ${p.priceDate || 'Dec 2, 2026'}. Confirm stock and delivery.`;
   $('product-sku').textContent = p.sku ? `Item ${p.sku}` : '';
   $('product-sku').hidden = !p.sku;
@@ -1486,10 +1498,20 @@ function showShopping() {
     button.dataset.product = id;
     button.setAttribute('aria-expanded', 'false');
     const title = document.createElement('span');
+    title.className = 'shop-button-title';
     title.textContent = quantity ? `${quantity} × ${label}` : label;
+    const meta = document.createElement('span');
+    meta.className = 'shop-button-meta';
+    const history = getPriceHistory(id);
+    if (history) {
+      meta.title = 'Simulated trend with saved December price';
+      meta.insertAdjacentHTML('beforeend', sparklineSvg(history, { width: 48, height: 16 }));
+    }
     const price = document.createElement('span');
+    price.className = 'shop-button-price';
     price.textContent = quantity ? usd(products[id].cents * quantity) : products[id].price;
-    button.append(title, price);
+    meta.append(price);
+    button.append(title, meta);
     button.addEventListener('click', (e) => showProduct(id, e));
     list.append(button);
     if (!mesh || room() === 'bedroom') continue;

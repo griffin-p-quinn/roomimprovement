@@ -12,7 +12,9 @@ const assemblyMinutes = {
   raskog: [15, 30], tiskenBasket: [3, 5], tiskenHooks: [2, 5], enudden: [3, 5],
   bambooOtt: [45, 90], slattedOtt: [45, 90], froesjoen: [30, 60],
   storklintaDark: [60, 120], brimnesWardrobe: [60, 120], mackapaerRack: [30, 60],
-  kleppstadWardrobe: [60, 120], storklinta3White: [60, 120], kyrreStool: [8, 15],
+  kleppstadWardrobe: [60, 120], storklinta3White: [60, 120],
+  storklinta6Wide: [90, 150], storklinta3Dark: [60, 120], storklinta4White: [60, 120], ivarCabinet: [30, 60],
+  kyrreStool: [8, 15],
   tobiasChair: [10, 20], odgerChair: [5, 10], lisaboChair: [10, 20],
   nilsoveChair: [10, 20], perjohanStool: [15, 30], gladomTable: [8, 15], lautersLamp: [15, 25],
   grejig: [1, 5],
@@ -37,7 +39,7 @@ export function estimateLayout(option) {
     estimate.min += min * quantity;
     estimate.max += max * quantity;
     estimate.includesUnverified ||= unverified;
-    estimate.lines.push({ label, quantity, cents: cents * quantity, url, unverified });
+    estimate.lines.push({ id, label, quantity, cents: cents * quantity, url, unverified });
   }
   return estimate;
 }

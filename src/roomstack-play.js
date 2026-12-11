@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { scanPlace } from './apartment.js';
 import { dimensions } from './bedroom-two.js';
-import { living } from './common-measurements.js';
+import { bath, living } from './common-measurements.js';
 import { movePlayer, rect, walkable } from './walk-physics.js';
 
 const radius = .115;
@@ -9,10 +9,21 @@ const cell = .12;
 const getBounds = (box) => rect(box.min.toArray(), box.max.toArray());
 
 function floorAreas(room) {
+  if (room === 'bedroom') {
+    return [
+      rect([0, 0, 0], [3.25, 0, 1.02]),
+      rect([0, 0, 1.02], [3.46, 0, 1.93]),
+      rect([.41, 0, 1.93], [3.46, 0, 2.78]),
+    ];
+  }
   if (room === 'bedroom2') {
     const { width, depth, entry } = dimensions;
     return [rect([0, 0, 0], [width, 0, depth]),
       rect([entry.left, 0, depth], [entry.right, 0, depth + entry.depth])];
+  }
+  if (room === 'bath') {
+    const { envelope: { entry, back, vanityWall, aisleLeft }, floorZ } = bath;
+    return [rect(scanPlace(entry, vanityWall, floorZ), scanPlace(back, aisleLeft, floorZ))];
   }
   const { west, east, north, south, jogY, hallEast } = living.floor;
   return [rect(scanPlace(west, south, living.floorZ), scanPlace(east, jogY, living.floorZ)),
@@ -23,18 +34,19 @@ function obstacleAreas(model) {
   model.furniture.updateWorldMatrix(true, true);
   const bounds = new THREE.Box3();
   const pieces = [];
+  const floorY = model.center.y;
   for (const item of model.furniture.children) {
-    if (/rug|entry mat|runner/i.test(item.name)) continue;
+    if (/rug|entry mat|runner/i.test(item.name) || item.name === 'Under-bed bins' || item.userData.nonObstacle) continue;
     if (item.name === 'Sectional sofa') {
       item.traverse((mesh) => {
         if (!mesh.isMesh) return;
         bounds.setFromObject(mesh);
-        if (bounds.min.y < .46 && bounds.max.y > .035) pieces.push(getBounds(bounds));
+        if (bounds.min.y < floorY + .46 && bounds.max.y > floorY + .035) pieces.push(getBounds(bounds));
       });
       continue;
     }
     bounds.setFromObject(item);
-    if (!bounds.isEmpty() && bounds.min.y < .46 && bounds.max.y > .035) pieces.push(getBounds(bounds));
+    if (!bounds.isEmpty() && bounds.min.y < floorY + .46 && bounds.max.y > floorY + .035) pieces.push(getBounds(bounds));
   }
   return pieces;
 }

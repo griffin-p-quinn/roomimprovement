@@ -8,6 +8,7 @@ import { reviseOptions } from '../src/apartment.js';
 import { applyBedroomLayout, makeBedroomDresser, makeCubeShelf, makeGamingPC, makeLaundryHamper, makeSecretlabTitanChair, makeStandingDesk, placePivot, tvPedestal, windowBedroom } from '../src/furniture.js';
 import { makeModel } from '../src/room-model.js';
 import { buildWalkHome, homeNavigation, walkStarts } from '../src/walk-home.js';
+import { TIM_SITUATIONS } from '../src/walk-tim.js';
 import { layoutFurniture } from '../src/walk-layouts.js';
 import { assemblyRange, estimateLayout } from '../src/walk-estimates.js';
 import { movePlayer, nearestWalkable, shimmyRadius, walkRadius, walkable } from '../src/walk-physics.js';
@@ -217,6 +218,91 @@ test('all walkthrough room layouts install cleanly and preserve hallway connecti
           `${key} living layout should still allow walking to ${roomId}`);
       }
     }
+  } finally {
+    if (prevDocument === undefined) delete globalThis.document;
+    else globalThis.document = prevDocument;
+  }
+});
+
+test('Tim roommate situations, animations, fridge door sync, and layout re-anchoring work without NaNs', async () => {
+  assert.deepEqual(
+    TIM_SITUATIONS.map((s) => s.id),
+    ['toilet-stuck', 'shower-cap', 'bed-jumping', 'bed2-jumping', 'fridge-raid', 'couch-upside-down'],
+  );
+
+  const surfaces = {
+    floor: new THREE.MeshStandardMaterial(),
+    oak: new THREE.MeshStandardMaterial(),
+    fabric: null,
+    ceramic: null,
+    print: null,
+    shadow: new THREE.MeshBasicMaterial(),
+  };
+  const prevDocument = globalThis.document;
+  const noopCtx = new Proxy({}, {
+    get: (_t, prop) => prop === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {},
+  });
+  globalThis.document = {
+    createElement: () => ({ width: 0, height: 0, getContext: () => noopCtx }),
+  };
+  try {
+    const scene = new THREE.Scene();
+    const home = buildWalkHome(scene, surfaces);
+    const { tim } = home;
+    assert.ok(tim, 'buildWalkHome should return tim');
+    assert.ok(scene.children.includes(tim.root), 'tim.root should be added to scene');
+    assert.ok(home.interactions.includes(tim.interaction), 'tim.interaction should be registered');
+
+    const assertFiniteTransforms = (label) => {
+      tim.root.updateMatrixWorld(true);
+      tim.root.traverse((obj) => {
+        for (const v of [...obj.position.toArray(), ...obj.rotation.toArray().slice(0, 3), ...obj.scale.toArray(), ...obj.matrixWorld.elements]) {
+          assert.ok(Number.isFinite(v), `Non-finite transform value in ${label}`);
+        }
+      });
+    };
+
+    for (const spec of TIM_SITUATIONS) {
+      const state = tim.setSituation(spec.id);
+      assert.equal(state.id, spec.id);
+      assert.equal(tim.current.id, spec.id);
+      assert.equal(state.point.length, 3);
+      assert.ok(state.point.every(Number.isFinite));
+      assert.equal(tim.interaction.label(), 'Check on Tim');
+      assert.equal(tim.interaction.activate(), state.quip);
+
+      tim.update(.42, false);
+      assertFiniteTransforms(`${spec.id} animated`);
+      tim.update(1.25, true);
+      assertFiniteTransforms(`${spec.id} reducedMotion`);
+    }
+
+    tim.setSituation('fridge-raid');
+    home.animateProps(.5, true);
+    const fridgeDoor = scene.getObjectByName('Fridge door');
+    assert.ok(fridgeDoor && fridgeDoor.rotation.y < -.5, 'fridge-raid should open the fridge door');
+
+    tim.setSituation('toilet-stuck');
+    home.animateProps(.5, true);
+    assert.equal(fridgeDoor.rotation.y, 0, 'leaving fridge-raid should close the fridge door');
+
+    const beforeId = tim.current.id;
+    const shuffled = tim.shuffle();
+    assert.notEqual(shuffled.id, beforeId, 'shuffle() should pick a different situation');
+
+    tim.setSituation('bed2-jumping');
+    const beforeBedPos = [...tim.current.point];
+    const window = {};
+    const assets = new URL('../site/assets/', import.meta.url);
+    runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+    const tucked = reviseOptions(window.roomData.options).find((opt) => opt.key === 'bedroom-2-tucked');
+    const tuckedFurniture = await layoutFurniture(tucked);
+    home.installLayout('bedroom2', tucked.key, tuckedFurniture, home.prepareLayout('bedroom2', tuckedFurniture));
+    assert.ok(home.interactions.includes(tim.interaction), 'tim.interaction must survive installLayout');
+    assert.ok(
+      Math.hypot(tim.current.point[0] - beforeBedPos[0], tim.current.point[2] - beforeBedPos[2]) > .2,
+      'syncLayout(bedroom2) should re-anchor Tim onto the rotated bed',
+    );
   } finally {
     if (prevDocument === undefined) delete globalThis.document;
     else globalThis.document = prevDocument;

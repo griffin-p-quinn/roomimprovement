@@ -28,6 +28,11 @@
         <p class="label">Apartment Study</p>
         <h1 id="hero-title">A little<br> more <em>room.</em></h1>
         <p>Turn the apartment in your hands. Try a different arrangement, or step into the model and see what fits.</p>
+        <nav class="hero-rooms" aria-label="Featured rooms">
+          <a href="?room=bedroom" data-room="bedroom" aria-current="true">My bedroom</a>
+          <a href="?room=bath" data-room="bath">Bathroom</a>
+          <a href="?room=living" data-room="living">Living room</a>
+        </nav>
         <div class="intro-actions">
           <button type="button" class="primary play" data-play disabled><span class="play-glyph" aria-hidden="true"></span><span data-play-label>Play the cutaway</span></button>
           <a class="browse" href="#rooms">Browse layouts <span aria-hidden="true">↓</span></a>
@@ -50,11 +55,11 @@
           <span class="glint glint-two"></span>
         </div>
         <div class="scene-header">
-          <span class="scene-tag"><i aria-hidden="true"></i><span><span id="scene-room">Living room</span><b id="scene-layout">Shift the coffee table</b></span></span>
+          <span class="scene-tag"><i aria-hidden="true"></i><span><span id="scene-room">My bedroom</span><b id="scene-layout">Wide low 6-drawer dresser (replaces oak)</b></span></span>
           <button class="quiet" id="motion" type="button" aria-pressed="false">Pause motion</button>
         </div>
         <div id="view" class="view" tabindex="0" role="group" aria-label="Interactive apartment cutaway" aria-describedby="view-instructions">
-          <img class="poster" id="poster" src="assets/design/stack-living-open.jpg" alt="Reference view of the selected layout">
+          <img class="poster" id="poster" src="assets/current-elevated.webp" alt="Reference view of the selected layout">
           <canvas id="stack-canvas" aria-hidden="true"></canvas>
         </div>
         <figcaption class="scene-footer">
@@ -86,8 +91,8 @@
       <noscript><p>The interactive gallery needs JavaScript. <a href="index.html">Open the room planner</a>.</p></noscript>
       <div class="layout-details">
         <div class="details-copy">
-          <p class="label" id="detail-room">Living room</p>
-          <h3 id="detail-title">Shift the coffee table</h3>
+          <p class="label" id="detail-room">My bedroom</p>
+          <h3 id="detail-title">Wide low 6-drawer dresser (replaces oak)</h3>
           <p id="detail-description"></p>
           <p class="estimate-note">Before tax and delivery. Assembly excludes moving furniture.</p>
         </div>
@@ -102,9 +107,8 @@
   <footer class="site-bottom">
     <span>More rooms in the planner</span>
     <nav aria-label="More rooms">
-      <a href="index.html#layout=current">Bedroom 1 ↗</a>
+      <a href="index.html#layout=bedroom-2-current">Bedroom 2 ↗</a>
       <a href="index.html#layout=kitchen-current">Kitchen ↗</a>
-      <a href="index.html#layout=bath-current">Bathroom ↗</a>
     </nav>
   </footer>
 </body>

@@ -7,6 +7,7 @@ import { living, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 import { applyTexturedMaterial, classifyMaterialSurface, floorContact, projectSurface } from './walk-materials.js';
 import { livingFurnishings, makeSecretlabTitanChair, makeStandingDesk, modeledBathroom, modeledLiving } from './furniture.js';
 import { rect, shimmyRadius, walkable } from './walk-physics.js';
+import { createTim } from './walk-tim.js';
 
 const wood = new THREE.MeshStandardMaterial({ color: '#ad8057', roughness: .75 });
 const walls = new THREE.MeshStandardMaterial({ color: '#ebe4d4', roughness: .93 });
@@ -406,6 +407,13 @@ export function buildWalkHome(scene, surfaces) {
   };
   let fridgeOpen = false;
   const fridgeMotion = hingeTarget(kitchenParts.fridgeDoor);
+  const setFridgeOpen = (open) => {
+    const next = Boolean(open);
+    if (fridgeOpen === next) return;
+    fridgeOpen = next;
+    fridgeMotion.angle = fridgeOpen ? -1.12 : 0;
+    version++;
+  };
   const fridgeSweep = localRect(kitchen, -.064, .59, .107, .411);
   obstacles.push({ ...fridgeSweep, active: () => fridgeOpen });
   interactions.push({
@@ -414,9 +422,7 @@ export function buildWalkHome(scene, surfaces) {
       if (!fridgeOpen && !walkable(x, z, shimmyRadius, floors, [...obstacles, fridgeSweep])) {
         return 'Step clear of the fridge door to open it.';
       }
-      fridgeOpen = !fridgeOpen;
-      fridgeMotion.angle = fridgeOpen ? -1.12 : 0;
-      version++;
+      setFridgeOpen(!fridgeOpen);
       return `Fridge ${fridgeOpen ? 'open' : 'closed'}.`;
     },
   });
@@ -513,6 +519,9 @@ export function buildWalkHome(scene, surfaces) {
   }
   for (const root of [...Object.values(roots), ceilings]) finishZone(root);
   for (const root of Object.values(layoutRoots)) finishZone(root, true);
+  const tim = createTim({ fromScan, fromBath, bedroom2, kitchen, walkFloorY, layoutRoots, setFridgeOpen });
+  scene.add(tim.root);
+  interactions.push(tim.interaction);
 
   function prepareLayout(room, root) {
     root.userData.room = room;
@@ -600,7 +609,7 @@ export function buildWalkHome(scene, surfaces) {
     if (room === 'living' || room === 'bedroom' || room === 'bedroom2') {
       for (let i = interactions.length - 1; i >= 0; i--) {
         const item = interactions[i];
-        if (item.room === room && item.name !== 'Sectional') interactions.splice(i, 1);
+        if (item.room === room && item.name !== 'Sectional' && item !== tim.interaction) interactions.splice(i, 1);
       }
     }
     addLights(room, root);
@@ -637,6 +646,7 @@ export function buildWalkHome(scene, surfaces) {
     });
     layoutRoots[room] = root;
     layoutKeys[room] = key;
+    tim.syncLayout(room, root);
     version++;
   }
 
@@ -653,7 +663,7 @@ export function buildWalkHome(scene, surfaces) {
     return moving;
   }
   return {
-    floors, obstacles, interactions, furnishings, layoutKeys,
+    floors, obstacles, interactions, furnishings, layoutKeys, tim,
     ceilingHeights: ceilingCenter,
     get version() { return version; },
     prepareLayout, prepareLayoutMotion, installLayout, foregroundDepth, animateProps,

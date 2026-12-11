@@ -31,7 +31,7 @@ function paletteFrom(slot, fallback) {
   return Object.hasOwn(palettes, value) ? value : fallback;
 }
 
-const room = Object.hasOwn(rooms, search.get('room')) ? search.get('room') : 'bedroom2';
+const room = Object.hasOwn(rooms, search.get('room')) ? search.get('room') : 'bedroom';
 const layout = rooms[room].layouts.find(({ key }) => key === search.get('layout')) || rooms[room].layouts[1];
 const state = {
   room, layout: layout.key,
@@ -230,7 +230,7 @@ function update() {
   const index = data.layouts.findIndex(({ key }) => state.layout === key);
   const layout = data.layouts[index];
   const estimate = estimateLayout(layout);
-  const otherRoom = state.room === 'bedroom2' ? 'living' : 'bedroom2';
+  const otherRoom = state.room === 'bedroom' ? 'living' : 'bedroom';
   const baseline = data.layouts[0].key;
   const metric = layout.key === 'bedroom-2-tucked' ? ['~5 in', 'AC clearance']
     : layout.stats.find(([value]) => !value.includes('$')) || layout.stats[0];
@@ -402,7 +402,7 @@ function showcase() {
   const view = previews.get('primary');
   setTimeout(() => {
     if (document.hidden || reduce.matches) return;
-    if (view.system === 'roomstack') chooseRoom(state.room === 'living' ? 'bedroom2' : 'living');
+    if (view.system === 'roomstack') chooseRoom(state.room === 'living' ? 'bedroom' : 'living');
     if (view.system === 'parts') view.targetSpread = 1;
     if (view.system === 'sunroom') view.targetTime = 22;
     if (view.system === 'registration') {

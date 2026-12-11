@@ -4,6 +4,7 @@ import { annexScene } from './annex.js';
 import { bathProducts, livingFurnishings, livingObjects } from './furniture.js';
 import { bedroomLayoutModel } from './room-model.js';
 import { assemblyRange, assemblySource, estimateLayout, purchaseTotal } from './walk-estimates.js';
+import { getPriceHistory, sparklineSvg } from './price-history.js';
 import { usd } from './living-refresh.js';
 
 let catalog;
@@ -66,16 +67,32 @@ export function renderWalkEstimate(estimate, { panel, total, assembly, details, 
     ? 'Includes a saved price*. Before tax and delivery. Assembly excludes moving furniture.'
     : 'US prices checked Dec 8, 2026. Before tax and delivery. Assembly excludes moving furniture.';
   reference.href = assemblySource;
-  list.replaceChildren(...estimate.lines.map(({ url, label, quantity, cents, unverified }) => {
+  list.replaceChildren(...estimate.lines.map(({ id, url, label, quantity, cents, unverified }) => {
     const row = document.createElement('li');
     const link = document.createElement('a');
+    const meta = document.createElement('span');
     const value = document.createElement('span');
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener';
     link.textContent = quantity > 1 ? `${quantity} × ${label}` : label;
+    meta.className = 'estimate-item-meta';
+    const history = id ? getPriceHistory(id) : null;
+    if (history) {
+      const spark = document.createElement('span');
+      spark.className = 'estimate-spark';
+      spark.innerHTML = sparklineSvg(history, { width: 40, height: 14 });
+      const signal = document.createElement('small');
+      signal.className = 'estimate-signal';
+      signal.dataset.tone = history.signalTone;
+      signal.textContent = history.promoCents ? 'Saved Family offer' : 'Simulated trend';
+      meta.title = `${history.signal} · Simulated range ${usd(history.minCents)}–${usd(history.maxCents)}`;
+      meta.append(spark, signal);
+    }
+    value.className = 'estimate-item-price';
     value.textContent = `${usd(cents)}${unverified ? '*' : ''}`;
-    row.append(link, value);
+    meta.append(value);
+    row.append(link, meta);
     return row;
   }));
 }

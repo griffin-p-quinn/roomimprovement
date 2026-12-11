@@ -134,6 +134,7 @@ h1 { margin: 0; font: 400 clamp(2.2rem, 4vw, 3.6rem)/1 var(--font-serif); letter
 .action-hint { top: 56%; font-size: .79rem; }
 .walk-status:not(:empty) { top: .72rem; font-size: .79rem; }
 .control-bar, .view-buttons { display: flex; flex-wrap: wrap; gap: .43rem; align-items: center; }
+#shuffle-tim { border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-outline-variant)); }
 .control-bar { justify-content: space-between; margin: .65rem 0; }
 .walk-settings { position: relative; }
 .walk-settings summary { display: grid; align-items: center; }
@@ -277,8 +278,48 @@ kbd { font: inherit; font-weight: 720; color: var(--md-sys-color-primary); }
 #estimate-details li,
 #estimate-reference { font-size: .7rem; }
 #estimate-details ul { padding: 0; list-style: none; margin: .25rem 0; }
-#estimate-details li { display: flex; justify-content: space-between; gap: .5rem; padding: .22rem 0; }
+#estimate-details li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .24rem 0; }
+#estimate-details li a { min-width: 0; }
 #estimate-details li span { margin: 0; white-space: nowrap; }
+.estimate-item-meta { display: inline-flex; align-items: center; gap: .38rem; flex-shrink: 0; }
+.estimate-spark { display: inline-flex; align-items: center; }
+.price-sparkline { display: block; flex-shrink: 0; }
+.price-sparkline[data-tone="good"] { color: #1b6b46; }
+.price-sparkline[data-tone="fair"] { color: #3d5a50; }
+.price-sparkline[data-tone="wait"] { color: #8c5312; }
+.estimate-signal {
+  font-size: .61rem;
+  font-weight: 800;
+  padding: .08rem .34rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  letter-spacing: .01em;
+}
+.estimate-signal[data-tone="good"] {
+  color: #1b6b46;
+  background: rgba(27, 107, 70, .13);
+  border-color: rgba(27, 107, 70, .32);
+}
+.estimate-signal[data-tone="fair"] {
+  color: #3d5a50;
+  background: rgba(61, 90, 80, .11);
+  border-color: rgba(61, 90, 80, .26);
+}
+.estimate-signal[data-tone="wait"] {
+  color: #8c5312;
+  background: rgba(181, 111, 24, .14);
+  border-color: rgba(181, 111, 24, .34);
+}
+html[data-polarity="dark"] .price-sparkline[data-tone="good"],
+html[data-polarity="dark"] .estimate-signal[data-tone="good"] { color: #6ee0a8; }
+html[data-polarity="dark"] .estimate-signal[data-tone="good"] { background: rgba(110, 224, 168, .14); border-color: rgba(110, 224, 168, .36); }
+html[data-polarity="dark"] .price-sparkline[data-tone="fair"],
+html[data-polarity="dark"] .estimate-signal[data-tone="fair"] { color: #b9cfc4; }
+html[data-polarity="dark"] .estimate-signal[data-tone="fair"] { background: rgba(185, 207, 196, .13); border-color: rgba(185, 207, 196, .30); }
+html[data-polarity="dark"] .price-sparkline[data-tone="wait"],
+html[data-polarity="dark"] .estimate-signal[data-tone="wait"] { color: #f5bf60; }
+html[data-polarity="dark"] .estimate-signal[data-tone="wait"] { background: rgba(245, 191, 96, .16); border-color: rgba(245, 191, 96, .38); }
+.estimate-item-price { font-weight: 800; font-variant-numeric: tabular-nums; }
 #estimate-details p { margin: .5rem 0 .26rem; max-width: 31ch; }
 #check-openings { margin-inline-start: auto; }
 .design-link { align-self: center; font-size: .82rem; font-weight: 750; text-underline-offset: .19em; }

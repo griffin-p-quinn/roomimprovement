@@ -703,10 +703,36 @@ export function makeLaundryHamper() {
   return enableShadows(hamper, true, true);
 }
 
+function makeStorklintaChest(name, { widthIn, depthIn, heightIn, rows, cols = 1, color, trimColor }) {
+  const chest = interactiveGroup(name);
+  const mainMat = material(color, .58);
+  const trimMat = material(trimColor, .68);
+  const cw = unit(widthIn), cd = unit(depthIn), ch = unit(heightIn), plinth = unit(1.8);
+  const face = cd / 2;
+  box(chest, cw - .02, plinth, cd - .024, 0, plinth / 2, -.004, trimMat);
+  box(chest, cw - .004, ch - plinth - .022, cd - .020, 0, (ch + plinth - .022) / 2, -.006, mainMat);
+  box(chest, cw, .022, cd, 0, ch - .011, 0, mainMat);
+  if (cols > 1) {
+    box(chest, .014, ch - plinth - .036, .012, 0, (ch + plinth - .02) / 2, face - .006, trimMat);
+  }
+  const colW = (cw - (cols === 1 ? .024 : .042)) / cols;
+  const rowH = (ch - plinth - .036) / rows;
+  for (let col = 0; col < cols; col++) {
+    const x = cols === 1 ? 0 : (col - (cols - 1) / 2) * (colW + .012);
+    for (let row = 0; row < rows; row++) {
+      const y = plinth + (row + .5) * rowH + .005;
+      rounded(chest, colW, rowH - .010, .016, x, y, face - .008, mainMat, .003);
+      box(chest, Math.min(colW * .55, .13), .012, .006, x, y + rowH * .28, face - .003, trimMat);
+    }
+  }
+  return enableShadows(chest, true, true);
+}
+
 export function makeBedroomDresser(option) {
   const items = [];
+  const hasMesh = (meshName) => Boolean(option.shopping?.some((s) => s.mesh === meshName));
 
-  if (option.key === 'bedroom-cart') {
+  if (option.key === 'bedroom-cart' || hasMesh(DESK_CART.name)) {
     const cart = interactiveGroup(DESK_CART.name);
     const [,, w, d] = DESK_CART.bounds;
     const width = unit(w), depth = unit(d), height = unit(DESK_CART.height);
@@ -731,7 +757,7 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(cart));
   }
 
-  if (option.key === 'bedroom-cube-media') {
+  if (option.key === 'bedroom-cube-media' || hasMesh(TV_STORAGE.name)) {
     const unitModel = interactiveGroup(TV_STORAGE.name);
     const [,, w, d] = TV_STORAGE.bounds;
     const width = unit(w), depth = unit(d), height = unit(TV_STORAGE.height);
@@ -746,7 +772,7 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(unitModel, true, true));
   }
 
-  if (option.key === 'bedroom-add-cabinet') {
+  if (option.key === 'bedroom-add-cabinet' || hasMesh(NARROW_STORAGE.name)) {
     const unitModel = interactiveGroup(NARROW_STORAGE.name);
     const [,, d, w] = NARROW_STORAGE.bounds;
     const width = unit(w), depth = unit(d), height = unit(NARROW_STORAGE.height);
@@ -758,7 +784,7 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(unitModel, true, true));
   }
 
-  if (option.key === 'dresser-storklinta') {
+  if (option.key === 'dresser-storklinta' || hasMesh('IKEA STORKLINTA 6-Drawer Dark')) {
     const chest = interactiveGroup('IKEA STORKLINTA 6-Drawer Dark');
     const oak = material('#3b2b22', .62);
     const trim = material('#291d16', .68);
@@ -776,7 +802,45 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(chest, true, true));
   }
 
-  if (option.key === 'bedroom-wardrobe' || option.key === 'bedroom-wardrobe-upright') {
+  if (hasMesh('IKEA STORKLINTA 6-Drawer Wide')) {
+    items.push(makeStorklintaChest('IKEA STORKLINTA 6-Drawer Wide', {
+      widthIn: 55.125, depthIn: 18.875, heightIn: 29.5, rows: 3, cols: 2, color: '#eeece6', trimColor: '#d8d4cb',
+    }));
+  }
+
+  if (hasMesh('IKEA STORKLINTA 3-Drawer Dark')) {
+    items.push(makeStorklintaChest('IKEA STORKLINTA 3-Drawer Dark', {
+      widthIn: 27.5, depthIn: 18.875, heightIn: 29.5, rows: 3, cols: 1, color: '#3b2b22', trimColor: '#291d16',
+    }));
+  }
+
+  if (hasMesh('IKEA STORKLINTA 4-Drawer White')) {
+    items.push(makeStorklintaChest('IKEA STORKLINTA 4-Drawer White', {
+      widthIn: 27.5, depthIn: 18.875, heightIn: 38.25, rows: 4, cols: 1, color: '#eeece6', trimColor: '#d8d4cb',
+    }));
+  }
+
+  if (hasMesh('IKEA IVAR 2-Door Cabinet')) {
+    const ivar = interactiveGroup('IKEA IVAR 2-Door Cabinet');
+    const pine = material('#d7b889', .68);
+    const pinePanel = material('#cca875', .72);
+    const pineTrim = material('#b38b59', .76);
+    const pullMat = material('#8a6c45', .42, .25);
+    const iw = unit(31.5), id = unit(11.75), ih = unit(32.625), plinth = unit(1.4);
+    box(ivar, iw - .016, plinth, id - .018, 0, plinth / 2, -.004, pineTrim);
+    box(ivar, iw - .004, ih - plinth - .020, id - .020, 0, (ih + plinth - .020) / 2, -.006, pine);
+    box(ivar, iw, .020, id, 0, ih - .010, 0, pine);
+    const doorW = (iw - .016) / 2, doorH = ih - plinth - .030, doorY = plinth + doorH / 2 + .004, doorZ = id / 2 - .009;
+    for (let i = 0; i < 2; i++) {
+      const dx = i === 0 ? -(doorW / 2 + .003) : (doorW / 2 + .003);
+      rounded(ivar, doorW, doorH, .016, dx, doorY, doorZ, pine, .002);
+      box(ivar, doorW - .052, doorH - .072, .006, dx, doorY, doorZ + .006, pinePanel);
+      box(ivar, .012, .052, .008, dx + (i === 0 ? doorW / 2 - .024 : -(doorW / 2 - .024)), doorY + doorH * .12, id / 2 - .004, pullMat);
+    }
+    items.push(enableShadows(ivar, true, true));
+  }
+
+  if (option.key === 'bedroom-wardrobe' || option.key === 'bedroom-wardrobe-upright' || hasMesh('IKEA BRIMNES 2-Door Wardrobe')) {
     const ward = interactiveGroup('IKEA BRIMNES 2-Door Wardrobe');
     const whiteMat = material('#eeece6', .56);
     const recessMat = material('#d8d4cb', .68);
@@ -797,7 +861,7 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(ward, true, true));
   }
 
-  if (option.key === 'bedroom-mackapaer-oak') {
+  if (option.key === 'bedroom-mackapaer-oak' || hasMesh('IKEA MACKAPÄR Coat & Hanger Rack')) {
     const rack = interactiveGroup('IKEA MACKAPÄR Coat & Hanger Rack');
     const whiteSteel = material('#eeece6', .46, .22);
     const meshDark = material('#dcd7cd', .64, .12);
@@ -827,7 +891,7 @@ export function makeBedroomDresser(option) {
     items.push(enableShadows(rack, true, true));
   }
 
-  if (option.key === 'bedroom-kleppstad-storklinta') {
+  if (option.key === 'bedroom-kleppstad-storklinta' || hasMesh('IKEA STORKLINTA 3-Drawer White')) {
     const chest = interactiveGroup('IKEA STORKLINTA 3-Drawer White');
     const whiteMat = material('#eeece6', .56);
     const recessMat = material('#d8d4cb', .68);
@@ -843,7 +907,11 @@ export function makeBedroomDresser(option) {
       box(chest, .11, .012, .008, 0, y + rowH * .28, face + .002, recessMat);
     }
     items.push(enableShadows(chest, true, true));
+  }
 
+  if (option.key === 'bedroom-kleppstad-storklinta' || hasMesh('IKEA KLEPPSTAD 2-Door Wardrobe')) {
+    const whiteMat = material('#eeece6', .56);
+    const recessMat = material('#d8d4cb', .68);
     const klep = interactiveGroup('IKEA KLEPPSTAD 2-Door Wardrobe');
     const knobMat = material('#4a4e54', .42, .45);
     const kd = unit(21.625), kw = unit(31.25), kh = unit(69.25), kBase = unit(2.6);
