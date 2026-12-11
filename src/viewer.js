@@ -439,9 +439,9 @@ function sourceLabel() {
   const layout = {
     bedroom: 'Reconstructed layout · Click a new item',
     living: 'Reconstructed living room · Click a piece to inspect',
-    bath: state.step === 4 ? 'Dotted outline shows scan-covered floor' : 'Photo-based bathroom · Dimensions estimated',
+    bath: state.step === 4 ? 'Dotted outline shows scan-covered floor' : 'Earlier bathroom model · Check the shower gap',
     bedroom2: 'Reconstructed bedroom · Dimensions estimated',
-    kitchen: 'Partial kitchen scan · Dimensions estimated',
+    kitchen: 'Earlier kitchen model · Check appliance gaps',
   }[room()];
   $('source-label').textContent = selectedMesh || ({ layout, scan: 'Textured Polycam scan', points: scans ? `${scans.count.toLocaleString()} scan-derived points` : 'Scan-derived points' })[state.mode];
 }
@@ -1010,6 +1010,7 @@ async function syncScene() {
       movement = null;
       $('stage').dataset.motion = 'false';
     }
+    updateTvPreview();
     for (const [k, m] of models) m.root.visible = mode === 'layout' && k === key;
     for (const [, rGroup] of editorRoots) rGroup.visible = false;
     if (transformControls) {
@@ -1259,12 +1260,14 @@ function drawPlan() {
   ctx.fillStyle = pal.bronze;
   ctx.textAlign = 'center';
   ctx.fillText('AC', x(97), y(2.7));
-  const [u, v, , angle] = l.tv;
-  const a = angle * Math.PI / 180;
-  ctx.strokeStyle = pal.ink;
-  ctx.lineWidth = 2.8;
-  line(u - 17.25 * Math.cos(a), v + 17.25 * Math.sin(a), u + 17.25 * Math.cos(a), v - 17.25 * Math.sin(a));
-  ctx.fillText('TV', x(u), y(v) - 7);
+  if (l.tv && (!l.tvPreview || $('tv-preview').checked)) {
+    const [u, v, , angle] = l.tv;
+    const a = angle * Math.PI / 180;
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.8;
+    line(u - 17.25 * Math.cos(a), v + 17.25 * Math.sin(a), u + 17.25 * Math.cos(a), v - 17.25 * Math.sin(a));
+    ctx.fillText('TV', x(u), y(v) - 7);
+  }
   ctx.fillStyle = pal.muted;
   ctx.save();
   ctx.translate(left - 11, y(58));
@@ -2009,7 +2012,21 @@ function select(item, force = false) {
   setTab(changingRooms || (state.tab === 'renders' && !(item.renderKey || item.previewImage)) ? '3d' : state.tab);
 }
 
+// A visual comparison only. Keep the modeled TV in collision and access tests.
+function updateTvPreview() {
+  const option = state.selected;
+  const screen = models.get(option.key)?.root.getObjectByName('TV & support');
+  if (option.tvPreview && screen) screen.visible = $('tv-preview').checked;
+}
+
+$('tv-preview').addEventListener('change', () => {
+  updateTvPreview();
+  if (state.tab === 'plan') drawPlan();
+  else draw(true);
+});
+
 function showDetails() {
+  $('tv-preview-control').hidden = state.editorActive || !state.selected.tvPreview;
   $('edit-layout').hidden = state.editorActive;
   $('walk-here').hidden = state.editorActive;
   const walkHref = state.editorActive

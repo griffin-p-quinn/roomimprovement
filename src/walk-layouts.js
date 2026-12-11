@@ -65,7 +65,7 @@ export function renderWalkEstimate(estimate, { panel, total, assembly, details, 
   details.hidden = !estimate.lines.length;
   note.textContent = estimate.includesUnverified
     ? 'Includes a saved price*. Before tax and delivery. Assembly excludes moving furniture.'
-    : 'US prices checked Dec 8, 2026. Before tax and delivery. Assembly excludes moving furniture.';
+    : 'Saved US prices. Confirm stock and cost. Before tax and delivery. Assembly excludes moving furniture.';
   reference.href = assemblySource;
   list.replaceChildren(...estimate.lines.map(({ id, url, label, quantity, cents, unverified }) => {
     const row = document.createElement('li');

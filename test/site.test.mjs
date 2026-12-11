@@ -3,7 +3,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { gunzipSync } from 'node:zlib';
-import { BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
+import { estimateLayout } from '../src/walk-estimates.js';
+import { BEDROOM_LAYOUT_OVERRIDES, BEDSIDE_DRAWER, DINING_CHAIRS, reviseOptions, products, regions, scanPlace } from '../src/apartment.js';
 import { computeSceneBoxes, detectCollisions } from '../src/collisions.js';
 import { auditFurnitureAccess } from '../src/furniture-access.js';
 import { makeDryingRack, measureChairTuck } from '../src/bedroom-setup.js';
@@ -49,7 +50,7 @@ function makeModelGroup(parts) {
 
 async function testBedroomModel(option, baseline) {
   const model = await loadPayload(option.base || option.key);
-  const replaced = ['Desk chair', 'Laundry hamper', 'Existing 8-cube shelf', 'Desk & monitors', 'TV & support'];
+  const replaced = ['Desk chair', 'Laundry hamper', 'Existing 8-cube shelf', 'Desk & monitors', 'Under-bed bins', 'TV & support'];
   const parts = model.parts.filter(([, name]) => !replaced.includes(name) && (!option.replacesOak || name !== 'Existing oak dresser'));
   if (option.tvType === 'existing') parts.push(...baseline.parts.filter(([, name]) => name === 'TV & support'));
   const root = makeModelGroup(parts);
@@ -125,7 +126,8 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
   ]) {
     const opt = layouts.find((item) => item.key === key);
     assert.ok(opt, `Missing ${key}`);
-    assert.equal(opt.tvType, 'existing', `${key} should preserve closed drawer support under TV rather than a bare stand`);
+    assert.equal(opt.tvType, 'existing');
+    assert.ok(opt.tvPreview, 'Dresser placement is a sightline preview');
     assert.ok(products[opt.shopping[0].id].url.includes(slug), `${key} should link to ${slug}`);
   }
   const newLivingKeys = [
@@ -229,8 +231,8 @@ test('living room rearrangements and shopping lists match their modeled placemen
   const halfInch = INCH / 2;
   const seatEdge = scanPlace(0, living.sofa.seatFront, living.floorZ)[0];
   const gap = (group, name) => (seatEdge - new Box3().setFromObject(group.getObjectByName(name), true).max.x) / INCH;
-  assert.ok(Math.abs(gap(current, 'Coffee table') - 7) < .5);
-  assert.ok(Math.abs(gap(open, 'Coffee table') - 16) < .75);
+  assert.ok(Math.abs(gap(current, 'Coffee table') - 10.4) < .5);
+  assert.ok(Math.abs(gap(open, 'Coffee table') - 13) < .75);
   const tableSize = (group) => new Box3().setFromObject(group.getObjectByName('Coffee table'), true).getSize(new Vector3());
   assert.ok(tableSize(current).distanceTo(tableSize(open)) < 1e-6);
 
@@ -683,4 +685,64 @@ test('drawers stop at the first obstruction and half-tucking checks the real des
   assert.equal(detectCollisions('bedroom', computeSceneBoxes('bedroom', bedroom)).length, 0);
   bedroom.add(makeDryingRack());
   assert.ok(computeSceneBoxes('bedroom', bedroom).some(({ name }) => name === 'Drying rack'));
+});
+
+test('December bedroom study keeps the observed furniture and prices the full comparison', async () => {
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const layouts = reviseOptions(window.roomData.options).filter(({ room }) => room === 'bedroom');
+  const get = (key) => layouts.find((item) => item.key === key);
+  const bounds = (key, name) => get(key).parts.find((p) => p.mesh === name).bounds;
+  assert.ok(bounds('current', 'Laundry hamper')[0] > 99);
+  for (const key of ['underbed', 'bedroom-cube-lids']) {
+    assert.equal(get(key).horizontalCube, true);
+    for (const name of ['Laundry hamper', 'Existing 8-cube shelf', 'Desk chair']) {
+      assert.deepEqual(bounds(key, name), bounds('current', name));
+    }
+  }
+  for (const p of layouts.filter((p) => p.tvType === 'existing')) {
+    const [x, z, w, d] = BEDROOM_LAYOUT_OVERRIDES[p.key]['TV & support'];
+    assert.deepEqual(p.tv.slice(0, 2), [x + w / 2, z + d / 2]);
+    assert.equal(p.tvPreview, !p.shopping.some(({ id }) => id === 'bestaFrame'));
+    if (p.tvPreview) assert.match(p.note, /sightlines/);
+  }
+  for (const [key, cents, sku] of [
+    ['bedroom-ivar-slim', 21391, '40033763'],
+    ['bedroom-twin-dark-oak', 39998, '60559293'],
+    ['bedroom-storklinta4-brimnes', 40390, '40559289'],
+    ['bedroom-storklinta-wide', 27391, '60561248'],
+  ]) {
+    const layout = get(key);
+    assert.ok(products[layout.shopping[0].id].url.includes(sku));
+    assert.equal(estimateLayout(layout).cents, cents);
+  }
+});
+
+test('long-side pulls distinguish three accessible bins from the tower obstruction', async () => {
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const plan = reviseOptions(window.roomData.options).find(p => p.key === 'underbed');
+  const root = await testBedroomModel(plan, await loadPayload('current'));
+  const group = root.getObjectByName('Under-bed bins');
+  const parts = plan.parts.filter(p => p.type === 'bin');
+  assert.equal(group.children.length, 4);
+  assert.equal(parts.length, 4);
+  group.children.forEach((item, i) => {
+    const box = new Box3().setFromObject(item, true);
+    const [u,v,w,d] = parts[i].bounds;
+    const actual = [box.min.x, box.min.z, box.max.x, box.max.z, box.max.y];
+    [u,v,u+w,v+d,5.875].forEach((n,j) => assert.ok(Math.abs(actual[j]/INCH - n) < .01));
+  });
+  const obstacles = computeSceneBoxes('bedroom', root);
+  const pulls = auditFurnitureAccess([group], obstacles);
+  assert.equal(pulls.length, 4);
+  assert.ok(pulls.slice(0, 3).every(p => p.available === 24.5 && p.preview[0].center.z < 27 * INCH));
+  assert.equal(pulls[3].obstacle, 'Existing fabric drawer tower');
+  assert.equal(pulls[3].available, 5.5);
+  const withoutTower = obstacles.filter(o => o.name !== pulls[3].obstacle);
+  assert.ok(auditFurnitureAccess([group], withoutTower).every(p => p.available === 24.5));
+  const block = { name: 'Test block', box: new Box3(new Vector3(65 * INCH, 0, 31 * INCH), new Vector3(70 * INCH, .2, 36 * INCH)) };
+  const [first,...others] = auditFurnitureAccess([group], [...withoutTower, block]);
+  assert.equal(first.obstacle, block.name);
+  assert.ok(others.every(p => !p.obstacle));
 });

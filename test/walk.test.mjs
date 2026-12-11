@@ -155,7 +155,7 @@ test('all walkthrough room layouts install cleanly and preserve hallway connecti
         const useOriginalTv = option.tvType === 'existing';
         const omitOak = Boolean(option.replacesOak);
         const parts = model.parts.filter(([, name]) => name !== 'Desk chair' && name !== 'Laundry hamper' &&
-          name !== 'Existing 8-cube shelf' && name !== 'TV & support' && name !== 'Desk & monitors' &&
+          name !== 'Existing 8-cube shelf' && name !== 'Under-bed bins' && name !== 'TV & support' && name !== 'Desk & monitors' &&
           (!omitOak || name !== 'Existing oak dresser'));
         parts.push(...baseline.parts.filter(([, name]) => useOriginalTv && name === 'TV & support'));
         furniture = makeModel(parts);

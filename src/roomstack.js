@@ -116,7 +116,7 @@ function choose(index, scroll) {
   byId('detail-room').textContent = title;
   byId('scene-layout').textContent = layout.name;
   byId('detail-title').textContent = layout.name;
-  byId('detail-description').textContent = layout.description;
+  byId('detail-description').textContent = layout.description + (layout.tvPreview ? ' TV shown for sightlines only. Support rating unverified.' : '');
   byId('poster').src = image;
   byId('stack-cost').textContent = purchaseTotal(estimate);
   byId('stack-time').textContent = assemblyRange(estimate);

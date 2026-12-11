@@ -1,5 +1,15 @@
 # Apartment Study
 
+**Dec 11 update** · Bedroom 1 shows horizontal cubes and a hamper by the
+dresser. Compare all 18 options, toggle the TV sightline preview in Room or
+Floor plan, and use Furniture access for the four individual long-side bin pulls.
+The tower blocks the fourth pull. The comparison also prices three bins.
+The TV switch affects visibility only. Verify dimensions, support ratings and
+anchor locations separately. Prices are US snapshots before tax and delivery.
+The living room trial moves the table roughly 2½ inches toward the TV.
+The bathroom and kitchen retain the earlier shells with newer clearance notes.
+Private captures and the dated decision guide remain in the sibling checkout.
+
 An interactive 3D apartment study covering Bedroom 1, Bedroom 2, Living room, Kitchen, and Bathroom with reconstructed furniture, dimensioned bedroom plans, clickable shopping picks, Feng Shui notes, a Freeform 3D editor, and a playable walkthrough. The interface uses Material Web (`@material/web`) with bundled Instrument Serif and Manrope fonts.
 
 Run `npm ci`, `npm test`, and `npm run build`. Serve `dist/` with a static HTTP server to preview. Commits to `main` run the same tests and build, then deploy the output to GitHub Pages.

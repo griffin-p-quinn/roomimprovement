@@ -10,7 +10,7 @@ const affected = [
   [/STORKLINTA 6-Drawer/, 'Chest drawers', 'slide', [0, 1], 10.875, 6],
   [/STORKLINTA 3-Drawer/, 'Chest drawers', 'slide', [0, 1], 11, 3],
   [/STORKLINTA|Costway JZ10095|Lukasik|KILBERGET|GULLABERG/, 'Chest drawers', 'slide', [0, 1], 10.875, 4],
-  [/Under-bed bins/, 'Under-bed bins', 'slide', [-1, 0], 17, 1],
+  [/^Under-bed bin$/, 'Bin pull toward windows', 'slide', [0, -1], 24.5, 1],
   [/BRIMNES|KLEPPSTAD/, 'Wardrobe doors', 'door', [-1, 0], 90, 2],
   [/IVAR 2-Door/, 'IVAR cabinet doors', 'door', [0, 1], 90, 2],
   [/BESTÅ TV storage/, 'TV cabinet doors', 'door', [0, 1], 90, 2],
@@ -92,7 +92,7 @@ export function auditFurnitureAccess(roots, entries) {
       if (!operation) return;
       const { owner, label, kind, travel } = operation;
       const obstacles = entries.filter(({ name }) => name !== owner && name !== 'Area rug' && name !== 'Living room rug' &&
-        !(owner === 'Under-bed bins' && name === 'Bed') &&
+        !(owner === 'Under-bed bin' && name === 'Bed') &&
         !(item.parent?.name && name === item.parent.name));
       let available = 0;
       let blocker;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, BEDSIDE_DRAWER, bedroomProposals, scanPlace } from './apartment.js';
+import { BEDSIDE_DRAWER, bedroomProposals, scanPlace } from './apartment.js';
 import { bedroomTwo } from './bedroom-two.js';
 import { bath, living } from './common-measurements.js';
 import {
@@ -296,26 +296,6 @@ function buildFabricDrawerTower() {
   return enableShadows(tower, true, true);
 }
 
-function buildUnderBedBins() {
-  const bins = interactiveGroup('Under-bed bins');
-  bins.userData.nonObstacle = true;
-  const body = finish('#7c868a', .55);
-  const lid = finish('#d9ddd9', .60);
-  const [u, v, w, d] = BEDROOM_LAYOUT_OVERRIDES.underbed['Under-bed bins'];
-  const bw = unit(23);
-  const bd = unit(16.625);
-  const bh = unit(5.875);
-  for (const col of [0, 1]) {
-    for (const row of [0, 1]) {
-      const x = unit(u + w * (col === 0 ? .26 : .74));
-      const z = unit(v + d * (row === 0 ? .26 : .74));
-      box(bins, [bw, bh - .012, bd], [x, bh / 2 - .004, z], body, .008).userData.nonObstacle = true;
-      box(bins, [bw + .008, .014, bd + .008], [x, bh - .007, z], lid, .005).userData.nonObstacle = true;
-    }
-  }
-  return bins;
-}
-
 const allBedroomOptions = [
   ...rooms.bedroom.layouts,
   ...bedroomProposals,
@@ -330,7 +310,7 @@ function buildBedroomOne(key) {
 
   furniture.add(
     buildBed(),
-    buildTvAndSupport(),
+    ...(option.tvType === 'existing' ? [buildTvAndSupport()] : []),
     buildFabricDrawerTower(),
     makeStandingDesk(),
     makeGamingPC(),
@@ -340,7 +320,6 @@ function buildBedroomOne(key) {
     ...makeBedroomDresser(option),
   );
   if (!option.replacesOak) furniture.add(buildOakDresser());
-  if (option.shopping?.some((item) => item.mesh === 'Under-bed bins')) furniture.add(buildUnderBedBins());
 
   furniture.children.forEach(placePivot);
   if (option.turn) windowBedroom(furniture, option);

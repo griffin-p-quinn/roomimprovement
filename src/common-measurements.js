@@ -8,7 +8,7 @@ export const living = {
   windows: [[-2.32, -1.43], [-.49, .33], [.35, 1.23]],
   sofa: { west: -.40, east: 2.53, north: -.55, south: -2.42, inside: 1.53, seatFront: -1.60 },
   round: { x: -.30, y: 1.62, diameter: .82, height: .75 },
-  coffee: { x: .67, y: -2.155, width: 1.25, depth: .75 },
+  coffee: { x: .67, y: -2.20, width: 1.29, depth: .66 },
   tv: { x: .81, y: -3.23, width: 1.25, height: .75 },
   tvShelf: { y: -3.22, width: CUBE_SHELF.longIn * .0254, height: CUBE_SHELF.shortIn * .0254, depth: CUBE_SHELF.depthIn * .0254 },
   northDoors: [[-1.72, -1.00], [.16, .92]],

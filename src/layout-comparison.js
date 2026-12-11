@@ -3,6 +3,7 @@ import { assemblyRange, purchaseTotal } from './walk-estimates.js';
 
 export function layoutFitNote(option) {
   return [option.note,
+    option.horizontalCube ? 'The direct modeled bed route is blocked. Test access from the desk side.' : '',
     !option.turn && option.closetConflicts?.length ? `Closet reserve overlaps: ${option.closetConflicts.join(', ')}.` : '',
     option.hamperConflicts?.length ? `Current hamper spot overlaps: ${option.hamperConflicts.join(', ')}.` : '',
   ].filter(Boolean).join(' ');
@@ -42,7 +43,15 @@ function retailerLinks({ estimate }) {
 
 const criteria = [
   ['Price', ({ estimate }) => `${purchaseTotal(estimate)}${estimate.includesUnverified ? ' (saved estimate)' : ''}`],
-  ['Pickup or delivery', retailerLinks],
+  ['With three bins', ({ estimate }) => {
+    const bins = estimate.lines.find(line => line.id === 'bins');
+    return bins ? purchaseTotal({ cents: estimate.cents - products.bins.cents }) : 'No bins in this layout';
+  }],
+  ['Retailer links', retailerLinks],
+  ['TV support', ({ tvType, tvPreview }) => {
+    if (tvType === 'floor') return 'Floor stand included. Check weight and VESA pattern.';
+    return tvPreview ? 'Sightline preview only. Support rating unverified.' : 'BESTÅ TV unit. Verify the feet and 35 lb limit.';
+  }],
   ['Fit', fitDetails],
   ['Look & storage', ({ description }) => description],
   ['Assembly', ({ estimate }) => assemblyRange(estimate)],
@@ -97,7 +106,7 @@ export function createBedroomComparison(layouts, selectedLayout, openLayout) {
 
   trigger.addEventListener('click', () => {
     const first = selectedLayout().key;
-    const second = [choices?.[1], choices?.[0], 'bedroom-storklinta-wide', ...byKey.keys()]
+    const second = [choices?.[1], choices?.[0], 'underbed', ...byKey.keys()]
       .find((key) => key !== first && byKey.has(key));
     compare(first, second);
     dialog.showModal();

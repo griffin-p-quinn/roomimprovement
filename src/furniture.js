@@ -1,7 +1,7 @@
 import { deskDisplays } from './bedroom-setup.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, BEDSIDE_DRAWER, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
+import { binBounds, BEDROOM_LAYOUT_OVERRIDES, BEDROOM_LAYOUT_YAWS, BEDSIDE_DRAWER, DESK_CART, DINING_CHAIRS, FLOOR_STAND_SIZE, NARROW_STORAGE, TV_STORAGE, closet, scanPlace } from './apartment.js';
 import { entryRack, livingRefreshOptions, shiftedCoffee } from './living-refresh.js';
 import { bath, CUBE_SHELF, living, livingEntry, LIVING_TV_SHELF_NAME } from './common-measurements.js';
 
@@ -355,6 +355,14 @@ export function makeCubeShelf(option = null) {
       }
     }
 
+    if (option.key === 'bedroom-cube-lids') {
+      for (const col of [1, 2]) {
+        const bin = liddedCubeBox();
+        bin.rotation.y = Math.PI / 2;
+        bin.position.set(uMid, unit(outerT + cellH + innerT), unit(vMin + outerT + col * (cellW + innerT) + cellW / 2));
+        shelf.add(bin);
+      }
+    }
     addTerracottaPlant(shelf, uMid, unit(heightIn), vMid + unit(22.5), { scale: 0.78, trailing: true });
     return enableShadows(shelf, true, true);
   }
@@ -390,14 +398,6 @@ export function makeCubeShelf(option = null) {
       ring.rotation.y = Math.PI / 2;
       ring.position.set(uMid - binD / 2 - 0.001, by + 0.01, bv);
       shelf.add(ring);
-    }
-  }
-  if (option?.key === 'bedroom-cube-lids') {
-    for (const [row, col] of [[1, 1], [3, 0]]) {
-      const bin = liddedCubeBox();
-      bin.rotation.y = Math.PI / 2;
-      bin.position.set(uMid, unit(outerT + row * (cellH + innerT)), unit(vMin + outerT + col * (cellW + innerT) + cellW / 2));
-      shelf.add(bin);
     }
   }
   // Trailing terracotta-potted pothos plant on SW top corner to soften 58 in vertical Sha Qi angle
@@ -732,6 +732,21 @@ export function makeBedroomDresser(option) {
   const items = [];
   const hasMesh = (meshName) => Boolean(option.shopping?.some((s) => s.mesh === meshName));
 
+  if (hasMesh('Under-bed bins')) {
+    const bins = interactiveGroup('Under-bed bins');
+    bins.userData.nonObstacle = true;
+    const body = material('#a3b5bb', .55);
+    const lid = material('#e6e8e4', .40);
+    for (const [u, v, width, depth] of binBounds) {
+      const bin = interactiveGroup('Under-bed bin');
+      bin.position.set(unit(u + width / 2), 0, unit(v + depth / 2));
+      rounded(bin, unit(width), unit(5.55), unit(depth), 0, unit(2.775), 0, body, .012);
+      rounded(bin, unit(width), unit(.325), unit(depth), 0, unit(5.7125), 0, lid, .003);
+      bins.add(bin);
+    }
+    items.push(enableShadows(bins));
+  }
+
   if (option.key === 'bedroom-cart' || hasMesh(DESK_CART.name)) {
     const cart = interactiveGroup(DESK_CART.name);
     const [,, w, d] = DESK_CART.bounds;
@@ -816,7 +831,7 @@ export function makeBedroomDresser(option) {
 
   if (hasMesh('IKEA STORKLINTA 4-Drawer White')) {
     items.push(makeStorklintaChest('IKEA STORKLINTA 4-Drawer White', {
-      widthIn: 27.5, depthIn: 18.875, heightIn: 38.25, rows: 4, cols: 1, color: '#eeece6', trimColor: '#d8d4cb',
+      widthIn: 27.5, depthIn: 18.875, heightIn: 38.625, rows: 4, cols: 1, color: '#eeece6', trimColor: '#d8d4cb',
     }));
   }
 

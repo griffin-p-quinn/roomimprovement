@@ -40,7 +40,7 @@ export const livingRefreshProducts = {
 };
 
 export const entryRack = { x: -.65, widthIn: 22.875, depthIn: 10.625, heightIn: 6.75 };
-export const shiftedCoffee = { x: .59, y: -2.385 };
+export const shiftedCoffee = { x: .59, y: -2.265 };
 const currentGapIn = .98 * (living.sofa.seatFront - (living.coffee.y + living.coffee.depth / 2)) / .0254;
 const shiftedGapIn = .98 * (living.sofa.seatFront - (shiftedCoffee.y + living.coffee.depth / 2)) / .0254;
 
@@ -54,8 +54,8 @@ const starterBOM = [
 export const livingRefreshOptions = [
   {
     key: 'living-open-center', name: 'Shift the coffee table', badge: 'Use what you have',
-    description: 'Slide the existing coffee table about 9 inches toward the TV and a few inches away from the chaise. Keep the sofa, table and rug, and tuck the stools farther under the window bar.',
-    note: 'Check the front of the TV stand and the kitchen approach after moving it. This trades a little space in front of the TV for a wider gap at the seat edge.',
+    description: 'Slide the existing coffee table about 2½ inches toward the TV and a few inches away from the chaise. Keep the sofa, table and rug, and tuck the stools farther under the window bar.',
+    note: 'Check the front of the TV stand and the kitchen approach after moving it. Expect about 13 in on each side. Undo the shift if the TV side gets cramped.',
     stats: [['~' + Math.round(currentGapIn) + ' → ' + Math.round(shiftedGapIn) + ' in', 'Sofa-to-table gap'], ['$0', 'Rearrangement only']],
     shopping: [],
   },

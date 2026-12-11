@@ -41,7 +41,7 @@ export const annexOptions = [
     room: 'kitchen', key: 'kitchen-current', name: 'Scan baseline', badge: 'Partial capture',
     description: 'From the living room, the fridge is on your left. The stove sits in the same run as the lower cupboards and worktop, which turn the far corner into the sink return.',
     stats: [['~7 ft', 'Visible aisle length'], ['0', 'Additions']],
-    note: 'The scan and room photos establish the side of the run and the sink location. Cabinet divisions and appliance widths are estimated.',
+    note: 'Newer scan sections suggest roughly 28–29 in along parts of the aisle. The 3D kitchen uses the earlier, narrower estimate. Verify handles and both open appliances before adding anything.',
   },
   {
     room: 'kitchen', key: 'kitchen-prep', name: 'Open up the prep counter', badge: 'Reuse the room',

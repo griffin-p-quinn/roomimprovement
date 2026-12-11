@@ -1,8 +1,8 @@
 import { reviseOptions } from './apartment.js';
 
 const options = reviseOptions([
-  { key: 'current', parts: [], tv: [63.4, 6.8, 34.2, 11.0] },
-  { key: 'underbed', parts: [], tv: [63.4, 6.8, 34.2, 11.0] },
+  { key: 'current', parts: [], tv: [74, 12.3, 45.3, 10] },
+  { key: 'underbed', parts: [], tv: [74, 12.3, 45.3, 10] },
 ]);
 
 const byKey = (key) => options.find((option) => option.key === key);

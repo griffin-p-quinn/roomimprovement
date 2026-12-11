@@ -13,7 +13,7 @@ const product = (name, store, price, size, detail, url) => ({
 
 export const products = {
   ...livingRefreshProducts,
-  bins: product('Sterilite 28-qt under-bed bin', 'Walmart', '$5.98 each', '23 × 16⅝ × 5⅞ in', 'Buy one first. Check for at least 6⅛ in of rail clearance and a clear pull path past the support legs. Four cost $23.92.', walmart(8870703312)),
+  bins: product('Sterilite 28-qt under-bed bin', 'Walmart', '$5.98 each', '23 × 16⅝ × 5⅞ in', 'Buy one first. Check for at least 6⅛ in of rail clearance and a clear pull path past the support legs. Three cost $17.94. The fourth pull hits the bedside tower.', walmart(8870703312)),
   organizer: product('PURRPINGLA hanging organizer', 'IKEA', '$21.99', '8⅝ × 13⅜ × 31½ in', 'Optional inside the closet. Use it for folded clothes if the rod has 9 in of spare width and enough depth behind the closed doors.', ikea('purrpingla-hanging-storage-6-compartments-textile-beige-90612265')),
   stand: product('FITUEYES swivel floor TV stand', 'Walmart', '$64.99', '21.7 × 15 in base · 32–65 in TVs', 'Freestanding stand with a TV bracket. Confirm your TV’s VESA pattern (100 × 100 to 600 × 400 mm) and 66 lb weight limit. Tape out the base and check the screen and AC with the TV swiveled toward the bed.', walmart(5301228788)),
   bestaFrame: product('IKEA BESTÅ TV unit, black-brown', 'IKEA', '$90.00', '47¼ × 15¾ × 25¼ in', 'Use the 25¼-in-tall TV frame with the doors, hinges and shelves in this layout. IKEA rates the top for up to 35 lb and recommends a TV up to 45 in. Check the actual TV and its feet and follow the cabinet assembly instructions.', ikea('besta-tv-unit-black-brown-50566034')),
@@ -38,14 +38,14 @@ export const products = {
   slattedOtt: product('Beachcrest Home Doniphan White Slatted Cabinet', 'Wayfair', '$72.99', '22.4 × 7.4 × 66.9 in', 'A shallow freestanding cabinet with slatted doors and a tip-over restraint. Measure tank height and check access to the water shutoff.', 'https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139'),
   froesjoen: product('IKEA FRÖSJÖN over-the-toilet shelves', 'IKEA', '$59.99', '25⅝ × 11¾ × 61⅜ in', 'Three open steel shelves. Confirm tank and shutoff clearance and follow the wall anchoring instructions.', ikea('froesjoen-over-the-toilet-shelf-black-60574905')),
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering 6.8 ft³ of closed drawers beside your existing oak dresser when the desk and dresser slide left along the North wall.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
-  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, White', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'White 2-door wardrobe with clothes rail and top shelf. Sliding the desk and existing oak dresser left opens a 17.0-in clear bay ahead of the wardrobe so both 15⅜-in doors open 90°+ while keeping all your oak drawers.', ikea('brimnes-wardrobe-with-2-doors-white-30574799')),
-  mackapaerRack: product('IKEA MACKAPÄR Coat Rack & Shoe Storage Unit, White', 'IKEA', '$79.99', '30¾ × 12⅝ × 78¾ in', 'Slim open white steel coat rail with two bottom shoe shelves and side hooks ($79.99). Only 12⅝ in deep with zero swinging doors—drops straight into the open NE corner beside your unmoved oak dresser (15.9 in clear gap).', ikea('mackapaer-coat-rack-with-shoe-storage-unit-white-50530988')),
+  brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, White', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Two doors, one rail and a top shelf. Tape both door arcs and allow for handles, wall trim and anchoring.', ikea('brimnes-wardrobe-with-2-doors-white-30574799')),
+  mackapaerRack: product('IKEA MACKAPÄR Coat Rack & Shoe Storage Unit, White', 'IKEA', '$79.99', '30¾ × 12⅝ × 78¾ in', 'Allow for anchoring and the depth of hanging clothes. Move the hamper before testing the rack beside the dresser.', ikea('mackapaer-coat-rack-with-shoe-storage-unit-white-50530988')),
   kleppstadWardrobe: product('IKEA KLEPPSTAD 2-Door Wardrobe, White', 'IKEA', '$149.99', '31¼ × 21⅝ × 69¼ in', 'Budget-friendly crisp white 2-door wardrobe ($149.99) with a full-width clothes rail and top shelf. Pairs cleanly with the compact white STORKLINTA 3-drawer chest in a bright white matching suite.', ikea('kleppstad-wardrobe-with-2-doors-white-90586803')),
-  storklinta3White: product('IKEA STORKLINTA 3-Drawer Dresser, White', 'IKEA', '$129.99', '27½ × 18⅞ × 29½ in', 'Compact 3-drawer white chest that replaces the wider oak dresser under the TV to keep closed folded-clothes storage while opening 22.5 in of clear door swing for a NE wardrobe.', ikea('storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291')),
-  storklinta6Wide: product('IKEA STORKLINTA 6-Drawer Dresser, White (wide low)', 'IKEA', '$249.99', '55⅛ × 18⅞ × 29½ in · ~8.5 ft³', 'Wide low 6-drawer white dresser (2 columns × 3 drawers) that replaces the oak chest with ~8.5 ft³ of closed storage while clearing 2.5 in beneath the 32-in window AC intake.', ikea('storklinta-6-drawer-dresser-white-anchor-unlock-function-80559305')),
-  storklinta3Dark: product('IKEA STORKLINTA 3-Drawer Dresser, Dark Oak', 'IKEA', '$129.99', '27½ × 18⅞ × 29½ in', 'Low 3-drawer dark oak-effect chest that replaces the oak dresser beneath the TV and pairs with the tall 6-drawer dark oak chest in a unified 9-drawer suite.', ikea('storklinta-3-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-60559288')),
-  storklinta4White: product('IKEA STORKLINTA 4-Drawer Dresser, White', 'IKEA', '$179.99', '27½ × 18⅞ × 38¼ in', 'Mid-height 4-drawer white chest that replaces the oak dresser at 27½ in wide, adding a fourth drawer under the TV while leaving 24.5 in clear for a NE wardrobe.', ikea('storklinta-4-drawer-dresser-white-anchor-unlock-function-80559287')),
-  ivarCabinet: product('IKEA IVAR 2-Door Cabinet, Pine', 'IKEA', '$90.00', '31½ × 11¾ × 32⅝ in', 'Solid unfinished pine 2-door cabinet only 11¾ in deep. Replaces the oak dresser to widen the front-of-bed walkway while supporting the TV feet cleanly on top.', ikea('ivar-cabinet-pine-40033763')),
+  storklinta3White: product('IKEA STORKLINTA 3-Drawer Dresser, White', 'IKEA', '$129.99', '27½ × 18⅞ × 29½ in', 'Compact white drawers for folded clothes. TV placement is illustrative.', ikea('storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291')),
+  storklinta6Wide: product('IKEA STORKLINTA 6-Drawer Dresser, White (wide low)', 'IKEA', '$249.99', '55⅛ × 18⅞ × 29½ in · ~8.5 ft³', 'Two banks of three drawers. Check the installed AC and wall anchoring before choosing this width.', ikea('storklinta-6-drawer-dresser-white-anchor-unlock-function-60561248')),
+  storklinta3Dark: product('IKEA STORKLINTA 3-Drawer Dresser, Dark Oak', 'IKEA', '$149.99', '27½ × 18⅞ × 29½ in', 'Low dark oak-effect chest for folded clothes. TV placement is illustrative.', ikea('storklinta-3-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-60559293')),
+  storklinta4White: product('IKEA STORKLINTA 4-Drawer Dresser, White', 'IKEA', '$179.99', '27½ × 18⅞ × 38⅝ in', 'Four drawers for folded clothes. TV placement is illustrative.', ikea('storklinta-4-drawer-dresser-white-anchor-unlock-function-40559289')),
+  ivarCabinet: product('IKEA IVAR 2-Door Cabinet, Pine', 'IKEA', '$110.00', '31½ × 11¾ × 32⅝ in', 'Shallow pine storage for folded items. TV placement is illustrative.', ikea('ivar-cabinet-pine-40033763')),
   kyrreStool: product('KYRRE birch bentwood stool', 'IKEA', '$19.99 each', '16½ × 18¾ × 17¾ in', 'Lightweight triangular three-legged birch stool that slides completely underneath the 32-in round table when not in use, keeping the hall route completely open.', ikea('kyrre-stool-birch-60416925')),
   tobiasChair: product('TOBIAS clear cantilever chair', 'IKEA', '$115 each', '21⅝ × 22 × 32¼ in', 'Transparent polycarbonate shell on a springy chrome-plated tubular steel frame. Visually disappears in the narrow hallway nook while letting daylight pass right through.', ikea('tobias-chair-clear-chrome-plated-80349671')),
   odgerChair: product('ODGER sculpted shell chair, anthracite', 'IKEA', '$125 each', '17¾ × 20⅛ × 31⅞ in', 'Curved wood-plastic composite seat and wrap-around backrest on four splayed legs. Slim 17¾-in width tucks cleanly across the round table without crowding either bedroom doorway.', ikea('odger-chair-anthracite-50457313')),
@@ -57,12 +57,19 @@ export const products = {
   lautersLamp: product('LAUTERS tripod floor lamp, ash/white', 'IKEA', '$79.99', '24 in Ø × 53 in', 'Solid-ash tripod floor lamp with a warm textured white shade tucked cleanly behind the sectional sofa to cast soft evening reading light.', ikea('lauters-floor-lamp-ash-white-00405048')),
 };
 
+// US product pages reviewed for the December 11 bedroom comparison.
+for (const id of ['bins', 'bestaFrame', 'bestaDoors', 'bestaHinges', 'bestaShelves', 'nysjoen',
+  'raskog', 'kuggis', 'storklintaDark', 'brimnesWardrobe', 'mackapaerRack', 'kleppstadWardrobe',
+  'storklinta3White', 'storklinta6Wide', 'storklinta3Dark', 'storklinta4White', 'ivarCabinet']) {
+  products[id].priceDate = 'Dec 11, 2026';
+}
+
 export const regions = {
   bedroom: { label: 'Bedroom', initial: 'current', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
   bedroom2: { label: 'Bedroom 2', initial: 'bedroom-2-current', steps: ['Overview', 'Window', 'Overhead'] },
   kitchen: { label: 'Kitchen', initial: 'kitchen-current', steps: ['Overview', 'From doorway', 'From sink', 'Overhead'] },
   living: { label: 'Living room', initial: 'living-open-center', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead', 'Entry'], scan: 'living-scan' },
-  bath: { label: 'Bathroom', initial: 'bath-bamboo', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
+  bath: { label: 'Bathroom', initial: 'bath-current', steps: ['Overview', 'Doorway', 'Over the toilet', 'Shower', 'Overhead'], scan: 'bath-scan' },
 };
 
 export const closet = { u: 16, v: 77, width: 28, height: 78, reserve: [16, 76, 20, 30] };
@@ -98,12 +105,19 @@ const existingTvBounds = {
   ...BASE_BEDROOM_OVERRIDE,
   'TV & support': [63.4, 6.8, 34.2, 11.0],
 };
+// Long side of the bed faces the windows. Each bin starts 1½ in behind the rail.
+export const binBounds = [67.55, 85.15, 103.85, 122.45].map(u => [u - 16.625 / 2, 51, 16.625, 23]);
 const footShelfBounds = {
   ...BASE_BEDROOM_OVERRIDE,
   'Desk chair': [30.1, 14.0, 26.0, 24.4],
   'Existing 8-cube shelf': [33.5, 51.0, 15.4, 58.0],
   'Laundry hamper': [3.5, 26.0, 17.0, 11.7],
-  'Under-bed bins': [59.3, 48.3, 71.4, 39.2],
+};
+// The lidded item beside the oak is represented by the existing hamper.
+const currentBounds = {
+  ...footShelfBounds,
+  'TV & support': existingTvBounds['TV & support'],
+  'Laundry hamper': [109, 3, 17, 11.7],
 };
 const uprightFootBounds = {
   ...footShelfBounds,
@@ -126,15 +140,12 @@ const shiftedLeftFootBounds = {
 };
 
 export const BEDROOM_LAYOUT_OVERRIDES = {
-  current: {
-    ...footShelfBounds,
-    'TV & support': existingTvBounds['TV & support'],
-  },
+  current: currentBounds,
   'window-bed': { [BEDSIDE_DRAWER.name]: windowBedsideDrawer },
-  underbed: { ...existingTvBounds, 'Under-bed bins': footShelfBounds['Under-bed bins'] },
+  underbed: currentBounds,
   'bedroom-add-cabinet': { ...existingTvBounds, [NARROW_STORAGE.name]: NARROW_STORAGE.bounds },
   'bedroom-cart': { ...existingTvBounds, [DESK_CART.name]: DESK_CART.bounds },
-  'bedroom-cube-lids': existingTvBounds,
+  'bedroom-cube-lids': currentBounds,
   'bedroom-right-wall': {
     ...existingTvBounds,
     Bed: RIGHT_WALL_BED,
@@ -174,7 +185,7 @@ export const BEDROOM_LAYOUT_OVERRIDES = {
     'IKEA MACKAPÄR Coat & Hanger Rack': [115.0, 0.5, 12.625, 30.75],
   },
   'bedroom-kleppstad-storklinta': {
-    ...shiftedOakFootBounds,
+    ...shiftedLeftFootBounds,
     'IKEA STORKLINTA 3-Drawer White': [56.0, 1.3, 27.5, 18.875],
     'TV & support': [52.7, 6.8, 34.2, 11.0],
     'IKEA KLEPPSTAD 2-Door Wardrobe': [106.0, 0.5, 21.625, 31.25],
@@ -220,7 +231,7 @@ export const BEDROOM_LAYOUT_YAWS = {
 };
 
 const link = (mesh, id, label, quantity) => ({ mesh, id, label, quantity });
-const bins = link('Under-bed bins', 'bins', 'Under-bed bins', 4);
+const bins = link('Under-bed bins', 'bins', 'Under-bed bins', binBounds.length);
 const floorStand = link('Floor TV stand', 'stand', 'FITUEYES swivel floor TV stand');
 const previous = 'The Blender images show the earlier study. The interactive layout has the updated hamper, closet and TV details.';
 
@@ -256,14 +267,14 @@ const bedroomUpdates = {
   current: {
     name: 'Current bedroom',
     badge: 'Horizontal 8-cube at bed foot',
-    description: 'Your current setup places the 8-cube organizer horizontally (58 in long × 30.4 in tall) at the foot of the bed, leaving the NE corner beyond the oak dresser open (28.9 × 40 in to the corner).',
-    stats: [['58 in', 'Horizontal 8-cube at bed foot'], ['28.9 in', 'Open NE corner beside oak'], ['4.0–5.4 ft³', 'Estimated oak drawers']],
+    description: 'The long cube shelf sits across the foot of the bed. A lidded item occupies the window corner beyond the dresser. The model uses the existing hamper for it.',
+    stats: [['58 in', 'Horizontal 8-cube at bed foot'], ['28.9 in', 'Corner before allowing for hamper'], ['4.0–5.4 ft³', 'Estimated oak drawers']],
     sweeps: [existingStorageSweeps[0], ...footShelfSweeps],
-    note: 'The 58-in horizontal 8-cube closes off the foot-of-bed squeeze gap near the closet, while freeing the NE corner. With the oak dresser still in place, a white BRIMNES 2-door wardrobe fits physically in that NE corner (108.0..127.6 in), but leaves only an 8.9-in gap to the oak dresser—cramping the window-side wardrobe door.',
+    note: 'Check the closet with the shelf loaded and try rolling the chair in.',
     tvType: 'existing',
     horizontalCube: true,
     fengShui: fs(
-      'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Placing the 8-cube horizontally at the bed foot removes the 58" vertical blade from the NE corner and frees a 29-in alcove.',
+      'True-compass win: sleeping head due East feeds health/growth (Zhen Wood) while North windows give monitors soft, glare-free daylight. Placing the 8-cube horizontally at the bed foot removes the 58" vertical blade from the NE corner and frees space for the hamper.',
       'Good Bed Flow · Head due East toward solid flank; walk around the desk side of the horizontal cubes.',
       [
         { name: 'Wood', state: 'Strong East' },
@@ -272,7 +283,7 @@ const bedroomUpdates = {
         { name: 'Metal', state: 'Strong' },
         { name: 'Water', state: 'Strong North' },
       ],
-      ['Opens up the back-right NE corner beside the oak dresser', 'Low 30.4-in horizontal cube keeps sightlines airy across the bed'],
+      ['Keeps the shelf low beside the bed', 'Low 30.4-in horizontal cube keeps sightlines airy across the bed'],
       ['Keep the desk chair tucked when walking past the cubes', 'Use warm evening lighting near the desk']
     ),
   },
@@ -281,11 +292,11 @@ const bedroomUpdates = {
 export const bedroomProposals = [
   {
     key: 'bedroom-right-wall', base: 'current', name: 'Headboard on the right wall', group: 'Rearrangements', badge: 'Keeps all existing storage',
-    description: 'Turn the bed 90° so the headboard meets the long wall on your right as you enter. Move the oak dresser and TV together to the left end of the window wall. Slide the desk along that wall and move the cube shelf, fabric drawers and hamper.',
-    stats: [['~25 in', 'Left bedside aisle beside the hamper'], ['~2 in', 'Foot of the bed to the desk where they overlap'], ['$0', 'Reuses the existing bed, storage and TV feet']],
+    description: 'Turn the bed toward the right wall, move the oak dresser to the left end of the window wall and redistribute the desk, cubes, fabric drawers and hamper.',
+    stats: [['~25 in', 'Left bedside aisle beside the hamper'], ['~2 in', 'Foot of the bed to the desk where they overlap'], ['$0', 'Reuses bed and storage']],
     sweeps: [[1.4, 17.8, 36, 14], [37.6, 80.7, 30.4, 12.5], bedsideDrawerSweep(rightWallBedsideDrawer)],
-    note: 'Use the left side to reach the bed. Tuck the duvet at the foot and by the cube shelf. The 2-in gap to the desk is too small to pass through, and the TV sits off-center from the pillows.',
-    tvType: 'existing', customTv: [18.8, 11, 49, 0], shopping: [],
+    note: 'Use the left aisle. A 2-inch gap at the desk cannot serve as a passage. Check the full bed turn first.',
+    tvType: 'existing', shopping: [],
     fengShui: fs(
       'The headboard rests against the solid wall, roughly south. The entry stays visible from the open side of the bed.',
       'The left bedside aisle links the door, closet and desk.',
@@ -295,8 +306,8 @@ export const bedroomProposals = [
     ),
   },
   {
-    key: 'bedroom-add-cabinet', base: 'current', name: 'Keep the TV and add slim closed storage', group: 'Dressers', badge: 'Adds storage without replacing furniture',
-    description: 'Keep the oak dresser, TV, cube shelf and fabric drawers. Add a 10⅝-in-deep closed cabinet along the short wall beside the desk.',
+    key: 'bedroom-add-cabinet', base: 'current', name: 'Add slim closed storage', group: 'Dressers', badge: 'Adds storage without replacing furniture',
+    description: 'Keep the oak dresser and fabric drawers. Turn the cubes upright and move the hamper. Add a 10⅝-in-deep closed cabinet along the short wall beside the desk.',
     stats: [['+3–3½ ft³', 'Estimated new shelf space'], ['$119.99', 'Tall cabinet'], ['10⅝ in', 'Depth off the wall']],
     sweeps: [...existingStorageSweeps, [11.325, 27.65, 11.75, 11.75]],
     note: 'Tape out the cabinet with the entry door wide open. Roll the chair normally and test the cabinet door. Check that there is a suitable anchoring point and that your folded items fit the shallow shelves.',
@@ -304,11 +315,11 @@ export const bedroomProposals = [
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
-    key: 'underbed', base: 'underbed', name: 'Keep the TV setup + under-bed bins', group: 'Creative', badge: 'Keep the TV as is',
-    description: 'Leave the TV, oak dresser and cube shelf where they are. Add up to four low bins for clothes you use less often.',
-    stats: [['+2.3–3.7 ft³', 'Estimated gain if there is room for four bins'], ['$23.92', 'Four bins'], ['6⅛ in', 'Suggested rail clearance']],
-    note: 'Try one bin first to check the rail, support legs and storage already under the bed. These are easiest to use for seasonal clothes or spare bedding.',
-    tvType: 'existing', shopping: [bins],
+    key: 'underbed', base: 'underbed', name: 'Keep the layout + test under-bed bins', group: 'Creative', badge: 'One-bin trial first',
+    description: 'Keep the bed, dresser and horizontal cubes in place. Test one low bin from the long side. Three have a clear modeled pull path.',
+    stats: [['$17.94', 'Three accessible bins'], ['$23.92', 'Four shown for comparison'], ['6⅛ in', 'Suggested rail clearance']],
+    note: 'The fourth bin stops after about 5½ in at the bedside tower. Test the lowest rail and every support leg with a loaded bin. Four are priced for comparison.',
+    tvType: 'existing', horizontalCube: true, sweeps: bedroomUpdates.current.sweeps, shopping: [bins],
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
@@ -324,18 +335,18 @@ export const bedroomProposals = [
     key: 'bedroom-cube-lids', base: 'current', name: 'Lidded storage in the bedroom cubes', group: 'Creative', badge: 'Uses two open cubes',
     description: 'Fill the two open cubbies in your organizer with shallow white boxes and bamboo lids. Use them for belts, small folded items and accessories you want to keep out of sight.',
     stats: [['$39.98', 'Two KUGGIS boxes with lids'], ['10¼ × 13¾ × 6 in', 'Each box'], ['0 in', 'Added floor depth']],
-    sweeps: existingStorageSweeps,
+    horizontalCube: true, sweeps: bedroomUpdates.current.sweeps,
     note: 'Measure the inside of one cubby. Pull the box forward to lift the lid. The six existing fabric bins stay in use.',
     tvType: 'existing', shopping: [link(null, 'kuggis', 'KUGGIS lidded boxes', 2)],
     fengShui: bedroomUpdates.current.fengShui,
   },
   {
     key: 'bedroom-cube-media', base: 'current', name: 'TV cabinet with closed clothes storage', group: 'Dressers', badge: 'TV and folded clothes share one footprint',
-    description: 'Replace the oak dresser with a low, two-door BESTÅ TV unit. Reuse the TV’s current feet. Shift the full desk about 10 in left and tuck the PC beneath it. The cubes and fabric drawers stay in place.',
+    description: 'Replace the oak dresser with a low, two-door BESTÅ TV unit. Reuse the TV’s current feet. Shift the full desk about 10 in left and tuck the PC beneath it. Turn the cubes upright in the window corner and relocate the hamper.',
     stats: [['+1.6–3.5 ft³', 'Estimated net closed storage if shelves hold clothes'], ['$190', 'TV frame, two doors, two hinge packs and two shelves'], ['~7 in', 'Modeled gap from cabinet top to lower AC intake']],
     sweeps: [[51.3, 17.8, 47.25, 23.5], ...existingStorageSweeps.slice(1)],
     note: 'Closed shelf space is estimated at 7–7½ ft³ before electronics. Roll the chair slightly back and then left to open the cabinet doors. Tape the footprints and check the TV’s weight and feet, AC airflow and PC vents.',
-    tvType: 'existing', customTv: [70.67, 10.99, 36.2, 10], tvSurface: TV_STORAGE.height, replacesOak: true,
+    tvType: 'existing', tvSurface: TV_STORAGE.height, replacesOak: true,
     shopping: [link(TV_STORAGE.name, 'bestaFrame', 'BESTÅ tall TV frame'), link(null, 'bestaDoors', 'LAPPVIKEN doors', 2), link(null, 'bestaHinges', 'BESTÅ hinge packs', 2), link(null, 'bestaShelves', 'BESTÅ shelves', 2)],
     fengShui: fs(
       'A low cabinet gives the TV and clothes one place along the window wall.',
@@ -346,79 +357,79 @@ export const bedroomProposals = [
     ),
   },
   {
-    key: 'bedroom-wardrobe', base: 'underbed', name: 'White BRIMNES wardrobe + keep oak dresser', group: 'Creative', badge: 'Keeps oak drawers · 16.0 in door gap',
-    description: 'Slide your desk and oak dresser ~7–10 in left along the North wall so the white BRIMNES 2-door wardrobe ($195) fits in the NE corner with 16.0 in of clear front swing—keeping both your existing drawers and your horizontal 8-cube at the bed foot.',
-    stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Clear BRIMNES door swing'], ['+1 rail', 'Hanger rail + keeps oak drawers']],
+    key: 'bedroom-wardrobe', base: 'underbed', name: 'White BRIMNES wardrobe + keep oak dresser', group: 'Creative', badge: 'Keeps oak drawers · 16 in bay',
+    description: 'Slide your desk and oak dresser ~7–10 in left along the North wall so the white BRIMNES 2-door wardrobe ($199.99) has a 16 in modeled bay. Keep both your existing drawers and your horizontal 8-cube at the bed foot.',
+    stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Modeled wardrobe bay'], ['+1 rail', 'Hanger rail + keeps oak drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...footShelfSweeps, [92.6, 0.5, 15.4, 30.75]],
-    note: 'Without shifting the oak dresser left, the wardrobe leaves only an 8.9-in squeeze gap beside the oak chest. Shifting the desk to the NW corner and the oak dresser to u = 56.0–92.0 in opens full 90°+ door swing while keeping every drawer.',
-    tvType: 'existing', customTv: [65.7, 11.0, 36.2, 10], horizontalCube: true,
+    note: 'The modeled 16 in bay leaves just ⅝ in beyond a nominal 15⅜ in door. Move the hamper and test both arcs with trim and handles before buying.',
+    tvType: 'existing', horizontalCube: true,
     shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe (white)'), bins],
     fengShui: fs(
       'Crisp white closed hanging storage brightens the NE corner while preserving warm oak drawer Grounding and your airy horizontal foot shelf.',
       'Full 16.0-in Wardrobe Bay · Desk and oak shift left in one clean North-wall line.',
       [{ name: 'Wood', state: 'Structured' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
-      ['Adds full closed hanging rail & top shelf without sacrificing oak drawers', '16.0-in clear gap lets both 15⅜-in BRIMNES doors open past 90°'],
+      ['Adds full closed hanging rail & top shelf without sacrificing oak drawers', 'Test both doors in the narrow modeled gap'],
       ['Keep the desk chair tucked slightly to preserve the bed-foot passage', 'Anchor BRIMNES directly into the east/NE stud wall']
     ),
   },
   {
     key: 'bedroom-wardrobe-upright', base: 'underbed', name: 'White BRIMNES + keep oak (upright cubes)', group: 'Creative', badge: 'Keeps oak + opens bed aisle',
-    description: 'Same shifted North-wall desk and oak dresser with the white BRIMNES 2-door wardrobe ($195), plus turning the 8-cube organizer upright at the foot of the bed to open a wider walk-around path near the closet.',
-    stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Clear BRIMNES door swing'], ['+1 rail', 'Full hanging + oak drawers']],
+    description: 'Same shifted North-wall desk and oak dresser with the white BRIMNES 2-door wardrobe ($199.99), plus turning the 8-cube organizer upright at the foot of the bed to open a wider walk-around path near the closet.',
+    stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Modeled wardrobe bay'], ['+1 rail', 'Full hanging + oak drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...uprightFootSweeps, [92.6, 0.5, 15.4, 30.75]],
-    note: 'Turning the 8-cube upright trades one lower cubby tier height for clearer walking flow between the foot of the bed, desk chair, and closet while keeping all oak drawers.',
-    tvType: 'existing', customTv: [65.7, 11.0, 36.2, 10],
+    note: 'Turning the shelf opens the desk-side path. Check stability and anchoring, the closet swing and the ⅝ in nominal door margin after moving the hamper.',
+    tvType: 'existing',
     shopping: [link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe (white)'), bins],
     fengShui: fs(
       'Combines full closed NE hanging storage, preserved oak drawers, and an open aisle beside the foot of the bed.',
-      'Full Wardrobe Swing · Upright cube frees bed-foot circulation.',
+      'Check wardrobe swing · Upright cube frees bed-foot circulation.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
-      ['Keeps all existing drawers with full 90°+ BRIMNES door clearance', 'Wider walking room beside the desk and closet'],
+      ['Keeps the existing drawers', 'Wider walking room beside the desk and closet'],
       ['Anchor both the upright 8-cube and BRIMNES wardrobe to the wall']
     ),
   },
   {
-    key: 'bedroom-mackapaer-oak', base: 'underbed', name: 'MACKAPÄR hanger rack + keep oak', group: 'Creative', badge: 'Zero furniture moving · $79.99',
-    description: 'Leave your desk, PC, oak dresser, TV, and horizontal 8-cube untouched. Drop IKEA’s slim 12⅝-in deep open white MACKAPÄR coat & shoe rack ($79.99) into the open NE corner with zero swinging doors.',
+    key: 'bedroom-mackapaer-oak', base: 'underbed', name: 'MACKAPÄR hanger rack + keep oak', group: 'Creative', badge: 'Open hanging · move hamper first',
+    description: 'Keep the oak and horizontal cubes. Relocate the hamper and mark the 30¾ × 12⅝ in rack in the window corner.',
     stats: [['$79.99', 'IKEA MACKAPÄR (505.309.88)'], ['15.9 in', 'Clear gap beside oak dresser'], ['12⅝ in', 'Ultra-slim depth · zero doors']],
     sweeps: [existingStorageSweeps[0], ...footShelfSweeps],
-    note: 'Best lowest-effort hanger option: requires moving nothing you already own. Open steel garment bar keeps everyday jackets and shirts wrinkle-free right above two shoe shelves.',
+    note: 'Test with a jacket on a hanger. Allow for the AC, trim, wall attachment and the full depth of clothes before ordering.',
     tvType: 'existing', horizontalCube: true,
     shopping: [link('IKEA MACKAPÄR Coat & Hanger Rack', 'mackapaerRack', 'MACKAPÄR coat & shoe rack (white)'), bins],
     fengShui: fs(
       'Lightweight open white steel frame adds instant hanging capacity in the NE corner with zero door-clash clutter or heavy visual bulk.',
-      'Drop-In Zero-Move Solution · 15.9-in gap cleanly separates oak drawers from open hangers.',
+      'Move the hamper first · 15.9-in gap cleanly separates oak drawers from open hangers.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Light white' }, { name: 'Water', state: 'Balanced' }],
-      ['Zero need to shift desk, monitors, PC, or oak dresser', 'Zero swinging doors to collide with the oak chest'],
+      ['Keeps the desk and oak dresser in place', 'Zero swinging doors to collide with the oak chest'],
       ['Use matching wooden hangers so open clothes read calm and tidy']
     ),
   },
   {
     key: 'bedroom-kleppstad-storklinta', base: 'underbed', name: 'White KLEPPSTAD wardrobe + STORKLINTA 3-drawer', group: 'Creative', badge: 'Matching white suite · 22.5 in swing',
-    description: 'Swap the bulky oak chest for a crisp white 3-drawer STORKLINTA dresser ($149.99) under the TV and add a matching white KLEPPSTAD 2-door wardrobe ($149.99) in the NE corner—22.5 in clear ahead of its doors.',
+    description: 'Pair a 3-drawer STORKLINTA with a KLEPPSTAD wardrobe. Move the hamper, desk and PC to make space.',
     stats: [['$279.98', 'KLEPPSTAD + STORKLINTA 3-drawer'], ['22.5 in', 'Clear KLEPPSTAD door swing'], ['3 drawers', 'Closed drawers + full rail']],
     sweeps: [[56.0, 20.175, 27.5, 11.0], ...footShelfSweeps, [90.4, 0.5, 15.6, 31.25]],
-    note: 'Replaces the oak chest with another closed dresser (never a bare stand) while brightening the North wall in a cohesive matte white pair with generous 22.5-in door clearance.',
-    tvType: 'existing', customTv: [61.5, 11.0, 36.2, 10], tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 3-Drawer White', replacesOak: true, horizontalCube: true,
+    note: 'Check the full wardrobe swing, wall attachment and AC projection. The wardrobe face sits close to the AC edge.',
+    tvType: 'existing', tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 3-Drawer White', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 3-Drawer White', 'storklinta3White', 'STORKLINTA 3-drawer chest (white)'), link('IKEA KLEPPSTAD 2-Door Wardrobe', 'kleppstadWardrobe', 'KLEPPSTAD 2-door wardrobe (white)'), bins],
     fengShui: fs(
-      'Unifies the North wall in bright white Earth + Metal while preserving closed TV-wall drawer storage and adding generous hanger capacity.',
-      'Matching White Dresser + Wardrobe · Keeps drawers under TV with 22.5-in door swing.',
+      'The white wardrobe and chest combine enclosed hanging space with drawers.',
+      'Matching White Dresser + Wardrobe · Combines drawers and hanging storage.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
-      ['Preserves closed drawers right beneath the TV', '22.5-in gap gives wide, effortless KLEPPSTAD door swing'],
+      ['Keeps three closed drawers', 'Check the 22.5-in bay in person'],
       ['Anchor both white pieces to the stud wall']
     ),
   },
   {
     key: 'dresser-storklinta', base: 'current', name: 'Keep oak dresser + add STORKLINTA 6-drawer', group: 'Dressers', badge: 'Maximum drawers · +6.8 ft³',
-    description: 'Slide your desk and existing oak dresser left and add a 6-drawer dark-oak STORKLINTA tall chest ($249.99) in the open NE corner—keeping every oak drawer while more than doubling your closed drawer capacity.',
+    description: 'Slide the desk and oak dresser left. Move the hamper and test a tall six-drawer STORKLINTA in the corner.',
     stats: [['+6.8 ft³', 'Net added closed drawer space'], ['16.5 in', 'Clear gap ahead of 6-drawer'], ['6 + oak', 'Total closed drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...footShelfSweeps, [97.6, 1.3, 10.875, 27.5]],
-    note: 'Gives you maximum folded-clothes capacity without replacing or losing your oak dresser, while keeping your horizontal 8-cube at the bed foot.',
-    tvType: 'existing', customTv: [65.7, 11.0, 36.2, 10], horizontalCube: true,
+    note: 'Check drawer access beside the AC with the desk shifted and PC tucked in. Confirm the wall can take the required anchors.',
+    tvType: 'existing', horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest')],
     fengShui: fs(
-      'Stacks extra dark-oak Earth + Wood drawer storage cleanly into the NE corner while keeping the TV oak chest intact.',
+      'Stacks extra dark-oak Earth + Wood drawer storage cleanly into the NE corner while retaining the oak chest.',
       'Doubled Closed Drawers · Drawers pull freely into a 16.5-in bay.',
       [{ name: 'Wood', state: 'Strong' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Balanced' }, { name: 'Water', state: 'Balanced' }],
       ['More than doubles closed drawer storage while keeping the oak dresser', 'Keeps the 8-cube horizontal at the foot of the bed'],
@@ -426,15 +437,15 @@ export const bedroomProposals = [
     ),
   },
   {
-    key: 'bedroom-storklinta-wide', base: 'underbed', name: 'Wide low 6-drawer dresser (replaces oak)', group: 'Dressers', badge: '~8.5 ft³ · clears 32-in AC intake',
-    description: 'Replace the oak dresser with a wide 55⅛-in white STORKLINTA 6-drawer chest ($249.99) along the North wall, sliding the desk left to u = 0.5 in while keeping your horizontal 8-cube at the bed foot.',
-    stats: [['$249.99', 'STORKLINTA 6-drawer wide (white)'], ['~8.5 ft³', 'Closed 2×3 drawer volume'], ['2.5 in', 'Clear gap below 32-in AC intake']],
+    key: 'bedroom-storklinta-wide', base: 'underbed', name: 'Wide low 6-drawer dresser (replaces oak)', group: 'Dressers', badge: 'Wide storage · check the AC',
+    description: 'Replace the oak with a 55⅛ in low white dresser. Shift the desk left, tuck the PC under it and move the hamper.',
+    stats: [['$249.99', 'STORKLINTA 6-drawer wide (white)'], ['~8.5 ft³', 'Closed 2×3 drawer volume'], ['2.5 in', 'Modeled difference below AC']],
     sweeps: [[53.5, 20.175, 55.125, 11.0], ...footShelfSweeps],
-    note: 'At 29½ in tall, the wide 6-drawer top stays 2.5 in below the 32-in AC unit while centering the TV cleanly west of the AC face and staying clear of the desk chair.',
-    tvType: 'existing', customTv: [70.9, 11.0, 36.2, 10], tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 6-Drawer Wide', replacesOak: true, horizontalCube: true,
+    note: 'Only 2½ in separates the top and estimated AC underside in the model. Verify the installed unit, airflow requirements and wall attachment before buying.',
+    tvType: 'existing', tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 6-Drawer Wide', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 6-Drawer Wide', 'storklinta6Wide', 'STORKLINTA 6-drawer wide dresser (white)'), bins],
     fengShui: fs(
-      'A long, low white Earth chest anchors the entire North wall beneath the TV and windows without towering into the AC stream.',
+      'A long, low white Earth chest anchors the entire North wall under the windows.',
       'Unified North-Wall Line · Six drawers open straight forward into a wide clear bay.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
       ['Delivers ~8.5 ft³ of closed drawers in one seamless piece', 'Stays 2.5 in below the window AC intake'],
@@ -443,11 +454,11 @@ export const bedroomProposals = [
   },
   {
     key: 'bedroom-twin-dark-oak', base: 'current', name: 'Dark-oak 9-drawer suite (replaces oak)', group: 'Dressers', badge: 'Matching 9 drawers · 25-in bay',
-    description: 'Replace the oak dresser with a matching dark-oak STORKLINTA 3-drawer chest ($129.99) under the TV plus a 6-drawer tall dark-oak STORKLINTA chest ($249.99) in the NE corner—nine coordinated drawers with a 25.0-in clear bay.',
-    stats: [['$379.98', 'STORKLINTA 3- + 6-drawer dark oak'], ['9 drawers', 'Matched dark-oak storage suite'], ['25.0 in', 'Clear gap ahead of 6-drawer']],
+    description: 'Pair a low dark oak-effect chest with a matching tall chest in the corner. Move the hamper and shift the desk.',
+    stats: [['$399.98', 'STORKLINTA 3- + 6-drawer dark oak'], ['9 drawers', 'Matched dark-oak storage suite'], ['25.0 in', 'Clear gap ahead of 6-drawer']],
     sweeps: [[56.0, 20.175, 27.5, 11.0], ...footShelfSweeps, [97.625, 1.3, 10.875, 27.5]],
-    note: 'Pairs a 29½-in low TV chest with a 47¼-in tall chest rotated against the East wall, keeping the TV clear of the AC while opening a full 25-in drawer-pull bay.',
-    tvType: 'existing', customTv: [69.8, 11.0, 36.2, 10], tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 3-Drawer Dark', replacesOak: true, horizontalCube: true,
+    note: 'Test the tall drawer pull and room to stand beside it. Check the installed AC and anchoring for both units.',
+    tvType: 'existing', tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 3-Drawer Dark', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 3-Drawer Dark', 'storklinta3Dark', 'STORKLINTA 3-drawer chest (dark oak)'), link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest')],
     fengShui: fs(
       'Rich dark-oak Wood + Earth tones unify both corners of the North wall while framing an airy 25-in alcove beside the window.',
@@ -459,43 +470,43 @@ export const bedroomProposals = [
   },
   {
     key: 'bedroom-storklinta4-brimnes', base: 'underbed', name: '4-drawer chest + BRIMNES wardrobe (replaces oak)', group: 'Dressers', badge: '4 drawers + hanging · 24.5-in swing',
-    description: 'Swap the oak dresser for a taller 4-drawer white STORKLINTA chest ($179.99) under the TV and pair it with a white BRIMNES 2-door wardrobe ($199.99) in the NE corner with 24.5 in of clear door swing.',
-    stats: [['$379.98', 'STORKLINTA 4-drawer + BRIMNES'], ['24.5 in', 'Clear BRIMNES door swing'], ['4 + rail', 'Closed drawers + full hanging']],
+    description: 'Combine a white four-drawer chest with a two-door wardrobe. Shift the desk and move the hamper.',
+    stats: [['$379.98', 'STORKLINTA 4-drawer + BRIMNES'], ['24.5 in', 'Modeled wardrobe bay'], ['4 + rail', 'Closed drawers + full hanging']],
     sweeps: [[56.0, 20.175, 27.5, 11.0], ...footShelfSweeps, [92.6, 0.5, 15.4, 30.75]],
-    note: 'Adds a fourth closed drawer under the TV compared to the 3-drawer chest (raising the TV screen to 38¼ in) while giving the BRIMNES wardrobe 24.5 in of effortless door clearance.',
-    tvType: 'existing', customTv: [69.8, 11.0, 44.9, 10], tvSurface: 38.25, tvSupport: 'IKEA STORKLINTA 4-Drawer White', replacesOak: true, horizontalCube: true,
+    note: 'Trace both wardrobe doors on the floor. Verify the 38⅝ in chest clears the window equipment and the actual walls permit anchoring.',
+    tvType: 'existing', tvSurface: 38.625, tvSupport: 'IKEA STORKLINTA 4-Drawer White', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 4-Drawer White', 'storklinta4White', 'STORKLINTA 4-drawer chest (white)'), link('IKEA BRIMNES 2-Door Wardrobe', 'brimnesWardrobe', 'BRIMNES 2-door wardrobe (white)'), bins],
     fengShui: fs(
-      'Crisp white matching suite balances vertical hanging storage in the NE corner with four grounded drawers beneath the TV.',
-      'Elevated Sightline + Full Swing · 24.5-in wardrobe bay opens past 90°.',
+      'Crisp white matching suite balances vertical hanging storage in the NE corner with four drawers.',
+      'Drawer and wardrobe storage · Test both doors in the 24.5-in bay.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
-      ['Extra fourth drawer under the TV plus full closed hanging rail', '24.5-in clearance keeps both BRIMNES doors completely unobstructed'],
-      ['Confirm comfortable eye level from bed with the TV at 38¼ in', 'Anchor both white units into wall studs']
+      ['Four drawers plus a hanging rail', 'Mark both door arcs on the floor'],
+      ['Check the chest against window trim', 'Anchor both white units into wall studs']
     ),
   },
   {
-    key: 'bedroom-ivar-slim', base: 'underbed', name: 'Ultra-slim 11¾″ IVAR cabinet + MACKAPÄR rack', group: 'Dressers', badge: 'Shallowest footprint · $169.99',
-    description: 'Replace the oak dresser with IKEA’s 11¾-in deep solid-pine IVAR 2-door cabinet ($90.00) under the TV and drop a slim 12⅝-in MACKAPÄR coat & shoe rack ($79.99) into the NE corner—recovering nearly 5 in of aisle depth.',
-    stats: [['$169.99', 'IVAR cabinet + MACKAPÄR rack'], ['11¾ in', 'Ultra-slim North-wall cabinet depth'], ['28.5 in', 'Clear gap to NE hanger rack']],
+    key: 'bedroom-ivar-slim', base: 'underbed', name: 'Ultra-slim 11¾″ IVAR cabinet + MACKAPÄR rack', group: 'Dressers', badge: 'Shallow cabinet and open rack',
+    description: 'Use an 11¾ in deep pine cabinet and a MACKAPÄR rack. Move the hamper and test the rack with clothes on it.',
+    stats: [['$189.99', 'IVAR cabinet + MACKAPÄR rack'], ['11¾ in', 'Ultra-slim North-wall cabinet depth'], ['28.5 in', 'Clear gap to NE hanger rack']],
     sweeps: [[55.0, 13.05, 31.5, 15.75], ...footShelfSweeps],
-    note: 'At 11¾ in deep and 31½ in wide, the pine IVAR cabinet supports the TV feet with 11 in of margin to spare while opening the widest front-of-bed aisle of any closed-storage option.',
-    tvType: 'existing', customTv: [70.7, 7.1, 39.3, 10], tvSurface: 32.625, tvSupport: 'IKEA IVAR 2-Door Cabinet', replacesOak: true, horizontalCube: true,
+    note: 'The shallow cabinet saves about 5 in of depth. Confirm both anchoring points and leave room to open both doors.',
+    tvType: 'existing', tvSurface: 32.625, tvSupport: 'IKEA IVAR 2-Door Cabinet', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA IVAR 2-Door Cabinet', 'ivarCabinet', 'IVAR 2-door pine cabinet'), link('IKEA MACKAPÄR Coat & Hanger Rack', 'mackapaerRack', 'MACKAPÄR coat & shoe rack (white)'), bins],
     fengShui: fs(
       'Natural unfinished pine Wood warms the North wall while trimming nearly 5 in of depth to let bedroom energy flow freely around the bed foot.',
       'Ultra-Slim Passage · Shallow 11¾-in profile maximizes open floor breathing room.',
       [{ name: 'Wood', state: 'Warm pine' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Light' }, { name: 'Metal', state: 'Light white' }, { name: 'Water', state: 'Balanced' }],
-      ['Recovers ~5 in of clear walkway in front of the TV wall', 'Adds open coat hanging and shoe shelves in the NE corner for $169.99'],
-      ['Anchor the shallow IVAR cabinet securely to the wall before placing the TV', 'Seal or wax raw pine if you want stain resistance']
+      ['Recovers ~5 in of clear walkway in front of the window wall', 'Adds open coat hanging and shoe shelves in the NE corner for $189.99'],
+      ['Anchor the cabinet as directed', 'Seal or wax raw pine if you want stain resistance']
     ),
   },
   {
     key: 'bedroom-besta-mackapaer', base: 'underbed', name: 'Low BESTÅ TV cabinet + MACKAPÄR hanger rack', group: 'Creative', badge: 'TV storage + coat rail · $269.99',
     description: 'Pair the low black-brown BESTÅ 2-door TV cabinet ($190) with a slim white MACKAPÄR coat & shoe rack ($79.99) in the NE corner—replacing the oak dresser while keeping your horizontal 8-cube at the bed foot.',
-    stats: [['$269.99', 'BESTÅ bundle + MACKAPÄR rack'], ['16.45 in', 'Clear gap beside BESTÅ'], ['~7 in', 'Clear gap below 32-in AC intake']],
+    stats: [['$269.99', 'BESTÅ bundle + MACKAPÄR rack'], ['16.45 in', 'Clear gap beside BESTÅ'], ['~7 in', 'Modeled difference below AC']],
     sweeps: [[51.3, 17.8, 47.25, 23.5], ...footShelfSweeps],
     note: 'Combines enclosed shelved BESTÅ storage directly under the TV with open MACKAPÄR hanging in the NE corner. Roll the desk chair 2 in left and 1 in back to swing the left BESTÅ door wide open.',
-    tvType: 'existing', customTv: [70.67, 10.99, 36.2, 10], tvSurface: TV_STORAGE.height, tvSupport: 'BESTÅ TV storage', replacesOak: true, horizontalCube: true,
+    tvType: 'existing', tvSurface: TV_STORAGE.height, tvSupport: 'BESTÅ TV storage', replacesOak: true, horizontalCube: true,
     shopping: [
       link(TV_STORAGE.name, 'bestaFrame', 'BESTÅ tall TV frame'),
       link(null, 'bestaDoors', 'LAPPVIKEN doors', 2),
@@ -694,7 +705,7 @@ const livingSetups = [
     previewImage: 'previews/living-bistro-lounge.jpg',
     renderNote: 'Complete curated living room setup pairing anthracite ODGER dining chairs with warm throw, print, globe lamp, and opened center.',
     description: 'A cohesive apartment-wide upgrade: sculptured anthracite ODGER chairs at the round table, the coffee table shifted forward for wide chaise legroom, a terracotta throw, walnut wall art, concealed TV bins, and a frosted FADO globe lamp on the window bar.',
-    stats: [['$337.44', 'Full room bundle'], ['~16 in', 'Sofa-to-table gap'], ['2700 K', 'Layered warm lamps']],
+    stats: [['$337.44', 'Full room bundle'], ['~13 in', 'Sofa-to-table gap'], ['2700 K', 'Layered warm lamps']],
     note: 'Confirm the bar cord reaches the west wall outlet safely and keep daily clutter in the two concealed DRÖNA TV cubes.',
     shopping: [
       link('Round-table chairs', 'odgerChair', 'ODGER anthracite chairs', 2),
@@ -714,7 +725,7 @@ const livingSetups = [
         { name: 'Metal', state: 'Anthracite & bar' },
         { name: 'Water', state: '16-in center flow' },
       ],
-      ['Unifies the dark charcoal accents across TV wall, window bar, and bistro nook', 'Widens the main sofa walkway by ~9 in'],
+      ['Unifies the dark charcoal accents across TV wall, window bar, and bistro nook', 'Adds about 2½ in at the sofa edge'],
       ['Dim or turn off ceiling glare in evenings and rely on the round-table + bar globe lamps']
     ),
   },
@@ -752,7 +763,7 @@ const livingSetups = [
     previewImage: 'previews/living-reading-corner.jpg',
     renderNote: 'Scandinavian reading-corner setup pairing a LAUTERS ash tripod floor lamp, black GLADOM side tray table, and curved LISABO ash cafe chairs.',
     description: 'Turns the open west end of the green sectional into a warm reading corner anchored by a tall ash LAUTERS tripod floor lamp behind the sofa, a black GLADOM coffee side table within arm’s reach, and natural-ash LISABO chairs at the round table.',
-    stats: [['$317.43', 'Full Scandi bundle'], ['53 in', 'LAUTERS lamp height'], ['~16 in', 'Sofa-to-table gap']],
+    stats: [['$317.43', 'Full Scandi bundle'], ['53 in', 'LAUTERS lamp height'], ['~13 in', 'Sofa-to-table gap']],
     note: 'Tuck the tripod lamp legs neatly behind the sofa back so the hall pass-through beside the hall closet stays wide open.',
     shopping: [
       link('Round-table chairs', 'lisaboChair', 'LISABO ash chairs', 2),
@@ -870,11 +881,11 @@ const bathBamboo = {
   key: 'bath-bamboo', room: 'bath', name: 'Bamboo louvered cabinet', group: 'Over-toilet', badge: 'Feng Shui Pick',
   description: 'Bamboo over-the-toilet cabinet with louvered doors and an open lower shelf.',
   stats: [['$84.99', 'Costway bamboo'], ['~32½ in', 'Modeled tank clearance'], ['24½ × 9 in', 'Footprint']],
-  note: 'Natural bamboo Wood/Earth balances the blue tile’s strong Water element, louvered doors hide drain clutter, and the adjustable rear crossbar clears baseboard heat and shutoffs.',
+  note: 'Measure the tank lid lift, side clearances, shutoff access, baseboard and wall attachment. Check the crossbar position against the installation drawing.',
   shopping: [link('Bamboo over-toilet cabinet', 'bambooOtt', 'Costway bamboo cabinet')],
   fengShui: fs(
     'Natural golden bamboo drains excessive blue-tile Water (Water feeds Wood), while louvered doors conceal clutter cleanly.',
-    'Clean Threshold Sightline · Keeps 28.5 in toilet-to-shower legroom clear.',
+    'Keep the narrow span between the toilet and shower free.',
     [
       { name: 'Wood', state: 'Restored' },
       { name: 'Fire', state: 'Warm' },
@@ -910,7 +921,7 @@ const bathSlatted = {
   shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')],
   fengShui: fs(
     'Best spatial ease: ultra-slim 7⅜" depth minimizes overhead overhang while concealing bottles cleanly behind slatted doors.',
-    'Airy Over-Tank Clearance · Generous 36¼" lift clears tall tank lids effortlessly.',
+    'Airy Over-Tank Clearance · Verify the tank lid can lift under the lower shelf.',
     [
       { name: 'Wood', state: 'Low' },
       { name: 'Fire', state: 'Warm soap' },
@@ -918,7 +929,7 @@ const bathSlatted = {
       { name: 'Metal', state: 'Strong' },
       { name: 'Water', state: 'Controlled' },
     ],
-    ['Slimmest projection off back wall (only 7⅜ in deep)', 'Wide side clearance from both vanity & heater'],
+    ['Slimmest projection off back wall (only 7⅜ in deep)', 'Check both side clearances'],
     ['Add a small bamboo tray or woven basket on the open shelf since white leans Metal']
   ),
 };
@@ -948,12 +959,12 @@ const bathDoorHooks = {
 const bathCurrent = {
   key: 'bath-current', room: 'bath', name: 'Current bathroom', group: 'Reference', badge: 'Baseline',
   description: 'Blue tile walls & mosaic floor, white shaker vanity beside the door, closed toilet, and shower pocket.',
-  stats: [['28.5 in', 'Toilet-to-shower clearance'], ['0 in', 'Over-toilet storage']],
-  note: 'Dimensions beyond the threshold are estimates from photos. Over-the-toilet vertical storage adds essential capacity with zero floor footprint.',
+  stats: [['~20 in', 'Scan estimate from bowl to shower lip'], ['0 in', 'Over-toilet storage']],
+  note: 'The earlier bathroom model overstates the gap. Check from the front rim to the near edge of the shower curb before adding storage.',
   shopping: [],
   fengShui: fs(
     'Extreme Water + Metal dominance: blue wall and floor tiles + drains + zero closed tall storage overloads Yin water energy.',
-    'Adequate Legroom (28.5") · Cramped vanity ledge attracts daily bottle clutter.',
+    'Keep bottles off the vanity ledge and leave the floor clear.',
     [
       { name: 'Wood', state: 'Absent' },
       { name: 'Fire', state: 'Low' },
@@ -961,7 +972,7 @@ const bathCurrent = {
       { name: 'Metal', state: 'Strong' },
       { name: 'Water', state: 'Extreme' },
     ],
-    ['28.5" aisle gives comfortable knee room and clean shower curtain line'],
+    ['Keep the shower curtain clear of the toilet'],
     ['Add cost-effective Costway Bamboo Cabinet to feed Water → Wood', 'Use warm 2700K vanity bulbs & closed toilet lid']
   ),
 };
@@ -1017,12 +1028,31 @@ export function reviseOptions(source) {
     const update = bedroomUpdates[raw.key];
     const p = { room: 'bedroom', renderKey: raw.key, renderNote: previous, shopping: [], ...raw, ...update };
     p.parts = [...p.parts, ...(p.turn ? [] : [hamper, pcTower])].map((part) => ({ ...part }));
-    if (p.tvType === 'existing') p.tv = p.customTv || baseline.tv;
+    if (p.tvType === 'existing') {
+      // Keep the plan centered on the same TV envelope used in the 3D view.
+      const [x, z, w, d] = BEDROOM_LAYOUT_OVERRIDES[p.key]['TV & support'];
+      p.tv = [x + w / 2, z + d / 2, p.tvSurface !== undefined ? p.tvSurface + 11.8 : baseline.tv[2], baseline.tv[3]];
+      p.tvPreview = p.tvSurface !== TV_STORAGE.height;
+      if (p.tvPreview) {
+        p.note += ' TV shown for sightlines only. IKEA advises against TVs on dressers or other furniture not intended for a TV.';
+      }
+    }
+    if (p.key === 'bedroom-cart') {
+      p.note += ' This version also moves the cubes upright into the window corner and relocates the hamper.';
+    }
     if (p.tvType === 'floor') {
       const [x, z, , , baseYaw = 0] = p.tv;
       const [width, depth] = FLOOR_STAND_SIZE;
       const offset = baseYaw === 180 ? -2.5 : 2.5;
       p.parts.push({ name: 'Floor stand', mesh: floorStand.mesh, bounds: [x - width / 2, z + offset - depth / 2, width, depth], type: 'stand' });
+    }
+    if (p.shopping.some(({ id }) => id === 'bins') && p.key !== 'underbed') {
+      p.note += ' Total includes four bins ($23.92). The tower blocks the fourth pull. Subtract $5.98 for three or $23.92 for none.';
+    }
+    // Replace the legacy display pose (one bin already pulled out) with the stored positions.
+    if (p.shopping.some(({ id }) => id === 'bins')) {
+      p.parts = p.parts.filter(part => part.type !== 'bin').concat(
+        binBounds.map(bounds => ({ name: 'Bin', type: 'bin', bounds: [...bounds] })));
     }
     const meshMap = {
       Bed: 'Bed', Desk: 'Desk & monitors', Chair: 'Desk chair', Cubes: 'Existing 8-cube shelf',
