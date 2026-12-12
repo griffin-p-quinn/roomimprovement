@@ -1,16 +1,106 @@
 import { bath } from './common-measurements.js';
 
-// Only product metadata comes from manufacturers and retailers. Width, cone,
-// droplet size and velocity are art direction for a repeatable visual comparison.
+// The existing fixture's markings come from the resident. Nozzle sampling,
+// cone, droplet size and velocity are illustrative, independent of rated GPM.
 export const heads = [
   {
-    id: 'current', name: 'Current head', price: '$0', mode: 'Narrow jets', tag: 'Try first',
-    copy: 'Start here and tip the spray lower if the head swivels. Keep the same aim when comparing heads. A soft setting can still hit your face.',
-    fit: 'The existing head is unidentified. The 8 cm disc and 174 cm outlet height come from the apartment model. Actual angle, pressure and flow are unknown.',
+    id: 'current', name: 'Symmons 2.5 GPM', price: '$0', mode: 'Narrow jets', tag: 'Current', gpm: 2.5,
+    copy: 'Try angling the head down if it swivels. Keep that aim while switching heads to compare the spray patterns.',
+    fit: 'A112.18.1 is a plumbing standard shared by many models. The exact Symmons model, pressure and spray are unknown. The 8 cm face and 174 cm height are apartment model estimates.',
+    url: 'https://www.symmons.com/download_asset/?id=352SH_3_Installation_Guide', store: 'Example Symmons markings',
     radius: .040, spread: 5, speed: 5.5, streak: .052, count: 42,
   },
   {
-    id: 'delta', name: 'Delta FeatherRain', price: '$204.87', mode: 'FeatherRain', tag: 'Our pick',
+    id: 'attune', name: 'Moen Attune', price: '$15.79', mode: 'Full Coverage Light', tag: 'Best value',
+    sku: '218W0SRN', gpm: 1.75, store: 'Walmart', ratings: '4.5 / 5 · 144 Walmart ratings',
+    url: 'https://www.walmart.com/ip/245059571', asin: 'B09WT5NVH6',
+    spec: 'https://manuals.plus/asin/B09WT5NVH6',
+    copy: 'Start with Full Coverage Light. Eight settings let you switch to a stronger rinse without changing heads. My first choice at the Walmart sale price.',
+    fit: '4 in face in brushed nickel. Sold and shipped by Walmart. The chrome version has a separate listing price.',
+    radius: .0508, spread: 13, speed: 4.25, streak: .026, count: 84,
+  },
+  {
+    id: 'elegante', name: 'Aqua Elegante', price: '$30.95', mode: 'Soothing Mist', tag: 'Best mist',
+    sku: 'Massage & Mist · Chrome', gpm: 1.8, store: 'Walmart', ratings: '4.8 / 5 · 22 Walmart ratings',
+    url: 'https://www.walmart.com/ip/18402171936',
+    spec: 'https://aquaelegante.com/collections/shower-heads',
+    copy: 'A swivel ball joint, dedicated mist and a mixed spray make this a good fit for a short stall. Try the mix if mist alone takes too long to rinse shampoo.',
+    fit: 'Choose the 1.8 GPM version. Sold by Aqua Elegante on Walmart Marketplace. The listing showed free shipping separately from Walmart+.',
+    radius: .052, spread: 18, speed: 3.5, streak: .009, count: 154,
+  },
+  {
+    id: 'mainstays', name: 'Mainstays 3½″', price: '$13.88', mode: 'Full spray', tag: 'Lowest price',
+    sku: '401798099 · Matte black', gpm: 1.8, store: 'Walmart', ratings: '4.6 / 5 · 485 Walmart ratings',
+    url: 'https://www.walmart.com/ip/401798099',
+    copy: 'Compact six-setting head. Try the full spray. The other settings lean toward power and massage, so I’d spend the extra $1.91 on the Moen for its light setting.',
+    fit: 'Sold and shipped by Walmart. No dedicated mist setting listed.',
+    radius: .04445, spread: 9, speed: 4.8, streak: .037, count: 62, dark: true,
+  },
+  {
+    id: 'large', name: 'Mainstays 5.8″', price: '$19.97', mode: 'Full spray', tag: 'Large face',
+    sku: '430253160 · Chrome', gpm: 1.8, store: 'Walmart', ratings: '4.3 / 5 · 673 Walmart ratings',
+    url: 'https://www.walmart.com/ip/430253160',
+    copy: 'A larger face for broad coverage. A wide pattern can still catch your eyes in a small stall. Six settings, including full spray, power, massage and pause.',
+    fit: 'Sold and shipped by Walmart. Check the larger rim can tilt clear of the wall.',
+    radius: .07366, spread: 10, speed: 4.75, streak: .033, count: 98,
+  },
+  {
+    id: 'seven', name: 'Delta 75705', price: '$19.97', mode: 'Full spray', tag: 'Seven sprays',
+    sku: '75705', gpm: 1.75, store: 'Walmart', ratings: '4.6 / 5 · 489 Walmart ratings',
+    url: 'https://www.walmart.com/ip/5670465020', spec: 'https://www.deltafaucet.com/bathroom/product/75705.html',
+    copy: 'Choose full spray for everyday use and shampoo rinse for hair. A flexible choice if the household wants several settings, but there’s no dedicated mist.',
+    fit: 'Chrome. Sold and shipped by Walmart. Pause leaves a trickle.',
+    radius: .056, spread: 11, speed: 4.75, streak: .035, count: 81,
+  },
+  {
+    id: 'sparkpod', name: 'SparkPod 6″', price: '$24.05*', mode: 'Rainfall', tag: 'Rain',
+    sku: 'B074PR4FRT · Chrome', gpm: 1.8, store: 'Amazon',
+    url: 'https://www.amazon.com/dp/B074PR4FRT', spec: 'https://manuals.plus/asin/B074PR4FRT',
+    tracker: 'https://snipbucks.com/deal/671B3F7F',
+    ratings: '4.6 / 5 · 61,694 reviews via SnipBucks',
+    copy: 'A wide 6 in disc and swivel for a rainfall pattern. It’s marketed for strong spray, so I’d favor a model with a gentler setting for Pippi.',
+    fit: '*Amazon price and reviews from a third-party tracker. Verify the live offer and 1.8 GPM configuration.',
+    radius: .0762, spread: 7, speed: 4.95, streak: .042, count: 103,
+  },
+  {
+    id: 'aquacare', name: 'AquaCare 6″', price: 'Check price', mode: 'Soft Mist', tag: 'Mist option',
+    sku: 'HL85010CPABB', gpm: 1.8, store: 'Amazon',
+    url: 'https://www.amazon.com/dp/B0CFBMSGF5', spec: 'https://manuals.plus/asin/B0CFBMSGF5',
+    copy: 'Six settings including Soft Mist and Wide Rain. Consider this if the 1.8 GPM version costs less than the Aqua Elegante.',
+    fit: 'Check the live Amazon price, rating and seller. The specific spray settings come from the model guide.',
+    radius: .0762, spread: 16, speed: 3.55, streak: .010, count: 148,
+  },
+  {
+    id: 'forte', name: 'Kohler Forté', price: 'Check price', mode: 'Silk Spray', tag: 'Three sprays',
+    sku: '22169-G-CP', gpm: 1.75, store: 'Amazon',
+    url: 'https://www.amazon.com/dp/B07MDXF3XG',
+    spec: 'https://resources.kohler.com/webassets/kpna/catalog/pdf/en/K-22169-G_spec.pdf',
+    tracker: 'https://snipbucks.com/deal/97A1F56E',
+    ratings: '4.4 / 5 · 1,116 reviews via SnipBucks',
+    copy: 'Silk Spray is a dense rinse. You also get full coverage and a pulsating massage. Worth comparing with the Moen if it’s on sale.',
+    fit: 'Look for the 1.75 GPM chrome model. A previous deal appeared around $35. Check the current price before choosing it.',
+    radius: .070, spread: 12, speed: 4.1, streak: .019, count: 120,
+  },
+  {
+    id: 'revive', name: 'Waterpik Revive', price: '$43.10', mode: 'Mist', tag: 'Pivot ball',
+    sku: 'YAD-733HE', gpm: 1.8, store: 'Home Depot',
+    url: 'https://www.homedepot.com/p/338549920',
+    spec: 'https://s3.amazonaws.com/cdn.nathosp.com/downloads/Waterpik_YAD73H_SpecSheet.pdf',
+    copy: 'Seven spray settings with mist and a metal pivot. More expensive than the Aqua Elegante, with only four reviews on this listing.',
+    fit: '4¾ in chrome face. Check the pivot range on your existing arm.',
+    radius: .0603, spread: 19, speed: 3.45, streak: .010, count: 152,
+  },
+  {
+    id: 'spectra', name: 'Spectra+ Fixed', price: '$60.99', mode: 'Sensitive', tag: 'Upgrade',
+    sku: '9038074.002', gpm: 1.8, store: 'Home Depot', ratings: '4.2 / 5 · 25 Home Depot reviews',
+    url: 'https://www.homedepot.com/p/303403934',
+    spec: 'https://www.americanstandard-us.com/products/spectra-fixed-7-inch-1-8-gpm-6-8-l-min-fixed-showerhead',
+    copy: 'American Standard’s Sensitive setting is a fine, gentle spray. The swivel gives you a second way to avoid a direct blast. Try Drench for rinsing.',
+    fit: '7 in chrome face with metal ball joint. Check wall clearance through the desired tilt range.',
+    radius: .0889, spread: 13, speed: 3.95, streak: .015, count: 133,
+  },
+  {
+    id: 'delta', handheld: true, name: 'Delta FeatherRain', price: '$204.87', mode: 'FeatherRain', tag: 'Soft spray',
     sku: '55913-PR', gpm: 1.75, store: 'Lowe’s',
     url: 'https://www.lowes.com/pd/Delta-Delta-4-Setting-Hand-Shower-with-Wall-Mount-featuring-FeatherRain-Spray-Lumicoat-Chrome/5021414639',
     spec: 'https://media.deltafaucet.com/SpecSheet/DSP-B-55913%20Rev%20A.pdf',
@@ -19,7 +109,7 @@ export const heads = [
     radius: .057, spread: 14, speed: 3.8, streak: .013, count: 126,
   },
   {
-    id: 'waterpik', name: 'Waterpik PowerPulse', price: '$69.99', mode: 'Mist', tag: 'Value',
+    id: 'waterpik', handheld: true, dark: true, name: 'Waterpik PowerPulse', price: '$69.99', mode: 'Mist', tag: 'Value',
     sku: 'QTL-965MEP', gpm: 1.8, store: 'Home Depot',
     url: 'https://www.homedepot.com/p/338549827',
     spec: 'https://www.homedepot.com/b/Bath-Bathroom-Faucets-Shower-Heads-Handheld-Shower-Heads/Waterpik/Mist/8-Spray/N-5yc1vZbrdjZ1llZ1z0ugydZ1z250pw',
@@ -28,7 +118,7 @@ export const heads = [
     radius: .052, spread: 21, speed: 3.3, streak: .008, count: 164,
   },
   {
-    id: 'hansgrohe', name: 'Raindance Select S', price: '$313 list', mode: 'PowderRain', tag: 'Premium',
+    id: 'hansgrohe', handheld: true, name: 'Raindance Select S', price: '$313 list', mode: 'PowderRain', tag: 'Premium',
     sku: '04905000', gpm: 1.75, store: 'hansgrohe USA',
     url: 'https://www.hansgrohe-usa.com/articledetail-raindance-select-s-handshower-set-120-3-jet-powderrain-1-75-gpm-04905000',
     copy: 'PowderRain uses fine droplets for a quiet, soft rinse. Switch to Rain for hair or Whirl for a rotating spray. Worth considering if you both like the push-button controls.',
@@ -36,6 +126,18 @@ export const heads = [
     radius: .060, spread: 17, speed: 3.65, streak: .010, count: 148,
   },
 ];
+
+export const groups = {
+  'Top picks': ['attune', 'elegante', 'mainstays'],
+  'Walmart+': ['mainstays', 'attune', 'large', 'seven'],
+  'Amazon': ['forte', 'sparkpod', 'aquacare', 'attune'],
+  'More fixed': ['elegante', 'revive', 'spectra'],
+  'Handhelds': ['waterpik', 'delta', 'hansgrohe'],
+};
+
+export function ratedUse(head) {
+  return { gallons: head.gpm * 10, reduction: Math.round(100 * (1 - head.gpm / heads[0].gpm)) };
+}
 
 export const depth = bath.shower.yEnd - bath.shower.yStart;
 export const width = bath.shower.xEnd - bath.shower.xStart;
