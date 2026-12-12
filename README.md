@@ -1,8 +1,10 @@
 # Apartment Study
 
 [Pippi’s shower test](https://griffin-p-quinn.github.io/roomimprovement/shower.html)
-opens from Bathroom and Walkthrough. Compare the current fixture with three
-handhelds. Each product links to its listing. The stall uses the bathroom
+opens from Bathroom and Walkthrough. Compare the reported Symmons 2.5 GPM
+fixture with ten fixed heads and three handhelds. A112.18.1 identifies a
+standard, so the exact model remains unknown. Each product links to its listing.
+The ten-minute comparison uses rated flow. The stall uses the bathroom
 model dimensions. Gravity acts on illustrative spray cones with simplified
 head and torso collisions. The colors and particle counts are for visibility.
 No measurements of pressure, outlet angle, spray force or comfort are available.

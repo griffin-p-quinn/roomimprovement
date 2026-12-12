@@ -107,9 +107,9 @@ function showerHead(scene) {
     pivot.rotation.z=-controls.angle*Math.PI/180;
     arm.position.y=y;
     for(const m of [rim,disc]) m.scale.set(model.radius,1,model.radius);
-    handle.visible=hose.visible=model.id!=='current';
-    rim.material=handle.children[0].material=model.id==='waterpik'?charcoal:chrome;
-    disc.material=model.id==='waterpik'?dark:white;
+    handle.visible=hose.visible=Boolean(model.handheld);
+    rim.material=handle.children[0].material=model.dark?charcoal:chrome;
+    disc.material=model.dark?dark:white;
     handle.position.set(.132,y+.015,0);
     hose.position.copy(handle.position).add(V(-.04,-.209,0));
   };
