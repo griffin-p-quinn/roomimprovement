@@ -1,5 +1,12 @@
 # Apartment Study
 
+[Pippi’s shower test](https://griffin-p-quinn.github.io/roomimprovement/shower.html)
+opens from Bathroom and Walkthrough. Compare the current fixture with three
+handhelds. Each product links to its listing. The stall uses the bathroom
+model dimensions. Gravity acts on illustrative spray cones with simplified
+head and torso collisions. The colors and particle counts are for visibility.
+No measurements of pressure, outlet angle, spray force or comfort are available.
+
 Open the [makeover gallery](https://griffin-p-quinn.github.io/roomimprovement/reveal.html?view=render#studio)
 for ten illustrated proposals across five rooms. Bedroom 2 has a
 [Renders tab](https://griffin-p-quinn.github.io/roomimprovement/#room=bedroom2&tab=renders)

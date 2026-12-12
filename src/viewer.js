@@ -2035,6 +2035,7 @@ $('tv-preview').addEventListener('change', () => {
 });
 
 function showDetails() {
+  $('shower-test').hidden = location.protocol === 'file:' || room() !== 'bath' || state.editorActive;
   $('tv-preview-control').hidden = state.editorActive || !state.selected.tvPreview;
   $('edit-layout').hidden = state.editorActive;
   $('walk-here').hidden = state.editorActive;

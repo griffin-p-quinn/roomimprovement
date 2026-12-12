@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-published="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>Pippi’s shower test · Roomstack</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/shower.css">
+  <script type="module" src="assets/shower.js"></script>
+</head>
+<body>
+<header><a href="index.html#layout=bath-current">← Bathroom</a><b>Roomstack</b><a href="walkthrough.html#room=bath">Walkthrough ↗</a></header>
+<main>
+  <div class="intro"><div><small>Bathroom &nbsp; / &nbsp; Spray comparison</small><h1>Pippi’s shower test</h1></div>
+    <p>Can Pippi rinse her hair and keep her eyebrows? Try the current head, then compare three gentler sprays.</p>
+  </div>
+  <section id="heads" aria-label="Showerheads"></section>
+  <div class="layout">
+    <section class="stage" aria-label="Animated shower preview">
+      <div id="canvas"></div>
+      <div class="hud"><span id="mode"></span><button id="pause">Pause</button></div>
+      <div id="quote"></div>
+      <div class="foot"><span id="result" role="status"></span><button id="gag">Replay splash ↻</button></div>
+    </section>
+    <section class="settings">
+      <div class="switches"><button id="lower">Aim lower ↓</button><button id="reset">Reset aim</button></div>
+      <label>Downward angle <output for="angle"></output><input type="range" min="15" max="70" id="angle"></label>
+      <label>Nozzle to face <output for="distance"></output><input type="range" min="20" max="45" id="distance"></label>
+      <label>Person’s height <output for="height"></output><input type="range" min="145" max="195" id="height"></label>
+      <label>Outlet height <output for="mount"></output><input type="range" min="155" max="210" id="mount"></label>
+      <div id="product" aria-live="polite"></div>
+    </section>
+  </div>
+  <aside><b>How to read this</b> The 82 × 80 cm stall and starting outlet height are model estimates. Pippi starts at about Tim’s modeled height. The stream paths use gravity and illustrative speeds, spreads and droplet sizes. They show where water might land. They cannot predict pressure, comfort or the actual tilt range. Keep the aim constant to compare sprays.</aside>
+  <aside>US price snapshots, December 2026. Maximum GPM is a flow rating. It doesn’t tell you how hard individual jets feel. Check the fitting, mounting height and permission for wall work before ordering. Prices exclude tax, installation and adapters.</aside>
+</main>
+</body>
+</html>

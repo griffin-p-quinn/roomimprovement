@@ -13,6 +13,7 @@ await cp('site', 'dist', { recursive: true });
 const [code] = await Promise.all([
   build({
     entryPoints: {
+      shower: 'src/shower.js',
       reveal: 'src/reveal.js', viewer: 'src/viewer.js', walkthrough: 'src/walkthrough.js', 'design-study': 'src/design-study.js', 'design-lab': 'src/design-lab.js', roomstack: 'src/roomstack.js',
       'walk-bvh-worker': 'node_modules/three-mesh-bvh/src/workers/generateMeshBVH.worker.js',
     }, bundle: true, minify: true,
@@ -20,6 +21,7 @@ const [code] = await Promise.all([
   }),
   build({
     entryPoints: {
+      shower: 'src/shower.css',
       reveal: 'src/reveal.css', theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css', 'design-study': 'src/design-study.css', 'design-lab': 'src/design-lab.css', roomstack: 'src/roomstack.css',
     }, bundle: true, minify: true,
     loader: { '.woff2': 'dataurl' }, outdir: 'dist/assets',
@@ -27,6 +29,7 @@ const [code] = await Promise.all([
 ]);
 
 for (const [page, assets] of [
+  ['shower.html', ['shower.js', 'shower.css', 'theme.css']],
   ['index.html', ['viewer.js', 'viewer.css', 'theme.css', 'layouts.js']],
   ['walkthrough.html', ['walkthrough.js', 'walkthrough.css', 'theme.css']],
   ['design-study.html', ['design-study.js', 'design-study.css', 'theme.css']],
