@@ -4,6 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { rooms } from '../src/roomstack-layouts.js';
 import { scenes } from '../src/reveal-scenes.js';
+import { annexOptions } from '../src/annex-data.js';
 import { buildRoom } from '../src/roomstack-models.js';
 import { makePlayRig } from '../src/roomstack-play.js';
 import { assemblyRange, estimateLayout, purchaseTotal } from '../src/walk-estimates.js';
@@ -11,12 +12,13 @@ import { assemblyRange, estimateLayout, purchaseTotal } from '../src/walk-estima
 const siteDir = new URL('../site/', import.meta.url);
 const buildScriptUrl = new URL('../scripts/build.mjs', import.meta.url);
 
-test('makeover gallery pairs seven distinct renders with five rooms and all Bedroom 2 proposals', async () => {
-  assert.equal(new Set(scenes.map(item => item.image)).size, 7);
+test('makeover gallery covers five rooms and every Bedroom 2 proposal', async () => {
+  assert.equal(new Set(scenes.map(item => item.image)).size, scenes.length);
   assert.equal(new Set(scenes.map(item => item.room)).size, 5);
   const bedroom = scenes.filter(item => item.room === 'bedroom2');
-  assert.deepEqual(bedroom.map(item => item.after), ['bedroom-2-desk-swap', 'bedroom-2-desk-cart', 'bedroom-2-tucked']);
-  assert.deepEqual(bedroom.map(item => item.cost), ['$0', '$29.99', '$0']);
+  const options = annexOptions.filter(item => item.room === 'bedroom2' && item.key !== 'bedroom-2-current');
+  assert.deepEqual(bedroom.map(item => item.after).sort(), options.map(item => item.key).sort());
+  assert.deepEqual(bedroom.map(item => item.cost), ['$0', '$29.99', '$0', '$0', '$0', '$0']);
   for (const { image, after, plan } of scenes) {
     assert.ok((await stat(new URL(image, siteDir))).size > 10000);
     assert.ok(plan.includes('#layout=' + after + '&'));
@@ -25,6 +27,28 @@ test('makeover gallery pairs seven distinct renders with five rooms and all Bedr
     const { furniture } = buildRoom('kitchen', key);
     const tray = furniture.getObjectByName('Counter tray');
     assert.equal(tray.position.z > 2, key === 'kitchen-prep');
+  }
+});
+
+test('new Bedroom 2 layouts fit the room with separate bed, desk and dresser footprints', () => {
+  for (const key of ['bedroom-2-window-desk', 'bedroom-2-entry-desk', 'bedroom-2-door-chest']) {
+    const { furniture } = buildRoom('bedroom2', key);
+    const box = name => new THREE.Box3().setFromObject(furniture.getObjectByName(name), true);
+    const pieces = ['Bed', 'Desk', 'Dresser', 'Desk chair'].map(box);
+    for (const [i, piece] of pieces.entries()) {
+      assert.ok(piece.min.x >= 0 && piece.min.z >= 0 && piece.max.x <= 2.44 && piece.max.z <= 3.12, key);
+      assert.ok(piece.min.x >= .86 || piece.max.z < 2.36, key + ' entry approach');
+      for (const other of pieces.slice(0,i)) {
+        // The tucked chair base can extend under the desktop.
+        if (i === 3 && other === pieces[1]) continue;
+        assert.ok(!piece.intersectsBox(other), key);
+      }
+    }
+    const [bed, desk, dresser] = pieces;
+    const inches = distance => Math.round(distance / .0254);
+    if (key.endsWith('window-desk')) assert.equal(inches(bed.min.x - desk.max.x), 21);
+    if (key.endsWith('entry-desk')) assert.equal(inches(desk.min.z - bed.max.z), 42);
+    if (key.endsWith('door-chest')) assert.equal(inches(dresser.min.x - .86), 6);
   }
 });
 

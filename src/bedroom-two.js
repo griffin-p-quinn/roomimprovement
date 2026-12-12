@@ -235,6 +235,23 @@ function arrangeFurniture(furniture, key) {
     move('Dresser lamp', 2.18, .662, 1.82);
   }
   if (key === 'bedroom-2-desk-cart') storageCart(furniture);
+  if (key === 'bedroom-2-window-desk') {
+    move('Bed', 1.73, 0, 1.265, Math.PI / 2);
+    move('Desk', .281, 0, .72, Math.PI);
+    move('Desk monitor', .226, .738, .62, Math.PI);
+    move('Desk chair', .76, 0, .75, Math.PI);
+    move('Area rug', 1.17, 0, 2.31);
+  }
+  if (key === 'bedroom-2-entry-desk') {
+    move('Bed', 1.41, 0, .852, Math.PI);
+    move('Desk', 1.79, 0, 2.84, -Math.PI / 2);
+    move('Desk monitor', 1.89, .738, 2.895, -Math.PI / 2);
+    move('Desk chair', 1.79, 0, 2.31, -Math.PI / 2);
+  }
+  if (key === 'bedroom-2-door-chest') {
+    move('Dresser', 1.36, 0, 2.855, Math.PI / 2);
+    move('Dresser lamp', 1.54, .662, 2.875);
+  }
 }
 
 export function bedroomTwo(key) {

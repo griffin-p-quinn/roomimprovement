@@ -106,9 +106,15 @@ function dressRoom(model,room,night,key){
       'bedroom-2-tucked':['#819064','#79803c','#38492f','#b69b75'],
       'bedroom-2-desk-swap':['#284558','#ce812c','#172e49','#576678'],
       'bedroom-2-desk-cart':['#b26343','#a94d30','#512937','#9a5037'],
+      'bedroom-2-window-desk':['#e9d6b5','#b56832','#c88029','#be9f72'],
+      'bedroom-2-entry-desk':['#5d2938','#68182c','#bc8a97','#ab8780'],
+      'bedroom-2-door-chest':['#e6ddcb','#417976','#40726c','#c5ad96'],
     }[key];
-    walls[0].children.find(m=>m.userData.surface==='wall').material=material(paint);
-    art(walls[0],.022,1.71,1.98,.56,.69,Math.PI/2);
+    const right = key === 'bedroom-2-entry-desk';
+    walls[right ? 1 : 0].children.find(m=>m.userData.surface==='wall').material=material(paint);
+    if (right) art(walls[1],2.42,1.5,.85,.82,.55,-Math.PI/2);
+    else if (key === 'bedroom-2-door-chest') art(walls[2],1.36,1.5,3.10,.65,.52,Math.PI);
+    else art(walls[0],.022,1.71,1.98,.56,.69,Math.PI/2);
     const bed=furniture.getObjectByName('Bed');
     const textiles=bed.children.filter(o=>o.userData.surface==='textile');
     textiles.at(-1).material=material(throwColor);
@@ -301,4 +307,8 @@ $('save').onclick=()=>{
   link.download='roomstack-'+scenes[index].id+'.png';link.href=out.toDataURL();link.click();
 };
 choose(index);
+window.addEventListener('hashchange', () => {
+  const next = scenes.findIndex(scene => scene.id === location.hash.slice(1));
+  if (next >= 0 && next !== index) choose(next);
+});
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(render,120)});

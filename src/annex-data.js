@@ -38,6 +38,24 @@ export const annexOptions = [
     bomTotal: 2999,
   },
   {
+    room: 'bedroom2', key: 'bedroom-2-window-desk', name: 'Desk by the window', badge: '$0 rearrangement',
+    description: 'Turn the bed along the right wall with its foot toward the window. Move the desk to the left of the AC and keep the dresser by the door.',
+    stats: [['~21 in', 'Desk to bed'], ['~22 in', 'Dresser to bed']],
+    note: 'The chair nearly fills the gap. Test sitting down, turning and opening drawers before moving the bed. Check the AC and bedding.',
+  },
+  {
+    room: 'bedroom2', key: 'bedroom-2-entry-desk', name: 'Desk on the entry wall', badge: '$0 rearrangement',
+    description: 'Turn the desk to face the entry wall. Flip the bed so the pillows sit against the right wall and the monitor faces away from the doorway.',
+    stats: [['~42 in', 'Desk to bed'], ['~16 in', 'Door opening to desk']],
+    note: 'Check door swing, monitor glare and the space behind the chair when seated. The entry recess was partly captured.',
+  },
+  {
+    room: 'bedroom2', key: 'bedroom-2-door-chest', name: 'Dresser beside the door', badge: '$0 rearrangement',
+    description: 'Leave the bed and workstation in place. Rotate the dresser onto the entry wall with its drawers facing the window. That opens the left wall from the door to the bed.',
+    stats: [['~6 in', 'Opening to dresser'], ['2', 'Pieces moved']],
+    note: 'Check door trim, swing and adjacent closet access. Tuck the chair under the desk before opening the dresser drawers.',
+  },
+  {
     room: 'kitchen', key: 'kitchen-current', name: 'Scan baseline', badge: 'Partial capture',
     description: 'From the living room, the fridge is on your left. The stove sits in the same run as the lower cupboards and worktop, which turn the far corner into the sink return.',
     stats: [['~7 ft', 'Visible aisle length'], ['0', 'Additions']],
@@ -55,7 +73,9 @@ export const annexOptions = [
   customGlyph: true,
   fengShui: option.room === 'bedroom2' ? {
     verdict: 'Keep the middle of the room open from the doorway to the bed.',
-    command: option.key === 'bedroom-2-tucked'
+    command: option.key === 'bedroom-2-window-desk'
+      ? 'The headboard sits near the entry. Check the route around the bed and the window-end chair.'
+      : option.key === 'bedroom-2-tucked'
       ? 'The headboard faces the entry from the window end. Leave space for the AC and keep its grille clear of bedding.'
       : 'The headboard rests against the side wall. Use warm light at the dresser to soften the approach to the bed.',
     elements: [{ name: 'Wood', state: 'Desk and headboard' }, { name: 'Fire', state: 'Dresser lamp' },

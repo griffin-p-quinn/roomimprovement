@@ -50,7 +50,7 @@ canvas{filter:drop-shadow(0 17px 14px #0004)}
 #book[hidden]{display:none}
 #book:hover{text-decoration:underline}
 #scene{height:clamp(365px,calc(100svh - 364px),820px)}
-footer{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--hair);align-items:stretch;gap:10px}
+footer{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--hair);align-items:stretch;gap:4px 12px}
 footer button{padding:12px 0 16px;border-top:2px solid transparent;text-align:left;color:var(--dim);gap:10px;min-width:0}
 footer button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(#efc88c0d,transparent)}
 footer img{width:clamp(38px,4vw,68px);aspect-ratio:1;object-fit:cover;border-radius:5px}

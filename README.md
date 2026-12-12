@@ -1,8 +1,9 @@
 # Apartment Study
 
 Open the [makeover gallery](https://griffin-p-quinn.github.io/roomimprovement/reveal.html?view=render#studio)
-for seven illustrated proposals across five rooms. Bedroom 2 has a
-[three-option PDF](site/assets/interiors/bedroom-2.pdf). The renders are AI styling
+for ten illustrated proposals across five rooms. Bedroom 2 has a
+[Renders tab](https://griffin-p-quinn.github.io/roomimprovement/#room=bedroom2&tab=renders)
+and a [six-option PDF](site/assets/interiors/bedroom-2.pdf). The renders are AI styling
 concepts. Switch to **Before & after** to see each arrangement in the reconstructed
 room or **Open layout** to check the furniture list. The bathroom cutaway hides
 the door and shower enclosure for visibility. Overhead restores them.
