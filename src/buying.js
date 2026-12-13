@@ -2,7 +2,7 @@ import photos from './product-photos.json' with { type:'json' };
 import { listings } from './price-listings.js';
 import { dateLabel } from './price-data.js';
 import { usd } from './living-refresh.js';
-import { features, presets, showerIds, historyFor, defaults, guide, basket, subtotal } from './shopping-guide.js';
+import { features, presets, showerIds, historyFor, defaults, guide, basket, subtotal, layoutKeys } from './shopping-guide.js';
 import { sparklineSvg } from './price-history.js';
 
 const storageKey = 'roomstack.shortlist.v1';
@@ -138,12 +138,15 @@ function shopping(root, options, selection, key) {
   const navigation = root.querySelector('.buy-jumps');
   const back = '#layout=' + key + '&tab=buy';
   const area = (id) => root.querySelector('#choice-'+id);
+  const windowTrials = new Set(['tied','schottis','portable','allesin']);
+  let bedroom = options.find(o => o.key === key)?.room === 'bedroom' ? key : layoutKeys[selection.storage];
   function draw() {
     const groups = guide(options,selection);
     const { lines,total,combined } = basket(groups,selection);
     const amount = money(total);
+    const chosenCurtains = windowTrials.has(selection.window) ? selection.window : null;
     const hasSaved = lines.some(l => !historyFor(l.id).ok);
-    navigation.innerHTML = groups.map(g => `<button data-jump="${g.id}">${({storage:'Drawers',bins:'Bins',hanging:'Clothes',shoes:'Entry',window:'Blackout',decor:'Decor',living:'Shelves',shower:'Shower'})[g.id]}</button>`).join('')
+    navigation.innerHTML = groups.map(g => `<button data-jump="${g.id}">${({storage:'Drawers',bins:'Bins',hanging:'Clothes',shoes:'Entry',window:'Curtains',decor:'Decor',living:'Shelves',shower:'Shower'})[g.id]}</button>`).join('')
       + `<button data-jump="summary">List · ${amount}</button>`;
     navigation.querySelectorAll('button').forEach(b => b.onclick = () => {
       area(b.dataset.jump).scrollIntoView({block:'start'});
@@ -155,8 +158,11 @@ function shopping(root, options, selection, key) {
         <div class="options">${choices.map(c => {
           const chosen = selection[id] === c.id;
           const pics = c.lines.filter(l => photo(l.id));
-          const preview = c.layout ? '<a href="#layout='+c.layout+'">View in 3D →</a>' : '';
-          const render = ['suite','wide','boxes','grejig','mulig'].includes(c.id) ? '<a href="#layout='+c.layout+'&tab=renders">Render →</a>' : '';
+          const windowTrial = id === 'window' && windowTrials.has(c.id);
+          const trial = windowTrial ? bedroom + '&curtains=' + c.id : c.layout;
+          const withCurtains = id === 'storage' && chosenCurtains ? '&curtains=' + chosenCurtains : '';
+          const preview = trial ? '<a href="#layout='+trial+withCurtains+'">View in 3D →</a>' : '';
+          const render = ['suite','wide','boxes','grejig','mulig'].includes(c.id) ? '<a href="#layout='+c.layout+'&tab=renders'+(withCurtains === '&curtains=tied' ? withCurtains : '')+'">Render →</a>' : '';
           return `<div class="pick ${chosen?'picked':''}">
             <label><input type="radio" name="${id}" value="${c.id}" ${chosen?'checked':''}>
               <b>${c.title}</b><strong>${cost(c.lines)}</strong></label>
@@ -165,11 +171,13 @@ function shopping(root, options, selection, key) {
               ${c.lines.length===1?link(listings[c.lines[0].id].url,listings[c.lines[0].id].store):''}</div>` : ''}
           </div>`;
         }).join('')}</div>
+        ${id === 'window' ? '<a class="action" href="#room=bedroom&tab=renders&grid=1">Compare oak and white with curtains →</a>' : ''}
         ${id === 'shower' ? '<a class="action" href="#room=bath&tab=shower&item='+selection.shower+'">Compare showerheads &amp; photos →</a>' : ''}
         ${id === 'shoes' && combined ? '<a class="action" href="#layout='+combined+'">See both the shoes and rail in 3D →</a>':''}
         ${id === 'storage' ? '<a class="action" href="#layout=bedroom-storklinta-wide&tab=renders&measure=1">Check your drawer measurements →</a>' : ''}
       </section>`).join('');
     summary.innerHTML = `<small>Before tax &amp; delivery</small><h2 aria-live="polite">${amount}</h2>
+      ${selection.window === 'tied' ? '<p><b>Includes four tiebacks only.</b> Add the cost of panels and mounting separately.</p>' : ''}
       <p>${hasSaved?'Includes saved prices. Confirm them with each store.':'Estimate from recorded prices.'} Nothing has been ordered.</p>
       ${lines.map(({id,quantity}) => `<div class="line"><b>${quantity>1?quantity+' × ':''}${title(id)}</b>
         <div>${link(listings[id].url,listings[id].store)} · ${quote(id,true)} ${quantity>1?'each':''}</div>${historyLink(id)}</div>`).join('')}
@@ -185,6 +193,7 @@ function shopping(root, options, selection, key) {
       const group = area(input.name);
       const inset = group.getBoundingClientRect().top;
       selection[input.name] = input.value;
+      if (input.name === 'storage') bedroom = layoutKeys[input.value];
       update();
       const section = area(input.name);
       const delta = section.getBoundingClientRect().top - inset;

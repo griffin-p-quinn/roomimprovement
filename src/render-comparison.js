@@ -1,3 +1,4 @@
+import { fitTreatments } from './curtains.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildRoom } from './roomstack-models.js';
@@ -159,6 +160,10 @@ function render(){
   if(!renderer||!active)return;
   const {room,before,after,bearing}=active;
   const pair=[stage(room,before,false),stage(room,after,true)];
+  if (room === 'bedroom') {
+    const walls = pair[1].walls;
+    fitTreatments(new Map([['window-wall',walls[3]],['head-wall',walls[1]]]), active.treatment);
+  }
   const {clientWidth:w,clientHeight:h}=$('scene');
   if(!w||!h)return;
   const ratio=Math.min(devicePixelRatio+0.4,2,1800/Math.max(w,h));

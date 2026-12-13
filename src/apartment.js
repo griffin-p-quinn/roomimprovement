@@ -65,7 +65,7 @@ for (const id of ['bins', 'bestaFrame', 'bestaDoors', 'bestaHinges', 'bestaShelv
 }
 
 export const regions = {
-  bedroom: { label: 'Bedroom', initial: 'current', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead'], scan: 'scan' },
+  bedroom: { label: 'Bedroom', initial: 'current', steps: ['Overview', 'Doorway', 'From the bed', 'Desk nook', 'Storage', 'AC wall', 'Closet', 'Overhead', 'Curtains'], scan: 'scan' },
   bedroom2: { label: 'Bedroom 2', initial: 'bedroom-2-current', steps: ['Overview', 'Window', 'Overhead'] },
   kitchen: { label: 'Kitchen', initial: 'kitchen-current', steps: ['Overview', 'From doorway', 'From sink', 'Overhead'] },
   living: { label: 'Living room', initial: 'living-open-center', steps: ['Overview', 'Round table', 'Sofa', 'TV wall', 'Windows', 'Coffee table', 'Overhead', 'Entry'], scan: 'living-scan' },

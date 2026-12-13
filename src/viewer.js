@@ -1,3 +1,4 @@
+import { treatments, normalizeTreatment, treatmentNote, fitTreatments, drapeImage } from './curtains.js';
 import { showBuying } from './buying.js';
 import { compareScene } from './render-comparison.js';
 import { mountStorage } from './storage.js';
@@ -54,6 +55,8 @@ const mobileMedia = window.matchMedia('(max-width: 720px)');
 const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanShimmy: 'normal', humanHitboxes: false, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
 const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
+let treatment = normalizeTreatment(new URLSearchParams(location.hash.slice(1)).get('curtains'));
+const curtainStep = regions.bedroom.steps.indexOf('Curtains');
 const steps = () => state.selected.key.endsWith('-rail') && !state.editorActive
   ? regions.living.steps.map((label,i) => i === 1 ? 'Suit rail' : label) : regions[room()].steps;
 const showBedroomComparison = createBedroomComparison(options.filter((item) => item.room === 'bedroom'), () => state.selected, (option) => {
@@ -476,7 +479,7 @@ function applyCutaway() {
     'head-wall': p.x > 3.32,
     'entry-wall': p.x < 0.045,
     'window-wall': p.z < -0.08,
-    ceiling: p.y > 2.32,
+    ceiling: p.y > 2.32 || (room() === 'bedroom' && state.step === curtainStep),
   };
   for (const [key, object] of shellWalls) object.visible = !(state.cutaway && hide[key]);
   if (closetModel) closetModel.hinge.visible = !(state.cutaway && hide['entry-wall']);
@@ -594,6 +597,7 @@ function viewpoints(layout, model) {
     [world(109, 44, 51), world(96, 2, 40), 49],
     [world(69, 70, 57), world(23, 92, 20), 61],
     [[1.73, 5.36 * fit, 1.34 + 0.004], [1.73, 0, 1.34], 42],
+    [world(-18, 122, 66), world(75, 36, 42), 2*Math.atan(Math.max(.355,.78/camera.aspect))*180/Math.PI],
   ];
 }
 
@@ -608,7 +612,7 @@ function scanViewpoints(fallback) {
     [place(-1.93, 4.53, 0.06), place(-2.45, 5.84, -0.68), 57],
     [place(-1.46, 5.11, 0.25), place(-2.91, 5.19, -0.22), 51],
     [place(-1.28, 4.60, .27), place(-.6, 3.20, -.36), 63],
-    fallback[7],
+    fallback[7], fallback[8],
   ];
 }
 
@@ -947,6 +951,7 @@ async function syncScene() {
       tasks.push(ensureEditorRoomLoaded(edRoom, baseKey));
       await Promise.all(tasks);
       if (id !== requested) return;
+      if (isBedroom) fitTreatments(shellWalls,'blinds');
       if (movement) {
         playSwitch(movement, performance.now(), true);
         movement = null;
@@ -1038,6 +1043,7 @@ async function syncScene() {
       transformControls.getHelper().visible = false;
     }
     if (shell) shell.visible = isBedroom && mode === 'layout';
+    if (isBedroom) fitTreatments(shellWalls, treatment);
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
       livingRoom.entryGuide.visible = key.startsWith('living-entry-');
@@ -2012,7 +2018,7 @@ function select(item, force = false, requestedTab) {
   if (changingRooms) {
     state.filter = 'All';
     state.mode = 'layout';
-    state.step = 0;
+    state.step = item.room === 'bedroom' && treatment !== 'blinds' ? curtainStep : 0;
     state.overlay = $('overlay').checked = false;
     showRoomNav();
     layoutList();
@@ -2195,29 +2201,76 @@ const showStorage = mountStorage($('drawer-summary'), options, item =>
     openOption(item, '3d');
   });
 
+for (const [value, label] of Object.entries(treatments)) $('curtains').add(new Option(label,value));
+
+function refreshCurtains() {
+  const visible = room() === 'bedroom' && !state.editorActive && ['3d','renders'].includes(state.tab);
+  $('curtain-bar').hidden = !visible;
+  if (!visible) return;
+  $('curtains').value = treatment;
+  $('curtain-toggle').textContent = treatment === 'tied' ? 'Close' : treatment === 'closed' ? 'Tie back'
+    : treatment === 'blinds' ? 'Tie back' : 'Remove';
+  $('curtain-note').textContent = treatmentNote[treatment] || '';
+  $('curtain-note').hidden = treatment === 'blinds';
+  $('curtain-options').href = '#layout=' + state.selected.key + '&tab=buy&section=window' +
+    (treatment === 'blinds' ? '' : '&curtains=' + treatment);
+}
+
+function writeCurtains(params) {
+  if (room() === 'bedroom' && !state.editorActive && treatment !== 'blinds') params.set('curtains', treatment);
+  else params.delete('curtains');
+}
+
+function changeCurtains(mode) {
+  treatment = normalizeTreatment(mode);
+  closeProduct();
+  if (state.tab === 'renders' && (mode === 'blinds' || (mode === 'tied' && drapeImage(state.selected.render?.id)))) {
+    renderImage('photo');
+    return;
+  }
+  state.step = curtainStep;
+  showStep();
+  state.cutaway = true;
+  $('cutaway').setAttribute('aria-pressed','true');
+  setTab('3d');
+}
+$('curtains').onchange = e => changeCurtains(e.target.value);
+$('curtain-toggle').onclick = () => changeCurtains(
+  treatment === 'blinds' || treatment === 'closed' ? 'tied' : treatment === 'tied' ? 'closed' : 'blinds');
+
 function showLooks() {
   const choices = $('render-choices');
   const looks = scenes.filter(s => s.room === room());
   const baseline = options.find(o => o.room === room() && o.renderKey);
   const cards = looks.map(s => ({ item: options.find(o => o.key === s.after), ...s }));
   if (baseline) cards.push({ item: baseline, title: 'Current room', alt: 'Existing room from above', cost: '$0' });
+  if (room() === 'bedroom') {
+    const drapes = cards.filter(c => drapeImage(c.id)).map(c => ({...c, style:'tied',
+      title:c.id === 'bedroom' ? 'Oak + curtains' : 'White + curtains',
+      file:drapeImage(c.id), alt:'Short taupe curtains tied back at the desk and headboard. ' + c.alt }));
+    const oak = cards.find(c => c.id === 'bedroom');
+    cards.unshift(...drapes, { ...oak, title:'Oak + blackout', style:'night', file:'interiors/night.webp',
+      alt:'Dark window panels behind raised blinds with the AC exposed.' });
+  }
   choices.replaceChildren();
   choices.dataset.count = cards.length;
-  for (const { item, title, alt, cost, id } of cards) {
+  for (const { item, title, alt, cost, id, style, file } of cards) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.dataset.look = item.key;
+    button.dataset.look = style ? item.key + '-' + style : item.key;
     const image = new Image();
-    image.src = asset(item.previewImage || item.renderKey + '-elevated.webp');
+    image.src = asset(file || item.previewImage || item.renderKey + '-elevated.webp');
     image.alt = alt;
     image.style.objectPosition = ({ studio: '15%', cart: '95%', windowdesk: '25%', entrydesk: '80%' })[id] || '';
     const heading = document.createElement('strong');
     heading.textContent = title;
     const price = document.createElement('span');
-    price.textContent = cost + (item.estimate.includesUnverified ? '* ' : ' ') + 'layout';
+    price.textContent = cost + (item.estimate.includesUnverified ? '* ' : ' ') + (style ? '· fabric extra' : 'layout');
     button.append(image, heading, price);
     button.onclick = () => {
+      if (item.room === 'bedroom') treatment = style === 'tied' ? 'tied' : 'blinds';
       openOption(item);
+      if (style === 'night') renderImage('night');
       if (item.renderKey) renderImage('model');
       $('all-renders').focus({ preventScroll: true });
     };
@@ -2252,12 +2305,16 @@ function renderImage(mode) {
   const grid = mode === 'grid' || (!scene && !p.previewImage && !(p.renderKey && mode === 'model'));
   const compare = Boolean(scene && mode === 'compare');
   const night = mode === 'night' && scene?.id === 'bedroom';
+  if (night) treatment = 'blinds';
+  const drapes = treatment === 'tied' && !night && drapeImage(scene?.id);
+  refreshCurtains();
   const image = $('render-image');
   const params = new URLSearchParams(location.hash.slice(1));
   for (const key of ['compare','night','grid','model']) {
     if (key === mode) params.set(key, '1');
     else params.delete(key);
   }
+  writeCurtains(params);
   history.replaceState(null, '', '#' + params);
   $('layout-title').textContent = grid ? (p.room === 'bedroom' ? 'Bedroom 1' : regions[p.room].label) + ' ideas' : scene?.title || p.name;
   $('layout-group').textContent = grid ? 'Renders' : scene?.label || p.badge || p.group;
@@ -2269,7 +2326,7 @@ function renderImage(mode) {
   $('render-pdf').hidden = p.room !== 'bedroom2';
   $('night-view').hidden = grid || scene?.id !== 'bedroom';
   $('night-view').setAttribute('aria-pressed', String(night));
-  $('night-view').textContent = night ? 'Daylight' : 'Blackout';
+  $('night-view').textContent = night ? 'Daylight' : 'Blackout panels';
   $('split-view').hidden = grid || !scene;
   $('split-view').setAttribute('aria-pressed', String(compare));
   $('split-view').textContent = compare ? 'Styled view' : 'Before & after';
@@ -2281,17 +2338,18 @@ function renderImage(mode) {
   $('render-info').textContent = grid ? 'Choose a look to see its layout, costs and fit. Styled images are AI concepts. Decor is extra.'
     : compare ? 'Drag the divider to compare layouts. The 3D model shows furniture placement.' + (p.room === 'bath' ? ' Overhead restores the door and shower.' : '')
     : night ? 'Manual blackout concept. The blinds stay up in front of the shades. Check clearance behind the headrail and keep the AC fully exposed.'
+    : drapes ? 'AI concept · Short curtains on a removable hook-and-loop strip. Reposition the top corners to close the panels. The brass ties are illustrative. Fabric and mounting are extra. Check the projection of the blinds and permission for adhesive.'
     : scene ? 'AI concept · ' + scene.copy : p.renderNote || 'Concept preview';
   $('view-caption').hidden = true;
   if (p.room === 'bedroom2') $('render-info').textContent += ' Treat painted walls as color ideas for textiles. Keep the existing paint.';
   $('preview-card').hidden = true;
-  compareScene(compare ? scene : null);
+  compareScene(compare ? { ...scene, treatment: drapes ? 'tied' : 'blinds' } : null);
   if (grid) return showLooks();
   if (compare) return;
   if (p.previewImage) {
-    image.src = asset(night ? 'interiors/night.webp' : p.previewImage);
+    image.src = asset(night ? 'interiors/night.webp' : drapes || p.previewImage);
     image.alt = night ? 'The oak bedroom after dark with charcoal shades behind raised blinds. The AC is clear.'
-      : scene?.alt || p.name + ' concept preview.';
+      : drapes ? 'Short tied-back curtains at the desk and headboard windows. ' + scene.alt : scene?.alt || p.name + ' concept preview.';
   } else if (p.renderKey) {
     image.src = asset(p.renderKey + '-' + state.render + '.webp');
     image.alt = p.name + ', ' + (state.render === 'bed' ? 'from the bed' : 'elevated view') + '. Blender reconstruction.';
@@ -2346,11 +2404,19 @@ function modeControls() {
 }
 
 function setTab(name) {
+  if (name === 'renders' && room() === 'bedroom' && treatment !== 'tied') treatment = 'blinds';
   if (name !== '3d') accessPanel.update(null);
   if (name !== 'plan') stopTurn();
   if (state.tab === '3d' && name !== '3d') flight = null;
+  const previousTab = state.tab;
   state.tab = name;
+  if (name === '3d' && previousTab === 'renders' && !state.editorActive && room() === 'bedroom' && treatment === 'tied' && !previewWide) {
+    state.step = curtainStep;
+    showStep();
+  }
+  refreshCurtains();
   const params = new URLSearchParams(location.hash.slice(1));
+  writeCurtains(params);
   const opening = ['compare','night','grid','model'].find(k => params.get(k) === '1');
   for (const key of ['compare','night','grid','model']) params.delete(key);
   const shopping = name === 'buy' || name === 'shower';
@@ -2951,6 +3017,7 @@ function requestedView() {
 
 const initialTarget = resolveHashTarget();
 if (initialTarget.selectedOption) state.selected = initialTarget.selectedOption;
+if (room() === 'bedroom' && treatment !== 'blinds') state.step = curtainStep;
 if (state.selected.key === 'living-suit-rail') state.step = 1;
 if (state.selected.key.startsWith('living-entry-')) state.step = 7;
 $('shortlist').onclick = () => {
@@ -2968,6 +3035,10 @@ else setTab(requestedView() || '3d');
 
 window.addEventListener('hashchange', () => {
   const target = resolveHashTarget();
+  if (target.selectedOption?.room === 'bedroom') {
+    treatment = normalizeTreatment(new URLSearchParams(location.hash.slice(1)).get('curtains'));
+    if (treatment !== 'blinds') state.step = curtainStep;
+  }
   if (target.freeformRoom !== undefined) enterFreeform(target.freeformRoom);
   else if (target.selectedOption) select(target.selectedOption, true, requestedView());
 });

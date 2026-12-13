@@ -70,7 +70,7 @@ function select(entry) {
   $('open').textContent = shower ? 'Compare features ↗' : 'Planner ↗';
   const roomLayout = layout || layouts.find(item => item.shopping.some(line => line.id === selected));
   const section = extras[entry.id] ? (entry.id === 'closetDouble' ? 'hanging' : 'decor')
-    : windowOffers[entry.id] && !['dunflaeta','sleepout'].includes(entry.id) ? 'window' : null;
+    : windowOffers[entry.id] && entry.id !== 'sleepout' ? 'window' : null;
   const target = shower ? '#room=bath&tab=shower&item=' + entry.id
     : section ? '#room=bedroom&tab=buy&section=' + section
     : windowOffers[entry.id] ? '#layout=bedroom-twin-dark-oak&tab=renders'

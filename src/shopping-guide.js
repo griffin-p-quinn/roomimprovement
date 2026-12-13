@@ -68,8 +68,10 @@ export function guide(options, selection) {
       item('grejig','Open rack · three pairs','Tape out 23 × 11″. Just ½″ to the vacuum base in the model.','living-entry-rack'),
       option('boxes','Two drop-front boxes','Two pairs behind doors. Allow 22 × 14⅜″ plus space to lower both fronts. Check current price and shoe length.',[count('dropFront',2)],'living-entry-boxes'),
     ]},
-    { id:'window', title:'Blackout without drilling', sub:'Start with one headboard window. Raise the existing blinds, measure exposed glass, jamb depth and the furthest slat or wand projection. Keep the sash operable and AC clear. Magnetic tiebacks gather fabric but still need a support.', choices:[
-      skip, item('portable','Suction curtain · manual','Hoovy 50 × 78″. Check glazing compatibility and room to reach the cups behind the blinds. Remove in daylight. No adhesive on trim.'),
+    { id:'window', title:'Curtains & blackout without drilling', sub:'Start with one headboard window. Raise the existing blinds, measure exposed glass, jamb depth and the furthest slat or wand projection. Keep the sash operable and AC clear. Magnetic tiebacks gather fabric but still need a support.', choices:[
+      skip,
+      option('tied','Short curtains · tiebacks only','Two IKEA two-packs for four panels. The off-white tassels differ from the brass concept. Fabric and removable headings need a separate quote. Confirm trim depth, adhesive approval and fabric weight.',[count('dunflaeta',2)]),
+      item('portable','Suction curtain · manual','Hoovy 50 × 78″. Check glazing compatibility and room to reach the cups behind the blinds. Remove in daylight. No adhesive on trim.'),
       item('schottis','SCHOTTIS · manual','Cut down from 39¼ × 74¾″. Needs its own flat strip behind the blinds. Use only on an approved surface. Adhesive and hook-and-loop can mark trim.'),
       item('allesin','Motorized blackout · Bluetooth','Example 31 × 64″ shade. Confirm the inside grips fit and get the outside fabric offset in writing to clear the existing blinds. Expect some edge light.'),
       item('blindTilt','Phone control · slats only','SwitchBot turns a compatible wand. This cannot lower a panel or guarantee blackout. Nearby Bluetooth control, compatible hub for remote use.'),

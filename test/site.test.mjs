@@ -1,3 +1,4 @@
+import { fitTreatments, drapeImage } from '../src/curtains.js';
 import { strict as assert } from 'node:assert';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -830,5 +831,51 @@ test('the dresser determines which under-bed bins can be fully pulled out', asyn
     const wide = key === 'bedroom-storklinta-wide';
     assert.deepEqual(pulls.map(p => p.available), [24.5, 24.5, wide ? 24.5 : 21.5, 5.5]);
     if (!wide) assert.equal(pulls[2].obstacle, 'IKEA STORKLINTA 6-Drawer Dark');
+  }
+});
+
+test('Bedroom 1 curtains clear blinds, AC and furniture on every layout', async () => {
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const plans = reviseOptions(window.roomData.options).filter(item => item.room === 'bedroom');
+  const baseline = await loadPayload('current');
+  const walls = new Map([['window-wall',new Group()],['head-wall',new Group()]]);
+  const envelope = [];
+  for (const style of ['tied','closed','portable','allesin','schottis','blinds']) {
+    fitTreatments(walls,style);
+    const visible = [...walls.values()].flatMap(w => w.children.filter(c => c.visible));
+    const pair = ['tied','closed'].includes(style);
+    assert.equal(visible.length, pair ? 2 : style === 'blinds' ? 0 : 1);
+    for (const group of visible) {
+      const box = new Box3().setFromObject(group,true);
+      const desk = group.parent === walls.get('window-wall');
+      if (desk) {
+        assert.ok(box.max.x < 79.5*INCH && box.min.y > 43*INCH, 'AC window and desk sill');
+      } else assert.ok(box.min.y >= 48.99*INCH);
+      if (pair) {
+        assert.ok((desk ? box.min.z : 136.4*INCH-box.max.x) > 1.4*INCH, 'slat clearance');
+        assert.ok((desk ? box.max.z : 136.4*INCH-box.min.x) < 3.5*INCH, 'projected depth');
+      }
+      if (style === 'allesin') {
+        group.children.forEach(c => envelope.push([style,new Box3().setFromObject(c,true)]));
+      } else envelope.push([style,box]);
+    }
+  }
+  for (const plan of plans) {
+    const model = await testBedroomModel(plan,baseline);
+    for (const part of model.children) part.traverse(obj => {
+      if (!obj.isMesh) return;
+      const box = new Box3().setFromObject(obj,true);
+      for (const [style,area] of envelope) assert.ok(!area.intersectsBox(box),plan.key + ' / ' + style + ' / ' + part.name);
+    });
+  }
+});
+
+test('the two bedroom curtain renders have distinct published images', async () => {
+  const images = ['bedroom','wide'].map(drapeImage);
+  assert.equal(new Set(images).size,2);
+  for (const path of images) {
+    const file = await readFile(new URL(path,assets));
+    assert.equal(file.toString('ascii',8,12),'WEBP');
   }
 });

@@ -16,7 +16,8 @@ function hookLink() {
 }
 
 function windows() {
-  return `<details><summary>Blackout without drilling</summary>
+  return `<details><summary>Curtains &amp; blackout without drilling</summary>
+    <p><b>Tied-back look.</b> Four sill-length panels at the desk and above the bed. The two modeled openings are about 31½ × 45″ and 32 × 39″. Measure first. The pair over the desk needs to clear the monitors. Use a removable hook-and-loop heading only if approved for the trim and fabric weight. Check that its face clears the tilted slats. Adhesive can mark paint. The ties only gather the fabric.</p>
     <p><b>Start with one window behind the bed.</b> Measure the opening, depth left behind the blind headrail, and how far the slats and wand project when tilted. Check the sash still opens. Keep fabric clear of the AC.</p>
     <p>${offer('schottis', 'IKEA SCHOTTIS')} · The low-cost trial. A cut-to-width manual shade behind raised blinds needs a spare flat mounting strip. The adhesive can leave marks. Use only on an approved surface. Edge gaps can admit light.</p>
     <p>${offer('portable','Hoovy suction curtain')} · A less expensive suction option. Measure the 50 × 78″ panel against the glass you can reach behind the blinds.</p>

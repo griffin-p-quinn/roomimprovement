@@ -85,3 +85,24 @@
 #mobile-storage { justify-content:center; }
 #check-wide { margin-top:8px; }
 #drawer-summary .wide-fit { line-height:1.65; }
+
+#curtain-bar { flex-shrink:0; border-radius:14px; padding:6px 10px; background:var(--md-sys-color-surface-container-low);
+  border:1px solid var(--md-sys-color-outline-variant); font:700 12px/1.4 var(--font-sans); }
+.curtain-row { display:flex; gap:9px; align-items:center; }
+.curtain-row :is(button, select) { font:inherit; background:var(--md-sys-color-surface); border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:24px; min-height:32px; padding:3px 10px; color:var(--md-sys-color-on-surface); cursor:pointer; }
+.curtain-row button { background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); }
+.curtain-row a { margin-left:auto; color:var(--md-sys-color-primary); text-underline-offset:3px; white-space:nowrap; }
+#curtain-note { margin:5px 0 0; font:550 12px/1.4 var(--font-sans); color:var(--md-sys-color-on-surface-variant); }
+#render-choices[data-count="6"] button[data-look$="-tied"]::after,
+#render-choices[data-count="6"] button[data-look$="-night"]::after { background:linear-gradient(transparent 44%,#1f160ef5); }
+@media(max-width:720px) {
+  #curtain-bar { padding:5px 6px; font-size:11px; }
+  .curtain-row { gap:5px; }
+  .curtain-row :is(button,select) { padding-inline:6px; }
+  .curtain-row select { min-width:0; flex:1; }
+  #curtain-note { font-size:11px; }
+  #viewer.looking .stage:has([data-look-room="bedroom"] #render-choices:not([hidden])) { height:clamp(410px,58dvh,600px); }
+  [data-look-room="bedroom"] #render-choices strong { font-size:19px; }
+  [data-look-room="bedroom"] #render-choices span { font-size:10px; }
+}
