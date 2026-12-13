@@ -1,7 +1,7 @@
 import feed from '../site/prices.json' with { type: 'json' };
 import { reviseOptions, regions } from './apartment.js';
 import { usd } from './living-refresh.js';
-import { listings, windowOffers } from './price-listings.js';
+import { listings, windowOffers, extras } from './price-listings.js';
 import { dateLabel, pointUrl, sourceNames, getPriceHistory, basketHistory, summarize } from './price-data.js';
 import { renderPriceHistoryChart, sparklineSvg } from './price-history.js';
 
@@ -67,9 +67,15 @@ function select(entry) {
   $('latest').textContent = h.latest ? usd(h.currentCents) : '—';
   $('date').textContent = h.latest ? (h.ok ? '' : 'Last recorded · ') + dateLabel(h.latest.date)
     + (h.latest.source === 'indexed' ? ' · Cached' : '') : 'No complete observation yet';
-  $('open').textContent = shower ? 'Spray test ↗' : 'Planner ↗';
+  $('open').textContent = shower ? 'Compare features ↗' : 'Planner ↗';
   const roomLayout = layout || layouts.find(item => item.shopping.some(line => line.id === selected));
-  $('open').href = shower ? 'shower.html#' + entry.id : windowOffers[entry.id] ? 'index.html#layout=bedroom-twin-dark-oak&tab=renders' : 'index.html' + (roomLayout ? '#layout=' + roomLayout.key : '');
+  const section = extras[entry.id] ? (entry.id === 'closetDouble' ? 'hanging' : 'decor')
+    : windowOffers[entry.id] && !['dunflaeta','sleepout'].includes(entry.id) ? 'window' : null;
+  const target = shower ? '#room=bath&tab=shower&item=' + entry.id
+    : section ? '#room=bedroom&tab=buy&section=' + section
+    : windowOffers[entry.id] ? '#layout=bedroom-twin-dark-oak&tab=renders'
+    : roomLayout ? '#layout=' + roomLayout.key : '';
+  $('open').href = 'index.html' + target;
   const links = $('links');
   links.replaceChildren();
   if (h.url) {

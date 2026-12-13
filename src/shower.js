@@ -47,6 +47,7 @@ function select(head) {
   }
   selected=head;
   const offer = showerOffer(head, category === 'Amazon');
+  $('comparison-link').href = 'index.html#room=bath&tab=shower&item=' + offer.id;
   history.replaceState(null,'','#'+offer.id);
   const series = getPriceHistory(offer.id, offer.url);
   $('shower-chart').hidden = !series;

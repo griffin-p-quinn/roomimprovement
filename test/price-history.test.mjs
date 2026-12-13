@@ -15,7 +15,7 @@ const page = (offers, sku = '105.343.18') => '<script type="application/ld+json"
 
 test('all store variants have a dated record or a disclosed gap, never generated months', () => {
   assert.deepEqual(Object.keys(feed.offers).sort(), Object.keys(listings).sort());
-  assert.equal(Object.values(listings).filter(item => item.shower).length, 14);
+  assert.equal(Object.values(listings).filter(item => item.shower).length, 16);
   assert.notEqual(listings.attune.url, listings['attune-amazon'].url);
   for (const [id, item] of Object.entries(listings)) {
     const h = getPriceHistory(id, item.url);

@@ -1,3 +1,4 @@
+import { showBuying } from './buying.js';
 import { compareScene } from './render-comparison.js';
 import { mountStorage } from './storage.js';
 import { roomAdvice } from './room-advice.js';
@@ -53,7 +54,7 @@ const mobileMedia = window.matchMedia('(max-width: 720px)');
 const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanShimmy: 'normal', humanHitboxes: false, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
 const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
-const steps = () => state.selected.key === 'living-suit-rail' && !state.editorActive
+const steps = () => state.selected.key.endsWith('-rail') && !state.editorActive
   ? regions.living.steps.map((label,i) => i === 1 ? 'Suit rail' : label) : regions[room()].steps;
 const showBedroomComparison = createBedroomComparison(options.filter((item) => item.room === 'bedroom'), () => state.selected, (option) => {
   if (state.filter !== 'All' && state.filter !== option.group) {
@@ -2003,7 +2004,7 @@ function select(item, force = false, requestedTab) {
   if (item.key === state.selected.key && !wasEditor && !force) return;
   const changingRooms = wasEditor || item.room !== state.selected.room;
   if (!wasEditor) remembered.set(state.selected.room, state.selected.key);
-  const switchingRail = [state.selected.key,item.key].includes('living-suit-rail');
+  const switchingRail = [state.selected.key,item.key].some(k => k.endsWith('-rail'));
   state.selected = item;
   stopTurn();
   closeProduct();
@@ -2352,9 +2353,25 @@ function setTab(name) {
   const params = new URLSearchParams(location.hash.slice(1));
   const opening = ['compare','night','grid','model'].find(k => params.get(k) === '1');
   for (const key of ['compare','night','grid','model']) params.delete(key);
-  if (name === 'renders') params.set('tab','renders');
+  const shopping = name === 'buy' || name === 'shower';
+  const measuring = name === 'renders' && room() === 'bedroom' && params.get('measure') === '1';
+  params.delete('measure');
+  if (name !== 'shower') params.delete('item');
+  if (!shopping) params.delete('section');
+  if (shopping || name === 'renders') params.set('tab', name);
   else params.delete('tab');
   history.replaceState(null, '', '#' + params);
+  $('workspace').hidden = shopping;
+  $('specs-toggle').hidden = shopping;
+  $('purchase').hidden = !shopping;
+  $('shortlist').setAttribute('aria-current', name === 'buy' ? 'page' : 'false');
+  if (shopping) {
+    ++requested;
+    compareScene(null);
+    showBuying($('purchase'), name, params, options, state.selected.key);
+    return;
+  }
+  $('purchase').replaceChildren();
   $('viewer').classList.toggle('looking', name === 'renders');
   if (!state.editorActive) {
     $('layout-title').textContent = state.selected.name;
@@ -2393,6 +2410,11 @@ function setTab(name) {
   if (name === 'renders') {
     roomAdvice($('room-advice'), state.selected, key => openOption(options.find(o => o.key === key), '3d'));
     renderImage(opening);
+    if (measuring) {
+      $('drawer-summary').querySelector('details').open = true;
+      if ($('workspace').classList.contains('specs-collapsed')) $('specs-toggle').click();
+      requestAnimationFrame(() => $('drawer-summary').querySelector('input').focus());
+    }
   }
 }
 
@@ -2644,7 +2666,11 @@ $('theme-toggle')?.addEventListener('click', () => {
   try { localStorage.setItem(THEME_KEY, next); } catch {}
   if (state.tab === 'plan') drawPlan();
 });
-for (const button of all('[data-tab]')) button.addEventListener('click', () => { closeProduct(); setTab(button.dataset.tab); });
+for (const button of all('[data-tab]')) button.addEventListener('click', () => {
+  closeProduct();
+  if (button.dataset.tab === 'shower') location.hash = 'layout=' + state.selected.key + '&tab=shower';
+  else setTab(button.dataset.tab);
+});
 for (const button of all('[data-mode]')) button.addEventListener('click', () => {
   closeProduct();
   state.mode = button.dataset.mode;
@@ -2919,14 +2945,17 @@ function resolveHashTarget() {
 }
 
 function requestedView() {
-  return new URLSearchParams(location.hash.slice(1)).get('tab') === 'renders' ? 'renders' : '3d';
+  const view = new URLSearchParams(location.hash.slice(1)).get('tab');
+  return ['renders','buy','shower'].includes(view) ? view : '3d';
 }
 
 const initialTarget = resolveHashTarget();
 if (initialTarget.selectedOption) state.selected = initialTarget.selectedOption;
 if (state.selected.key === 'living-suit-rail') state.step = 1;
 if (state.selected.key.startsWith('living-entry-')) state.step = 7;
-if (published) $('source-status').textContent = 'Reconstructed views';
+$('shortlist').onclick = () => {
+  $('shortlist').href = '#layout=' + state.selected.key + '&tab=buy';
+};
 initEditorUI();
 showRoomNav();
 layoutList();

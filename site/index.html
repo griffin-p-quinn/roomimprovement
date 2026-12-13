@@ -43,7 +43,7 @@
       <div class="header-actions">
         <a href="prices.html" class="walk-link">Prices</a>
         <a href="walkthrough.html" id="nav-walk" class="walk-link">Walkthrough</a>
-        <span class="header-note" id="source-status">Reconstructed views</span>
+        <a href="#room=bedroom&tab=buy" class="walk-link" id="shortlist">Shortlist</a>
         <md-outlined-icon-button id="theme-toggle" aria-label="Switch to dark theme" title="Toggle light or dark theme">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
             <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
@@ -81,7 +81,6 @@
             </md-chip-set>
           </div>
           <div id="layout-list" class="layout-list"></div>
-          <a class="human-pill-btn" href="shower.html" id="shower-test" hidden>Pippi’s shower test ↗</a>
           <p class="layout-cost-note">Prices exclude tax and delivery. * Saved price or budget. Assembly excludes moving furniture.</p>
         </div>
       </md-outlined-card>
@@ -199,6 +198,7 @@
                 <button type="button" data-tab="3d" aria-pressed="true">3D</button>
                 <button type="button" data-tab="plan" aria-pressed="false">Floor plan</button>
                 <button type="button" data-tab="renders" aria-pressed="false">Renders</button>
+                <button type="button" data-tab="shower" id="shower-test" hidden aria-pressed="false">Showerheads</button>
               </div>
             </div>
           </div>
@@ -502,6 +502,7 @@
       </md-outlined-card>
     </aside>
   </main>
+  <main id="purchase" tabindex="-1" hidden></main>
 
   <dialog class="layout-compare" id="bedroom-comparison" aria-labelledby="comparison-title">
     <div class="layout-compare-panel">

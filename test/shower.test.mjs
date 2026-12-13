@@ -9,7 +9,7 @@ test('the current-head gag and a downward adjustment hit different targets', () 
   assert.ok(hits(50).includes('jacket'));
 });
 
-test('each replacement has a unique spray preview, a product link and a visible category', () => {
+test('only the two Attune light modes share a preview, every replacement has a product link and category', () => {
   assert.equal(new Set(heads.map(h => h.id)).size, heads.length);
   assert.deepEqual(new Set(Object.values(groups).flat()), new Set(heads.slice(1).map(h=>h.id)));
   const signatures = new Set();
@@ -19,7 +19,9 @@ test('each replacement has a unique spray preview, a product link and a visible 
     assert.deepEqual(simulate(head, defaults), rays);
     signatures.add(JSON.stringify(rays.map(ray => point(ray, ray.end))));
   }
-  assert.equal(signatures.size, heads.length-1);
+  const light = id => simulate(heads.find(h => h.id === id), defaults);
+  assert.deepEqual(light('attune'), light('hand'));
+  assert.equal(signatures.size, heads.length-2);
 });
 
 test('shopping filters distinguish fixed heads, handhelds, Amazon and Walmart offers', () => {

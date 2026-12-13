@@ -30,7 +30,7 @@ export function wideFit(layout, airBottom = 32) {
   return { closed, open: closed - 10.875, left: dresser[0] - (desk[0] + desk[2]), air: airBottom - 29.5 };
 }
 
-export const measures = { ...baseline };
+export const measures = { ...baseline, airBottom: 32 };
 
 export function mountStorage(node, options, open, preview) {
   const choices = [
@@ -69,15 +69,15 @@ export function mountStorage(node, options, open, preview) {
     const fit = node.querySelector('.wide-fit');
     fit.hidden = selected.key !== wide.key && selected.key !== 'bedroom-twin-dark-oak';
     node.querySelector('#check-wide').hidden = fit.hidden;
-    const ac = node.querySelector('[name=ac]').valueAsNumber;
-    const {closed,open,left,air} = wideFit(wide, ac >= 0 ? ac : 32);
+    const {closed,open,left,air} = wideFit(wide, measures.airBottom);
     fit.textContent = 'Wide white · ' + closed.toFixed(1) + '″ to bed closed, ' + open.toFixed(1)
       + '″ at full pull. ' + left.toFixed(1) + '″ to shifted desk. '
       + (air <= 0 ? 'AC conflict. Do not use this position.' : air.toFixed(1) + '″ below AC. Verify airflow and standing room.');
   }
   for (const input of inputs) input.oninput = () => {
     const v = input.valueAsNumber;
-    if (input.name !== 'ac') measures[input.name] = v >= 0 ? [v,v] : baseline[input.name];
+    if (input.name === 'ac') measures.airBottom = v >= 0 ? v : 32;
+    else measures[input.name] = v >= 0 ? [v,v] : baseline[input.name];
     draw();
   };
   return layout => { selected = layout; draw(); };

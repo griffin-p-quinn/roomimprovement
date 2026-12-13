@@ -3248,6 +3248,72 @@
           "source": "listing"
         }
       ]
+    },
+    "hand": {
+      "url": "https://www.walmart.com/ip/973782220",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 2498,
+          "source": "indexed"
+        }
+      ]
+    },
+    "engage": {
+      "url": "https://www.homedepot.com/p/337258794",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 3513,
+          "source": "indexed"
+        }
+      ]
+    },
+    "closetDouble": {
+      "url": "https://www.target.com/p/-/A-86314161",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 3399,
+          "source": "indexed"
+        }
+      ]
+    },
+    "frameSmall": {
+      "url": "https://www.ikea.com/us/en/p/roedalm-frame-walnut-effect-90548892/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 999,
+          "source": "listing"
+        }
+      ]
+    },
+    "alfta": {
+      "url": "https://www.ikea.com/us/en/p/alfta-adhesive-hook-for-frame-white-50382841/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 499,
+          "source": "listing"
+        }
+      ]
+    },
+    "portable": {
+      "url": "https://www.target.com/p/-/A-92327503",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 4299,
+          "source": "indexed"
+        }
+      ]
     }
   }
 }

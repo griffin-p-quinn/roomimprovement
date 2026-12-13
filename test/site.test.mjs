@@ -434,6 +434,15 @@ test('human BVH hitbox monitor evaluates 5 body zones, vanity collider, and full
   const entryWalk = planHumanSimulation('living', livOpt, 'living-entry-hall', livRoot, true, 'none');
   assert.ok(!entryWalk.blocked && entryWalk.mode === 'walk', 'Front door to hall remains walkable with the rack');
   assert.equal(sweepHumanTimeline(rig, entryWalk, livCols, 36).clipFrames, 0);
+  for (const key of ['living-entry-rack-rail','living-entry-boxes-rail']) {
+    const layout = layouts.find(item => item.key === key);
+    const room = new Group().add(...livingFurnishings(key), ...livingObjects(key));
+    const cols = buildSceneColliders('living', room, { closetOpen: true });
+    const walk = planHumanSimulation('living', layout, 'living-entry-hall', room, true, 'none');
+    assert.ok(!walk.blocked && walk.mode === 'walk', key);
+    const result = sweepHumanTimeline(rig, walk, cols, 36);
+    assert.equal(result.clipFrames, 0, key + ' clips ' + result.worstObstacle);
+  }
 
   for (const [yawDeg, expectedDirZ] of [[0, 1], [180, -1]]) {
     const ffRoot = new Group();
@@ -797,4 +806,29 @@ test('the new shoe storage clears the entry and the suit rack stays between both
   assert.ok(rack.min.z > scanPlace(living.northDoors[0][1] + .026, 0, 0)[2]);
   assert.ok(rack.max.z < scanPlace(living.northDoors[1][0] - .026, 0, 0)[2]);
   assert.ok(!rack.intersectsBox(hall.get('Racing desk')));
+  for (const [kind, name] of [['boxes','Drop-front shoe boxes'], ['rack','GREJIG entry shoe rack']]) {
+    const combined = boxesFor('living-entry-' + kind + '-rail');
+    assert.ok(combined.get('MULIG clothes rack').equals(rack));
+    assert.ok(!combined.has('Round hall table') && !combined.has('Existing table lamp'));
+    const item = combined.get(name);
+    assert.ok(item.min.z > combined.get('Entry door swing').max.z);
+    assert.ok(item.max.z < combined.get('Stick vacuum').min.z);
+  }
+});
+
+test('the dresser determines which under-bed bins can be fully pulled out', async () => {
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const plans = reviseOptions(window.roomData.options);
+  const baseline = await loadPayload('current');
+  const bins = plans.find(p => p.key === 'underbed').shopping[0];
+  for (const key of ['bedroom-twin-dark-oak', 'dresser-storklinta', 'bedroom-storklinta-wide']) {
+    const plan = plans.find(p => p.key === key);
+    const shopping = [...plan.shopping.filter(line => line.id !== 'bins'), bins];
+    const root = await testBedroomModel({ ...plan, shopping }, baseline);
+    const pulls = auditFurnitureAccess([root.getObjectByName('Under-bed bins')], computeSceneBoxes('bedroom', root));
+    const wide = key === 'bedroom-storklinta-wide';
+    assert.deepEqual(pulls.map(p => p.available), [24.5, 24.5, wide ? 24.5 : 21.5, 5.5]);
+    if (!wide) assert.equal(pulls[2].obstacle, 'IKEA STORKLINTA 6-Drawer Dark');
+  }
 });

@@ -1281,7 +1281,7 @@ export function livingFurnishings(key) {
     part(stool, .24, .016, .016, [west + .36 + .12, sy, floorZ + .20], steel);
   }
   root.add(...livingPhotoFurniture(tidyMedia, entryTrial, reorganizedCords));
-  if (key === 'living-suit-rail') {
+  if (key.endsWith('-rail')) {
     root.remove(dining, lamp);
     root.add(suitRail());
   }
@@ -1418,7 +1418,7 @@ function livingPhotoFurniture(tidied, entryTrial, reorganizedCords) {
   part(wheel, .105, .064, .027, [deskX + .17, controlsY, z + .922], charcoal, .005);
   part(wheel, .238, .074, .237, [deskX + .03, controlsY, z + .042], charcoal, .008);
 
-  const pieces = [mat, ac, entryTrial === 'living-entry-boxes' ? buildShoeBoxes() : entryTrial ? buildEntryRack() : shoeRack, coatRack, vacuum, dock, network, cables, console, desk, monitor, wheel];
+  const pieces = [mat, ac, entryTrial?.startsWith('living-entry-boxes') ? buildShoeBoxes() : entryTrial ? buildEntryRack() : shoeRack, coatRack, vacuum, dock, network, cables, console, desk, monitor, wheel];
   if (reorganizedCords) {
     const holder = interactiveGroup('Cable holder');
     const x = living.tv.x - .6615;

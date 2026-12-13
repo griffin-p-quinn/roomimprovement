@@ -60,7 +60,7 @@ const starterBOM = [
   { id: 'solhetta', label: 'SOLHETTA warm bulb pack', quantity: 1 },
 ];
 
-export const livingRefreshOptions = [
+const refreshes = [
   {
     key: 'living-open-center', name: 'Shift the coffee table', badge: 'Use what you have',
     description: 'Slide the existing coffee table about 2½ inches toward the TV and a few inches away from the chaise. Keep the sofa, table and rug, and tuck the stools farther under the window bar.',
@@ -110,25 +110,38 @@ export const livingRefreshOptions = [
     stats: [['~25 in', 'Modeled between swing and vacuum base'], ['~½ in', 'Modeled gap at vacuum base'], ['3 pairs', 'Daily shoes']],
     shopping: [{ id: 'grejig', mesh: 'GREJIG entry shoe rack', label: 'GREJIG rack if needed', quantity: 1 }],
   },
-].map((option) => ({
+];
+
+const rail = refreshes.find(o => o.key === 'living-suit-rail');
+const combined = refreshes.filter(o => o.key.startsWith('living-entry-')).map(entry => ({
+  key: entry.key + '-rail',
+  name: entry.key.endsWith('boxes') ? 'Closed shoes + suit rail' : 'Shoe rack + suit rail',
+  badge: 'Entry & hall · no holes',
+  description: entry.description + ' ' + rail.description,
+  note: entry.note + ' ' + rail.note,
+  stats: [entry.stats[2], ...rail.stats.slice(1)],
+  shopping: [...entry.shopping, ...rail.shopping],
+}));
+
+export const livingRefreshOptions = [...refreshes, ...combined].map((option) => ({
   ...option,
   room: 'living',
   group: 'Small refreshes',
   bomTotal: option.shopping.reduce((sum, line) => sum + livingRefreshProducts[line.id].cents * line.quantity, 0),
   fengShui: {
-    verdict: option.key === 'living-suit-rail' ? 'Group dress clothes between the doors and keep the paths to both bedrooms clear.' : ['living-entry-rack', 'living-entry-boxes', 'living-clear-cords'].includes(option.key)
+    verdict: option.key.endsWith('-rail') ? 'Group dress clothes between the doors and keep the paths to both bedrooms clear.' : (option.key.startsWith('living-entry-') || option.key === 'living-clear-cords')
       ? 'Give everyday shoes a place to land and leave the path from the front door open.'
       : 'Let the entry breathe and make the seating feel grounded with the rug, fabric and warm lamplight.',
     command: 'The chaise is backed by a wall, and the main seats have an angled view of the front door. Keep the open end of the sectional clear for the hall route.',
     elements: [
       { name: 'Wood', state: 'Existing wood furniture' },
-      { name: 'Fire', state: option.key === 'living-suit-rail' ? 'Hall lamp moved' : option.key.startsWith('living-entry-') ? 'Existing lamp' : 'Warm lamplight' },
+      { name: 'Fire', state: option.key.endsWith('-rail') ? 'Hall lamp moved' : option.key.startsWith('living-entry-') ? 'Existing lamp' : 'Warm lamplight' },
       { name: 'Earth', state: 'Woven rug' },
       { name: 'Metal', state: 'Existing bar frame' },
       { name: 'Water', state: 'Open circulation' },
     ],
     wins: ['Keep the front door, kitchen and hall connected by an open route.',
-      ['living-entry-rack', 'living-entry-boxes', 'living-clear-cords'].includes(option.key) ? 'Move loose cords off the walking route.' : 'Keep the approach to the sofa open.'],
+      (option.key.startsWith('living-entry-') || option.key === 'living-clear-cords') ? 'Move loose cords off the walking route.' : 'Keep the approach to the sofa open.'],
     cures: ['Keep outlets and heater accessible.', 'Keep the entry mat flat and tuck the stools under the bar between uses.'],
   },
 }));

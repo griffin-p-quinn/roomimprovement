@@ -1,4 +1,5 @@
 @import './reveal.css';
+@import './buying.css';
 @import './price-history.css';
 * {
   box-sizing: border-box;

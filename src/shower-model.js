@@ -14,7 +14,7 @@ export const heads = [
     id: 'attune', name: 'Moen Attune', price: '$15.79', mode: 'Full Coverage Light', tag: 'Best value',
     sku: '218W0SRN', gpm: 1.75, store: 'Walmart', ratings: '4.5 / 5 · 144 Walmart ratings',
     url: 'https://www.walmart.com/ip/245059571', asin: 'B09WT5NVH6',
-    spec: 'https://manuals.plus/asin/B09WT5NVH6',
+    spec: 'https://assets.moen.com/shared/docs/product-specifications/218w0sp.pdf',
     copy: 'Start with Full Coverage Light. Eight settings let you switch to a stronger rinse without changing heads. Compare the Walmart and Amazon offers for this finish.',
     fit: '4 in face in brushed nickel. Sold and shipped by Walmart. The chrome version has a separate listing price.',
     radius: .0508, spread: 13, speed: 4.25, streak: .026, count: 84,
@@ -100,6 +100,22 @@ export const heads = [
     radius: .0889, spread: 13, speed: 3.95, streak: .015, count: 133,
   },
   {
+    id: 'hand', handheld: true, name: 'Moen Attune handheld', price: '$24.98', mode: 'Full Coverage Light', tag: 'Best for aiming',
+    sku: '218H0', gpm: 1.75, store: 'Walmart',
+    url: 'https://www.walmart.com/ip/973782220', spec: 'https://assets.moen.com/shared/docs/product-specifications/218h0sp.pdf',
+    copy: 'Hold it below eye level for a directed rinse. A rotating ring selects light coverage, regular coverage, rinse, downpour and two massage settings.',
+    fit: 'Chrome, 4 in face, 60 in metal hose and bracket. Check the shower arm thread, caddy and hose path before buying.',
+    radius: .0508, spread: 13, speed: 4.25, streak: .026, count: 84,
+  },
+  {
+    id: 'engage', handheld: true, name: 'Moen Engage Magnetix', price: '$35.13', mode: 'Full spray', tag: 'Magnetic dock',
+    sku: '26100EP', gpm: 1.75, store: 'Home Depot',
+    url: 'https://www.homedepot.com/p/337258794', spec: 'https://www.moen.com/products/26100ep',
+    copy: 'Choose this for one-handed magnetic docking. The six settings include full spray and massage. No dedicated mist is listed.',
+    fit: 'Chrome with a 60 in hose and included magnetic holder. Check clearance above and behind the shower arm. The magnetic joint is between the handle and dock.',
+    radius: .04445, spread: 11, speed: 4.55, streak: .029, count: 69,
+  },
+  {
     id: 'delta', handheld: true, name: 'Delta FeatherRain', price: '$204.87', mode: 'FeatherRain', tag: 'Soft spray',
     sku: '55913-PR', gpm: 1.75, store: 'Lowe’s',
     url: 'https://www.lowes.com/pd/Delta-Delta-4-Setting-Hand-Shower-with-Wall-Mount-featuring-FeatherRain-Spray-Lumicoat-Chrome/5021414639',
@@ -115,7 +131,7 @@ export const heads = [
     spec: 'https://www.homedepot.com/b/Bath-Bathroom-Faucets-Shower-Heads-Handheld-Shower-Heads/Waterpik/Mist/8-Spray/N-5yc1vZbrdjZ1llZ1z0ugydZ1z250pw',
     copy: 'Home Depot lists mist among its eight settings. Try that first and save the massage setting for sore shoulders.',
     fit: 'Matte black. Check the included bracket, connector and tilt range against the existing arm. Confirm the mist setting on the box. Mist may feel cooler than full spray.',
-    radius: .052, spread: 21, speed: 3.3, streak: .008, count: 164,
+    radius: .0603, spread: 21, speed: 3.3, streak: .008, count: 164,
   },
   {
     id: 'hansgrohe', handheld: true, name: 'Raindance Select S', price: '$313 list', mode: 'PowderRain', tag: 'Premium',
@@ -128,11 +144,11 @@ export const heads = [
 ];
 
 export const groups = {
-  'Top picks': ['attune', 'elegante', 'mainstays'],
-  'Walmart+': ['mainstays', 'attune', 'large', 'seven'],
+  'Top picks': ['hand', 'attune', 'elegante'],
+  'Walmart+': ['mainstays', 'attune', 'hand', 'large', 'seven'],
   'Amazon': ['forte', 'sparkpod', 'aquacare', 'attune'],
   'More fixed': ['elegante', 'revive', 'spectra'],
-  'Handhelds': ['waterpik', 'delta', 'hansgrohe'],
+  'Handhelds': ['hand', 'engage', 'waterpik', 'delta', 'hansgrohe'],
 };
 
 export function ratedUse(head) {
