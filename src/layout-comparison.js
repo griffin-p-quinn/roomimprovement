@@ -1,3 +1,4 @@
+import { drawerLabel, measures } from './storage.js';
 import { products } from './apartment.js';
 import { assemblyRange, purchaseTotal } from './walk-estimates.js';
 
@@ -46,6 +47,7 @@ function retailerLinks({ estimate }) {
 }
 
 const criteria = [
+  ['Total drawers', option => drawerLabel(option, measures)],
   ['Price', ({ estimate }) => `${purchaseTotal(estimate)}${estimate.includesUnverified ? ' (saved estimate)' : ''}`],
   ['With three bins', ({ estimate }) => {
     const bins = estimate.lines.find(line => line.id === 'bins');
@@ -110,7 +112,7 @@ export function createBedroomComparison(layouts, selectedLayout, openLayout) {
 
   trigger.addEventListener('click', () => {
     const first = selectedLayout().key;
-    const second = [choices?.[1], choices?.[0], 'underbed', ...byKey.keys()]
+    const second = [choices?.[1], choices?.[0], 'bedroom-twin-dark-oak', 'bedroom-storklinta-wide', 'underbed', ...byKey.keys()]
       .find((key) => key !== first && byKey.has(key));
     compare(first, second);
     dialog.showModal();

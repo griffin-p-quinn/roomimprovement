@@ -115,3 +115,16 @@ test('a single observation is a dot, dates use elapsed time, and charts are keyb
     assert.equal(container.children.length,1);
   } finally { globalThis.document = original; }
 });
+
+test('motorized shade and blind controls use only the selected size and pack', () => {
+  for (const id of ['allesin','blindTilt','sleepout']) {
+    const { url } = listings[id];
+    const other = { ...offer, url: url.replace(/\d+$/, '1234'), price: '1.00' };
+    const one = { ...offer, url, price: '69.99' };
+    const html = offers => '<script type="application/ld+json">' + JSON.stringify({ '@type':'ProductGroup',
+      hasVariant:[{'@type':'Product',offers}] }) + '</script>';
+    assert.equal(readPrice(url, url, html([other, one]), day).cents, 6999);
+    assert.equal(readPrice(url, url, html([other]), day), null);
+    assert.equal(readPrice(url, other.url, html([one]), day), null);
+  }
+});

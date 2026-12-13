@@ -22,7 +22,7 @@ const [code] = await Promise.all([
   build({
     entryPoints: {
       prices: 'src/prices.css', shower: 'src/shower.css',
-      reveal: 'src/reveal.css', theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css', 'design-study': 'src/design-study.css', 'design-lab': 'src/design-lab.css', roomstack: 'src/roomstack.css',
+      theme: 'src/study-theme.css', viewer: 'src/study.css', walkthrough: 'src/walkthrough.css', 'design-study': 'src/design-study.css', 'design-lab': 'src/design-lab.css', roomstack: 'src/roomstack.css',
     }, bundle: true, minify: true,
     loader: { '.woff2': 'dataurl' }, outdir: 'dist/assets',
   }),
@@ -35,7 +35,7 @@ for (const [page, assets] of [
   ['walkthrough.html', ['walkthrough.js', 'walkthrough.css', 'theme.css']],
   ['design-study.html', ['design-study.js', 'design-study.css', 'theme.css']],
   ['design-lab.html', ['design-lab.js', 'design-lab.css', 'theme.css']],
-  ['reveal.html', ['reveal.js', 'reveal.css', 'theme.css']],
+  ['reveal.html', ['reveal.js', 'theme.css']],
   ['roomstack.html', ['roomstack.js', 'roomstack.css', 'theme.css']],
 ]) {
   let html = await readFile(`site/${page}`, 'utf8');

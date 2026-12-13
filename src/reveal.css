@@ -1,33 +1,61 @@
-*{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#edc685;--dim:#b4c3ba;--hair:#eef3dc30}
-body{margin:0;background:radial-gradient(ellipse at 70% 44%,#355049 0%,#1a352f 38%,#0d221f 73%);color:#fcf8e9;font:500 15px/1.55 Manrope,sans-serif;min-height:100svh;padding:0 4vw;display:flex;flex-direction:column}
-header,nav,main,.logo,.tools,.caption,.buy,footer,button{display:flex;align-items:center}
-header,main,.caption,.buy{justify-content:space-between}
-header{padding:20px 0;border-bottom:1px solid var(--hair)}
-button,a{color:inherit;background:none;border:none;cursor:pointer;font:inherit;text-decoration:none}
-a:hover,button:hover,button[aria-pressed=true],.eyebrow,.logo svg,.buy span{color:var(--gold)}
-.logo{gap:12px;font:32px 'Instrument Serif',serif;letter-spacing:-.025em}
-nav{gap:28px;font-weight:650;font-size:14px}
-main{flex:1;min-height:0;gap:2vw}
-.copy{width:27%;max-width:420px;padding:30px 0}
-.eyebrow,small,.caption{font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
-h1{font:400 clamp(60px,6.35vw,118px)/.94 'Instrument Serif',Georgia,serif;letter-spacing:-.025em;margin:23px 0}
-p{color:#d3ded5;font-size:clamp(14px,1.17vw,19px);margin:0;text-wrap:pretty}
-.buy{border-top:1px solid var(--hair);margin:28px 0 14px;padding:18px 0 4px;gap:10px;flex-wrap:wrap}
-strong{display:block;font:36px/1.15 'Instrument Serif',serif}
-small{color:var(--dim);letter-spacing:.065em}
-.buy a{display:flex;align-items:center;gap:12px;background:var(--gold);color:#172920;font-size:14px;padding:13px 20px;font-weight:800;border-radius:40px}
-.buy a:hover{background:#ffe1a7}.buy span{font-size:18px;color:inherit}
-.fine{display:block;font:500 12px/1.5 Manrope;letter-spacing:0;text-transform:none}
-.stage{width:70%;position:relative;padding:16px 0}
-.tools{justify-content:center;gap:9px}
-.tools button,.caption button{border:1px solid var(--hair);border-radius:30px;padding:8px 16px;font-weight:650;font-size:13px;height:38px;background:#10242066}
-.tools button[aria-pressed=true]{border-color:#edc68566}
-#save{padding:9px}
+/* The same stage, controls and typography serve the whole planner. */
+#viewer.looking .viewer-inner { overflow-y:auto; }
+#viewer.looking .stage { flex: 1 0 min(47vh,470px); }
+#viewer.looking .viewer-inner > :not(.stage) { flex-shrink:0; }
+#viewer.looking .live-beacon { background:#ae7438; box-shadow:0 0 0 4px #dab57944; }
+#viewer.looking .viewer-title-wrap { display:none; }
+#viewer.looking #fs-badge, #viewer.looking #turn-shortcut { display:none; }
+#render-tools, #comparison .tools, #comparison .caption {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px;
+}
+#render-tools button, #render-tools a, #room-advice button, #comparison button {
+  background:var(--md-sys-color-surface-container-low); color:var(--md-sys-color-on-surface);
+  border:1px solid var(--md-sys-color-outline-variant); padding:8px 13px; border-radius:30px;
+  cursor:pointer; text-decoration:none; font:700 12px/1.25 var(--font-sans);
+}
+#render-tools button:hover, #render-tools button[aria-pressed=true], #room-advice button:hover {
+  background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary)
+}
+#render-tools #all-renders { margin-right:auto; }
+#render-choices[data-count="1"] { grid-template:1fr/1fr; }
+#render-choices[data-count="3"] { grid-template:1fr/repeat(3,minmax(0,1fr)); }
+#render-choices[data-count="3"]:has([data-look^="bedroom"]) { grid-template:repeat(2,1fr)/repeat(3,1fr); }
+#render-choices[data-count="3"] button[data-look^="bedroom"]:first-child { grid-row:span 2; grid-column:span 2; }
+#render-choices [data-look^="bath"] img { object-position:75% center; }
+#render-choices[data-count="4"] { grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr)); }
+#render-choices [data-look^="living-entry"] img { object-position:50% 86%; }
+#render-choices[data-count="4"] button::after { background:linear-gradient(transparent 54%,#100c09ef); }
+#render-info, #room-advice, #drawer-summary { font:500 13px/1.54 var(--font-sans); color:var(--md-sys-color-on-surface-variant); }
+#render-info { padding:2px 5px; }
+#room-advice, #drawer-summary { border-radius:16px; background:var(--md-sys-color-surface-container-low); padding:2px 14px; }
+#room-advice details + details { border-top:1px solid var(--md-sys-color-outline-variant); }
+#room-advice details[open] { padding-bottom:13px; }
+#room-advice p, #drawer-summary p { margin:0 0 10px; }
+#room-advice a { color:var(--md-sys-color-primary); font-weight:750; text-decoration:underline; text-underline-offset:2px; }
+#room-advice summary, #drawer-summary summary { color:var(--md-sys-color-primary); cursor:pointer; font-weight:750; padding:9px 0; }
+#drawer-summary { padding:13px; margin:12px 0; font-size:12px; }
+#drawer-summary strong { display:block; font-size:14px; margin:4px 0; }
+.volume-list { display:grid; gap:4px; }
+.volume-list button {
+  display:flex; gap:4px; align-items:center; justify-content:space-between; cursor:pointer;
+  color:inherit; border:1px solid transparent; border-radius:7px; padding:6px 7px; font:650 11px/1.5 var(--font-sans);
+  background:linear-gradient(to right, #b4853630 var(--volume), transparent var(--volume));
+}
+.volume-list button:hover, .volume-list button[aria-current=true] { border-color:var(--md-sys-color-primary); }
+.volume-list button[aria-current=true] { background:linear-gradient(to right,#6f9c773d var(--volume), transparent var(--volume)); }
+#drawer-summary label { display:flex; align-items:center; justify-content:space-between; padding-bottom:5px; }
+#drawer-summary input { color:inherit; background:var(--md-sys-color-surface); border:1px solid var(--md-sys-color-outline); border-radius:6px; padding:6px; width:92px; }
+.wide-fit { border-top:1px solid var(--md-sys-color-outline-variant); padding-top:7px; }
+#full-look { width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; border:0; background:#10211e; }
+#full-look img { width:100%; height:100%; object-fit:contain; cursor:zoom-out; }
+#full-look button { position:absolute; right:16px; top:16px; }
+#comparison { --gold:#f0d599; display:grid; grid-template-rows:auto minmax(0,1fr) auto; position:absolute; inset:0; padding:12px; color:#fff; background:radial-gradient(ellipse at 50% 42%, #33594b, #142823); }
+#comparison button { background:transparent; color:#f3efde; border-color:#f3efde44; display:inline-flex; }
+#comparison button:hover, #comparison button[aria-pressed=true] { background:var(--gold); color:#183127; }
 #scene{--pct:40%;position:relative;isolation:isolate;margin:6px 0}
 #scene:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff4ce35 .85px,transparent 1px) 0 0/21px 21px;mask-image:radial-gradient(ellipse,black,transparent 75%)}
-canvas,#split{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}
-canvas{filter:drop-shadow(0 17px 14px #0004)}
+#comparison canvas,#split{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}
+#comparison canvas{filter:drop-shadow(0 17px 14px #0004)}
 #after{clip-path:inset(0 0 0 var(--pct))}#before{clip-path:inset(0 calc(100% - var(--pct)) 0 0)}
 #split{opacity:0;cursor:ew-resize;touch-action:pan-y}
 #split::-webkit-slider-thumb{width:1px;height:1px;appearance:none}
@@ -36,45 +64,24 @@ canvas{filter:drop-shadow(0 17px 14px #0004)}
 .rule b{position:absolute;top:56%;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-content:center;border:1px solid #ffe6bb;border-radius:50%;background:#142924ee;box-shadow:0 4px 22px #101b1844;font:24px/1 Arial;white-space:nowrap;color:#ffe6bb}
 #scene:focus-within b{outline:2px solid var(--gold);outline-offset:3px}
 #status{position:absolute;inset:38% 5% auto;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000}
-.caption{margin:auto;width:min(94%,610px);color:#e8eada}
-.caption button{background:transparent;border:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
-#run{color:var(--gold);border:1px solid #edc68555}
-.modes{display:flex;justify-content:center;gap:3px;width:max-content;margin:0 auto 12px;border:1px solid var(--hair);padding:4px;border-radius:32px}
-.modes button{font-size:13px;border-radius:24px;padding:7px 17px;font-weight:700}
-.modes button[aria-pressed=true]{background:var(--gold);color:#162a25}
-.photos :is(.tools,.caption,#scene),body:not(.photos) #enlarge{display:none}
-#enlarge{position:relative;display:block;margin:auto;width:min(100%,max(620px,calc(150svh - 396px)));cursor:zoom-in}
-#photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:9px;box-shadow:0 14px 34px #0003}
-#enlarge span{position:absolute;bottom:12px;right:12px;padding:7px 13px;background:#142924de;color:#fff6df;border-radius:22px;font-size:12px}
-#book{color:var(--gold);font-weight:650;font-size:13px;display:inline-block;margin-top:14px}
-#book[hidden]{display:none}
-#book:hover{text-decoration:underline}
-#scene{height:clamp(365px,calc(100svh - 364px),820px)}
-footer{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--hair);align-items:stretch;gap:4px 12px}
-footer button{padding:12px 0 16px;border-top:2px solid transparent;text-align:left;color:var(--dim);gap:10px;min-width:0}
-footer button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(#efc88c0d,transparent)}
-footer img{width:clamp(38px,4vw,68px);aspect-ratio:1;object-fit:cover;border-radius:5px}
-footer span{font:clamp(18px,1.52vw,26px)/1.12 'Instrument Serif',serif}
-footer small{display:block;font:700 10px Manrope;margin-bottom:4px}
-@media(max-width:1250px){
- footer button{flex-direction:column;align-items:start;gap:7px}
- footer img{width:100%;aspect-ratio:2.25}
- .copy{width:32%}.stage{width:65%}
+@media (max-width:720px) {
+  #render-tools, #comparison .caption, #comparison .tools { gap:3px; }
+  #render-tools button, #comparison button, #render-tools a { font-size:11px; padding:7px 8px; }
+  #comparison { padding:8px 4px; }
+  #viewer.looking .stage { height:clamp(290px,46dvh,465px); }
+  #viewer.looking .stage:has(#render-choices[data-count="3"]:not([hidden])) { height:clamp(350px,56dvh,560px); }
+  #render-choices[data-count="3"]:has([data-look^="bedroom"]) { grid-template:1.3fr 1fr/1fr 1fr; }
+  #render-choices[data-count="3"] button[data-look^="bedroom"]:first-child { grid-row:span 1; }
+  #render-choices[data-count="3"]:has([data-look^="bath"]) { grid-template:repeat(3,minmax(0,1fr))/1fr; }
+  #render-choices[data-count="3"] button[data-look^="bath"]::after { background:linear-gradient(90deg,#100c09cb,transparent 80%); }
+  #viewer.looking .stage:has([data-look-room="bedroom"] #render-image:not([hidden])) { height:auto; aspect-ratio:3 / 2; width:100%; }
+  #viewer.looking .stage:has(:is([data-look-room="bath"], [data-look-room="living"]) #render-image:not([hidden])) { height:min(118vw,58dvh); }
+  #render-choices[data-count="3"] button[data-look^="bath"] img { object-position:50% 12%; }
+  #render-info, #room-advice { font-size:12px; }
 }
-@media(max-width:870px){
- body{background:radial-gradient(ellipse at 50% 46%,#324d46,#0d221f 75%)}
- main{display:contents}header{order:0;padding:12px 0}.logo{font-size:25px;gap:6px}.logo svg{width:25px}
- nav{gap:13px;font-size:12px}
- .copy,.stage{display:contents}
- .eyebrow{order:1;text-align:center;margin-top:17px;font-size:10px}h1{order:1;font-size:clamp(42px,9.3vw,66px);text-align:center;margin:8px 0 16px}
- .modes{order:2}.modes button{padding:6px 14px;font-size:12px}
- #enlarge{order:3;width:100%}
- .tools{order:3}#scene{order:3;height:clamp(270px,78vw,45svh);margin:6px 8px}
- .caption{order:4;width:100%}.caption button,.tools button{font-size:11px;padding:6px 10px;height:34px}
- footer{order:9;margin:20px 0;grid-template-columns:repeat(4,1fr);gap:6px}
- footer button{padding:8px 0}footer span{font-size:17px}footer small{font-size:8px;letter-spacing:.025em}
- footer img{aspect-ratio:1.45}
- #about{order:5;font-size:15px;margin-top:16px}.buy{order:6;margin:12px 0;padding:10px 0 0}.fine{order:8}#book{order:7;margin:0 0 12px}
- .rule b{width:35px;height:35px}strong{font-size:30px}
-}
-@media(max-width:400px){footer span{font-size:16px}.caption button{font-size:10px;letter-spacing:.03em;padding:6px}}
+@media(max-width:380px){#render-tools button {font-size:10px;padding:7px 6px}}
+
+@media(min-width:1121px){#mobile-storage {display:none}}
+#mobile-storage { justify-content:center; }
+#check-wide { margin-top:8px; }
+#drawer-summary .wide-fit { line-height:1.65; }

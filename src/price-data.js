@@ -5,13 +5,13 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
 export const dateLabel = date => dateFormat.format(new Date(date));
 export const sourceNames = {
   listing: 'Retailer listing', archive: 'Archived listing', catalog: 'Saved catalog',
-  indexed: 'Cached listing', deal: 'Reported deal', total: 'Complete basket',
+  regular: 'Saved regular price', indexed: 'Cached listing', deal: 'Reported deal', total: 'Complete basket',
 };
 
 export function pointUrl(history, point) {
   if (point.source === 'archive') return 'https://web.archive.org/web/' + point.ref + '/' + history.url;
   if (point.source === 'catalog') return 'https://github.com/griffin-p-quinn/roomimprovement/tree/' + point.ref;
-  if (point.source === 'deal') return point.ref;
+  if (point.source === 'deal' || point.source === 'regular') return point.ref;
   return history.url;
 }
 

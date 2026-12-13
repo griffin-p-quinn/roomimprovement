@@ -42,7 +42,7 @@ export const products = {
   mackapaerRack: product('IKEA MACKAPÄR Coat Rack & Shoe Storage Unit, White', 'IKEA', '$79.99', '30¾ × 12⅝ × 78¾ in', 'Allow for anchoring and the depth of hanging clothes. Move the hamper before testing the rack beside the dresser.', ikea('mackapaer-coat-rack-with-shoe-storage-unit-white-50530988')),
   kleppstadWardrobe: product('IKEA KLEPPSTAD 2-Door Wardrobe, White', 'IKEA', '$149.99', '31¼ × 21⅝ × 69¼ in', 'Budget-friendly crisp white 2-door wardrobe with a full-width clothes rail and top shelf. Pairs cleanly with the compact white STORKLINTA 3-drawer chest in a bright white matching suite.', ikea('kleppstad-wardrobe-with-2-doors-white-90586803')),
   storklinta3White: product('IKEA STORKLINTA 3-Drawer Dresser, White', 'IKEA', '$129.99', '27½ × 18⅞ × 29½ in', 'Compact white drawers for folded clothes. TV placement is illustrative.', ikea('storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291')),
-  storklinta6Wide: product('IKEA STORKLINTA 6-Drawer Dresser, White (wide low)', 'IKEA', '$249.99', '55⅛ × 18⅞ × 29½ in · ~8.5 ft³', 'Two banks of three drawers. Check the installed AC and wall anchoring before choosing this width.', ikea('storklinta-6-drawer-dresser-white-anchor-unlock-function-60561248')),
+  storklinta6Wide: product('IKEA STORKLINTA 6-Drawer Dresser, White (wide low)', 'IKEA', '$249.99', '55⅛ × 18⅞ × 29½ in · 8.4 ft³', 'Two banks of three drawers. Check the installed AC and wall anchoring before choosing this width.', ikea('storklinta-6-drawer-dresser-white-anchor-unlock-function-60561248')),
   storklinta3Dark: product('IKEA STORKLINTA 3-Drawer Dresser, Dark Oak', 'IKEA', '$149.99', '27½ × 18⅞ × 29½ in', 'Low dark oak-effect chest for folded clothes. TV placement is illustrative.', ikea('storklinta-3-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-60559293')),
   storklinta4White: product('IKEA STORKLINTA 4-Drawer Dresser, White', 'IKEA', '$179.99', '27½ × 18⅞ × 38⅝ in', 'Four drawers for folded clothes. TV placement is illustrative.', ikea('storklinta-4-drawer-dresser-white-anchor-unlock-function-40559289')),
   ivarCabinet: product('IKEA IVAR 2-Door Cabinet, Pine', 'IKEA', '$110.00', '31½ × 11¾ × 32⅝ in', 'Shallow pine storage for folded items. TV placement is illustrative.', ikea('ivar-cabinet-pine-40033763')),
@@ -255,7 +255,7 @@ const windowLayout = {
       { name: 'Water', state: 'Excess' },
     ],
     ['Clean West entry wall line with relocated oak dresser', 'Direct center sightline to South-wall TV'],
-    ['Draw blackout curtains behind headboard every night', 'Add a small convex monitor mirror to see the entry door']
+    ['Close the existing blinds behind the headboard at night', 'Add a small convex monitor mirror to see the entry door']
   ),
 };
 
@@ -439,16 +439,16 @@ export const bedroomProposals = [
   {
     key: 'bedroom-storklinta-wide', base: 'underbed', name: 'Wide low 6-drawer dresser (replaces oak)', group: 'Dressers', badge: 'Wide storage · check the AC',
     description: 'Replace the oak with a 55⅛ in low white dresser. Shift the desk left, tuck the PC under it and move the hamper.',
-    stats: [['$249.99', 'STORKLINTA 6-drawer wide (white)'], ['~8.5 ft³', 'Closed 2×3 drawer volume'], ['2.5 in', 'Modeled difference below AC']],
-    sweeps: [[53.5, 20.175, 55.125, 11.0], ...footShelfSweeps],
-    note: 'Only 2½ in separates the top and estimated AC underside in the model. Verify the installed unit, airflow requirements and wall attachment before buying.',
+    stats: [['$249.99', 'STORKLINTA 6-drawer wide (white)'], ['8.4 ft³', 'Closed 2×3 drawer volume'], ['2.5 in', 'Modeled difference below AC']],
+    sweeps: [[53.5, 20.175, 55.125, 10.875], ...footShelfSweeps],
+    note: 'At full pull the modeled aisle narrows to 18.45 in. Check standing room, the 2½ in gap under the AC, required airflow and permission for wall anchors.',
     tvType: 'existing', tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 6-Drawer Wide', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 6-Drawer Wide', 'storklinta6Wide', 'STORKLINTA 6-drawer wide dresser (white)'), bins],
     fengShui: fs(
       'A long, low white Earth chest anchors the entire North wall under the windows.',
-      'Unified North-Wall Line · Six drawers open straight forward into a wide clear bay.',
+      'Unified North-Wall Line · Tape out the 10⅞ in drawer pull and test room to stand.',
       [{ name: 'Wood', state: 'Balanced' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Grounded' }, { name: 'Metal', state: 'Bright white' }, { name: 'Water', state: 'Balanced' }],
-      ['Delivers ~8.5 ft³ of closed drawers in one seamless piece', 'Stays 2.5 in below the window AC intake'],
+      ['Delivers 8.4 ft³ of closed drawers in one seamless piece', 'Stays 2.5 in below the window AC intake'],
       ['Anchor the wide chest to North wall studs with the included safety kit']
     ),
   },
@@ -457,7 +457,7 @@ export const bedroomProposals = [
     description: 'Pair a low dark oak-effect chest with a matching tall chest in the corner. Move the hamper and shift the desk.',
     stats: [['$399.98', 'STORKLINTA 3- + 6-drawer dark oak'], ['9 drawers', 'Matched dark-oak storage suite'], ['25.0 in', 'Clear gap ahead of 6-drawer']],
     sweeps: [[56.0, 20.175, 27.5, 11.0], ...footShelfSweeps, [97.625, 1.3, 10.875, 27.5]],
-    note: 'Test the tall drawer pull and room to stand beside it. Check the installed AC and anchoring for both units.',
+    note: 'Test the tall drawer pull and room to stand beside it. Keep the AC clear. Both chests need proper wall anchors. Get approval first or keep the original dresser.',
     tvType: 'existing', tvSurface: 29.5, tvSupport: 'IKEA STORKLINTA 3-Drawer Dark', replacesOak: true, horizontalCube: true,
     shopping: [link('IKEA STORKLINTA 3-Drawer Dark', 'storklinta3Dark', 'STORKLINTA 3-drawer chest (dark oak)'), link('IKEA STORKLINTA 6-Drawer Dark', 'storklintaDark', 'STORKLINTA tall dark oak chest')],
     fengShui: fs(
@@ -917,7 +917,7 @@ const bathSlatted = {
   key: 'bath-slatted', room: 'bath', name: 'White slatted narrow cabinet', group: 'Over-toilet', badge: 'Slim 7⅜"',
   description: 'The white slatted Doniphan is 7.4 in deep. The model leaves about 36¼ in below the lower shelf.',
   stats: [['$72.99', 'Doniphan slatted'], ['~36¼ in', 'Modeled tank clearance'], ['22.4 × 7.4 in', 'Listed outer footprint']],
-  note: 'Measure the tank lid, shutoff and heater against the cabinet footprint and follow the included restraint instructions.',
+  note: 'Check the tank lid, shutoff, outlet and heater. Get approval for the required tip restraint before ordering. For zero holes, try the over-door hooks.',
   shopping: [link('White slatted cabinet', 'slattedOtt', 'Doniphan white slatted cabinet')],
   fengShui: fs(
     'Best spatial ease: ultra-slim 7⅜" depth minimizes overhead overhang while concealing bottles cleanly behind slatted doors.',
@@ -1034,7 +1034,7 @@ export function reviseOptions(source) {
       p.tv = [x + w / 2, z + d / 2, p.tvSurface !== undefined ? p.tvSurface + 11.8 : baseline.tv[2], baseline.tv[3]];
       p.tvPreview = p.tvSurface !== TV_STORAGE.height;
       if (p.tvPreview) {
-        p.note += ' TV shown for sightlines only. IKEA advises against TVs on dressers or other furniture not intended for a TV.';
+        p.note += ' Optional TV preview is for sightlines only. IKEA advises against TVs on dressers or other furniture not intended for a TV.';
       }
     }
     if (p.key === 'bedroom-cart') {

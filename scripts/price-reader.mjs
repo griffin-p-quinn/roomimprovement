@@ -12,6 +12,7 @@ function* productsIn(html) {
     for (const node of [json].flat()) {
       for (const item of node?.['@graph'] || [node]) {
         if (item?.['@type'] === 'Product') yield item;
+        if (item?.['@type'] === 'ProductGroup' && Array.isArray(item.hasVariant)) yield* item.hasVariant;
       }
     }
   }
@@ -22,6 +23,10 @@ function productId(link) {
   const tail = url.pathname.split('/').filter(Boolean).at(-1);
   switch (url.hostname) {
     case 'www.ikea.com': return url.pathname.startsWith('/us/en/p/') && tail.match(/-s?(\d{8})$/)?.[1];
+    case 'www.containerstore.com': return url.searchParams.get('skuId')?.match(/^\d+$/)?.[0];
+    case 'allesin.com':
+    case 'us.switch-bot.com':
+    case 'sleepoutcurtains.com': return url.searchParams.get('variant')?.match(/^\d+$/)?.[0];
     case 'www.amazon.com': return url.pathname.match(/\/dp\/([A-Z0-9]{10})/)?.[1];
     case 'www.target.com': return tail.match(/^A-(\d+)$/)?.[1];
     case 'www.hansgrohe-usa.com': return tail.match(/-(\d{8})$/)?.[1];
@@ -85,6 +90,11 @@ export function readPrice(link, finalUrl, html, date) {
     price = cents(block.match(/"allPrices":\[\{"priceVariation":"(?:SALE|REGULAR|BASE)"[^{}]*"price":\{"__typename":"FixedPrice","prefix":"","value":\{"amount":"([\d.]+)","currency":\{"code":"USD"/)?.[1]);
   } else {
     for (const product of productsIn(html)) {
+      if (['us.switch-bot.com', 'sleepoutcurtains.com', 'allesin.com'].includes(url.hostname)) {
+        const offers = [product.offers].flat().filter(o => o?.url === url.href);
+        if (offers.length === 1) return structuredPrice({ offers }, date);
+        continue;
+      }
       if (!matchesProduct(product, url, id)) continue;
       if (url.hostname === 'www.hansgrohe-usa.com') {
         price = cents(html.match(/class="product-price__amount">\s*<strong>\s*([\d.]+)(?:&nbsp;|\s)+USD<\/strong>/)?.[1]);

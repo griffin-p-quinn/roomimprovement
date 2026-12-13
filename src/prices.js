@@ -1,7 +1,7 @@
 import feed from '../site/prices.json' with { type: 'json' };
 import { reviseOptions, regions } from './apartment.js';
 import { usd } from './living-refresh.js';
-import { listings } from './price-listings.js';
+import { listings, windowOffers } from './price-listings.js';
 import { dateLabel, pointUrl, sourceNames, getPriceHistory, basketHistory, summarize } from './price-data.js';
 import { renderPriceHistoryChart, sparklineSvg } from './price-history.js';
 
@@ -69,7 +69,7 @@ function select(entry) {
     + (h.latest.source === 'indexed' ? ' · Cached' : '') : 'No complete observation yet';
   $('open').textContent = shower ? 'Spray test ↗' : 'Planner ↗';
   const roomLayout = layout || layouts.find(item => item.shopping.some(line => line.id === selected));
-  $('open').href = shower ? 'shower.html#' + entry.id : 'index.html' + (roomLayout ? '#layout=' + roomLayout.key : '');
+  $('open').href = shower ? 'shower.html#' + entry.id : windowOffers[entry.id] ? 'index.html#layout=bedroom-twin-dark-oak&tab=renders' : 'index.html' + (roomLayout ? '#layout=' + roomLayout.key : '');
   const links = $('links');
   links.replaceChildren();
   if (h.url) {

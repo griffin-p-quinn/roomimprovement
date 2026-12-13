@@ -251,35 +251,6 @@ function addTerracottaPlant(parent, x, y, z, { scale = 1, trailing = false } = {
   }
 }
 
-export function makeBedroomFengShuiDrapes() {
-  const drapes = new THREE.Group();
-  drapes.name = 'East window blackout drapes';
-  drapes.userData.nonObstacle = true;
-  const fabric = material('#dfd4c2', 0.90);
-  const foldMat = material('#cfc2ae', 0.92);
-  const rodMat = material('#6e5438', 0.36, 0.55);
-  // Brackets & rod spanning z = 58..102 in above East window (z = 64..96 in, sill y = 49..88 in)
-  const xWall = unit(135.2);
-  between(drapes, [xWall, unit(90.5), unit(58)], [xWall, unit(90.5), unit(102)], unit(0.45), rodMat);
-  for (const pz of [58, 102]) {
-    box(drapes, unit(1.4), unit(0.6), unit(0.6), unit(135.7), unit(90.5), unit(pz), rodMat);
-    const finial = new THREE.Mesh(new THREE.SphereGeometry(unit(0.75), 10, 8), rodMat);
-    finial.position.set(xWall, unit(90.5), unit(pz));
-    drapes.add(finial);
-  }
-  // Paired framed floor-to-rod oatmeal blackout panels flanking the East window clear of headboard
-  for (const [zStart, zEnd] of [[58.5, 68.5], [91.5, 101.5]]) {
-    const zMid = unit((zStart + zEnd) / 2);
-    const spanZ = unit(zEnd - zStart);
-    box(drapes, unit(1.6), unit(56.0), spanZ, xWall - unit(0.4), unit(62.2), zMid, fabric);
-    for (let k = -1; k <= 1; k++) {
-      box(drapes, unit(0.6), unit(55.4), unit(1.3), xWall - unit(1.1), unit(62.2), zMid + k * unit(2.8), foldMat);
-    }
-  }
-  drapes.traverse((o) => { if (o.isMesh) o.userData.nonObstacle = true; });
-  return enableShadows(drapes, true, true);
-}
-
 function addCubeShelfFrame(addBoard, width, height, columns, rows) {
   const { depthIn: depth, outerIn: outer, dividerIn: divider } = CUBE_SHELF;
   const insideWidth = width - 2 * outer;
@@ -1174,7 +1145,7 @@ export function livingFurnishings(key) {
   const refreshed = isSetup || livingRefreshOptions.some((option) => option.key === key);
   const evening = key === 'living-evening-glow' || key === 'living-bistro-lounge' || key === 'living-open-host';
   const openCenter = key === 'living-open-center' || isSetup;
-  const entryTrial = key === 'living-entry-rack';
+  const entryTrial = key.startsWith('living-entry-') ? key : null;
   const warmDecor = key === 'living-warm-reset' || key === 'living-bistro-lounge' || key === 'living-reading-corner';
   const reorganizedCords = key === 'living-clear-cords';
   const omitCoffee = key === 'living-open-host';
@@ -1310,6 +1281,10 @@ export function livingFurnishings(key) {
     part(stool, .24, .016, .016, [west + .36 + .12, sy, floorZ + .20], steel);
   }
   root.add(...livingPhotoFurniture(tidyMedia, entryTrial, reorganizedCords));
+  if (key === 'living-suit-rail') {
+    root.remove(dining, lamp);
+    root.add(suitRail());
+  }
   if (warmDecor) root.add(...livingRefreshDecor());
   for (const child of root.children) {
     if (child === rug) child.userData.walkThrough = true;
@@ -1443,7 +1418,7 @@ function livingPhotoFurniture(tidied, entryTrial, reorganizedCords) {
   part(wheel, .105, .064, .027, [deskX + .17, controlsY, z + .922], charcoal, .005);
   part(wheel, .238, .074, .237, [deskX + .03, controlsY, z + .042], charcoal, .008);
 
-  const pieces = [mat, ac, entryTrial ? buildEntryRack() : shoeRack, coatRack, vacuum, dock, network, cables, console, desk, monitor, wheel];
+  const pieces = [mat, ac, entryTrial === 'living-entry-boxes' ? buildShoeBoxes() : entryTrial ? buildEntryRack() : shoeRack, coatRack, vacuum, dock, network, cables, console, desk, monitor, wheel];
   if (reorganizedCords) {
     const holder = interactiveGroup('Cable holder');
     const x = living.tv.x - .6615;
@@ -1452,6 +1427,56 @@ function livingPhotoFurniture(tidied, entryTrial, reorganizedCords) {
     pieces.push(holder);
   }
   return pieces;
+}
+
+// Center the loaded rack between the two door jambs in scan coordinates.
+function suitRail() {
+  const group = interactiveGroup('MULIG clothes rack');
+  const { floorZ: z, floor: { north }, northDoors: doors } = living;
+  const x = (doors[0][1] + doors[1][0]) / 2;
+  const y = north - .366;
+  const [width, depth, height] = [39, 18.125, 59.875].map(n => unit(n) / .98);
+  const white = material('#edeae2', .49, .15);
+  const rod = (a,b) => between(group, scanPlace(...a), scanPlace(...b), .012, white);
+  const edge = width/2 - .0125;
+  for (const dx of [-edge,edge]) {
+    rod([x+dx,y,z+.02],[x+dx,y,z+height-.012]);
+    rod([x+dx,y-depth/2,z+.0125],[x+dx,y+depth/2,z+.0125]);
+  }
+  rod([x-edge,y,z+height-.012],[x+edge,y,z+height-.012]);
+  rod([x-edge,y,z+.07],[x+edge,y,z+.07]);
+  const wood = material('#a3734b', .84);
+  const palette = ['#273240','#484948','#705441','#d8d1c2','#9caab8','#faf4e3','#a4ad9b','#c0b7a0','#384351'];
+  palette.forEach((color,i) => {
+    const center = x + (i-4)*.094;
+    const top = z + height - .12;
+    const cloth = material(color,.96);
+    const suit = i < 3 || i === 8;
+    between(group,scanPlace(center,y,top),scanPlace(center,y,top+.115),.003,white);
+    for (const sign of [-1,1]) {
+      between(group,scanPlace(center,y,top),scanPlace(center,y+sign*.22,top-.09),.012,wood);
+      commonPart(group,.086,.62,.055,[center,y+sign*(suit?.243:.215),top-.405],cloth,.023);
+    }
+    const length = suit ? .84 : .76;
+    commonPart(group,.427,length,suit?.083:.053,[center,y,top-.07-length/2],cloth,.022);
+  });
+  return group;
+}
+
+function buildShoeBoxes() {
+  const group = interactiveGroup('Drop-front shoe boxes');
+  const { floorZ, floor: { south } } = living;
+  const [w, d, h] = [11, 14.375, 7.25].map(n => unit(n) / .98);
+  const shell = material('#282b2b', .72);
+  const front = material('#555655', .36);
+  for (const sign of [-1, 1]) {
+    const x = entryRack.x + sign * w / 2;
+    const y = south + d / 2 + .03;
+    commonPart(group, d - .009, h, w, [x, y - .0045, floorZ + h / 2], shell, .007);
+    commonPart(group, .008, h - .023, w - .022, [x, y + d/2 - .005, floorZ + h / 2], front, .004);
+    commonPart(group, .006, .016, .066, [x, y + d/2 - .003, floorZ + h - .027], shell, .003);
+  }
+  return group;
 }
 
 function buildEntryRack() {

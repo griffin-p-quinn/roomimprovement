@@ -122,6 +122,7 @@ function choose(index, scroll) {
   byId('stack-history').href = estimate.lines.length ? 'prices.html?layout=' + layout.key : 'prices.html';
   byId('stack-history').textContent = (estimate.includesUnverified ? '* Saved price · ' : '') + (estimate.lines.length ? 'Price history ↗' : 'All prices ↗');
   byId('stack-time').textContent = assemblyRange(estimate);
+  byId('planner-renders').href = 'index.html#layout=' + layout.key + '&tab=renders';
   byId('plan-layout').href = `index.html#layout=${layout.key}&access=1`;
   byId('walk-layout').href = `walkthrough.html#room=${room}&layout=${layout.key}`;
   pane.setAttribute('aria-label', `${title}, ${layout.name}`);

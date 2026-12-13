@@ -18,7 +18,7 @@ const assemblyMinutes = {
   kyrreStool: [8, 15],
   tobiasChair: [10, 20], odgerChair: [5, 10], lisaboChair: [10, 20],
   nilsoveChair: [10, 20], perjohanStool: [15, 30], gladomTable: [8, 15], lautersLamp: [15, 25],
-  grejig: [1, 5],
+  mulig: [10, 20], dropFront: [1, 5], grejig: [1, 5],
   // Sold ready to use, or accounted for by the BESTÅ frame estimate above.
   bins: [0, 0], kuggis: [0, 0], humlemott: [0, 0], alsedaPouf: [0, 0],
   chairs: [0, 0], gunde: [0, 0], vihals: [0, 0], paddedChairs: [0, 0], upholsteredFrosvi: [0, 0],

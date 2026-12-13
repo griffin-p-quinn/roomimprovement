@@ -24,7 +24,7 @@ html[data-polarity="light"] {
   --font-sans: Manrope, system-ui, -apple-system, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
 
-  --md-sys-color-primary: #295747;
+  --md-sys-color-primary: #254b3d;
   --md-sys-color-on-primary: #ffffff;
   --md-sys-color-primary-container: #f0d599;
   --md-sys-color-on-primary-container: #162f26;
@@ -37,12 +37,12 @@ html[data-polarity="light"] {
   --md-sys-color-tertiary-container: #b7ebd0;
   --md-sys-color-on-tertiary-container: #002114;
 
-  --md-sys-color-surface: #f3f5eb;
+  --md-sys-color-surface: #f6f2e9;
   --md-sys-color-surface-dim: #d9e0d3;
-  --md-sys-color-surface-bright: #f3f5eb;
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #eaf0e1;
-  --md-sys-color-surface-container: #e2eadb;
+  --md-sys-color-surface-bright: #f6f2e9;
+  --md-sys-color-surface-container-lowest: #fffdf8;
+  --md-sys-color-surface-container-low: #f0eee4;
+  --md-sys-color-surface-container: #ebe9dc;
   --md-sys-color-surface-container-high: #d9e4d2;
   --md-sys-color-surface-container-highest: #d1decb;
 

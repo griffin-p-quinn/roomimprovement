@@ -31,6 +31,15 @@ export const livingRefreshProducts = {
   fado: item('FADO white glass globe lamp', '700.963.77', 2999, 'Ø10 × 9 in high',
     'Add it to the window bar and keep the lamp on the round table. Leave room to use the surface and keep the cord behind the bar. The bulb is a separate BOM line.',
     'fado-table-lamp-white-70096377'),
+  mulig: { ...item('MULIG clothes rack, white', '601.794.34', 999, '39 × 18⅛ × 59⅞ in',
+    'Freestanding. IKEA lists a 44 lb maximum load. Check the full hanging depth and the longest garment on its hanger. Fold suit pants over the bar of a suit hanger.',
+    'mulig-clothes-rack-white-60179434'), priceDate: 'Dec 13, 2026' },
+  dropFront: {
+    name: 'Large Drop-Front Shoe Box, black', store: 'The Container Store', sku: '10077737',
+    size: '11 × 14⅜ × 7¼ in', cents: 1199, price: '$11.99 each', priceDate: 'Dec 13, 2026',
+    detail: 'Budget uses the regular single-box price. Check black, Large, SKU 10077737. Allow space in front for each door to drop down.',
+    url: 'https://www.containerstore.com/s/storage/drop_front-shoe-boxes/1d?productId=11019063&skuId=10077737',
+  },
   grejig: item('GREJIG folding shoe rack, gray', '206.200.61', 499, '22⅞ × 10⅝ × 6¾ in',
     'Use your own rack if it fits with shoes on it. This low rack holds three everyday pairs. First open the door fully, lift the vacuum off its dock, and make sure you can reach the plugs.',
     'grejig-shoe-rack-gray-20620061'),
@@ -81,6 +90,20 @@ export const livingRefreshOptions = [
     shopping: [starterBOM[3], { id: 'fado', mesh: 'FADO globe lamp', label: 'FADO globe lamp', quantity: 1 }],
   },
   {
+    key: 'living-suit-rail', name: 'A rail for shirts & suits', badge: 'Freestanding · no holes',
+    description: 'Move the round hall table and lamp out of the room. Center a white MULIG rail on the short wall between the two bedroom doors. Use shaped hangers for suit jackets and fold trousers over their bars.',
+    note: 'The wall is about 44¾ in between openings before trim. Tape out 39 × 24 in including shoulders. Check both door swings, closet access, the route past the racing desk and the longest suit on a hanger. Keep under 44 lb.',
+    stats: [['39 in', 'Rack width, including posts'], ['~24 in', 'Allow for loaded hangers'], ['~6 suits', 'At 5 in each with room at ends']],
+    shopping: [{ id: 'mulig', mesh: 'MULIG clothes rack', label: 'MULIG garment rack', quantity: 1 }],
+  },
+  {
+    key: 'living-entry-boxes', name: 'Drop-front shoe storage', badge: 'No new holes',
+    description: 'Use the existing hooks for jackets. Set two black shoe boxes side by side below them, each with its own drop-down door. Keep the vacuum dock and tuck the router into an open cubby.',
+    note: 'Tape out 22 × 14⅜ in plus room to lower the fronts. Check the door at full swing, the outlet and vacuum removal. Budget uses the regular price. Check the large black variant before ordering.',
+    stats: [['22 in', 'Two boxes side by side'], ['14⅜ in', 'Depth when closed'], ['2 pairs', 'One per door']],
+    shopping: [{ id: 'dropFront', mesh: 'Drop-front shoe boxes', label: 'Large drop-front shoe box', quantity: 2 }],
+  },
+  {
     key: 'living-entry-rack', name: 'Small rack under the hooks', badge: 'Tape out first',
     description: 'Try a low rack for daily shoes in the pocket under the fixed coat hooks. The vacuum stays on its dock. The router moves into an open cubby, and cords follow the wall. The dashed arc marks the approximate door swing.',
     note: 'Tape out 23 × 11 in before moving anything. Open the front door fully, hang your longest coat, lift the vacuum straight off the dock, and check access to the outlet and router cables. Keep the current rack by the window if any of those tests fail.',
@@ -93,19 +116,19 @@ export const livingRefreshOptions = [
   group: 'Small refreshes',
   bomTotal: option.shopping.reduce((sum, line) => sum + livingRefreshProducts[line.id].cents * line.quantity, 0),
   fengShui: {
-    verdict: ['living-entry-rack', 'living-clear-cords'].includes(option.key)
+    verdict: option.key === 'living-suit-rail' ? 'Group dress clothes between the doors and keep the paths to both bedrooms clear.' : ['living-entry-rack', 'living-entry-boxes', 'living-clear-cords'].includes(option.key)
       ? 'Give everyday shoes a place to land and leave the path from the front door open.'
       : 'Let the entry breathe and make the seating feel grounded with the rug, fabric and warm lamplight.',
     command: 'The chaise is backed by a wall, and the main seats have an angled view of the front door. Keep the open end of the sectional clear for the hall route.',
     elements: [
       { name: 'Wood', state: 'Existing wood furniture' },
-      { name: 'Fire', state: option.key === 'living-entry-rack' ? 'Existing lamp' : 'Warm lamplight' },
+      { name: 'Fire', state: option.key === 'living-suit-rail' ? 'Hall lamp moved' : option.key.startsWith('living-entry-') ? 'Existing lamp' : 'Warm lamplight' },
       { name: 'Earth', state: 'Woven rug' },
       { name: 'Metal', state: 'Existing bar frame' },
       { name: 'Water', state: 'Open circulation' },
     ],
     wins: ['Keep the front door, kitchen and hall connected by an open route.',
-      ['living-entry-rack', 'living-clear-cords'].includes(option.key) ? 'Move loose cords off the walking route.' : 'Keep the approach to the sofa open.'],
+      ['living-entry-rack', 'living-entry-boxes', 'living-clear-cords'].includes(option.key) ? 'Move loose cords off the walking route.' : 'Keep the approach to the sofa open.'],
     cures: ['Keep outlets and heater accessible.', 'Keep the entry mat flat and tuck the stools under the bar between uses.'],
   },
 }));

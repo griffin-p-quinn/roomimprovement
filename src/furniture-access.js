@@ -7,8 +7,9 @@ const affected = [
   [/Existing oak dresser/, 'Oak dresser drawers', 'slide', [0, 1], 12, 4],
   [/Existing fabric drawer tower/, 'Bedside fabric drawers', 'slide', [-1, 0], 11, 4],
   [/^Dresser$/, 'Dresser drawers', 'slide', [1, 0], 11, 3],
-  [/STORKLINTA 6-Drawer/, 'Chest drawers', 'slide', [0, 1], 10.875, 6],
-  [/STORKLINTA 3-Drawer/, 'Chest drawers', 'slide', [0, 1], 11, 3],
+  [/STORKLINTA 6-Drawer Wide/, 'Wide white drawers', 'slide', [0, 1], 10.875, 6],
+  [/STORKLINTA 6-Drawer/, 'Tall chest drawers', 'slide', [0, 1], 10.875, 6],
+  [/STORKLINTA 3-Drawer/, 'Low chest drawers', 'slide', [0, 1], 10.875, 3],
   [/STORKLINTA|Costway JZ10095|Lukasik|KILBERGET|GULLABERG/, 'Chest drawers', 'slide', [0, 1], 10.875, 4],
   [/^Under-bed bin$/, 'Bin pull toward windows', 'slide', [0, -1], 24.5, 1],
   [/BRIMNES|KLEPPSTAD/, 'Wardrobe doors', 'door', [-1, 0], 90, 2],
@@ -45,13 +46,14 @@ function itemOperation(item, rule) {
   const [west, east] = span(box, across);
   const vertical = box.max.y - box.min.y;
   return {
+    columns: item.name === 'IKEA STORKLINTA 6-Drawer Wide' ? 2 : 1,
     owner: item.name, label: label || item.name, kind, travel, count, forward, across, front,
     middle: (west + east) / 2, width: east - west, bottom: box.min.y + vertical * bottom, top: box.max.y,
   };
 }
 
 function leavesAt(operation, value) {
-  const { kind, count, forward, across, front, middle, width, bottom, top } = operation;
+  const { kind, count, columns, forward, across, front, middle, width, bottom, top } = operation;
   const stroke = .023;
   const leaves = [];
   const point = (u, v, y) => across.clone().multiplyScalar(u).addScaledVector(forward, v).addScaledVector(yAxis, y);
@@ -59,9 +61,10 @@ function leavesAt(operation, value) {
     let center, direction, leafWidth, height;
     if (kind === 'slide') {
       direction = across;
-      leafWidth = width - .018;
-      height = (top - bottom) / count;
-      center = point(middle, front + value * inch, bottom + height * (i + .5));
+      leafWidth = width / columns - .018;
+      height = (top - bottom) / (count / columns);
+      const offset = (i % columns - (columns - 1) / 2) * width / columns;
+      center = point(middle + offset, front + value * inch, bottom + height * (Math.floor(i / columns) + .5));
       height -= .014;
     } else {
       const edge = count === 1 ? 1 : i === 0 ? -1 : 1;

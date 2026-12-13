@@ -9,13 +9,20 @@ model dimensions. Gravity acts on illustrative spray cones with simplified
 head and torso collisions. The colors and particle counts are for visibility.
 No measurements of pressure, outlet angle, spray force or comfort are available.
 
-Open the [makeover gallery](https://griffin-p-quinn.github.io/roomimprovement/reveal.html?view=render#studio)
-for ten illustrated proposals across five rooms. Bedroom 2 has a
-[Renders tab](https://griffin-p-quinn.github.io/roomimprovement/#room=bedroom2&tab=renders)
-and a [six-option PDF](site/assets/interiors/bedroom-2.pdf). The renders are AI styling
-concepts. Switch to **Before & after** to see each arrangement in the reconstructed
-room or **Open layout** to check the furniture list. The bathroom cutaway hides
-the door and shower enclosure for visibility. Overhead restores them.
+Use [Renders](https://griffin-p-quinn.github.io/roomimprovement/#room=bedroom&tab=renders)
+in the planner to see the five rooms. Pick a look to load that layout's estimate,
+shopping list and 3D comparison. Old gallery bookmarks open the corresponding
+planner layout. Bedroom 2 also has a [six-option PDF](site/assets/interiors/bedroom-2.pdf).
+AI images illustrate styling. The bathroom cutaway hides the door and shower
+enclosure for visibility. Overhead restores them.
+
+The bedroom drawer calculator uses IKEA US capacities by article number and
+the room study's estimated interior volumes for the original oak dresser
+(4.0–5.4 ft³) and bedside tower (1.3–2.6 ft³). Enter interior totals to refine
+both estimates for this session. Net changes cancel retained furniture. Bins,
+open shelving and hanging space are listed separately. The wide dresser
+preview shows the full travel of both banks as an envelope for comparing
+clearances. Follow the interlocks and anchoring requirements for actual use.
 
 **Dec 11 update** · Bedroom 1 shows horizontal cubes and a hamper by the
 dresser. Compare all 18 options, toggle the TV sightline preview in Room or
@@ -44,7 +51,7 @@ The planner and game share renderer code through [esbuild splitting](https://esb
 ## US price history
 
 [Price history](https://griffin-p-quinn.github.io/roomimprovement/prices.html)
-includes room products, baskets and separate showerhead variants. Select an
+includes room products, window treatments, baskets and separate showerhead variants. Select an
 observation to follow its source. Use arrow keys, Home and End on the chart.
 A basket includes only dates shared by every line. Planning estimates use the
 latest known unit prices and mark fallback prices. A discontinued product can

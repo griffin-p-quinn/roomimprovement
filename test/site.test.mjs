@@ -161,7 +161,7 @@ test('all bedroom layouts resolve to reconstructed geometry and all product link
     for (const { id } of p.shopping) {
       const { hostname, protocol } = new URL(products[id].url);
       assert.equal(protocol, 'https:');
-      assert.match(hostname, /^(www\.)?(ikea|walmart|target|bestbuy|wayfair|grainwoodfurniture|plankandbeam|crosleyradio)\.com$/);
+      assert.match(hostname, /^(www\.)?(ikea|walmart|target|bestbuy|wayfair|containerstore|grainwoodfurniture|plankandbeam|crosleyradio)\.com$/);
     }
   }
 });
@@ -745,4 +745,56 @@ test('long-side pulls distinguish three accessible bins from the tower obstructi
   const [first,...others] = auditFurnitureAccess([group], [...withoutTower, block]);
   assert.equal(first.obstacle, block.name);
   assert.ok(others.every(p => !p.obstacle));
+});
+
+test('drawer totals preserve the same tower, and the wide dresser has two clear banks of three', async () => {
+  const { drawerSpace, range, wideFit } = await import('../src/storage.js');
+  const window = {};
+  runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
+  const layouts = reviseOptions(window.roomData.options);
+  const plan = key => layouts.find(p => p.key === key);
+  const dark = plan('bedroom-twin-dark-oak');
+  const wide = plan('bedroom-storklinta-wide');
+  for (const [layout, total, change] of [
+    [plan('current'), '5.3–8.0', '0.0'], [dark, '12.3–13.6', '5.6–7.0'],
+    [wide, '9.7–11.0', '3.0–4.4'], [plan('dresser-storklinta'), '12.1–14.8', '6.8'],
+  ]) {
+    assert.ok(layout.parts.some(p => p.mesh === BEDSIDE_DRAWER.name));
+    assert.equal(range(drawerSpace(layout).total), total);
+    assert.equal(range(drawerSpace(layout).change), change);
+  }
+  assert.equal(range(drawerSpace(dark, { oak:[4.8,4.8], tower:[2,2] }).change), '6.2');
+  assert.equal(wideFit(wide).air, 2.5);
+  assert.equal(wideFit(wide, 29).air, -.5);
+  assert.equal(wideFit(wide).left, 3.5);
+  assert.ok(Math.abs(wideFit(wide).open - 18.45) < .00001);
+  const baseline = await loadPayload('current');
+  for (const option of [wide, dark]) {
+    const group = await testBedroomModel(option, baseline);
+    const drawers = auditFurnitureAccess([group], computeSceneBoxes('bedroom', group)).filter(c => /white drawers|chest drawers/i.test(c.label));
+    assert.equal(drawers.length, option === wide ? 1 : 2);
+    assert.ok(drawers.every(c => !c.obstacle && c.available === 10.875));
+    if (option === wide) {
+      assert.equal(drawers[0].preview.length, 6);
+      assert.equal(new Set(drawers[0].preview.map(leaf => leaf.center.x.toFixed(3))).size, 2);
+      assert.equal(new Set(drawers[0].preview.map(leaf => leaf.center.y.toFixed(3))).size, 3);
+    }
+  }
+});
+
+test('the new shoe storage clears the entry and the suit rack stays between both doorways', () => {
+  const boxesFor = key => {
+    const group = new Group().add(...livingFurnishings(key), ...livingObjects(key));
+    return new Map(computeSceneBoxes('living', group).map(({name,box}) => [name,box]));
+  };
+  const entry = boxesFor('living-entry-boxes');
+  const shoes = entry.get('Drop-front shoe boxes');
+  assert.ok(shoes.min.z > entry.get('Entry door swing').max.z);
+  assert.ok(shoes.max.z < entry.get('Stick vacuum').min.z);
+  const hall = boxesFor('living-suit-rail');
+  assert.ok(!hall.has('Round hall table') && !hall.has('Existing table lamp'));
+  const rack = hall.get('MULIG clothes rack');
+  assert.ok(rack.min.z > scanPlace(living.northDoors[0][1] + .026, 0, 0)[2]);
+  assert.ok(rack.max.z < scanPlace(living.northDoors[1][0] - .026, 0, 0)[2]);
+  assert.ok(!rack.intersectsBox(hall.get('Racing desk')));
 });

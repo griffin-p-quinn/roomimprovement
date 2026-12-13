@@ -1,3 +1,6 @@
+import { compareScene } from './render-comparison.js';
+import { mountStorage } from './storage.js';
+import { roomAdvice } from './room-advice.js';
 import { furnitureAccessPanel } from './access-panel.js';
 import { scenes } from './reveal-scenes.js';
 import '@material/web/button/filled-button.js';
@@ -20,7 +23,7 @@ import { usd } from './living-refresh.js';
 import { createBedroomComparison, layoutFitNote } from './layout-comparison.js';
 import { getPriceHistory, renderPriceHistoryChart, sparklineSvg } from './price-history.js';
 import { assemblyRange, estimateLayout, purchaseTotal, unitPrice } from './walk-estimates.js';
-import { animateSwitch, bathProducts, livingFurnishings, livingObjects, makeBedroomFengShuiDrapes, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset } from './furniture.js';
+import { animateSwitch, bathProducts, livingFurnishings, livingObjects, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
 import { buildPathRibbon, buildSceneColliders, createHumanRig, evaluateHumanHitboxes, getHumanScenarios, planHumanSimulation, poseHumanAt, sweepHumanTimeline } from './human.js';
@@ -29,18 +32,14 @@ import { array, bedroomLayoutModel, geometry, makeModel, payload } from './room-
 import { applyTexturedMaterial, apartmentSurfaces, classifyMaterialSurface, projectSurface } from './walk-materials.js';
 
 const $ = (id) => document.getElementById(id);
-// The standalone planner bundles only the planner page.
-if (location.protocol === 'file:') $('open-reveal')?.remove();
 const all = (query) => [...document.querySelectorAll(query)];
 const data = window.roomData;
 const published = document.documentElement.dataset.published === 'true';
-const bedroomTwoRenders = scenes.filter(scene => scene.room === 'bedroom2');
 const options = reviseOptions(data.options).map(option => {
-  const render = bedroomTwoRenders.find(scene => scene.after === option.key);
+  const render = scenes.find(scene => scene.after === option.key);
   return { ...option, estimate: estimateLayout(option),
     ...(render && { previewImage: render.image.slice('assets/'.length), render }) };
 });
-const hasRenders = item => item.room === 'bedroom2' || item.renderKey || item.previewImage;
 const original = options.find(({ key }) => key === 'current');
 const assets = new URL('assets/', document.baseURI);
 const asset = (name) => {
@@ -54,7 +53,8 @@ const mobileMedia = window.matchMedia('(max-width: 720px)');
 const state = { selected: options.find(({ key }) => key === regions.bedroom.initial), filter: 'All', tab: '3d', mode: 'layout', step: 0, render: 'elevated', cutaway: true, showBounds: false, humanOn: false, humanScenario: 'entry-to-bed', humanHeight: 72, humanShimmy: 'normal', humanHitboxes: false, humanPlaying: true, humanT: 0, overlay: false, pointSize: 3, closetOpen: true, animate: true, turn: null, editorActive: false, editorRoom: 'bedroom', editorMode: 'translate', editorSnap: true, editorSelectedId: null };
 const room = () => (state.editorActive ? state.editorRoom : state.selected.room);
 const navTab = () => (state.editorActive ? 'freeform' : state.selected.room);
-const steps = () => regions[room()].steps;
+const steps = () => state.selected.key === 'living-suit-rail' && !state.editorActive
+  ? regions.living.steps.map((label,i) => i === 1 ? 'Suit rail' : label) : regions[room()].steps;
 const showBedroomComparison = createBedroomComparison(options.filter((item) => item.room === 'bedroom'), () => state.selected, (option) => {
   if (state.filter !== 'All' && state.filter !== option.group) {
     state.filter = 'All';
@@ -128,6 +128,17 @@ function updateFurnitureAccess() {
     .filter(({ a, b }) => a === 'Drying rack' || b === 'Drying rack')
     .map(({ a, b }) => a === 'Drying rack' ? b : a);
   accessPanel.update({ room: roomId, root, fixed, getEntries, rackContacts, scene });
+  if (previewWide && state.selected.key === 'bedroom-storklinta-wide') {
+    previewWide = false;
+    const menu = $('furniture-access').querySelector('select');
+    const row = [...menu.options].find(o => o.textContent === 'Wide white drawers');
+    if (row) {
+      $('furniture-access').open = true;
+      menu.value = row.value;
+      menu.dispatchEvent(new Event('change'));
+      if (!mobileMedia.matches) $('furniture-access').scrollIntoView({ block:'nearest' });
+    }
+  }
   if (jumpToFurnitureAccess) {
     jumpToFurnitureAccess = false;
     const details = $('furniture-access');
@@ -919,7 +930,6 @@ async function syncScene() {
           shell = makeModel(d.parts, shellWalls);
           closetModel = makeCloset();
           shell.add(closetModel.root);
-          shellWalls.get('head-wall')?.add(makeBedroomFengShuiDrapes());
           scene.add(shell);
         }
       }));
@@ -991,7 +1001,6 @@ async function syncScene() {
         shell = makeModel(d.parts, shellWalls);
         closetModel = makeCloset();
         shell.add(closetModel.root);
-        shellWalls.get('head-wall')?.add(makeBedroomFengShuiDrapes());
         applyRealTextures(shell, 'bedroom');
         scene.add(shell);
       }
@@ -1030,7 +1039,7 @@ async function syncScene() {
     if (shell) shell.visible = isBedroom && mode === 'layout';
     if (livingRoom) {
       livingRoom.root.visible = room() === 'living' && mode === 'layout';
-      livingRoom.entryGuide.visible = key === 'living-entry-rack';
+      livingRoom.entryGuide.visible = key.startsWith('living-entry-');
     }
     if (bathroom) bathroom.root.visible = room() === 'bath' && mode === 'layout';
     for (const [rKey, annex] of annexShells) annex.shell.visible = rKey === room() && mode === 'layout';
@@ -1994,6 +2003,7 @@ function select(item, force = false, requestedTab) {
   if (item.key === state.selected.key && !wasEditor && !force) return;
   const changingRooms = wasEditor || item.room !== state.selected.room;
   if (!wasEditor) remembered.set(state.selected.room, state.selected.key);
+  const switchingRail = [state.selected.key,item.key].includes('living-suit-rail');
   state.selected = item;
   stopTurn();
   closeProduct();
@@ -2006,6 +2016,7 @@ function select(item, force = false, requestedTab) {
     showRoomNav();
     layoutList();
   } else {
+    if (switchingRail) showRoomNav();
     for (const button of all('[data-layout]')) button.setAttribute('aria-current', String(button.dataset.layout === item.key));
     if (mobileMedia.matches) {
       const list = $('layout-list');
@@ -2016,13 +2027,20 @@ function select(item, force = false, requestedTab) {
       }
     }
   }
+  if (item.key === 'living-suit-rail') state.step = 1;
+  if (item.key.startsWith('living-entry-')) state.step = 7;
+  $('spec-side').scrollTop = 0;
+  document.querySelector('.viewer-inner').scrollTop = 0;
   const params = new URLSearchParams(location.hash.slice(1));
+  if (!requestedTab || params.get('layout') !== item.key || !location.hash.includes('tab=renders')) {
+    for (const k of ['night', 'compare', 'grid', 'model']) params.delete(k);
+  }
   params.set('layout', item.key);
   params.delete('room');
   history.replaceState(null, '', `#${params}`);
   showDetails();
   showStep();
-  setTab(requestedTab ?? (changingRooms || (state.tab === 'renders' && !hasRenders(item)) ? '3d' : state.tab));
+  setTab(requestedTab ?? (changingRooms && state.tab !== 'renders' ? '3d' : state.tab));
 }
 
 // A visual comparison only. Keep the modeled TV in collision and access tests.
@@ -2039,6 +2057,15 @@ $('tv-preview').addEventListener('change', () => {
 });
 
 function showDetails() {
+  if (!state.editorActive && !mobileMedia.matches) requestAnimationFrame(() => {
+    const entry = $('layout-list').querySelector('[aria-current=true]');
+    const list = $('layout-list');
+    if (entry && list.scrollHeight > list.clientHeight) {
+      const top = entry.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (top < 0 || top + entry.offsetHeight > list.clientHeight) list.scrollTop += top - (list.clientHeight-entry.offsetHeight)/2;
+    }
+  });
+  showStorage(state.editorActive ? null : state.selected);
   $('shower-test').hidden = location.protocol === 'file:' || room() !== 'bath' || state.editorActive;
   $('tv-preview-control').hidden = state.editorActive || !state.selected.tvPreview;
   $('edit-layout').hidden = state.editorActive;
@@ -2143,71 +2170,131 @@ function showDetails() {
   $('move-guide').hidden = !p.turn;
   $('turn-shortcut').hidden = !p.turn;
   $('move-clear').textContent = p.turn?.clearFirst || '';
-  const rendersTab = all('[data-tab="renders"]')[0];
-  rendersTab.hidden = !hasRenders(p);
-  rendersTab.textContent = p.previewImage && !p.renderKey && !p.render ? 'Concept look' : 'Renders';
-  if ($('open-reveal')) $('open-reveal').href = p.room === 'bedroom2'
-    ? 'reveal.html?view=render#' + (p.render || bedroomTwoRenders[0]).id : 'reveal.html';
+  all('[data-tab="renders"]')[0].hidden = false;
   replayAnim($('layout-title'));
   replayAnim($('stats'));
   showShopping();
 }
 
-function showBedroomRenders() {
+function openOption(item, tab = 'renders') {
+  if (state.filter !== 'All' && state.filter !== item.group) {
+    state.filter = 'All';
+    showRoomNav();
+    layoutList();
+  }
+  select(item, true, tab);
+  if (mobileMedia.matches) $('viewer').scrollIntoView({block:'start'});
+}
+
+let previewWide = false;
+const showStorage = mountStorage($('drawer-summary'), options, item =>
+  openOption(item, state.tab === 'renders' && !item.render ? '3d' : state.tab), item => {
+    previewWide = true;
+    state.step = 7;
+    openOption(item, '3d');
+  });
+
+function showLooks() {
   const choices = $('render-choices');
-  if (choices.childElementCount) return;
-  for (const scene of bedroomTwoRenders) {
-    const item = options.find(option => option.key === scene.after);
+  const looks = scenes.filter(s => s.room === room());
+  const baseline = options.find(o => o.room === room() && o.renderKey);
+  const cards = looks.map(s => ({ item: options.find(o => o.key === s.after), ...s }));
+  if (baseline) cards.push({ item: baseline, title: 'Current room', alt: 'Existing room from above', cost: '$0' });
+  choices.replaceChildren();
+  choices.dataset.count = cards.length;
+  for (const { item, title, alt, cost, id } of cards) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.dataset.look = item.key;
     const image = new Image();
-    image.src = asset(item.previewImage);
-    image.alt = scene.alt;
-    image.style.objectPosition = ({ studio: '15%', cart: '95%', windowdesk: '25%', entrydesk: '80%' })[scene.id] || 'center';
-    const title = document.createElement('strong');
-    title.textContent = scene.title;
-    const cost = document.createElement('span');
-    cost.textContent = scene.cost + ' layout';
-    button.append(image, title, cost);
+    image.src = asset(item.previewImage || item.renderKey + '-elevated.webp');
+    image.alt = alt;
+    image.style.objectPosition = ({ studio: '15%', cart: '95%', windowdesk: '25%', entrydesk: '80%' })[id] || '';
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const price = document.createElement('span');
+    price.textContent = cost + (item.estimate.includesUnverified ? '* ' : ' ') + 'layout';
+    button.append(image, heading, price);
     button.onclick = () => {
-      select(item);
+      openOption(item);
+      if (item.renderKey) renderImage('model');
       $('all-renders').focus({ preventScroll: true });
     };
     choices.append(button);
   }
 }
 
+$('mobile-storage').onclick = () => $('drawer-summary').scrollIntoView({block:'center'});
+$('drawer-summary').addEventListener('input', () => {
+  $('mobile-storage').textContent = 'Drawers · ' + $('drawer-summary').querySelector('strong').textContent + '  ↓';
+});
 $('all-renders').onclick = () => {
-  const active = bedroomTwoRenders.indexOf(state.selected.render);
-  select(options.find(item => item.key === regions.bedroom2.initial));
-  $('render-choices').children[active]?.focus({ preventScroll: true });
+  renderImage('grid');
+  const grid = $('render-choices');
+  (grid.querySelector('[data-look="' + state.selected.key + '"]') || grid.firstChild)?.focus({ preventScroll: true });
 };
 
-function renderImage() {
+$('split-view').onclick = () => renderImage($('comparison').hidden ? 'compare' : 'photo');
+$('night-view').onclick = () => renderImage($('night-view').getAttribute('aria-pressed') === 'true' ? 'photo' : 'night');
+$('full-render').onclick = () => {
+  const lightbox = $('full-look');
+  const img = lightbox.querySelector('img');
+  img.src = $('render-image').src;
+  img.alt = $('render-image').alt;
+  lightbox.showModal();
+};
+$('full-look').onclick = () => $('full-look').close();
+
+function renderImage(mode) {
   const p = state.selected;
-  const renderViews = document.querySelector('.render-views');
-  const overview = p.room === 'bedroom2' && !p.render;
-  $('render-choices').hidden = !overview;
-  $('render-image').hidden = overview;
-  $('all-renders').hidden = !p.render;
-  $('render-panel').classList.toggle('styled-render', Boolean(p.render));
-  if (overview) {
-    renderViews.hidden = true;
-    showBedroomRenders();
-    return;
-  }
-  if (p.previewImage && !p.renderKey) {
-    if (renderViews) renderViews.hidden = true;
-    const image = $('render-image');
-    image.src = asset(p.previewImage);
-    image.alt = p.render?.alt || `${p.name} concept preview.`;
-    return;
-  }
-  if (!p.renderKey) return;
-  if (renderViews) renderViews.hidden = false;
+  const scene = p.render;
+  const grid = mode === 'grid' || (!scene && !p.previewImage && !(p.renderKey && mode === 'model'));
+  const compare = Boolean(scene && mode === 'compare');
+  const night = mode === 'night' && scene?.id === 'bedroom';
   const image = $('render-image');
-  image.src = asset(`${p.renderKey}-${state.render}.webp`);
-  image.alt = `${p.name}, ${state.render === 'bed' ? 'from the bed' : 'elevated view'}. Blender room reconstruction.`;
+  const params = new URLSearchParams(location.hash.slice(1));
+  for (const key of ['compare','night','grid','model']) {
+    if (key === mode) params.set(key, '1');
+    else params.delete(key);
+  }
+  history.replaceState(null, '', '#' + params);
+  $('layout-title').textContent = grid ? (p.room === 'bedroom' ? 'Bedroom 1' : regions[p.room].label) + ' ideas' : scene?.title || p.name;
+  $('layout-group').textContent = grid ? 'Renders' : scene?.label || p.badge || p.group;
+  $('render-panel').dataset.lookRoom = p.room;
+  $('render-choices').hidden = !grid;
+  $('comparison').hidden = !compare;
+  $('all-renders').hidden = grid;
+  $('render-tools').hidden = grid && p.room !== 'bedroom2';
+  $('render-pdf').hidden = p.room !== 'bedroom2';
+  $('night-view').hidden = grid || scene?.id !== 'bedroom';
+  $('night-view').setAttribute('aria-pressed', String(night));
+  $('night-view').textContent = night ? 'Daylight' : 'Blackout';
+  $('split-view').hidden = grid || !scene;
+  $('split-view').setAttribute('aria-pressed', String(compare));
+  $('split-view').textContent = compare ? 'Styled view' : 'Before & after';
+  $('full-render').hidden = image.hidden = grid || compare;
+  document.querySelector('.render-views').hidden = grid || !p.renderKey;
+  $('render-panel').classList.toggle('styled-render', !grid);
+  $('viewer-label').textContent = grid ? 'Room ideas' : scene?.title || 'Room view';
+  $('render-info').hidden = false;
+  $('render-info').textContent = grid ? 'Choose a look to see its layout, costs and fit. Styled images are AI concepts. Decor is extra.'
+    : compare ? 'Drag the divider to compare layouts. The 3D model shows furniture placement.' + (p.room === 'bath' ? ' Overhead restores the door and shower.' : '')
+    : night ? 'Manual blackout concept. The blinds stay up in front of the shades. Check clearance behind the headrail and keep the AC fully exposed.'
+    : scene ? 'AI concept · ' + scene.copy : p.renderNote || 'Concept preview';
+  $('view-caption').hidden = true;
+  if (p.room === 'bedroom2') $('render-info').textContent += ' Treat painted walls as color ideas for textiles. Keep the existing paint.';
+  $('preview-card').hidden = true;
+  compareScene(compare ? scene : null);
+  if (grid) return showLooks();
+  if (compare) return;
+  if (p.previewImage) {
+    image.src = asset(night ? 'interiors/night.webp' : p.previewImage);
+    image.alt = night ? 'The oak bedroom after dark with charcoal shades behind raised blinds. The AC is clear.'
+      : scene?.alt || p.name + ' concept preview.';
+  } else if (p.renderKey) {
+    image.src = asset(p.renderKey + '-' + state.render + '.webp');
+    image.alt = p.name + ', ' + (state.render === 'bed' ? 'from the bed' : 'elevated view') + '. Blender reconstruction.';
+  }
 }
 
 function showStep() {
@@ -2263,18 +2350,27 @@ function setTab(name) {
   if (state.tab === '3d' && name !== '3d') flight = null;
   state.tab = name;
   const params = new URLSearchParams(location.hash.slice(1));
-  if (name === 'renders' && room() === 'bedroom2') {
-    params.set('tab', 'renders');
-    history.replaceState(null, '', '#' + params);
-  } else if (params.get('tab') === 'renders') {
-    params.delete('tab');
-    history.replaceState(null, '', '#' + params);
+  const opening = ['compare','night','grid','model'].find(k => params.get(k) === '1');
+  for (const key of ['compare','night','grid','model']) params.delete(key);
+  if (name === 'renders') params.set('tab','renders');
+  else params.delete('tab');
+  history.replaceState(null, '', '#' + params);
+  $('viewer').classList.toggle('looking', name === 'renders');
+  if (!state.editorActive) {
+    $('layout-title').textContent = state.selected.name;
+    $('layout-group').textContent = state.selected.badge || state.selected.group;
+    $('tv-preview-control').hidden = name === 'renders' || !state.selected.tvPreview;
+  }
+  $('render-tools').hidden = $('render-info').hidden = name !== 'renders';
+  $('room-advice').hidden = true;
+  if (name !== 'renders') {
+    compareScene(null);
+    $('preview-card').hidden = state.editorActive || !state.selected.previewImage;
   }
   $('viewer-label').textContent = {
     '3d': state.editorActive ? 'Freeform studio' : 'Room view',
     plan: 'Measured plan',
-    renders: room() === 'bedroom2' ? state.selected.render?.title || 'Six makeovers'
-      : state.selected.previewImage && !state.selected.renderKey ? 'Concept preview' : 'Blender images',
+    renders: 'Room ideas',
   }[name];
   const spatial = name === '3d';
   $('viewport').hidden = !spatial;
@@ -2283,13 +2379,10 @@ function setTab(name) {
   $('orbit-tip').hidden = $('viewer-footer').hidden = !spatial;
   $('plan-canvas').hidden = name !== 'plan';
   $('render-panel').hidden = name !== 'renders';
+  $('mobile-storage').hidden = state.editorActive || room() !== 'bedroom' || name !== 'renders';
+  if (!$('mobile-storage').hidden) $('mobile-storage').textContent = 'Drawers · ' + $('drawer-summary').querySelector('strong').textContent + '  ↓';
   $('view-caption').hidden = spatial;
   $('view-caption').textContent = name === 'plan' ? (state.turn ? 'The animation models the rigid bed frame in the cleared room. It includes the room outline and jogs. Confirm your frame and trim dimensions before trying it.' : 'Amber marks a 20 in planning reserve for the closet. Measure the actual swing and leave room to stand while opening it.') : state.selected.renderNote;
-  if (name === 'renders' && room() === 'bedroom2') {
-    $('view-caption').textContent = state.selected.render
-      ? 'AI styling concept. Check fit in 3D. Decor and finishes are extra.'
-      : 'Choose a render to open its layout. Estimates exclude decor and finishes.';
-  }
   $('view-caption').title = $('view-caption').textContent;
   press('[data-tab]', 'tab', name);
   modeControls();
@@ -2297,7 +2390,10 @@ function setTab(name) {
   ++requested;
   showStatus();
   if (name === 'plan') drawPlan();
-  if (name === 'renders') renderImage();
+  if (name === 'renders') {
+    roomAdvice($('room-advice'), state.selected, key => openOption(options.find(o => o.key === key), '3d'));
+    renderImage(opening);
+  }
 }
 
 function stopTurn() {
@@ -2559,7 +2655,7 @@ for (const button of all('[data-mode]')) button.addEventListener('click', () => 
 for (const button of all('[data-render]')) button.addEventListener('click', () => {
   state.render = button.dataset.render;
   press('[data-render]', 'render', state.render);
-  renderImage();
+  renderImage('model');
 });
 $('previous').addEventListener('click', () => changeStep(state.step - 1));
 $('next').addEventListener('click', () => changeStep((state.step + 1) % steps().length));
@@ -2822,13 +2918,14 @@ function resolveHashTarget() {
   return {};
 }
 
-function bedroomTwoTab(item) {
-  if (item.room !== 'bedroom2') return undefined;
+function requestedView() {
   return new URLSearchParams(location.hash.slice(1)).get('tab') === 'renders' ? 'renders' : '3d';
 }
 
 const initialTarget = resolveHashTarget();
 if (initialTarget.selectedOption) state.selected = initialTarget.selectedOption;
+if (state.selected.key === 'living-suit-rail') state.step = 1;
+if (state.selected.key.startsWith('living-entry-')) state.step = 7;
 if (published) $('source-status').textContent = 'Reconstructed views';
 initEditorUI();
 showRoomNav();
@@ -2838,10 +2935,10 @@ showStep();
 init3D();
 new ResizeObserver(() => resize()).observe($('stage'));
 if (initialTarget.freeformRoom !== undefined) enterFreeform(initialTarget.freeformRoom);
-else setTab(bedroomTwoTab(state.selected) || '3d');
+else setTab(requestedView() || '3d');
 
 window.addEventListener('hashchange', () => {
   const target = resolveHashTarget();
   if (target.freeformRoom !== undefined) enterFreeform(target.freeformRoom);
-  else if (target.selectedOption) select(target.selectedOption, true, bedroomTwoTab(target.selectedOption));
+  else if (target.selectedOption) select(target.selectedOption, true, requestedView());
 });

@@ -1,3 +1,4 @@
+@import './reveal.css';
 @import './price-history.css';
 * {
   box-sizing: border-box;
@@ -568,7 +569,7 @@ button.glass[aria-pressed="true"] {
   inset: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0,1fr));
   gap: 4px;
 }
 #render-choices button {
@@ -597,12 +598,11 @@ button.glass[aria-pressed="true"] {
 #render-choices button::after {
   content: '';
   z-index: -1;
-  background: linear-gradient(transparent 35%, #100c09df);
+  background: linear-gradient(transparent 44%, #100c09ed);
 }
 #render-choices button:is(:hover, :focus-visible) { outline: 3px solid #ffda9d; outline-offset: -3px; }
 #render-choices strong { font: 400 clamp(22px, 2.2vw, 38px)/1.1 'Instrument Serif', serif; }
 #render-choices span { font: 650 11px/1.8 var(--font-sans); color: #ffeac7; }
-#all-renders { position: absolute; top: 10px; left: 10px; z-index: 2; }
 .render-panel.styled-render { background: #16231f; grid-template: minmax(0,1fr) / minmax(0,1fr); }
 .styled-render #render-image { object-fit: contain; }
 @media (max-width: 720px) {
