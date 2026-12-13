@@ -1,3 +1,4 @@
+import { getPriceHistory } from './price-data.js';
 import { products } from './apartment.js';
 import { usd } from './living-refresh.js';
 
@@ -24,22 +25,31 @@ const assemblyMinutes = {
   bestaDoors: [0, 0], bestaHinges: [0, 0], bestaShelves: [0, 0],
 };
 
-// Use the catalog budget for items without a confirmed current US listing price.
-const unverifiedPrices = new Set(['nilsoveChair']);
+// Never substitute a discontinued product's archival price for its planning budget.
+export function unitPrice(id, lookup = getPriceHistory) {
+  const product = products[id];
+  const history = lookup(id, product.url);
+  const useBudget = !history?.latest || history.latest.source === 'archive';
+  return {
+    cents: useBudget ? product.cents : history.currentCents,
+    unverified: useBudget || !history.ok,
+    budget: useBudget,
+  };
+}
 
-export function estimateLayout(option) {
+export function estimateLayout(option, lookup = getPriceHistory) {
   const estimate = { cents: 0, min: 0, max: 0, includesUnverified: false, missingAssembly: false, lines: [] };
   for (const { id, label, quantity = 1 } of option.shopping) {
-    const { cents, url } = products[id];
+    const { url } = products[id];
+    const { cents, unverified } = unitPrice(id, lookup);
     const time = assemblyMinutes[id];
     const [min, max] = time || [0, 0];
     estimate.missingAssembly ||= !time;
-    const unverified = unverifiedPrices.has(id);
     estimate.cents += cents * quantity;
     estimate.min += min * quantity;
     estimate.max += max * quantity;
     estimate.includesUnverified ||= unverified;
-    estimate.lines.push({ id, label, quantity, cents: cents * quantity, url, unverified });
+    estimate.lines.push({ id, label, quantity, unitCents: cents, cents: cents * quantity, url, unverified });
   }
   return estimate;
 }

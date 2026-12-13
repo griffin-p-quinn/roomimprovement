@@ -310,3 +310,5 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 @media (max-width: 660px) {
   .scene-list { grid-auto-columns: max(160px, 64vw); padding-inline: max(.1rem, calc((100% - 64vw) / 2)); }
 }
+
+#stack-history { display: inline-block; font-size: .78rem; color: var(--muted); text-underline-offset: 3px; margin-top: .3rem; }

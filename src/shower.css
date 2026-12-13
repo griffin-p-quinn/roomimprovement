@@ -1,3 +1,4 @@
+@import './price-history.css';
 *{box-sizing:border-box}
 :root{--ink:#122e2d;--muted:#536865;--mint:#c9ebe1;--paper:#f7f5ed;--line:#c8d1c9;color:var(--ink);background:var(--paper);font:550 15px/1.5 Manrope,sans-serif}
 body{max-width:1390px;margin:auto;padding:0 4vw 36px}
@@ -49,3 +50,9 @@ aside{margin-top:20px;max-width:1050px}aside+aside{margin-top:9px}aside b{color:
  .hud{inset:9px 9px auto}.foot{inset:auto 9px 9px}.stage button,#mode,#result{padding:7px 10px;font-size:10px}
  #quote{font-size:20px;padding:9px 12px}
 }
+
+#shower-chart { margin: 16px 0 4px; }
+#shower-source, #shower-history-link { font: 800 13px/1.4 var(--font-sans); margin: 8px 0; }
+#shower-history-link { display: inline-block; }
+#shower-history .price-chart-svg { max-height: 185px; }
+@media (min-width: 861px) { .stage { position: sticky; top: 16px; height: clamp(510px, 72vh, 800px); } }

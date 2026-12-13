@@ -100,7 +100,7 @@ test('walkthrough estimates count every unit, including bundles and reused furni
   const assets = new URL('../site/assets/', import.meta.url);
   runInNewContext(await readFile(new URL('layouts.js', assets), 'utf8'), { window });
   const estimates = Object.fromEntries(reviseOptions(window.roomData.options)
-    .map((option) => [option.key, estimateLayout(option)]));
+    .map((option) => [option.key, estimateLayout(option, () => null)]));
   for (const { cents, min, max, missingAssembly } of Object.values(estimates)) {
     assert.ok(Number.isInteger(cents) && cents >= 0);
     assert.ok(max >= min && min >= 0);

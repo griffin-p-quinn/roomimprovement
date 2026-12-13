@@ -18,7 +18,7 @@ test('makeover gallery covers five rooms and every Bedroom 2 proposal', async ()
   const bedroom = scenes.filter(item => item.room === 'bedroom2');
   const options = annexOptions.filter(item => item.room === 'bedroom2' && item.key !== 'bedroom-2-current');
   assert.deepEqual(bedroom.map(item => item.after).sort(), options.map(item => item.key).sort());
-  assert.deepEqual(bedroom.map(item => item.cost), ['$0', '$29.99', '$0', '$0', '$0', '$0']);
+  assert.deepEqual(bedroom.map(item => item.cost), ['$0', purchaseTotal(estimateLayout({shopping:[{id:'raskog'}]})), '$0', '$0', '$0', '$0']);
   for (const { image, after, plan } of scenes) {
     assert.ok((await stat(new URL(image, siteDir))).size > 10000);
     assert.ok(plan.includes('#layout=' + after + '&'));

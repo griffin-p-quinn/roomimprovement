@@ -118,7 +118,9 @@ function choose(index, scroll) {
   byId('detail-title').textContent = layout.name;
   byId('detail-description').textContent = layout.description + (layout.tvPreview ? ' TV shown for sightlines only. Support rating unverified.' : '');
   byId('poster').src = image;
-  byId('stack-cost').textContent = purchaseTotal(estimate);
+  byId('stack-cost').textContent = purchaseTotal(estimate) + (estimate.includesUnverified ? '*' : '');
+  byId('stack-history').href = estimate.lines.length ? 'prices.html?layout=' + layout.key : 'prices.html';
+  byId('stack-history').textContent = (estimate.includesUnverified ? '* Saved price · ' : '') + (estimate.lines.length ? 'Price history ↗' : 'All prices ↗');
   byId('stack-time').textContent = assemblyRange(estimate);
   byId('plan-layout').href = `index.html#layout=${layout.key}&access=1`;
   byId('walk-layout').href = `walkthrough.html#room=${room}&layout=${layout.key}`;

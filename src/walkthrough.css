@@ -330,3 +330,5 @@ html[data-polarity="dark"] .estimate-signal[data-tone="wait"] { background: rgba
   .walk-location { max-width: min(16rem, calc(100% - 1.46rem)); }
   .walk-status:not(:empty) { inset: auto .64rem 7.4rem auto; transform: none; }
 }
+
+#walk-history { display: block; margin: .35rem 0; font-size: .75rem; }

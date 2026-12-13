@@ -1,146 +1,117 @@
-import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { products } from '../src/apartment.js';
-import {
-  PRICE_MONTHS,
-  getPriceHistory,
-  renderPriceHistoryChart,
-  sparklineSvg,
-} from '../src/price-history.js';
+import assert from 'node:assert/strict';
+import feed from '../site/prices.json' with { type: 'json' };
+import { listings } from '../src/price-listings.js';
+import { getPriceHistory, sparklineSvg, renderPriceHistoryChart } from '../src/price-history.js';
+import { basketHistory, summarize, pointUrl, sourceNames } from '../src/price-data.js';
+import { readPrice, recordCheck } from '../scripts/price-reader.mjs';
+import { estimateLayout } from '../src/walk-estimates.js';
 
-const IKEA_FAMILY_DEALS = {
-  chairs: { regularCents: 3500, promoCents: 2800 },
-  gunde: { regularCents: 1499, promoCents: 1199 },
-  vihals: { regularCents: 2500, promoCents: 2000 },
-  upholsteredFrosvi: { regularCents: 5000, promoCents: 4000 },
-  sandsbergChair: { regularCents: 1500, promoCents: 1200 },
-  haugaChair: { regularCents: 4500, promoCents: 3600 },
-  teodoresChair: { regularCents: 5500, promoCents: 4400 },
-};
+const day = '2026-12-13';
+const url = listings.chairs.url;
+const offer = { '@type': 'Offer', price: '35', priceCurrency: 'USD' };
+const page = (offers, sku = '105.343.18') => '<script type="application/ld+json">' +
+  JSON.stringify({ '@type': 'Product', sku, offers }) + '</script>';
 
-test('getPriceHistory returns valid deterministic 12-month histories and sparklines for every product', () => {
-  const keys = Object.keys(products);
-  assert.ok(keys.length > 0, 'Expected products catalog to be non-empty');
-
-  const validTones = new Set(['good', 'fair', 'wait']);
-
-  for (const id of keys) {
-    const history = getPriceHistory(id);
-    const repeat = getPriceHistory(id);
-
-    assert.ok(history, `Expected history for ${id}`);
-    assert.deepEqual(history, repeat, `Expected deterministic output for ${id}`);
-    assert.equal(history.id, id);
-    assert.equal(history.store, products[id].store);
-    assert.equal(history.points.length, 12, `${id} should have 12 monthly points`);
-    assert.deepEqual(history.points.map((p) => p.month), PRICE_MONTHS);
-
-    for (const point of history.points) {
-      assert.ok(Number.isInteger(point.cents) && point.cents > 0, `${id} ${point.month} cents must be positive integer`);
-      assert.ok(typeof point.label === 'string' && point.label.includes('2026'));
+test('all store variants have a dated record or a disclosed gap, never generated months', () => {
+  assert.deepEqual(Object.keys(feed.offers).sort(), Object.keys(listings).sort());
+  assert.equal(Object.values(listings).filter(item => item.shower).length, 14);
+  assert.notEqual(listings.attune.url, listings['attune-amazon'].url);
+  for (const [id, item] of Object.entries(listings)) {
+    const h = getPriceHistory(id, item.url);
+    assert.ok(h, id);
+    if (h.ok) assert.equal(h.latest.date, feed.checkedAt.slice(0,10));
+    let previous = '';
+    for (const p of h.points) {
+      assert.equal(new Date(p.date).toISOString().slice(0,10), p.date);
+      assert.ok(p.date > previous && p.date <= feed.checkedAt.slice(0,10));
+      assert.ok(Number.isSafeInteger(p.cents) && p.cents > 0);
+      assert.ok(sourceNames[p.source]);
+      if (p.member) assert.ok(p.member < p.cents && p.through >= p.date);
+      assert.equal(new URL(pointUrl(h, p)).protocol, 'https:');
+      if (p.source === 'archive') assert.equal(p.ref.slice(0,8), p.date.replaceAll('-', ''));
+      previous = p.date;
     }
-
-    for (const field of ['currentCents', 'minCents', 'maxCents', 'avgCents']) {
-      assert.ok(Number.isInteger(history[field]) && history[field] > 0, `${id} ${field} must be positive integer`);
-    }
-
-    assert.equal(history.currentCents, history.points[11].cents, `${id} currentCents should match Dec 2026`);
-    assert.ok(history.minCents <= history.currentCents && history.currentCents <= history.maxCents, `${id} currentCents out of min..max bounds`);
-    assert.ok(history.minCents <= history.avgCents && history.avgCents <= history.maxCents, `${id} avgCents out of min..max bounds`);
-    assert.ok(Number.isFinite(history.pctVsAvg));
-    assert.ok(validTones.has(history.signalTone), `${id} invalid signalTone: ${history.signalTone}`);
-    assert.ok(typeof history.signal === 'string' && history.signal.length > 0);
-    assert.match(history.caption, /Jan–Nov prices are simulated/);
-
-    if (!(id in IKEA_FAMILY_DEALS)) {
-      assert.equal(history.currentCents, products[id].cents, `${id} Dec price should anchor to products[id].cents`);
-    }
-
-    const svg = sparklineSvg(history);
-    assert.ok(svg.startsWith('<svg ') && svg.endsWith('</svg>'), `${id} sparkline should be an SVG`);
-    assert.ok(svg.includes('aria-hidden="true"'));
-    assert.ok(svg.includes('<polyline') && svg.includes('<circle'));
+    assert.doesNotMatch(sparklineSvg(h), /NaN|undefined|Infinity/);
   }
-
-  assert.equal(getPriceHistory('nonexistent-id'), null);
   assert.equal(getPriceHistory('toString'), null);
-  assert.equal(sparklineSvg(null), '');
+  assert.equal(getPriceHistory('chairs', listings.bins.url), null);
 });
 
-test('IKEA Family Dec 1-21 promo products reflect documented discounts and good signalTone', () => {
-  for (const [id, { regularCents, promoCents }] of Object.entries(IKEA_FAMILY_DEALS)) {
-    const history = getPriceHistory(id);
-    assert.ok(history, `Missing history for promo product ${id}`);
-    assert.equal(products[id].cents, regularCents, `${id} catalog cents should match regular price`);
-    assert.equal(history.promoCents, promoCents, `${id} promoCents should match IKEA Family deal`);
-    assert.equal(history.currentCents, promoCents, `${id} Dec currentCents should reflect IKEA Family deal`);
-    assert.equal(history.points[11].cents, promoCents);
-    assert.equal(history.minCents, promoCents);
-    assert.ok(history.maxCents >= regularCents);
-    assert.equal(history.signalTone, 'good', `${id} should have 'good' signalTone`);
-    assert.equal(history.signal, 'Saved IKEA Family offer');
-    assert.ok(history.caption.includes('IKEA Family Dec 1–21'));
+test('ignore incorrect products, redirects, ambiguous ranges, expired and non-US offers', () => {
+  for (const document of [page(offer,'999.000.00'), page([offer, offer]), page({...offer, price:0}),
+    page({...offer, priceCurrency:'CAD'}), page({...offer, availability:'https://schema.org/OutOfStock'}),
+    page({...offer, priceValidUntil:'2026-10-03'}), 'Please verify $35']) {
+    assert.equal(readPrice(url, url, document, day), null);
   }
+  assert.equal(readPrice(url, listings.drona.url, page(offer), day), null);
+  const family = {price:28, priceCurrency:'USD', validForMemberTier:{name:'IKEA Family'},
+    validFrom:'2026-12-01Z', validThrough:'2026-12-21Z'};
+  const html = page({...offer, priceSpecification:family});
+  assert.deepEqual(readPrice(url, url, html, day), {cents:3500, member:2800, through:'2026-12-21'});
+  assert.deepEqual(readPrice(url, url, html, '2026-12-22'), {cents:3500});
+  assert.deepEqual(readPrice(url,url,page({'@type':'AggregateOffer',offers:[offer]}),day),{cents:3500});
 });
 
-test('renderPriceHistoryChart builds interactive SVG chart, badge, summary stats, and caption', () => {
-  const prevDocument = globalThis.document;
-  const makeNode = (tag) => {
-    const node = {
-      tag,
-      attrs: {},
-      dataset: {},
-      children: [],
-      listeners: {},
-      textContent: '',
-      className: '',
-      setAttribute(k, v) { this.attrs[k] = String(v); },
-      append(...items) { this.children.push(...items); },
-      replaceChildren(...items) { this.children = [...items]; },
-      addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
-      contains(target) {
-        if (target === this) return true;
-        return this.children.some((c) => typeof c === 'object' && c.contains?.(target));
-      },
-    };
-    return node;
-  };
-  globalThis.document = {
-    activeElement: null,
-    createElement: (tag) => makeNode(tag),
-    createElementNS: (_ns, tag) => makeNode(tag),
-  };
+test('main Amazon offer must refer to the requested ASIN', () => {
+  const html = '<div id="corePriceDisplay_desktop_feature_div" data-csa-c-asin="B09WT5NVH6"><span id="apex-pricetopay-accessibility-label"> $19.95 with 20 percent savings </span></div>';
+  const item = listings['attune-amazon'];
+  assert.deepEqual(readPrice(item.url, item.url, html, day), {cents:1995});
+  assert.equal(readPrice(listings.forte.url, listings.forte.url, html, day), null);
+});
 
+test('one daily price per variant, preserve history on a failed check, reset on SKU change', () => {
+  const initial = recordCheck(null, url, day, { cents: 1699 });
+  const updated = recordCheck(initial, url, day, { cents: 1599 });
+  assert.equal(updated.points.length, 1);
+  assert.equal(updated.points[0].cents, 1599);
+  const failed = recordCheck(updated, url, '2026-12-14', null);
+  assert.equal(failed.ok, false);
+  assert.deepEqual(failed.points, updated.points);
+  assert.deepEqual(recordCheck(initial, listings.bins.url, day, null).points, []);
+  assert.equal(recordCheck(failed, url, '2026-12-15', {cents:1599}).points.length, 2);
+});
+
+test('layout totals preserve units and repeated lines and skip dates with missing prices', () => {
+  const lines = [{id:'chairs', quantity:2}, {id:'bins'}, {id:'bins'}];
+  const book = { offers: {
+    chairs:recordCheck(null, url, day, { cents: 3500, member:2800 }),
+    bins:recordCheck(recordCheck(null, listings.bins.url, '2026-12-10', {cents:500}),listings.bins.url,day,{cents:600}),
+  }};
+  const basket = basketHistory(lines, book);
+  assert.deepEqual(basket.points, [{date:day, cents:8200, source:'total'}]);
+  assert.equal(estimateLayout({ shopping:lines }, (id, link) => getPriceHistory(id, link, book)).cents, 8200);
+  assert.equal(basketHistory([]), null);
+});
+
+test('a single observation is a dot, dates use elapsed time, and charts are keyboard accessible', () => {
+  const make = tag => ({
+    tag, children:[], dataset:{}, attrs:{}, listeners:{},
+    append(...items){ this.children.push(...items); },
+    replaceChildren(){ this.children=[]; },
+    setAttribute(key,value){ this.attrs[key]=String(value); },
+    addEventListener(type,fn){ this.listeners[type]=fn; },
+  });
+  const original = globalThis.document;
+  globalThis.document = { createElement:make, createElementNS:(_,tag)=>make(tag) };
   try {
-    const container = makeNode('div');
-    const history = getPriceHistory('chairs');
-    renderPriceHistoryChart(container, history);
-
-    assert.equal(container.children.length, 4, 'Expected header, svg, stats, caption');
-    const [header, svg, stats, caption] = container.children;
-    const [badge, readout] = header.children;
-
-    assert.equal(badge.dataset.tone, 'good');
-    assert.equal(badge.textContent, 'Saved IKEA Family offer');
-    assert.equal(readout.textContent, 'Dec 2026 · $28.00 (saved)');
-    assert.equal(svg.attrs.viewBox, '0 0 280 108');
-
-    const pointGroups = svg.children.filter((c) => c.attrs.class === 'price-chart-point');
-    assert.equal(pointGroups.length, 12, 'Expected 12 interactive point markers');
-
-    // Simulate hover/focus on Jan 2026 and pointerleave back to Dec 2026.
-    pointGroups[0].listeners.pointerenter[0]();
-    assert.equal(readout.textContent, 'Jan 2026 · $35.00 (simulated)');
-    assert.equal(pointGroups[0].dataset.active, 'true');
-
-    svg.listeners.pointerleave[0]();
-    assert.equal(readout.textContent, 'Dec 2026 · $28.00 (saved)');
-    assert.equal(pointGroups[11].dataset.active, 'true');
-
-    assert.equal(stats.children.length, 3, 'Expected simulated low, average and high');
-    assert.equal(caption.textContent, history.caption);
-  } finally {
-    if (prevDocument === undefined) delete globalThis.document;
-    else globalThis.document = prevDocument;
-  }
+    const container = make('div');
+    const points = [1,2,11].map((d,i)=>({date:'2026-11-'+String(d).padStart(2,'0'), cents:[1500,1600,1200][i],source:'listing'}));
+    const history = summarize('chairs',points,url,true);
+    assert.equal(history.avgCents,1433);
+    const one = summarize('chairs',points.slice(0,1),url,true);
+    assert.doesNotMatch(sparklineSvg(one), /polyline/);
+    renderPriceHistoryChart(container,one);
+    assert.ok(!container.children[1].children.some(c=>c.tag==='path'));
+    renderPriceHistoryChart(container,history);
+    const svg=container.children[1];
+    assert.equal(svg.attrs.role,'slider');
+    const dots=svg.children.filter(c=>c.attrs.class==='price-chart-dot');
+    assert.ok(Math.abs((dots[1].attrs.cx-dots[0].attrs.cx)/(dots[2].attrs.cx-dots[0].attrs.cx)-.1)<1e-6);
+    assert.match(svg.attrs['aria-valuetext'],/Nov 11.*12.00/);
+    svg.listeners.keydown({key:'ArrowLeft',preventDefault(){},stopPropagation(){}});
+    assert.match(svg.attrs['aria-valuetext'],/Nov 2.*16.00/);
+    renderPriceHistoryChart(container,summarize('chairs',[],url,false));
+    assert.equal(container.children.length,1);
+  } finally { globalThis.document = original; }
 });

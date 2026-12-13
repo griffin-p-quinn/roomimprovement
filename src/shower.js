@@ -1,8 +1,18 @@
 import { heads, groups, defaults, simulate, ratedUse } from './shower-model.js';
+import { showerOffer } from './price-listings.js';
+import { getPriceHistory, renderPriceHistoryChart } from './price-history.js';
+import { usd } from './living-refresh.js';
 import { createStage } from './shower-stage.js';
 
 const $ = id => document.getElementById(id);
-let selected = heads.find(head=>head.id===location.hash.slice(1)) || heads[0];
+function fromHash() {
+  const id = location.hash.slice(1);
+  const head = heads.find(h => h.asin && id === h.id + '-amazon');
+  if (head) showGroup('Amazon');
+  else if (category === 'Amazon' && heads.some(h => h.asin && h.id === id)) showGroup('Top picks');
+  return head || heads.find(h => h.id === id) || heads[0];
+}
+let selected = heads[0];
 const settings = { ...defaults };
 let category;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +46,15 @@ function select(head) {
     showGroup(Object.keys(groups).find(key => groups[key].includes(head.id)) || 'Top picks');
   }
   selected=head;
-  history.replaceState(null,'','#'+head.id);
+  const offer = showerOffer(head, category === 'Amazon');
+  history.replaceState(null,'','#'+offer.id);
+  const series = getPriceHistory(offer.id, offer.url);
+  $('shower-chart').hidden = !series;
+  if (series) {
+    $('shower-source').textContent = offer.store + (offer.id === 'hansgrohe' ? ' · List price' : '') + ' · Price history';
+    $('shower-history-link').href = 'prices.html?layout=shower&item=' + offer.id;
+    renderPriceHistoryChart($('shower-history'), series);
+  }
   for(const button of $('heads').children)button.setAttribute('aria-pressed',button.id===head.id);
   $('mode').textContent=head.mode+' · Preview';
   const { gallons, reduction } = ratedUse(head);
@@ -63,7 +81,9 @@ function showGroup(key) {
     const head=heads.find(h=>h.id===id);
     const button=document.createElement('button');
     button.id=head.id;
-    const price=key==='Amazon' && head.asin ? 'Check price' : head.price;
+    const offer = showerOffer(head, key === 'Amazon');
+    const h = getPriceHistory(offer.id, offer.url);
+    const price = h?.latest ? usd(h.currentCents) + (offer.id === 'hansgrohe' ? ' list' : '') + (h.ok ? '' : '*') : head.price;
     button.innerHTML=`<div class="meta"><small>${head.tag}</small><span>${price}</span></div><strong>${head.name}</strong>`;
     button.onclick=()=>select(head);
     return button;
@@ -102,6 +122,6 @@ $('gag').onclick=()=>{
   play(true);
 };
 document.addEventListener('visibilitychange',()=>play(playing));
-window.addEventListener('hashchange',()=>select(heads.find(item=>item.id===location.hash.slice(1))||heads[0]));
-select(selected);
+window.addEventListener('hashchange',()=>select(fromHash()));
+select(fromHash());
 play(playing);

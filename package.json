@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "prices": "node scripts/update-prices.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.0",

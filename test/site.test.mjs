@@ -714,7 +714,7 @@ test('December bedroom study keeps the observed furniture and prices the full co
   ]) {
     const layout = get(key);
     assert.ok(products[layout.shopping[0].id].url.includes(sku));
-    assert.equal(estimateLayout(layout).cents, cents);
+    assert.equal(estimateLayout(layout, () => null).cents, cents);
   }
 });
 

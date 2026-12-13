@@ -35,7 +35,11 @@ function retailerLinks({ estimate }) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = `${quantity > 1 ? `${quantity} × ` : ''}${label} · ${products[id].store}`;
-    item.append(link);
+    const graph = document.createElement('a');
+    graph.href = 'prices.html?item=' + id;
+    graph.textContent = 'History';
+    graph.setAttribute('aria-label', 'Price history for ' + label);
+    item.append(link, ' · ', graph);
     list.append(item);
   }
   return list;
@@ -45,7 +49,7 @@ const criteria = [
   ['Price', ({ estimate }) => `${purchaseTotal(estimate)}${estimate.includesUnverified ? ' (saved estimate)' : ''}`],
   ['With three bins', ({ estimate }) => {
     const bins = estimate.lines.find(line => line.id === 'bins');
-    return bins ? purchaseTotal({ cents: estimate.cents - products.bins.cents }) : 'No bins in this layout';
+    return bins ? purchaseTotal({ cents: estimate.cents - bins.unitCents }) : 'No bins in this layout';
   }],
   ['Retailer links', retailerLinks],
   ['TV support', ({ tvType, tvPreview }) => {

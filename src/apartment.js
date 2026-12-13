@@ -21,14 +21,14 @@ export const products = {
   bestaHinges: product('IKEA BESTÅ push-open hinges', 'IKEA', '$15.00 per pair', '2 hinges per pack', 'Use two packs for the two doors.', ikea('besta-soft-closing-push-open-hinge-80261258')),
   bestaShelves: product('IKEA BESTÅ shelf, black-brown', 'IKEA', '$15.00 each', '22 × 14⅛ in', 'Use one shelf per side to make four compartments for folded clothes.', ikea('besta-shelf-black-brown-40295528')),
   nysjoen: product('IKEA NYSJÖN high cabinet', 'IKEA', '$119.99', '11¾ × 10⅝ × 74¾ in', 'Shallow closed shelving for folded clothes, linens and small baskets. Confirm the entry door swing and an anchoring point on the short wall beyond the desk.', ikea('nysjoen-high-cabinet-white-20470815')),
-  chairs: product('FRÖSVI folding chair, black', 'IKEA', '$35 each', '17⅜ × 20⅛ × 30⅜ in', 'Preassembled solid beech. IKEA lists $28 each for Family members through Dec 21, 2026, while supply lasts. Try one at each end of the round table so the side routes stay clear. Fold the doorway-side chair between uses.', ikea('froesvi-folding-chair-black-10534318')),
-  gunde: product('GUNDE folding chair, black', 'IKEA', '$14.99 each', '16⅛ × 17¾ × 30¾ in', 'The smallest footprint in the comparison. The seat is 14⅝ in wide. IKEA Family price is $11.99 each Dec 1–21, 2026, while supplies last.', ikea('gunde-folding-chair-black-00217797')),
-  vihals: product('VIHALS folding chair, green', 'IKEA', '$25 each', '16⅞ × 18½ × 31½ in', 'Shaped, wipe-clean seat. Its 17¾-in seat height is about 12 in below your tabletop. IKEA Family price is $20 each Dec 1–21, 2026, while supplies last.', ikea('vihals-folding-chair-green-00592752')),
-  upholsteredFrosvi: product('FRÖSVI upholstered folding chair, white/light gray', 'IKEA', '$50 each', '16⅞ × 19¼ × 30¾ in', 'Padded seat and back with a solid beech frame and an 18⅞-in seat height. IKEA Family price is $40 each Dec 1–21, 2026, while supplies last.', ikea('froesvi-folding-chair-white-knisa-light-gray-50534335')),
+  chairs: product('FRÖSVI folding chair, black', 'IKEA', '$35 each', '17⅜ × 20⅛ × 30⅜ in', 'Preassembled solid beech. Try one at each end of the round table so the side routes stay clear. Fold the doorway-side chair between uses.', ikea('froesvi-folding-chair-black-10534318')),
+  gunde: product('GUNDE folding chair, black', 'IKEA', '$14.99 each', '16⅛ × 17¾ × 30¾ in', 'The smallest footprint in the comparison. The seat is 14⅝ in wide.', ikea('gunde-folding-chair-black-00217797')),
+  vihals: product('VIHALS folding chair, green', 'IKEA', '$25 each', '16⅞ × 18½ × 31½ in', 'Shaped, wipe-clean seat. Its 17¾-in seat height is about 12 in below your tabletop.', ikea('vihals-folding-chair-green-00592752')),
+  upholsteredFrosvi: product('FRÖSVI upholstered folding chair, white/light gray', 'IKEA', '$50 each', '16⅞ × 19¼ × 30¾ in', 'Padded seat and back with a solid beech frame and an 18⅞-in seat height.', ikea('froesvi-folding-chair-white-knisa-light-gray-50534335')),
   paddedChairs: product('Mainstays padded folding chairs, set of two', 'Walmart', '$49.97 per pair', '18½ × 18½ × 30.1 in listed overall size', 'Fabric-padded seats and backs with black steel frames. The listing gives conflicting seat widths and depths, so the cushion shape is based on the product photos. The listed 16-in seat height is about 13½ in below your tabletop.', walmart(14184670404)),
-  sandsbergChair: product('SANDSBERG stackable dining chair, black', 'IKEA', '$15 each', '15⅜ × 18½ × 30⅜ in', 'Steel legs and a wipe-clean seat and back. IKEA Family price is $12 each Dec 1–21, 2026, while supplies last.', ikea('sandsberg-chair-black-30605423')),
-  haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height. IKEA Family price is $36 each Dec 1–21, 2026, while supplies last.', ikea('hauga-chair-white-10576718')),
-  teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame. IKEA Family price is $44 each Dec 1–21, 2026, while supplies last.', ikea('teodores-chair-black-80530623')),
+  sandsbergChair: product('SANDSBERG stackable dining chair, black', 'IKEA', '$15 each', '15⅜ × 18½ × 30⅜ in', 'Steel legs and a wipe-clean seat and back.', ikea('sandsberg-chair-black-30605423')),
+  haugaChair: product('HAUGA solid pine dining chair, white', 'IKEA', '$45 each', '15¾ × 19¼ × 34¼ in', 'A traditional white ladder-back chair with a 17¾-in seat height.', ikea('hauga-chair-white-10576718')),
+  teodoresChair: product('TEODORES stackable dining chair, black', 'IKEA', '$55 each', '18⅛ × 21¼ × 31½ in', 'A shaped, wipe-clean seat on a steel frame.', ikea('teodores-chair-black-80530623')),
   raskog: { ...product('RÅSKOG small utility cart, white', 'IKEA', '$29.99', '15 × 11 × 24 in', 'Use the small size. Three steel trays for cables, headphones and desk supplies. Lock the casters when it is parked.', ikea('raskog-utility-cart-white-00586789')), cents: 2999, sku: '005.867.89' },
   kuggis: product('KUGGIS box with bamboo lid', 'IKEA', '$19.99 each', '10¼ × 13¾ × 6 in', 'Measure one cubby’s clear opening and depth. Use the boxes for cables, controllers and remotes, and leave ventilated space for powered electronics.', ikea('kuggis-box-with-lid-white-bamboo-s39561288')),
   tiskenBasket: product('TISKEN suction shower basket', 'IKEA', '$8.99', '11 × 6¾ × 6¾ in', 'Mount inside the shower on flat, smooth tile. Keep suction cups off grout lines and follow IKEA’s load limit.', ikea('tisken-basket-with-suction-cup-white-40381253')),
@@ -40,7 +40,7 @@ export const products = {
   storklintaDark: product('IKEA STORKLINTA 6-Drawer Tall Dresser, Dark Oak', 'IKEA', '$249.99', '27½ × 18⅞ × 47¼ in · 6.8 ft³', 'Dark brown oak-effect 6-drawer chest delivering 6.8 ft³ of closed drawers beside your existing oak dresser when the desk and dresser slide left along the North wall.', ikea('storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278')),
   brimnesWardrobe: product('IKEA BRIMNES 2-Door Wardrobe, White', 'IKEA', '$199.99', '30¾ × 19⅝ × 74¾ in', 'Two doors, one rail and a top shelf. Tape both door arcs and allow for handles, wall trim and anchoring.', ikea('brimnes-wardrobe-with-2-doors-white-30574799')),
   mackapaerRack: product('IKEA MACKAPÄR Coat Rack & Shoe Storage Unit, White', 'IKEA', '$79.99', '30¾ × 12⅝ × 78¾ in', 'Allow for anchoring and the depth of hanging clothes. Move the hamper before testing the rack beside the dresser.', ikea('mackapaer-coat-rack-with-shoe-storage-unit-white-50530988')),
-  kleppstadWardrobe: product('IKEA KLEPPSTAD 2-Door Wardrobe, White', 'IKEA', '$149.99', '31¼ × 21⅝ × 69¼ in', 'Budget-friendly crisp white 2-door wardrobe ($149.99) with a full-width clothes rail and top shelf. Pairs cleanly with the compact white STORKLINTA 3-drawer chest in a bright white matching suite.', ikea('kleppstad-wardrobe-with-2-doors-white-90586803')),
+  kleppstadWardrobe: product('IKEA KLEPPSTAD 2-Door Wardrobe, White', 'IKEA', '$149.99', '31¼ × 21⅝ × 69¼ in', 'Budget-friendly crisp white 2-door wardrobe with a full-width clothes rail and top shelf. Pairs cleanly with the compact white STORKLINTA 3-drawer chest in a bright white matching suite.', ikea('kleppstad-wardrobe-with-2-doors-white-90586803')),
   storklinta3White: product('IKEA STORKLINTA 3-Drawer Dresser, White', 'IKEA', '$129.99', '27½ × 18⅞ × 29½ in', 'Compact white drawers for folded clothes. TV placement is illustrative.', ikea('storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291')),
   storklinta6Wide: product('IKEA STORKLINTA 6-Drawer Dresser, White (wide low)', 'IKEA', '$249.99', '55⅛ × 18⅞ × 29½ in · ~8.5 ft³', 'Two banks of three drawers. Check the installed AC and wall anchoring before choosing this width.', ikea('storklinta-6-drawer-dresser-white-anchor-unlock-function-60561248')),
   storklinta3Dark: product('IKEA STORKLINTA 3-Drawer Dresser, Dark Oak', 'IKEA', '$149.99', '27½ × 18⅞ × 29½ in', 'Low dark oak-effect chest for folded clothes. TV placement is illustrative.', ikea('storklinta-3-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-60559293')),
@@ -50,7 +50,7 @@ export const products = {
   tobiasChair: product('TOBIAS clear cantilever chair', 'IKEA', '$115 each', '21⅝ × 22 × 32¼ in', 'Transparent polycarbonate shell on a springy chrome-plated tubular steel frame. Visually disappears in the narrow hallway nook while letting daylight pass right through.', ikea('tobias-chair-clear-chrome-plated-80349671')),
   odgerChair: product('ODGER sculpted shell chair, anthracite', 'IKEA', '$125 each', '17¾ × 20⅛ × 31⅞ in', 'Curved wood-plastic composite seat and wrap-around backrest on four splayed legs. Slim 17¾-in width tucks cleanly across the round table without crowding either bedroom doorway.', ikea('odger-chair-anthracite-50457313')),
   lisaboChair: product('LISABO curved-back ash chair', 'IKEA', '$80 each', '18 × 20 × 31½ in', 'Clear-lacquered ash veneer seat with a softly curved birch backrest that echoes the warm oak floors and round table legs.', ikea('lisabo-chair-ash-00457235')),
-  nilsoveChair: product('NILSOVE woven rattan armchair, white', 'IKEA', '$119.99 each', '22½ × 22½ × 32¼ in', 'Hand-woven natural rattan and bamboo bucket seat with integrated armrests on white steel legs. Angled on the living-room side of the table for a relaxed bistro corner.', ikea('nilsove-chair-with-armrests-rattan-white-50434312')),
+  nilsoveChair: product('NILSOVE woven rattan armchair, white', 'IKEA', '$119.99 each', '22½ × 22½ × 32¼ in', 'Hand-woven natural rattan and bamboo bucket seat with integrated armrests on white steel legs. Angled on the living-room side of the table for a relaxed bistro corner.', ikea('nilsove-armchair-rattan-white-50434312')),
   perjohanStool: product('PERJOHAN pine storage stool', 'IKEA', '$49.99 each', '19¼ × 11 × 17¾ in', 'Compact solid-pine backless bench seat with a handy under-seat cubby shelf. At 11 in deep, two slide right against the table base with zero doorway protrusion.', ikea('perjohan-stool-with-storage-pine-80485338')),
   gladomTable: product('GLADOM removable tray table, black', 'IKEA', '$19.99 each', '17½ in Ø × 20⅝ in', 'Featherweight matte-black steel round side table with a lift-off serving tray top. Easy to carry over to the chaise or tuck beside a reading spot.', ikea('gladom-tray-table-black-50411990')),
   alsedaPouf: product('ALSEDA woven banana-fiber pouf', 'IKEA', '$64.99', '23⅝ in Ø × 7 in', 'Low hand-woven natural banana-fiber floor cushion that adds casual extra guest seating or an ottoman footrest right on the living room rug.', ikea('alseda-stool-banana-fiber-20033919')),
@@ -358,7 +358,7 @@ export const bedroomProposals = [
   },
   {
     key: 'bedroom-wardrobe', base: 'underbed', name: 'White BRIMNES wardrobe + keep oak dresser', group: 'Creative', badge: 'Keeps oak drawers · 16 in bay',
-    description: 'Slide your desk and oak dresser ~7–10 in left along the North wall so the white BRIMNES 2-door wardrobe ($199.99) has a 16 in modeled bay. Keep both your existing drawers and your horizontal 8-cube at the bed foot.',
+    description: 'Slide your desk and oak dresser ~7–10 in left along the North wall so the white BRIMNES 2-door wardrobe has a 16 in modeled bay. Keep both your existing drawers and your horizontal 8-cube at the bed foot.',
     stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Modeled wardrobe bay'], ['+1 rail', 'Hanger rail + keeps oak drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...footShelfSweeps, [92.6, 0.5, 15.4, 30.75]],
     note: 'The modeled 16 in bay leaves just ⅝ in beyond a nominal 15⅜ in door. Move the hamper and test both arcs with trim and handles before buying.',
@@ -374,7 +374,7 @@ export const bedroomProposals = [
   },
   {
     key: 'bedroom-wardrobe-upright', base: 'underbed', name: 'White BRIMNES + keep oak (upright cubes)', group: 'Creative', badge: 'Keeps oak + opens bed aisle',
-    description: 'Same shifted North-wall desk and oak dresser with the white BRIMNES 2-door wardrobe ($199.99), plus turning the 8-cube organizer upright at the foot of the bed to open a wider walk-around path near the closet.',
+    description: 'Same shifted North-wall desk and oak dresser with the white BRIMNES 2-door wardrobe, plus turning the 8-cube organizer upright at the foot of the bed to open a wider walk-around path near the closet.',
     stats: [['$199.99', 'White BRIMNES (305.747.99)'], ['16.0 in', 'Modeled wardrobe bay'], ['+1 rail', 'Full hanging + oak drawers']],
     sweeps: [[56.0, 17.8, 36.0, 12.0], ...uprightFootSweeps, [92.6, 0.5, 15.4, 30.75]],
     note: 'Turning the shelf opens the desk-side path. Check stability and anchoring, the closet swing and the ⅝ in nominal door margin after moving the hamper.',
@@ -496,13 +496,13 @@ export const bedroomProposals = [
       'Natural unfinished pine Wood warms the North wall while trimming nearly 5 in of depth to let bedroom energy flow freely around the bed foot.',
       'Ultra-Slim Passage · Shallow 11¾-in profile maximizes open floor breathing room.',
       [{ name: 'Wood', state: 'Warm pine' }, { name: 'Fire', state: 'Low' }, { name: 'Earth', state: 'Light' }, { name: 'Metal', state: 'Light white' }, { name: 'Water', state: 'Balanced' }],
-      ['Recovers ~5 in of clear walkway in front of the window wall', 'Adds open coat hanging and shoe shelves in the NE corner for $189.99'],
+      ['Recovers ~5 in of clear walkway in front of the window wall', 'Adds open coat hanging and shoe shelves in the NE corner'],
       ['Anchor the cabinet as directed', 'Seal or wax raw pine if you want stain resistance']
     ),
   },
   {
-    key: 'bedroom-besta-mackapaer', base: 'underbed', name: 'Low BESTÅ TV cabinet + MACKAPÄR hanger rack', group: 'Creative', badge: 'TV storage + coat rail · $269.99',
-    description: 'Pair the low black-brown BESTÅ 2-door TV cabinet ($190) with a slim white MACKAPÄR coat & shoe rack ($79.99) in the NE corner—replacing the oak dresser while keeping your horizontal 8-cube at the bed foot.',
+    key: 'bedroom-besta-mackapaer', base: 'underbed', name: 'Low BESTÅ TV cabinet + MACKAPÄR hanger rack', group: 'Creative', badge: 'TV storage + coat rail',
+    description: 'Pair the low black-brown BESTÅ 2-door TV cabinet with a slim white MACKAPÄR coat & shoe rack in the NE corner—replacing the oak dresser while keeping your horizontal 8-cube at the bed foot.',
     stats: [['$269.99', 'BESTÅ bundle + MACKAPÄR rack'], ['16.45 in', 'Clear gap beside BESTÅ'], ['~7 in', 'Modeled difference below AC']],
     sweeps: [[51.3, 17.8, 47.25, 23.5], ...footShelfSweeps],
     note: 'Combines enclosed shelved BESTÅ storage directly under the TV with open MACKAPÄR hanging in the NE corner. Roll the desk chair 2 in left and 1 in back to swing the left BESTÅ door wide open.',
@@ -526,7 +526,7 @@ export const bedroomProposals = [
 ];
 
 const livingSeating = {
-  key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: '$70',
+  key: 'living-seating', room: 'living', name: 'Chairs at the round table', group: 'Dining nook', badge: 'Folding pair',
   description: 'Add two compact solid-beech folding chairs at opposite ends of the existing round table along the hall.',
   stats: [['$56','IKEA Family pair, Dec 1–21, 2026'],['$70','Pair at regular price'],['17⅜ in','Width of one chair']],
   note: 'Use the sofa-side chair for everyday seating. Unfold the doorway-side chair for meals, then put it away to free up the hall near the bedrooms.',
@@ -541,7 +541,7 @@ const livingSeating = {
       { name: 'Metal', state: 'Balanced' },
       { name: 'Water', state: 'Balanced' },
     ],
-    ['Affordable $70 upgrade makes the round table usable for two', 'Solid beech warms white table and hall trim'],
+    ['Folding pair makes the round table usable for two', 'Solid beech warms white table and hall trim'],
     ['Fold the north chair into the hall closet when not eating (clears 3.1" pinch)', 'Upgrade round table bulb to 2700K warm white']
   ),
 };
@@ -671,7 +671,7 @@ const specialRoundSeating = [
         { name: 'Metal', state: 'Light' },
         { name: 'Water', state: 'Unbroken path' },
       ],
-      ['Lowest-cost 3-seat upgrade under $60 total', 'All three stools stack into one small cylinder when stowed'],
+      ['Three compact seats', 'All three stools stack into one small cylinder when stowed'],
       ['Keep the north side toward the doors completely stool-free']
     ),
   },
@@ -1047,7 +1047,7 @@ export function reviseOptions(source) {
       p.parts.push({ name: 'Floor stand', mesh: floorStand.mesh, bounds: [x - width / 2, z + offset - depth / 2, width, depth], type: 'stand' });
     }
     if (p.shopping.some(({ id }) => id === 'bins') && p.key !== 'underbed') {
-      p.note += ' Total includes four bins ($23.92). The tower blocks the fourth pull. Subtract $5.98 for three or $23.92 for none.';
+      p.note += ' Total includes four bins. The tower blocks the fourth pull. Compare three bins before buying.';
     }
     // Replace the legacy display pose (one bin already pulled out) with the stored positions.
     if (p.shopping.some(({ id }) => id === 'bins')) {

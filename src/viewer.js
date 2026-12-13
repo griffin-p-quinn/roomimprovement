@@ -19,7 +19,7 @@ import { annexScene, annexWorld, cutawayAnnex } from './annex.js';
 import { usd } from './living-refresh.js';
 import { createBedroomComparison, layoutFitNote } from './layout-comparison.js';
 import { getPriceHistory, renderPriceHistoryChart, sparklineSvg } from './price-history.js';
-import { assemblyRange, estimateLayout, purchaseTotal } from './walk-estimates.js';
+import { assemblyRange, estimateLayout, purchaseTotal, unitPrice } from './walk-estimates.js';
 import { animateSwitch, bathProducts, livingFurnishings, livingObjects, makeBedroomFengShuiDrapes, makeCloset, modeledBathroom, modeledLiving, placePivot, playSwitch, swingCloset } from './furniture.js';
 import { CATALOG_PRESETS, EDITOR_FINISHES, INCH, clampToRoom, cloneRoomToFreeform, createFreeformFurniture, deserializeFreeformItems, getRoomSpace, makeFreeformId, rebuildFreeformGeometry, serializeFreeformItems, uniqueItemName } from './editor.js';
 import { buildBoundsOverlay, computeSceneBoxes, detectCollisions } from './collisions.js';
@@ -1452,10 +1452,11 @@ function showProduct(id, event) {
   productTrigger = event?.currentTarget?.closest('button');
   $('product-store').textContent = p.store;
   $('product-title').textContent = p.name;
-  $('product-price').textContent = p.price;
+  const unit = unitPrice(id);
+  $('product-price').textContent = p.price.replace(/^\$[\d.]+/, usd(unit.cents)) + (unit.budget ? ' budget' : '');
   $('product-size').textContent = p.size;
   $('product-note').textContent = p.detail;
-  const history = getPriceHistory(id);
+  const history = getPriceHistory(id, products[id].url);
   const historyEl = $('product-history');
   if (historyEl) {
     if (history) {
@@ -1466,7 +1467,8 @@ function showProduct(id, event) {
       historyEl.replaceChildren();
     }
   }
-  $('product-date').textContent = `Price snapshot · ${p.priceDate || 'Dec 2, 2026'}. Confirm stock and delivery.`;
+  $('product-date').textContent = unit.budget ? 'Budget estimate only. Current listing unavailable.' : 'US price before tax and delivery. Confirm stock at checkout.';
+  $('product-graph').href = 'prices.html?item=' + id;
   $('product-sku').textContent = p.sku ? `Item ${p.sku}` : '';
   $('product-sku').hidden = !p.sku;
   $('product-buy').href = p.url;
@@ -1505,6 +1507,7 @@ function showShopping() {
   pins.replaceChildren();
   list.replaceChildren();
   const offers = state.selected.shopping;
+  $('shop-graph').href = 'prices.html?layout=' + state.selected.key;
   $('shopping').hidden = !offers.length;
   if ($('spec-nav-shop')) $('spec-nav-shop').hidden = !offers.length;
   const estimate = state.selected.estimate;
@@ -1524,14 +1527,15 @@ function showShopping() {
     title.textContent = quantity ? `${quantity} × ${label}` : label;
     const meta = document.createElement('span');
     meta.className = 'shop-button-meta';
-    const history = getPriceHistory(id);
+    const history = getPriceHistory(id, products[id].url);
     if (history) {
-      meta.title = 'Simulated trend with saved December price';
+      meta.title = 'Unit price history · ' + history.signal;
       meta.insertAdjacentHTML('beforeend', sparklineSvg(history, { width: 48, height: 16 }));
     }
     const price = document.createElement('span');
     price.className = 'shop-button-price';
-    price.textContent = quantity ? usd(products[id].cents * quantity) : products[id].price;
+    const unit = unitPrice(id);
+    price.textContent = usd(unit.cents * (quantity || 1)) + (unit.unverified ? '*' : '');
     meta.append(price);
     button.append(title, meta);
     button.addEventListener('click', (e) => showProduct(id, e));
@@ -2112,8 +2116,21 @@ function showDetails() {
       }));
     }
   }
-  $('stats').hidden = !p.stats.length;
-  $('stats').replaceChildren(...p.stats.map(([value, name]) => {
+  const stats = p.stats.filter(([value]) => !value.startsWith('$') || !p.shopping.length);
+  if (p.shopping.length) {
+    const { cents, includesUnverified, lines } = p.estimate;
+    stats.unshift([usd(cents) + (includesUnverified ? '*' : ''), 'New purchases']);
+    if (p.key === 'underbed') stats.unshift([usd(lines[0].unitCents * 3), 'Three accessible bins']);
+    if (lines.length === 1) {
+      const { id, url, quantity } = lines[0];
+      const h = getPriceHistory(id, url);
+      if (h?.ok && h.latest?.member && h.latest.through >= new Date().toISOString().slice(0, 10)) {
+        stats.unshift([usd(h.latest.member * quantity), 'IKEA Family through ' + h.latest.through]);
+      }
+    }
+  }
+  $('stats').hidden = !stats.length;
+  $('stats').replaceChildren(...stats.map(([value, name]) => {
     const row = document.createElement('div');
     row.className = 'stat';
     const term = document.createElement('dt');

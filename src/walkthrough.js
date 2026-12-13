@@ -184,6 +184,7 @@ function start() {
     layoutPrev.disabled = layoutNext.disabled = options.length < 2;
     const selected = options.find((option) => option.key === currentKey);
     layoutBadge.textContent = selected?.name || 'Walkthrough baseline';
+    byId('walk-history').href = selected ? 'prices.html?layout=' + selected.key : 'prices.html';
     renderEstimate(selected?.estimate, estimateUI);
   }
 

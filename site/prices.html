@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-published="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123e31">
+  <title>Price history · Roomstack</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/prices.css">
+  <script defer src="assets/layouts.js"></script>
+  <script type="module" src="assets/prices.js"></script>
+</head>
+<body>
+  <header><nav><a class="wordmark" href="roomstack.html">Roomstack</a>
+    <a href="index.html">Planner</a><a href="shower.html">Shower test</a><a href="walkthrough.html">Walkthrough</a>
+  </nav></header>
+  <main>
+    <div class="heading"><h1>Price history</h1><p id="updated" role="status"></p></div>
+    <div class="board">
+      <section class="catalog" aria-label="Browse prices">
+        <div id="filters">
+          <input type="search" id="query" placeholder="Search products or item numbers" aria-label="Search listings">
+          <select id="layout" aria-label="Room product or layout filter"><option value="">All products</option><option value="home">Room products</option><option value="shower">Showerheads</option></select>
+          <select id="store" aria-label="Retailer"><option value="">All retailers</option></select>
+        </div>
+        <div class="list-label"><span id="count" aria-live="polite"></span><span>Latest USD</span></div>
+        <div id="items"></div>
+      </section>
+      <section id="detail" aria-label="Selected price history" tabindex="-1">
+        <div class="eyebrow"><span id="retailer"></span><a id="open" href="index.html"></a></div>
+        <h2 id="title"></h2>
+        <div class="quote"><strong id="latest"></strong><span id="date"></span></div>
+        <nav id="ranges" aria-label="Graph period">
+          <button data-days="30">30 days</button><button data-days="90">90 days</button>
+          <button data-days="365">1 year</button><button data-days="0" aria-pressed="true">All time</button>
+        </nav>
+        <div class="product-history" id="chart"></div>
+        <div id="links"></div>
+        <details id="records"><summary></summary>
+          <table><thead><tr><th>Recorded</th><th>Price</th><th>Source</th></tr></thead><tbody></tbody></table>
+        </details>
+      </section>
+    </div>
+    <p id="empty" hidden>No matching listings. <button id="reset">Clear filters</button></p>
+    <footer>US prices per retail unit, before tax and delivery. Dates show when a price was recorded. Cached listings can predate that check. Lines connect observations. Prices between checks are unknown. The average gives each observation equal weight. IKEA Family offers appear as separate dots and are excluded from totals and statistics.</footer>
+  </main>
+</body>
+</html>

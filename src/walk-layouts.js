@@ -65,19 +65,21 @@ export function renderWalkEstimate(estimate, { panel, total, assembly, details, 
   details.hidden = !estimate.lines.length;
   note.textContent = estimate.includesUnverified
     ? 'Includes a saved price*. Before tax and delivery. Assembly excludes moving furniture.'
-    : 'Saved US prices. Confirm stock and cost. Before tax and delivery. Assembly excludes moving furniture.';
+    : 'Latest recorded US prices. Confirm stock and cost. Before tax and delivery. Assembly excludes moving furniture.';
   reference.href = assemblySource;
   list.replaceChildren(...estimate.lines.map(({ id, url, label, quantity, cents, unverified }) => {
     const row = document.createElement('li');
     const link = document.createElement('a');
-    const meta = document.createElement('span');
+    const meta = document.createElement('a');
+    meta.href = 'prices.html?item=' + id;
+    meta.setAttribute('aria-label', 'Price history for ' + label + ', ' + usd(cents));
     const value = document.createElement('span');
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener';
     link.textContent = quantity > 1 ? `${quantity} × ${label}` : label;
     meta.className = 'estimate-item-meta';
-    const history = id ? getPriceHistory(id) : null;
+    const history = id ? getPriceHistory(id, url) : null;
     if (history) {
       const spark = document.createElement('span');
       spark.className = 'estimate-spark';
@@ -85,8 +87,8 @@ export function renderWalkEstimate(estimate, { panel, total, assembly, details, 
       const signal = document.createElement('small');
       signal.className = 'estimate-signal';
       signal.dataset.tone = history.signalTone;
-      signal.textContent = history.promoCents ? 'Saved Family offer' : 'Simulated trend';
-      meta.title = `${history.signal} · Simulated range ${usd(history.minCents)}–${usd(history.maxCents)}`;
+      signal.textContent = 'History';
+      meta.title = 'Unit price history · ' + history.signal;
       meta.append(spark, signal);
     }
     value.className = 'estimate-item-price';

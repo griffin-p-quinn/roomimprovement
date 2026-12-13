@@ -40,3 +40,27 @@ In Living room, compare **Shift the coffee table**, **Clear the entry cords**, *
 Both Pages hosts can serve the same static build. GitHub Actions publishes `dist` today. The GitLab Pages job publishes that same directory using [`pages.publish`](https://docs.gitlab.com/ci/yaml/#pagespublish), so a GitLab mirror needs no game server or path rewrite. Relative links and module imports support project subpaths.
 
 The planner and game share renderer code through [esbuild splitting](https://esbuild.github.io/api/#splitting). The game generates meshes at runtime, groups static pieces by material within each room, and loads planner layout catalogs and path-tracing modules on demand. The build reports gzip size and caps walkthrough startup at 320 KiB. Touch uses pointer capture and the game [limits its drawing buffer](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices#consider_rendering_to_a_smaller_back_buffer) on high-resolution screens.
+
+## US price history
+
+[Price history](https://griffin-p-quinn.github.io/roomimprovement/prices.html)
+includes room products, baskets and separate showerhead variants. Select an
+observation to follow its source. Use arrow keys, Home and End on the chart.
+A basket includes only dates shared by every line. Planning estimates use the
+latest known unit prices and mark fallback prices. A discontinued product can
+retain a planning budget without inserting that budget into the graph.
+
+The Pages workflow checks listings daily at 12:17 UTC. To run another check
+on main, use **Run workflow** with **Check retail prices before publishing**.
+Run locally with Node 22 or newer using `npm ci` and `npm run prices`.
+Each run updates only site/prices.json. Tests and the build run before
+deployment. The price board checks for a new deployment on visibility changes
+and every 15 minutes while open. All prices are USD cents per retail unit.
+
+The initial backfill uses exact item numbers in Wayback captures, dated catalog
+revisions, reported deals and manually reviewed cached retailer pages. Cached
+dates represent review time, not guaranteed crawl or sale dates. Daily checks
+only add matched public listing prices. A redirect, access challenge, ambiguous
+price or unavailable offer leaves the history intact and marks the check as
+unavailable. No guessed dates, synthetic observations, member prices in
+ordinary totals or cart discounts. Changed listing URLs start new histories.

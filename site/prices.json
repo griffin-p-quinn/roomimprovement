@@ -1,0 +1,2101 @@
+{
+  "checkedAt": "2026-12-13T17:45:24.009Z",
+  "offers": {
+    "drona": {
+      "url": "https://www.ikea.com/us/en/p/droena-box-dark-gray-00508452/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-06",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20250306125550"
+        },
+        {
+          "date": "2026-01-14",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20260114192504"
+        },
+        {
+          "date": "2026-05-27",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20260527053847"
+        },
+        {
+          "date": "2026-10-13",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20261013134307"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 499,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 499,
+          "source": "listing"
+        }
+      ]
+    },
+    "humlemott": {
+      "url": "https://www.ikea.com/us/en/p/humlemott-throw-red-brown-40618142/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-12-23",
+          "cents": 2499,
+          "source": "archive",
+          "ref": "20251223164541"
+        },
+        {
+          "date": "2026-01-04",
+          "cents": 2499,
+          "source": "archive",
+          "ref": "20260104000900"
+        },
+        {
+          "date": "2026-05-07",
+          "cents": 2499,
+          "source": "archive",
+          "ref": "20260507145620"
+        },
+        {
+          "date": "2026-10-27",
+          "cents": 2499,
+          "source": "archive",
+          "ref": "20261027192052"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 2499,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 2499,
+          "source": "listing"
+        }
+      ]
+    },
+    "roedalm": {
+      "url": "https://www.ikea.com/us/en/p/roedalm-frame-walnut-effect-70548906/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-04-18",
+          "cents": 1499,
+          "source": "archive",
+          "ref": "20250418183127"
+        },
+        {
+          "date": "2026-01-29",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260129033559"
+        },
+        {
+          "date": "2026-05-13",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260513062610"
+        },
+        {
+          "date": "2026-10-20",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20261020021627"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 1999,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1999,
+          "source": "listing"
+        }
+      ]
+    },
+    "solhetta": {
+      "url": "https://www.ikea.com/us/en/p/solhetta-led-bulb-e26-450-lumen-globe-opal-70591476/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-18",
+          "cents": 199,
+          "source": "archive",
+          "ref": "20250318104356"
+        },
+        {
+          "date": "2026-01-12",
+          "cents": 249,
+          "source": "archive",
+          "ref": "20260112144304"
+        },
+        {
+          "date": "2026-05-20",
+          "cents": 249,
+          "source": "archive",
+          "ref": "20260520024317"
+        },
+        {
+          "date": "2026-09-23",
+          "cents": 249,
+          "source": "archive",
+          "ref": "20260923020848"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 249,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 249,
+          "source": "listing"
+        }
+      ]
+    },
+    "fado": {
+      "url": "https://www.ikea.com/us/en/p/fado-table-lamp-white-70096377/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-01",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20250301212726"
+        },
+        {
+          "date": "2026-01-11",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20260111220508"
+        },
+        {
+          "date": "2026-05-05",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20260505021500"
+        },
+        {
+          "date": "2026-10-11",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20261011074120"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 2999,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 2999,
+          "source": "listing"
+        }
+      ]
+    },
+    "grejig": {
+      "url": "https://www.ikea.com/us/en/p/grejig-shoe-rack-gray-20620061/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-05-04",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20260504193313"
+        },
+        {
+          "date": "2026-08-04",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20260804203436"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20261021130140"
+        },
+        {
+          "date": "2026-11-06",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20261106000034"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 499,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 499,
+          "source": "listing"
+        }
+      ]
+    },
+    "kalkstuff": {
+      "url": "https://www.ikea.com/us/en/p/kalkstuff-cable-holder-set-of-3-white-30573021/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-04-04",
+          "cents": 199,
+          "source": "archive",
+          "ref": "20250404131705"
+        },
+        {
+          "date": "2026-05-21",
+          "cents": 399,
+          "source": "archive",
+          "ref": "20260521193046"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 399,
+          "source": "archive",
+          "ref": "20261021130524"
+        },
+        {
+          "date": "2026-12-07",
+          "cents": 399,
+          "source": "catalog",
+          "ref": "306aec3"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 399,
+          "source": "listing"
+        }
+      ]
+    },
+    "bins": {
+      "url": "https://www.walmart.com/ip/8870703312",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-02",
+          "cents": 598,
+          "source": "catalog",
+          "ref": "cbbad2b"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 598,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 598,
+          "source": "indexed"
+        }
+      ]
+    },
+    "organizer": {
+      "url": "https://www.ikea.com/us/en/p/purrpingla-hanging-storage-6-compartments-textile-beige-90612265/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-10-23",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20251023183657"
+        },
+        {
+          "date": "2026-05-04",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260504193315"
+        },
+        {
+          "date": "2026-09-14",
+          "cents": 2199,
+          "source": "archive",
+          "ref": "20260914225755"
+        },
+        {
+          "date": "2026-11-25",
+          "cents": 2199,
+          "source": "archive",
+          "ref": "20261125055017"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 2199,
+          "source": "catalog",
+          "ref": "cbbad2b"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 2199,
+          "source": "listing"
+        }
+      ]
+    },
+    "stand": {
+      "url": "https://www.walmart.com/ip/5301228788",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-02",
+          "cents": 6499,
+          "source": "catalog",
+          "ref": "cbbad2b"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 6499,
+          "source": "indexed"
+        }
+      ]
+    },
+    "bestaFrame": {
+      "url": "https://www.ikea.com/us/en/p/besta-tv-unit-black-brown-50566034/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-04-22",
+          "cents": 8000,
+          "source": "archive",
+          "ref": "20250422213405"
+        },
+        {
+          "date": "2025-12-04",
+          "cents": 9000,
+          "source": "archive",
+          "ref": "20251204104617"
+        },
+        {
+          "date": "2026-05-10",
+          "cents": 9000,
+          "source": "archive",
+          "ref": "20260510164245"
+        },
+        {
+          "date": "2026-06-05",
+          "cents": 9000,
+          "source": "archive",
+          "ref": "20260605235623"
+        },
+        {
+          "date": "2026-10-26",
+          "cents": 9000,
+          "source": "archive",
+          "ref": "20261026042546"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 9000,
+          "source": "catalog",
+          "ref": "b613f98"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 9000,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 9000,
+          "source": "listing"
+        }
+      ]
+    },
+    "bestaDoors": {
+      "url": "https://www.ikea.com/us/en/p/lappviken-door-black-brown-80291670/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-01-18",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20250118021259"
+        },
+        {
+          "date": "2026-02-04",
+          "cents": 2000,
+          "member": 1700,
+          "through": "2026-02-08",
+          "source": "archive",
+          "ref": "20260204212306"
+        },
+        {
+          "date": "2026-04-18",
+          "cents": 2000,
+          "source": "archive",
+          "ref": "20260418013312"
+        },
+        {
+          "date": "2026-10-12",
+          "cents": 2000,
+          "source": "archive",
+          "ref": "20261012025021"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 2000,
+          "source": "catalog",
+          "ref": "b613f98"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 2000,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 2000,
+          "source": "listing"
+        }
+      ]
+    },
+    "bestaHinges": {
+      "url": "https://www.ikea.com/us/en/p/besta-soft-closing-push-open-hinge-80261258/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-08",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20250308053630"
+        },
+        {
+          "date": "2026-05-07",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20260507144959"
+        },
+        {
+          "date": "2026-10-07",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20261007005912"
+        },
+        {
+          "date": "2026-11-15",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20261115130815"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 1500,
+          "source": "catalog",
+          "ref": "b613f98"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 1500,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1500,
+          "source": "listing"
+        }
+      ]
+    },
+    "bestaShelves": {
+      "url": "https://www.ikea.com/us/en/p/besta-shelf-black-brown-40295528/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-06",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20250306112108"
+        },
+        {
+          "date": "2025-12-05",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20251205144329"
+        },
+        {
+          "date": "2026-05-20",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20260520213553"
+        },
+        {
+          "date": "2026-10-11",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20261011032410"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 1500,
+          "source": "catalog",
+          "ref": "b613f98"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 1500,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1500,
+          "source": "listing"
+        }
+      ]
+    },
+    "nysjoen": {
+      "url": "https://www.ikea.com/us/en/p/nysjoen-high-cabinet-white-20470815/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-04-14",
+          "cents": 8999,
+          "source": "archive",
+          "ref": "20250414191605"
+        },
+        {
+          "date": "2026-01-30",
+          "cents": 11999,
+          "source": "archive",
+          "ref": "20260130002139"
+        },
+        {
+          "date": "2026-05-26",
+          "cents": 11999,
+          "source": "archive",
+          "ref": "20260526060002"
+        },
+        {
+          "date": "2026-10-13",
+          "cents": 11999,
+          "source": "archive",
+          "ref": "20261013145541"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 11999,
+          "source": "catalog",
+          "ref": "b613f98"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 11999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 11999,
+          "source": "listing"
+        }
+      ]
+    },
+    "chairs": {
+      "url": "https://www.ikea.com/us/en/p/froesvi-folding-chair-black-10534318/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-09",
+          "cents": 3500,
+          "source": "archive",
+          "ref": "20250309231057"
+        },
+        {
+          "date": "2026-02-06",
+          "cents": 3500,
+          "source": "archive",
+          "ref": "20260206174745"
+        },
+        {
+          "date": "2026-06-09",
+          "cents": 3500,
+          "source": "archive",
+          "ref": "20260609222016"
+        },
+        {
+          "date": "2026-11-08",
+          "cents": 3500,
+          "source": "archive",
+          "ref": "20261108004031"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 3500,
+          "source": "catalog",
+          "ref": "2c99eef"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 3500,
+          "member": 2800,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "gunde": {
+      "url": "https://www.ikea.com/us/en/p/gunde-folding-chair-black-00217797/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-04-16",
+          "cents": 1199,
+          "source": "archive",
+          "ref": "20250416022844"
+        },
+        {
+          "date": "2026-01-30",
+          "cents": 1499,
+          "source": "archive",
+          "ref": "20260130015150"
+        },
+        {
+          "date": "2026-04-07",
+          "cents": 1499,
+          "source": "archive",
+          "ref": "20260407201740"
+        },
+        {
+          "date": "2026-09-13",
+          "cents": 1499,
+          "source": "archive",
+          "ref": "20260913230558"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 1499,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1499,
+          "member": 1199,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "vihals": {
+      "url": "https://www.ikea.com/us/en/p/vihals-folding-chair-green-00592752/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-04-15",
+          "cents": 2000,
+          "source": "archive",
+          "ref": "20250415222653"
+        },
+        {
+          "date": "2026-01-30",
+          "cents": 2500,
+          "source": "archive",
+          "ref": "20260130151444"
+        },
+        {
+          "date": "2026-04-04",
+          "cents": 2500,
+          "source": "archive",
+          "ref": "20260404165819"
+        },
+        {
+          "date": "2026-10-13",
+          "cents": 2500,
+          "source": "archive",
+          "ref": "20261013232149"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 2500,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 2500,
+          "member": 2000,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "upholsteredFrosvi": {
+      "url": "https://www.ikea.com/us/en/p/froesvi-folding-chair-white-knisa-light-gray-50534335/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-03-09",
+          "cents": 5000,
+          "source": "archive",
+          "ref": "20250309231641"
+        },
+        {
+          "date": "2026-02-21",
+          "cents": 5000,
+          "source": "archive",
+          "ref": "20260221174951"
+        },
+        {
+          "date": "2026-04-01",
+          "cents": 5000,
+          "source": "archive",
+          "ref": "20260401044735"
+        },
+        {
+          "date": "2026-09-13",
+          "cents": 5000,
+          "source": "archive",
+          "ref": "20260913230559"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 5000,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 5000,
+          "member": 4000,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "paddedChairs": {
+      "url": "https://www.walmart.com/ip/14184670404",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-04",
+          "cents": 5496,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 4997,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 4997,
+          "source": "indexed"
+        }
+      ]
+    },
+    "sandsbergChair": {
+      "url": "https://www.ikea.com/us/en/p/sandsberg-chair-black-30605423/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-09-24",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20250924161627"
+        },
+        {
+          "date": "2026-02-15",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20260215162021"
+        },
+        {
+          "date": "2026-05-30",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20260530010959"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 1500,
+          "source": "archive",
+          "ref": "20261021125917"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 1500,
+          "source": "catalog",
+          "ref": "624a23a"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1500,
+          "member": 1200,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "haugaChair": {
+      "url": "https://www.ikea.com/us/en/p/hauga-chair-white-10576718/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-06-18",
+          "cents": 4000,
+          "source": "archive",
+          "ref": "20250618033043"
+        },
+        {
+          "date": "2026-02-05",
+          "cents": 4500,
+          "source": "archive",
+          "ref": "20260205084536"
+        },
+        {
+          "date": "2026-05-17",
+          "cents": 4500,
+          "source": "archive",
+          "ref": "20260517024739"
+        },
+        {
+          "date": "2026-09-04",
+          "cents": 4500,
+          "source": "archive",
+          "ref": "20260904212239"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 4500,
+          "source": "catalog",
+          "ref": "624a23a"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 4500,
+          "member": 3600,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "teodoresChair": {
+      "url": "https://www.ikea.com/us/en/p/teodores-chair-black-80530623/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-01-26",
+          "cents": 4500,
+          "source": "archive",
+          "ref": "20250126133729"
+        },
+        {
+          "date": "2025-12-08",
+          "cents": 5500,
+          "source": "archive",
+          "ref": "20251208033827"
+        },
+        {
+          "date": "2026-05-03",
+          "cents": 5500,
+          "source": "archive",
+          "ref": "20260503013718"
+        },
+        {
+          "date": "2026-10-08",
+          "cents": 5500,
+          "source": "archive",
+          "ref": "20261008143236"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 5500,
+          "source": "catalog",
+          "ref": "624a23a"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 5500,
+          "member": 4400,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "raskog": {
+      "url": "https://www.ikea.com/us/en/p/raskog-utility-cart-white-00586789/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-02",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20260102131051"
+        },
+        {
+          "date": "2026-05-07",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20260507145352"
+        },
+        {
+          "date": "2026-10-27",
+          "cents": 2999,
+          "source": "archive",
+          "ref": "20261027002113"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 2999,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 2999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 2999,
+          "source": "listing"
+        }
+      ]
+    },
+    "kuggis": {
+      "url": "https://www.ikea.com/us/en/p/kuggis-box-with-lid-white-bamboo-s39561288/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-16",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260116221139"
+        },
+        {
+          "date": "2026-05-16",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260516125159"
+        },
+        {
+          "date": "2026-10-22",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20261022222608"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 1999,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 1999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1999,
+          "source": "listing"
+        }
+      ]
+    },
+    "tiskenBasket": {
+      "url": "https://www.ikea.com/us/en/p/tisken-basket-with-suction-cup-white-40381253/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-15",
+          "cents": 899,
+          "source": "archive",
+          "ref": "20260115014910"
+        },
+        {
+          "date": "2026-05-15",
+          "cents": 899,
+          "source": "archive",
+          "ref": "20260515141609"
+        },
+        {
+          "date": "2026-10-11",
+          "cents": 899,
+          "source": "archive",
+          "ref": "20261011142129"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 899,
+          "source": "catalog",
+          "ref": "2c99eef"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 899,
+          "source": "listing"
+        }
+      ]
+    },
+    "tiskenHooks": {
+      "url": "https://www.ikea.com/us/en/p/tisken-hook-with-suction-cup-white-70381275/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-03",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20260103142101"
+        },
+        {
+          "date": "2026-05-04",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20260504004743"
+        },
+        {
+          "date": "2026-10-15",
+          "cents": 499,
+          "source": "archive",
+          "ref": "20261015060847"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 499,
+          "source": "catalog",
+          "ref": "2c99eef"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 499,
+          "source": "listing"
+        }
+      ]
+    },
+    "enudden": {
+      "url": "https://www.ikea.com/us/en/p/enudden-hanger-for-door-white-60251665/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-08",
+          "cents": 899,
+          "source": "archive",
+          "ref": "20260108030747"
+        },
+        {
+          "date": "2026-05-15",
+          "cents": 899,
+          "source": "archive",
+          "ref": "20260515141609"
+        },
+        {
+          "date": "2026-10-02",
+          "cents": 999,
+          "source": "archive",
+          "ref": "20261002202741"
+        },
+        {
+          "date": "2026-12-04",
+          "cents": 999,
+          "source": "catalog",
+          "ref": "eb0b03c"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 999,
+          "source": "listing"
+        }
+      ]
+    },
+    "bambooOtt": {
+      "url": "https://www.target.com/p/-/A-87512284",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-02",
+          "cents": 7999,
+          "source": "catalog",
+          "ref": "00904d3"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 8499,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 7999,
+          "source": "indexed"
+        }
+      ]
+    },
+    "slattedOtt": {
+      "url": "https://www.wayfair.com/storage-organization/pdp/beachcrest-home-doniphan-216-w-x-67-h-x-74-d-free-standing-over-the-toilet-storage-w003072642.html?piid=497039139",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-12-04",
+          "cents": 7299,
+          "source": "catalog",
+          "ref": "e4acd5e"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 7399,
+          "source": "listing"
+        }
+      ]
+    },
+    "froesjoen": {
+      "url": "https://www.ikea.com/us/en/p/froesjoen-over-the-toilet-shelf-black-60574905/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-16",
+          "cents": 4999,
+          "source": "archive",
+          "ref": "20260116063311"
+        },
+        {
+          "date": "2026-04-12",
+          "cents": 4999,
+          "source": "archive",
+          "ref": "20260412084112"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 5999,
+          "source": "archive",
+          "ref": "20261021130850"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 5999,
+          "source": "catalog",
+          "ref": "ce3eee5"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 5999,
+          "source": "listing"
+        }
+      ]
+    },
+    "storklintaDark": {
+      "url": "https://www.ikea.com/us/en/p/storklinta-6-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-70559278/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-13",
+          "cents": 24999,
+          "member": 20999,
+          "through": "2026-01-25",
+          "source": "archive",
+          "ref": "20260113061336"
+        },
+        {
+          "date": "2026-05-18",
+          "cents": 24999,
+          "source": "archive",
+          "ref": "20260518191203"
+        },
+        {
+          "date": "2026-09-14",
+          "cents": 24999,
+          "source": "archive",
+          "ref": "20260914230213"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 24999,
+          "source": "catalog",
+          "ref": "5b8aec6"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 24999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 24999,
+          "source": "listing"
+        }
+      ]
+    },
+    "brimnesWardrobe": {
+      "url": "https://www.ikea.com/us/en/p/brimnes-wardrobe-with-2-doors-white-30574799/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-28",
+          "cents": 19999,
+          "source": "archive",
+          "ref": "20260128222327"
+        },
+        {
+          "date": "2026-05-27",
+          "cents": 19999,
+          "source": "archive",
+          "ref": "20260527060507"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 19999,
+          "source": "archive",
+          "ref": "20261021130733"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 19999,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 19999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 19999,
+          "source": "listing"
+        }
+      ]
+    },
+    "mackapaerRack": {
+      "url": "https://www.ikea.com/us/en/p/mackapaer-coat-rack-with-shoe-storage-unit-white-50530988/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-16",
+          "cents": 7999,
+          "source": "archive",
+          "ref": "20260116011004"
+        },
+        {
+          "date": "2026-05-12",
+          "cents": 7999,
+          "source": "archive",
+          "ref": "20260512150518"
+        },
+        {
+          "date": "2026-10-16",
+          "cents": 7999,
+          "source": "archive",
+          "ref": "20261016115904"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 7999,
+          "source": "catalog",
+          "ref": "46874d2"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 7999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 7999,
+          "source": "listing"
+        }
+      ]
+    },
+    "kleppstadWardrobe": {
+      "url": "https://www.ikea.com/us/en/p/kleppstad-wardrobe-with-2-doors-white-90586803/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-17",
+          "cents": 14999,
+          "source": "archive",
+          "ref": "20260117115906"
+        },
+        {
+          "date": "2026-05-04",
+          "cents": 14999,
+          "source": "archive",
+          "ref": "20260504201939"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 14999,
+          "source": "archive",
+          "ref": "20261021130738"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 14999,
+          "source": "catalog",
+          "ref": "46874d2"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 14999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 14999,
+          "source": "listing"
+        }
+      ]
+    },
+    "storklinta3White": {
+      "url": "https://www.ikea.com/us/en/p/storklinta-3-drawer-dresser-white-anchor-unlock-function-00559291/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-12",
+          "cents": 12999,
+          "member": 10999,
+          "through": "2026-01-25",
+          "source": "archive",
+          "ref": "20260112180946"
+        },
+        {
+          "date": "2026-05-18",
+          "cents": 12999,
+          "source": "archive",
+          "ref": "20260518191201"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 12999,
+          "source": "archive",
+          "ref": "20261021130346"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 12999,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 12999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 12999,
+          "source": "listing"
+        }
+      ]
+    },
+    "storklinta6Wide": {
+      "url": "https://www.ikea.com/us/en/p/storklinta-6-drawer-dresser-white-anchor-unlock-function-60561248/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-02",
+          "cents": 24999,
+          "source": "archive",
+          "ref": "20260102110505"
+        },
+        {
+          "date": "2026-05-12",
+          "cents": 24999,
+          "source": "archive",
+          "ref": "20260512232729"
+        },
+        {
+          "date": "2026-10-14",
+          "cents": 24999,
+          "source": "archive",
+          "ref": "20261014000223"
+        },
+        {
+          "date": "2026-12-02",
+          "cents": 24999,
+          "source": "catalog",
+          "ref": "00904d3"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 24999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 24999,
+          "source": "listing"
+        }
+      ]
+    },
+    "storklinta3Dark": {
+      "url": "https://www.ikea.com/us/en/p/storklinta-3-drawer-dresser-dark-brown-oak-effect-anchor-unlock-function-60559293/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-19",
+          "cents": 14999,
+          "member": 11999,
+          "through": "2026-01-25",
+          "source": "archive",
+          "ref": "20260119104314"
+        },
+        {
+          "date": "2026-05-07",
+          "cents": 14999,
+          "source": "archive",
+          "ref": "20260507194754"
+        },
+        {
+          "date": "2026-10-28",
+          "cents": 14999,
+          "source": "archive",
+          "ref": "20261028012336"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 14999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 14999,
+          "source": "listing"
+        }
+      ]
+    },
+    "storklinta4White": {
+      "url": "https://www.ikea.com/us/en/p/storklinta-4-drawer-dresser-white-anchor-unlock-function-40559289/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-18",
+          "cents": 17999,
+          "member": 14999,
+          "through": "2026-01-25",
+          "source": "archive",
+          "ref": "20260118002024"
+        },
+        {
+          "date": "2026-05-24",
+          "cents": 17999,
+          "source": "archive",
+          "ref": "20260524003121"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 17999,
+          "source": "archive",
+          "ref": "20261021130354"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 17999,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 17999,
+          "source": "listing"
+        }
+      ]
+    },
+    "ivarCabinet": {
+      "url": "https://www.ikea.com/us/en/p/ivar-cabinet-pine-40033763/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-03",
+          "cents": 10000,
+          "source": "archive",
+          "ref": "20260103232821"
+        },
+        {
+          "date": "2026-05-12",
+          "cents": 10000,
+          "source": "archive",
+          "ref": "20260512002336"
+        },
+        {
+          "date": "2026-10-09",
+          "cents": 11000,
+          "source": "archive",
+          "ref": "20261009202704"
+        },
+        {
+          "date": "2026-12-11",
+          "cents": 11000,
+          "source": "catalog",
+          "ref": "c8c1482"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 11000,
+          "source": "listing"
+        }
+      ]
+    },
+    "kyrreStool": {
+      "url": "https://www.ikea.com/us/en/p/kyrre-stool-birch-60416925/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-30",
+          "cents": 1999,
+          "member": 1599,
+          "through": "2026-02-08",
+          "source": "archive",
+          "ref": "20260130223832"
+        },
+        {
+          "date": "2026-05-30",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260530015314"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20261021130805"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 1999,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1999,
+          "source": "listing"
+        }
+      ]
+    },
+    "tobiasChair": {
+      "url": "https://www.ikea.com/us/en/p/tobias-chair-clear-chrome-plated-80349671/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-03",
+          "cents": 11500,
+          "source": "archive",
+          "ref": "20260103042910"
+        },
+        {
+          "date": "2026-05-12",
+          "cents": 11500,
+          "source": "archive",
+          "ref": "20260512102520"
+        },
+        {
+          "date": "2026-09-04",
+          "cents": 11500,
+          "source": "archive",
+          "ref": "20260904212234"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 11500,
+          "source": "catalog",
+          "ref": "7421e2c"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 11500,
+          "member": 9200,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "odgerChair": {
+      "url": "https://www.ikea.com/us/en/p/odger-chair-anthracite-50457313/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-02-23",
+          "cents": 12500,
+          "source": "archive",
+          "ref": "20260223005113"
+        },
+        {
+          "date": "2026-05-17",
+          "cents": 12500,
+          "source": "archive",
+          "ref": "20260517024739"
+        },
+        {
+          "date": "2026-10-08",
+          "cents": 12500,
+          "source": "archive",
+          "ref": "20261008165531"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 12500,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 12500,
+          "member": 10000,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "lisaboChair": {
+      "url": "https://www.ikea.com/us/en/p/lisabo-chair-ash-00457235/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-31",
+          "cents": 8000,
+          "source": "archive",
+          "ref": "20260131174023"
+        },
+        {
+          "date": "2026-05-19",
+          "cents": 8000,
+          "source": "archive",
+          "ref": "20260519123023"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 8000,
+          "source": "archive",
+          "ref": "20261021130905"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 8000,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 8000,
+          "member": 5200,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "nilsoveChair": {
+      "url": "https://www.ikea.com/us/en/p/nilsove-armchair-rattan-white-50434312/",
+      "ok": false,
+      "points": [
+        {
+          "date": "2022-04-22",
+          "cents": 9500,
+          "source": "archive",
+          "ref": "20220422160505"
+        },
+        {
+          "date": "2023-09-21",
+          "cents": 12500,
+          "source": "archive",
+          "ref": "20230921203039"
+        },
+        {
+          "date": "2024-04-06",
+          "cents": 12500,
+          "source": "archive",
+          "ref": "20240406150753"
+        },
+        {
+          "date": "2024-09-14",
+          "cents": 12500,
+          "source": "archive",
+          "ref": "20240914154109"
+        }
+      ]
+    },
+    "perjohanStool": {
+      "url": "https://www.ikea.com/us/en/p/perjohan-stool-with-storage-pine-80485338/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-16",
+          "cents": 4999,
+          "source": "archive",
+          "ref": "20260116041420"
+        },
+        {
+          "date": "2026-05-07",
+          "cents": 4999,
+          "source": "archive",
+          "ref": "20260507194935"
+        },
+        {
+          "date": "2026-10-16",
+          "cents": 4999,
+          "source": "archive",
+          "ref": "20261016115620"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 4999,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 4999,
+          "source": "listing"
+        }
+      ]
+    },
+    "gladomTable": {
+      "url": "https://www.ikea.com/us/en/p/gladom-tray-table-black-50411990/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-12",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260112145137"
+        },
+        {
+          "date": "2026-05-11",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20260511135421"
+        },
+        {
+          "date": "2026-10-21",
+          "cents": 1999,
+          "source": "archive",
+          "ref": "20261021125759"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 1999,
+          "source": "catalog",
+          "ref": "7421e2c"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1999,
+          "source": "listing"
+        }
+      ]
+    },
+    "alsedaPouf": {
+      "url": "https://www.ikea.com/us/en/p/alseda-stool-banana-fiber-20033919/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2025-12-08",
+          "cents": 6499,
+          "source": "archive",
+          "ref": "20251208094516"
+        },
+        {
+          "date": "2026-05-06",
+          "cents": 6499,
+          "source": "archive",
+          "ref": "20260506233828"
+        },
+        {
+          "date": "2026-10-28",
+          "cents": 6499,
+          "source": "archive",
+          "ref": "20261028172231"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 6499,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 6499,
+          "source": "listing"
+        }
+      ]
+    },
+    "lautersLamp": {
+      "url": "https://www.ikea.com/us/en/p/lauters-floor-lamp-ash-white-00405048/",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-01-06",
+          "cents": 7999,
+          "source": "archive",
+          "ref": "20260106062752"
+        },
+        {
+          "date": "2026-05-07",
+          "cents": 7999,
+          "source": "archive",
+          "ref": "20260507161900"
+        },
+        {
+          "date": "2026-10-14",
+          "cents": 7999,
+          "source": "archive",
+          "ref": "20261014102336"
+        },
+        {
+          "date": "2026-12-08",
+          "cents": 7999,
+          "source": "catalog",
+          "ref": "3aede95"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 7999,
+          "member": 6299,
+          "through": "2026-12-21",
+          "source": "listing"
+        }
+      ]
+    },
+    "attune": {
+      "url": "https://www.walmart.com/ip/245059571",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 1579,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1579,
+          "source": "indexed"
+        }
+      ]
+    },
+    "attune-amazon": {
+      "url": "https://www.amazon.com/dp/B09WT5NVH6",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 1995,
+          "source": "listing"
+        }
+      ]
+    },
+    "elegante": {
+      "url": "https://www.walmart.com/ip/18402171936",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 3095,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 3095,
+          "source": "indexed"
+        }
+      ]
+    },
+    "mainstays": {
+      "url": "https://www.walmart.com/ip/401798099",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 1388,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1388,
+          "source": "indexed"
+        }
+      ]
+    },
+    "large": {
+      "url": "https://www.walmart.com/ip/430253160",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 1997,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1997,
+          "source": "indexed"
+        }
+      ]
+    },
+    "seven": {
+      "url": "https://www.walmart.com/ip/5670465020",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 1997,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 1997,
+          "source": "indexed"
+        }
+      ]
+    },
+    "sparkpod": {
+      "url": "https://www.amazon.com/dp/B074PR4FRT",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-11-28",
+          "cents": 2405,
+          "source": "deal",
+          "ref": "https://snipbucks.com/deal/671B3F7F"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 3385,
+          "source": "listing"
+        }
+      ]
+    },
+    "aquacare": {
+      "url": "https://www.amazon.com/dp/B0CFBMSGF5",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-12-13",
+          "cents": 2999,
+          "source": "listing"
+        }
+      ]
+    },
+    "forte": {
+      "url": "https://www.amazon.com/dp/B07MDXF3XG",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-11-01",
+          "cents": 3474,
+          "source": "deal",
+          "ref": "https://slickdeals.net/f/20239263-34-74-kohler-22169-g-cp-fort-three-function-showerhead-at-amazon"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 7999,
+          "source": "listing"
+        }
+      ]
+    },
+    "revive": {
+      "url": "https://www.homedepot.com/p/338549920",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 4310,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 4310,
+          "source": "indexed"
+        }
+      ]
+    },
+    "spectra": {
+      "url": "https://www.homedepot.com/p/303403934",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 6099,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 6099,
+          "source": "indexed"
+        }
+      ]
+    },
+    "delta": {
+      "url": "https://www.lowes.com/pd/Delta-Delta-4-Setting-Hand-Shower-with-Wall-Mount-featuring-FeatherRain-Spray-Lumicoat-Chrome/5021414639",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 20487,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 20487,
+          "source": "indexed"
+        }
+      ]
+    },
+    "waterpik": {
+      "url": "https://www.homedepot.com/p/338549827",
+      "ok": false,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 6999,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 6999,
+          "source": "indexed"
+        }
+      ]
+    },
+    "hansgrohe": {
+      "url": "https://www.hansgrohe-usa.com/articledetail-raindance-select-s-handshower-set-120-3-jet-powderrain-1-75-gpm-04905000",
+      "ok": true,
+      "points": [
+        {
+          "date": "2026-12-11",
+          "cents": 31300,
+          "source": "catalog",
+          "ref": "8a95989"
+        },
+        {
+          "date": "2026-12-13",
+          "cents": 32900,
+          "source": "listing"
+        }
+      ]
+    }
+  }
+}
