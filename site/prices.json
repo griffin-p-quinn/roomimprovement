@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-15T10:04:54.618Z",
+  "checkedAt": "2026-12-16T05:56:35.735Z",
   "offers": {
     "drona": {
       "url": "https://www.ikea.com/us/en/p/droena-box-dark-gray-00508452/",
@@ -68,6 +68,11 @@
           "date": "2026-12-15",
           "cents": 499,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 499,
+          "source": "listing"
         }
       ]
     },
@@ -130,6 +135,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 2499,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 2499,
           "source": "listing"
         }
@@ -196,6 +206,11 @@
           "date": "2026-12-15",
           "cents": 1999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1999,
+          "source": "listing"
         }
       ]
     },
@@ -258,6 +273,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 249,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 249,
           "source": "listing"
         }
@@ -330,6 +350,11 @@
           "date": "2026-12-15",
           "cents": 2999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 2999,
+          "source": "listing"
         }
       ]
     },
@@ -374,6 +399,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 999,
           "source": "listing"
         }
@@ -434,6 +464,11 @@
           "date": "2026-12-15",
           "cents": 499,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 499,
+          "source": "listing"
         }
       ]
     },
@@ -490,6 +525,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 399,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 399,
           "source": "listing"
         }
@@ -571,6 +611,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 2199,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 2199,
           "source": "listing"
         }
@@ -666,6 +711,11 @@
           "date": "2026-12-15",
           "cents": 9000,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 9000,
+          "source": "listing"
         }
       ]
     },
@@ -744,6 +794,11 @@
           "date": "2026-12-15",
           "cents": 2000,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 2000,
+          "source": "listing"
         }
       ]
     },
@@ -814,6 +869,11 @@
           "date": "2026-12-15",
           "cents": 1500,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1500,
+          "source": "listing"
         }
       ]
     },
@@ -876,6 +936,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 1500,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 1500,
           "source": "listing"
         }
@@ -954,6 +1019,11 @@
           "date": "2026-12-15",
           "cents": 11999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 11999,
+          "source": "listing"
         }
       ]
     },
@@ -1018,6 +1088,13 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 3500,
+          "member": 2800,
+          "through": "2026-12-21",
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 3500,
           "member": 2800,
           "through": "2026-12-21",
@@ -1096,6 +1173,13 @@
           "member": 1199,
           "through": "2026-12-21",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1499,
+          "member": 1199,
+          "through": "2026-12-21",
+          "source": "listing"
         }
       ]
     },
@@ -1170,6 +1254,13 @@
           "member": 2000,
           "through": "2026-12-21",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 2500,
+          "member": 2000,
+          "through": "2026-12-21",
+          "source": "listing"
         }
       ]
     },
@@ -1240,6 +1331,13 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 5000,
+          "member": 4000,
+          "through": "2026-12-21",
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 5000,
           "member": 4000,
           "through": "2026-12-21",
@@ -1335,6 +1433,13 @@
           "member": 1200,
           "through": "2026-12-21",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1500,
+          "member": 1200,
+          "through": "2026-12-21",
+          "source": "listing"
         }
       ]
     },
@@ -1393,6 +1498,13 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 4500,
+          "member": 3600,
+          "through": "2026-12-21",
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 4500,
           "member": 3600,
           "through": "2026-12-21",
@@ -1471,6 +1583,13 @@
           "member": 4400,
           "through": "2026-12-21",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 5500,
+          "member": 4400,
+          "through": "2026-12-21",
+          "source": "listing"
         }
       ]
     },
@@ -1539,6 +1658,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 2999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 2999,
           "source": "listing"
         }
@@ -1617,6 +1741,11 @@
           "date": "2026-12-15",
           "cents": 1999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1999,
+          "source": "listing"
         }
       ]
     },
@@ -1685,6 +1814,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 899,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 899,
           "source": "listing"
         }
@@ -1757,6 +1891,11 @@
           "date": "2026-12-15",
           "cents": 499,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 499,
+          "source": "listing"
         }
       ]
     },
@@ -1825,6 +1964,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 999,
           "source": "listing"
         }
@@ -1937,6 +2081,11 @@
           "date": "2026-12-15",
           "cents": 5999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 5999,
+          "source": "listing"
         }
       ]
     },
@@ -2001,6 +2150,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 24999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 24999,
           "source": "listing"
         }
@@ -2071,6 +2225,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 19999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 19999,
           "source": "listing"
         }
@@ -2149,6 +2308,11 @@
           "date": "2026-12-15",
           "cents": 7999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 7999,
+          "source": "listing"
         }
       ]
     },
@@ -2219,6 +2383,11 @@
           "date": "2026-12-15",
           "cents": 14999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 14999,
+          "source": "listing"
         }
       ]
     },
@@ -2283,6 +2452,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 12999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 12999,
           "source": "listing"
         }
@@ -2363,6 +2537,13 @@
           "member": 19999,
           "through": "2027-01-10",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 24999,
+          "member": 19999,
+          "through": "2027-01-10",
+          "source": "listing"
         }
       ]
     },
@@ -2423,6 +2604,11 @@
           "date": "2026-12-15",
           "cents": 14999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 14999,
+          "source": "listing"
         }
       ]
     },
@@ -2481,6 +2667,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 17999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 17999,
           "source": "listing"
         }
@@ -2553,6 +2744,11 @@
           "date": "2026-12-15",
           "cents": 11000,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 11000,
+          "source": "listing"
         }
       ]
     },
@@ -2623,6 +2819,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 1999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 1999,
           "source": "listing"
         }
@@ -2699,6 +2900,13 @@
           "member": 9200,
           "through": "2026-12-21",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 11500,
+          "member": 9200,
+          "through": "2026-12-21",
+          "source": "listing"
         }
       ]
     },
@@ -2763,6 +2971,13 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 12500,
+          "member": 10000,
+          "through": "2026-12-21",
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 12500,
           "member": 10000,
           "through": "2026-12-21",
@@ -2837,6 +3052,13 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 8000,
+          "member": 5200,
+          "through": "2026-12-21",
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 8000,
           "member": 5200,
           "through": "2026-12-21",
@@ -2941,6 +3163,11 @@
           "date": "2026-12-15",
           "cents": 4999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 4999,
+          "source": "listing"
         }
       ]
     },
@@ -3011,6 +3238,11 @@
           "date": "2026-12-15",
           "cents": 1999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1999,
+          "source": "listing"
         }
       ]
     },
@@ -3079,6 +3311,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 6499,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 6499,
           "source": "listing"
         }
@@ -3155,6 +3392,13 @@
           "member": 6299,
           "through": "2026-12-21",
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 7999,
+          "member": 6299,
+          "through": "2026-12-21",
+          "source": "listing"
         }
       ]
     },
@@ -3201,6 +3445,11 @@
           "date": "2026-12-15",
           "cents": 599,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 599,
+          "source": "listing"
         }
       ]
     },
@@ -3241,6 +3490,11 @@
           "date": "2026-12-15",
           "cents": 1000,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 1000,
+          "source": "listing"
         }
       ]
     },
@@ -3255,6 +3509,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 18900,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 18900,
           "source": "listing"
         }
@@ -3273,6 +3532,11 @@
           "date": "2026-12-15",
           "cents": 12900,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 12900,
+          "source": "listing"
         }
       ]
     },
@@ -3287,6 +3551,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 6999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 6999,
           "source": "listing"
         }
@@ -3320,6 +3589,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 1995,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 1995,
           "source": "listing"
         }
@@ -3412,6 +3686,11 @@
           "date": "2026-12-15",
           "cents": 3385,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 3385,
+          "source": "listing"
         }
       ]
     },
@@ -3426,6 +3705,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 2999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 2999,
           "source": "listing"
         }
@@ -3448,6 +3732,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 7999,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 7999,
           "source": "listing"
         }
@@ -3584,6 +3873,11 @@
           "date": "2026-12-15",
           "cents": 999,
           "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
+          "cents": 999,
+          "source": "listing"
         }
       ]
     },
@@ -3598,6 +3892,11 @@
         },
         {
           "date": "2026-12-15",
+          "cents": 499,
+          "source": "listing"
+        },
+        {
+          "date": "2026-12-16",
           "cents": 499,
           "source": "listing"
         }
